@@ -637,7 +637,7 @@
                 <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
                     <div>
                         <label class="font-semibold block mb-1">شهر / دورة الرواتب:</label>
-                        <input type="month" id="pay_month" value="2026-11" onchange="renderPayrollView()" class="w-full lux-input num-mono !py-1.5">
+                        <input type="month" id="pay_month" value="" onchange="renderPayrollView()" class="w-full lux-input num-mono !py-1.5">
                     </div>
                     <div>
                         <label class="font-semibold block mb-1">تصفية حسب القسم الرئيسي:</label>
@@ -25135,7 +25135,10 @@
             if (appData.isDefaultSeed && !forceSave) return false;
             const hasAuth = await ensureValidAuthTokenV75();
             if (!hasAuth) return false;
-            if (basmaSbPushing) return false;
+            if (basmaSbPushing) {
+                window._v77QueuedPush = true;
+                return false;
+            }
 
             basmaSbPushing = true;
             try {
@@ -25204,6 +25207,10 @@
                 return false;
             } finally {
                 basmaSbPushing = false;
+                if (window._v77QueuedPush) {
+                    window._v77QueuedPush = false;
+                    setTimeout(() => window.pushToCloud(true, false), 180);
+                }
             }
         };
     }
@@ -27065,6 +27072,19 @@
             }
             return { compId: cid, empId: eid };
         }
+        // دعم باج الموظف الرقمي (v71) الصادر من نفس المنشأة أيضاً لمنع أي لبس بين البطاقتين
+        if (txt.startsWith("BASMA HR |")) {
+            const mId = txt.match(/ID:\s*#?([^\r\n]+)/i);
+            const firstLine = txt.split(/\r?\n/)[0] || "";
+            const badgeCompName = firstLine.replace(/^BASMA HR \|\s*/i, "").trim();
+            const curCompObj = typeof curComp === "function" ? curComp() : null;
+            if (mId && mId[1] && curCompObj) {
+                if (badgeCompName && curCompObj.name && badgeCompName !== String(curCompObj.name).trim()) {
+                    return { error: "⛔ هذه البطاقة تابعة لمنشأة أخرى (" + badgeCompName + ")!" };
+                }
+                return { compId: curCompObj.id, empId: mId[1].trim() };
+            }
+        }
         return { error: "⚠️ هذا الرمز ليس بطاقة دوام معتمدة من منصة بصمة!" };
     };
 
@@ -27629,6 +27649,15 @@
         return { hours: Number(((min2 - min1) / 60).toFixed(2)), isNightShift: isNight };
     }
 
+    function ensurePayMonthSyncedToCurrentV77(forceYm = null) {
+        const payInp = document.getElementById("pay_month");
+        if (!payInp) return;
+        const curYm = forceYm || getLocalTodayStringsV77().ym;
+        if (forceYm || !payInp.value) {
+            payInp.value = curYm;
+        }
+    }
+
     function recalcEmployeeMonthStatsV77(emp, ym) {
         if (!emp.monthlyAttendance?.[ym]) return;
         const daysObj = emp.monthlyAttendance[ym].days || {};
@@ -27642,7 +27671,13 @@
         emp.monthlyAttendance[ym].missingOutDays = miss;
         emp.monthlyAttendance[ym].updatedAt = new Date().toLocaleString("ar-SY");
 
-        const activePayM = document.getElementById("pay_month")?.value || getLocalTodayStringsV77().ym;
+        // تثبيت الطابع الزمني للموظف لمنع أي دمج سحابي من تجاوز حركة البصمة الجديدة
+        emp._empUpdatedAt = Date.now();
+        if (emp._manualHoursOverrideMonth === ym) delete emp._manualHoursOverrideMonth;
+
+        // مزامنة شهر مسير الرواتب تلقائياً إلى شهر البصمة الحالية حتى تظهر في زر (🕒 الحركات) ومسير الرواتب فوراً!
+        ensurePayMonthSyncedToCurrentV77(ym);
+        const activePayM = document.getElementById("pay_month")?.value || ym;
         if (activePayM === ym) {
             if (emp.calcMode === "أيام") emp.workDays = emp.monthlyAttendance[ym].daysPresent;
             else emp.workHours = emp.monthlyAttendance[ym].totalHours;
@@ -27811,20 +27846,36 @@
         });
         renderQrScannerHistoryListV77();
 
-        if (banner) {
-            banner.innerHTML = `
-                <div class="p-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-950 text-xs text-center space-y-1">
-                    <div class="text-sm font-black text-emerald-800">✅ تم تسجيل (${actionLabel}) الساعة <span class="num-mono">${hhmm}</span></div>
-                    <div class="font-black text-sm">${window.escapeHtmlV75(emp.name)} <span class="num-mono">(#${window.escapeHtmlV75(emp.id)})</span> — ${window.escapeHtmlV75(emp.mainDept)}</div>
-                    <div class="font-bold opacity-85">${window.escapeHtmlV75(detailLabel)} • مجموع الشهر: <b class="num-mono">${emp.monthlyAttendance[ym].totalHours} س</b></div>
-                </div>
-            `;
-        }
-
         if (typeof recordAuditLog === "function") {
             recordAuditLog("بصمة QR", actionLabel, emp.name, emp.id, detailLabel);
         }
-        await persistData();
+        const savedOk = await persistData();
+        if (typeof window.syncBasmaAttendanceButtons === "function") {
+            try { window.syncBasmaAttendanceButtons(); } catch (e) {}
+        }
+        // تحديث نافذة الحركات تلقائياً إذا كانت مفتوحة
+        const openAttSel = document.getElementById("ema_monthSelect");
+        if (openAttSel && typeof window.renderEmpAttendanceModalBody === "function") {
+            if (openAttSel.value === ym) window.renderEmpAttendanceModalBody(emp.id, ym);
+        }
+
+        if (banner) {
+            const safeEid = window.escapeHtmlV75(emp.id).replace(/'/g, "\\'");
+            const saveNote = savedOk === false
+                ? `<div class="text-[11px] font-black text-amber-800">⏳ تم التسجيل محلياً وجاري إعادة المزامنة مع السيرفر...</div>`
+                : `<div class="text-[11px] font-black text-emerald-700">☁️ تم الحفظ والمزامنة في سجل حركات شهر (${ym}) بنجاح</div>`;
+            banner.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-950 text-xs text-center space-y-1.5">
+                    <div class="text-sm font-black text-emerald-800">✅ تم تسجيل (${actionLabel}) الساعة <span class="num-mono">${hhmm}</span> — يوم <span class="num-mono">${ds}</span></div>
+                    <div class="font-black text-sm">${window.escapeHtmlV75(emp.name)} <span class="num-mono">(#${window.escapeHtmlV75(emp.id)})</span> — ${window.escapeHtmlV75(emp.mainDept)}</div>
+                    <div class="font-bold opacity-85">${window.escapeHtmlV75(detailLabel)} • مجموع الشهر (${ym}): <b class="num-mono">${emp.monthlyAttendance[ym].totalHours} س</b></div>
+                    ${saveNote}
+                    <div class="pt-1">
+                        <button type="button" onclick="closeQrAttendanceScannerV77(); openEmployeeAttendanceModal('${safeEid}', '${ym}');" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>🕒 عرض سجل حركات (${window.escapeHtmlV75(emp.name)}) لشهر ${ym}</span></button>
+                    </div>
+                </div>
+            `;
+        }
     };
 
     function renderQrScannerHistoryListV77() {
@@ -27876,8 +27927,10 @@
             const offCanvas = document.createElement("canvas");
             const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
 
+            let v77ScanBusy = false;
             const tick = async () => {
                 if (!v77CamStream || !document.getElementById("v77ScannerVideo")) return;
+                if (v77ScanBusy) { v77ScanTimer = setTimeout(tick, 180); return; }
                 if (video.readyState >= 2) {
                     let decodedText = "";
                     // 1) محرك المتصفح المدمج السريع (Android / Edge / Windows)
@@ -27917,7 +27970,12 @@
                             }
                         } else if (parsed?.empId) {
                             if (banner) delete banner.dataset.lastErr;
-                            await window.recordEmployeeAttendancePunchV77(parsed.empId, false, false);
+                            v77ScanBusy = true;
+                            try {
+                                await window.recordEmployeeAttendancePunchV77(parsed.empId, false, false);
+                            } finally {
+                                v77ScanBusy = false;
+                            }
                         }
                     }
                 }
@@ -28001,7 +28059,11 @@
         return res;
     };
 
-    setTimeout(syncFacilityQrVisibilityBodyClassV77, 250);
+    ensurePayMonthSyncedToCurrentV77();
+    setTimeout(() => {
+        ensurePayMonthSyncedToCurrentV77();
+        syncFacilityQrVisibilityBodyClassV77();
+    }, 250);
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
