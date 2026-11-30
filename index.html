@@ -249,6 +249,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
     <style id="basmaAntiFlashStyle">
         body:not(.basma-ready) #loginScreen {
             opacity: 0 !important;
@@ -6194,6 +6195,156 @@
         height: 100%;
         border-radius: 999px;
         background: linear-gradient(90deg, #0ea5e9, #0284c7);
+    }
+
+
+    /* ==================== 38. حزمة الترقية v77: بطاقة دوام QR وماسح الكاميرا الفوري للمنشآت بدون جهاز بصمة ==================== */
+    body:not(.basma-qr-att-enabled) .v77-qr-att-only {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    .btn-v77-qr-scan {
+        background: linear-gradient(135deg, #0d9488 0%, #0284c7 100%) !important;
+        border: 1.5px solid #99f6e4 !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 14px rgba(13, 148, 136, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+    }
+    .btn-v77-qr-scan * { color: #ffffff !important; }
+    .btn-v77-qr-scan:hover {
+        background: linear-gradient(135deg, #0f766e 0%, #0369a1 100%) !important;
+    }
+    .btn-v77-qr-card {
+        background: var(--v70-glass-btn-bg, rgba(255, 255, 255, 0.9)) !important;
+        border: 1.5px solid rgba(13, 148, 136, 0.5) !important;
+        color: #0f766e !important;
+    }
+    .btn-v77-qr-card * { color: #0f766e !important; }
+    .btn-v77-qr-card:hover {
+        background: rgba(13, 148, 136, 0.14) !important;
+    }
+    [data-theme="midnight-azure"] .btn-v77-qr-card {
+        color: #5eead4 !important;
+        border-color: rgba(45, 212, 191, 0.48) !important;
+    }
+    [data-theme="midnight-azure"] .btn-v77-qr-card * { color: #5eead4 !important; }
+
+    /* بطاقة دوام الموظف QR الاحترافية */
+    .v77-att-card-wrap {
+        width: 320px;
+        max-width: 100%;
+        margin: 0 auto;
+        border-radius: 22px;
+        overflow: hidden;
+        background: #ffffff;
+        color: #0f172a;
+        border: 2.5px solid #0284c7;
+        box-shadow: 0 20px 44px -12px rgba(7, 25, 58, 0.35);
+        text-align: center;
+        position: relative;
+    }
+    .v77-att-card-wrap * { color: #0f172a; }
+    .v77-att-card-hdr {
+        background: radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.35), transparent 55%),
+                    linear-gradient(150deg, #061326 0%, #0c274d 58%, #0369a1 100%);
+        padding: 15px 14px 44px;
+        border-bottom: 3px solid #fbbf24;
+    }
+    .v77-att-card-hdr * { color: #ffffff !important; }
+    .v77-att-card-avatar {
+        width: 86px;
+        height: 86px;
+        border-radius: 22px;
+        margin: -43px auto 0;
+        padding: 3px;
+        background: linear-gradient(135deg, #fbbf24 0%, #38bdf8 60%, #fef08a 100%);
+        box-shadow: 0 10px 22px rgba(2, 132, 199, 0.35);
+        position: relative;
+        z-index: 2;
+        overflow: hidden;
+    }
+    .v77-att-card-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 19px;
+        display: block;
+        background: #0c2344;
+    }
+    .v77-att-card-initials {
+        width: 100%;
+        height: 100%;
+        border-radius: 19px;
+        background: #0c2344;
+        color: #fde68a !important;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 900;
+    }
+    .v77-qr-frame {
+        width: 204px;
+        height: 204px;
+        margin: 10px auto;
+        padding: 9px;
+        border-radius: 18px;
+        background: #ffffff;
+        border: 2.5px solid #0284c7;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.16);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    .v77-qr-frame img, .v77-qr-frame canvas {
+        width: 182px !important;
+        height: 182px !important;
+        display: block;
+    }
+
+    /* ماسح الكاميرا الفوري لدوام QR */
+    .v77-scanner-viewport {
+        position: relative;
+        width: 100%;
+        max-width: 480px;
+        aspect-ratio: 4 / 3;
+        margin: 0 auto;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #020617;
+        border: 2.5px solid #0ea5e9;
+        box-shadow: 0 18px 42px rgba(2, 12, 28, 0.55);
+    }
+    .v77-scanner-viewport video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    @keyframes v77LaserSweep {
+        0%, 100% { top: 14%; opacity: 0.55; }
+        50% { top: 82%; opacity: 1; }
+    }
+    .v77-scan-reticle {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 64%;
+        aspect-ratio: 1 / 1;
+        border: 3px solid #fbbf24;
+        border-radius: 20px;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.52), 0 0 26px rgba(251, 191, 36, 0.5);
+        pointer-events: none;
+    }
+    .v77-scan-laser {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        height: 3px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, transparent, #34d399, #fef08a, #34d399, transparent);
+        box-shadow: 0 0 12px #10b981, 0 0 18px #fbbf24;
+        animation: v77LaserSweep 1.6s ease-in-out infinite;
     }
 
     #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
@@ -26852,6 +27003,1005 @@
         ensureV76CompanySchemas();
         if (isLoggedIn) ensureFacilitiesConsoleHeaderBtnV76();
     }, 200);
+
+
+    // ==================== 77. حزمة الترقية v77: نظام بطاقة دوام QR وماسح الكاميرا الفوري للمنشآت بدون جهاز بصمة ====================
+
+    const V77_ATT_MODES = {
+        biometric: { label: "👆 جهاز بصمة", pill: "v76-pill-blue",  desc: "يوجد جهاز بصمة (إخفاء بطاقة وماسح QR)" },
+        qr_card:   { label: "📲 بطاقة دوام QR", pill: "v76-pill-green", desc: "بدون جهاز بصمة (تفعيل بطاقة دوام QR وماسح الكاميرا)" },
+        both:      { label: "🔄 بصمة + QR بديل", pill: "v76-pill-amber", desc: "الاثنان معاً (QR مفعّل كحل بديل / طوارئ)" }
+    };
+
+    window.getFacilityAttendanceModeV77 = function(comp = null) {
+        const c = comp || (typeof curComp === "function" ? curComp() : null);
+        const m = String(c?.attendanceMode || "biometric").trim().toLowerCase();
+        return V77_ATT_MODES[m] ? m : "biometric";
+    };
+
+    window.isQrAttendanceEnabledV77 = function(comp = null) {
+        const m = window.getFacilityAttendanceModeV77(comp);
+        return m === "qr_card" || m === "both";
+    };
+
+    function syncFacilityQrVisibilityBodyClassV77() {
+        const enabled = window.isQrAttendanceEnabledV77();
+        document.body.classList.toggle("basma-qr-att-enabled", enabled);
+        injectQrScannerActionButtonsV77(enabled);
+    }
+
+    // توقيع أمني حتمي لربط بطاقة الـ QR بالمنشأة والموظف ومنع تزوير الرموز
+    window.computeQrCardSigV77 = function(compId, empId) {
+        const raw = `${String(compId || "").trim()}::${String(empId || "").trim()}::BASMA_HR_QR_2026`;
+        let h1 = 0x811c9dc5;
+        let h2 = 0x1b873593;
+        for (let i = 0; i < raw.length; i++) {
+            const ch = raw.charCodeAt(i);
+            h1 ^= ch;
+            h1 = Math.imul(h1, 0x01000193);
+            h2 ^= (ch + i);
+            h2 = Math.imul(h2, 0x85ebca6b);
+        }
+        return ((h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0")).slice(0, 10).toUpperCase();
+    };
+
+    window.buildEmployeeQrPayloadV77 = function(compId, empId) {
+        const cid = String(compId || "").trim();
+        const eid = String(empId || "").trim();
+        const sig = window.computeQrCardSigV77(cid, eid);
+        return `BSM77|${cid}|${eid}|${sig}`;
+    };
+
+    window.parseEmployeeQrPayloadV77 = function(rawText) {
+        const txt = String(rawText || "").trim();
+        if (!txt) return null;
+        if (txt.startsWith("BSM77|")) {
+            const parts = txt.split("|");
+            if (parts.length !== 4) return { error: "رمز QR غير مكتمل أو تالف!" };
+            const [, cid, eid, sig] = parts;
+            const expected = window.computeQrCardSigV77(cid, eid);
+            if (sig.toUpperCase() !== expected) {
+                return { error: "⛔ رمز QR غير صالح أو لا يتطابق مع التوقيع الأمني للمنصة!" };
+            }
+            return { compId: cid, empId: eid };
+        }
+        return { error: "⚠️ هذا الرمز ليس بطاقة دوام معتمدة من منصة بصمة!" };
+    };
+
+    // ==================== (1) التحكم بنوع جهاز البصمة عند إنشاء/تعديل المنشأة ومن مركز المنشآت ====================
+    if (typeof window.openFacilityEditorModalV76 === "function") {
+        const _v77OrigOpenFacEditor = window.openFacilityEditorModalV76;
+        window.openFacilityEditorModalV76 = function(editCompId = null) {
+            const res = _v77OrigOpenFacEditor.apply(this, arguments);
+            const modal = document.getElementById("v76FacilityEditorModal");
+            if (!modal || document.getElementById("v77_f_attModeWrap")) return res;
+
+            const isEdit = Boolean(editCompId && appData.companies?.[editCompId]);
+            const comp = isEdit ? appData.companies[editCompId] : null;
+            // عند إنشاء منشأة جديدة نجعل الخيار الافتراضي واضحاً ليحدده المالك
+            const curMode = isEdit ? window.getFacilityAttendanceModeV77(comp) : "biometric";
+
+            const notesInp = document.getElementById("v76_f_notes");
+            const notesDiv = notesInp?.closest("div");
+            if (notesDiv) {
+                notesDiv.insertAdjacentHTML("beforebegin", `
+                    <div id="v77_f_attModeWrap" class="p-3.5 rounded-xl border-2 space-y-2.5" style="background:var(--card-elevated);border-color:rgba(13,148,136,0.45);">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black text-teal-800 text-xs">👆 / 📲 نظام تسجيل دوام الموظفين في هذه المنشأة *:</span>
+                            <span class="text-[10.5px] font-bold opacity-75">يمكنك تغييره لاحقاً بنقرة واحدة كحل بديل</span>
+                        </div>
+                        <select id="v77_f_attMode" class="w-full lux-input font-black">
+                            <option value="biometric" ${curMode === "biometric" ? "selected" : ""}>👆 يوجد جهاز بصمة (إخفاء بطاقة وماسح دوام QR)</option>
+                            <option value="qr_card" ${curMode === "qr_card" ? "selected" : ""}>📲 لا يوجد جهاز بصمة (تفعيل بطاقة دوام QR ومسح الكاميرا)</option>
+                            <option value="both" ${curMode === "both" ? "selected" : ""}>🔄 الاثنان معاً (تفعيل QR كحل بديل / طوارئ عند تعطل الجهاز)</option>
+                        </select>
+                        <div class="text-[11px] font-bold opacity-80 leading-relaxed">
+                            • عند اختيار <b>«يوجد جهاز بصمة»</b> تختفي أزرار بطاقة دوام QR والكاميرا تماماً من واجهة المنشأة.<br>
+                            • عند اختيار <b>«لا يوجد جهاز بصمة»</b> أو <b>«الاثنان معاً»</b> يتفعّل إصدار <b>بطاقة دوام QR</b> لكل موظف و<b>ماسح الكاميرا الفوري</b> لهاتف المدير.
+                        </div>
+                    </div>
+                `);
+            }
+            return res;
+        };
+    }
+
+    if (typeof window.saveFacilityFromEditorV76 === "function") {
+        const _v77OrigSaveFacEditor = window.saveFacilityFromEditorV76;
+        window.saveFacilityFromEditorV76 = async function() {
+            const chosenMode = document.getElementById("v77_f_attMode")?.value || "biometric";
+            const editId = (document.getElementById("v76_f_editId")?.value || "").trim();
+            const beforeIds = new Set(Object.keys(appData.companies || {}));
+
+            const res = await _v77OrigSaveFacEditor.apply(this, arguments);
+
+            if (editId && appData.companies?.[editId]) {
+                appData.companies[editId].attendanceMode = chosenMode;
+                await persistData();
+            } else {
+                const newId = Object.keys(appData.companies || {}).find(id => !beforeIds.has(id));
+                if (newId && appData.companies?.[newId]) {
+                    appData.companies[newId].attendanceMode = chosenMode;
+                    await persistData();
+                }
+            }
+            syncFacilityQrVisibilityBodyClassV77();
+            return res;
+        };
+    }
+
+    // زر تبديل سريع بمركز إدارة المنشآت (SaaS Console) لتفعيل QR كحل بديل عند تعطل الجهاز أو العكس
+    window.cycleFacilityAttendanceModeV77 = async function(compId) {
+        if (typeof window.isPlatformOwnerV76 === "function" && !window.isPlatformOwnerV76()) return;
+        const c = appData.companies?.[compId];
+        if (!c) return;
+        const cur = window.getFacilityAttendanceModeV77(c);
+        const nextMap = { biometric: "both", both: "qr_card", qr_card: "biometric" };
+        const nextMode = nextMap[cur] || "both";
+        c.attendanceMode = nextMode;
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("إدارة المنشآت", "تغيير نظام البصمة/QR", c.name, compId, `الوضع الجديد: ${V77_ATT_MODES[nextMode].label}`);
+        }
+        await persistData();
+        if (document.getElementById("v76FacilitiesConsoleModal") && typeof window.renderFacilitiesConsoleListV76 === "function") {
+            await window.renderFacilitiesConsoleListV76();
+        }
+        syncFacilityQrVisibilityBodyClassV77();
+        showToast(`✅ تم تحويل نظام الدوام في (${c.name}) إلى: ${V77_ATT_MODES[nextMode].label}`);
+    };
+
+    if (typeof window.renderFacilitiesConsoleListV76 === "function") {
+        const _v77OrigRenderConsole = window.renderFacilitiesConsoleListV76;
+        window.renderFacilitiesConsoleListV76 = async function() {
+            const res = await _v77OrigRenderConsole.apply(this, arguments);
+            const grid = document.getElementById("v76FacCardsGrid");
+            if (!grid) return res;
+            grid.querySelectorAll(".v76-fac-card").forEach(card => {
+                if (card.querySelector(".v77-fac-att-pill")) return;
+                const editBtn = card.querySelector('button[onclick*="openFacilityEditorModalV76"]');
+                const m = editBtn?.getAttribute("onclick")?.match(/openFacilityEditorModalV76\('([^']+)'\)/);
+                if (!m) return;
+                const cid = m[1];
+                const comp = appData.companies?.[cid];
+                if (!comp) return;
+                const mode = window.getFacilityAttendanceModeV77(comp);
+                const info = V77_ATT_MODES[mode];
+
+                const badgeRow = card.querySelector(".flex.flex-wrap.items-center.gap-1\\.5");
+                if (badgeRow) {
+                    badgeRow.insertAdjacentHTML("beforeend", `<span class="v77-fac-att-pill v76-pill ${info.pill}">${info.label}</span>`);
+                }
+                const actionsRow = editBtn.parentElement;
+                if (actionsRow) {
+                    const toggleLbl = mode === "biometric"
+                        ? "📲 تفعيل QR كحل بديل"
+                        : (mode === "both" ? "📲 حصر الدوام بـ QR" : "👆 تحويل لجهاز بصمة");
+                    actionsRow.insertAdjacentHTML("beforeend", `
+                        <button type="button" onclick="cycleFacilityAttendanceModeV77('${cid}')" class="btn-lux btn-v77-qr-card !py-1 !px-3.5 !text-[11px]" title="تبديل فوري بين جهاز البصمة وبطاقة دوام QR كحل بديل"><span>${toggleLbl}</span></button>
+                    `);
+                }
+            });
+            return res;
+        };
+    }
+
+    // ==================== (2) حقن أزرار «📷 ماسح دوام QR» و «🪪 بطاقة دوام QR» في الواجهة عند التفعيل ====================
+    function injectQrScannerActionButtonsV77(enabled) {
+        // 1. زر شريط التنقل العلوي (يظهر للمدير ولرئيس القسم عندما تكون الميزة مفعّلة للمنشأة)
+        const nav = document.querySelector("nav");
+        if (nav) {
+            let navBtn = document.getElementById("btnOpenQrScannerNavV77");
+            if (!enabled) {
+                if (navBtn) navBtn.remove();
+            } else if (!navBtn) {
+                const syncBtn = nav.querySelector('button[onclick*="pullFromCloud"]');
+                const htmlBtn = `<button type="button" id="btnOpenQrScannerNavV77" onclick="openQrAttendanceScannerV77()" class="v77-qr-att-only btn-lux btn-v77-qr-scan !py-1.5 !px-3.5 !text-xs" title="فتح الكاميرا لمسح بطاقات دوام QR وتسجيل الدخول والانصراف تلقائياً"><span>📷 ماسح دوام QR</span></button>`;
+                if (syncBtn) syncBtn.insertAdjacentHTML("beforebegin", htmlBtn);
+                else nav.insertAdjacentHTML("beforeend", htmlBtn);
+            }
+        }
+
+        // 2. زر في مسير الرواتب (#view-payroll)
+        const payToolbar = document.querySelector("#view-payroll .flex.flex-wrap.items-center.gap-2");
+        if (payToolbar) {
+            let payBtn = document.getElementById("btnOpenQrScannerPayV77");
+            if (!enabled) {
+                if (payBtn) payBtn.remove();
+            } else if (!payBtn) {
+                payToolbar.insertAdjacentHTML("afterbegin", `
+                    <button type="button" id="btnOpenQrScannerPayV77" onclick="openQrAttendanceScannerV77()" class="v77-qr-att-only btn-lux btn-v77-qr-scan !py-1.5 !px-3.5 !text-xs"><span>📷 ماسح دوام QR</span></button>
+                `);
+            }
+        }
+
+        // 3. زر بطاقة دوام QR داخل نموذج بيانات الموظف (#view-form)
+        const formActions = document.querySelector('#view-form button[onclick="saveNewEmployee()"]')?.parentElement;
+        if (formActions) {
+            let fQrBtn = document.getElementById("btnFormEmpQrCardV77");
+            if (!enabled) {
+                if (fQrBtn) fQrBtn.remove();
+            } else if (!fQrBtn) {
+                formActions.insertAdjacentHTML("beforeend", `
+                    <button type="button" id="btnFormEmpQrCardV77" onclick="openFormEmployeeQrCardV77()" class="v77-qr-att-only btn-lux btn-v77-qr-card !px-5 !py-3"><span>🪪 بطاقة دوام QR</span></button>
+                `);
+            }
+        }
+    }
+
+    window.openFormEmployeeQrCardV77 = function() {
+        const eid = (document.getElementById("f_id")?.value || "").trim();
+        if (!eid) {
+            alert("⚠️ يرجى اختيار موظف أو حفظ بياناته أولاً لإصدار بطاقة دوام QR الخاصة به.");
+            return;
+        }
+        const emp = (curComp().employees || []).find(e => String(e.id).trim() === eid);
+        if (!emp) {
+            alert("⚠️ احفظ بيانات الموظف أولاً ثم اضغط على «🪪 بطاقة دوام QR».");
+            return;
+        }
+        window.openEmployeeQrAttendanceCardV77(emp.id);
+    };
+
+    // حقن زر «🪪 بطاقة دوام QR» داخل بطاقة الموظف الذكية 360° (#employeeProfileCard) عند الاستعلام
+    if (typeof window.runSmartSearch === "function") {
+        const _v77OrigRunSmartSearch = window.runSmartSearch;
+        window.runSmartSearch = function() {
+            const res = _v77OrigRunSmartSearch.apply(this, arguments);
+            if (!window.isQrAttendanceEnabledV77() || !currentSearchedEmpId) return res;
+            const card = document.getElementById("employeeProfileCard");
+            if (!card || card.querySelector("#btnProfileQrAttCardV77")) return res;
+            const editBtn = card.querySelector('button[onclick*="loadEmployeeToForm"]');
+            if (editBtn) {
+                editBtn.insertAdjacentHTML("beforebegin", `
+                    <button type="button" id="btnProfileQrAttCardV77" onclick="openEmployeeQrAttendanceCardV77('${window.escapeHtmlV75(currentSearchedEmpId)}')"
+                        class="v77-qr-att-only px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer"
+                        style="background:linear-gradient(135deg,#0d9488,#0284c7);border:1px solid #99f6e4;color:#ffffff !important;">
+                        🪪 بطاقة دوام QR
+                    </button>
+                `);
+            }
+            return res;
+        };
+    }
+
+    // حقن زر «🪪 بطاقة دوام QR» في جدول عمال رئيس القسم + قائمة الإجراءات المنسدلة للجدول
+    if (typeof window.renderDeptHeadRoster === "function") {
+        const _v77OrigDhRoster = window.renderDeptHeadRoster;
+        window.renderDeptHeadRoster = function() {
+            const res = _v77OrigDhRoster.apply(this, arguments);
+            if (!window.isQrAttendanceEnabledV77()) return res;
+            const tbody = document.getElementById("deptHeadRosterBody");
+            if (!tbody) return res;
+            tbody.querySelectorAll("tr").forEach(tr => {
+                if (tr.querySelector(".v77-dh-qr-btn")) return;
+                const editBtn = tr.querySelector('button[onclick*="loadEmployeeToForm"]');
+                const m = editBtn?.getAttribute("onclick")?.match(/loadEmployeeToForm\('([^']+)'\)/);
+                if (m && editBtn.parentElement) {
+                    editBtn.parentElement.insertAdjacentHTML("afterbegin", `
+                        <button type="button" onclick="openEmployeeQrAttendanceCardV77('${m[1]}')" class="v77-qr-att-only v77-dh-qr-btn btn-lux btn-v77-qr-card !py-1 !px-2.5 !text-[11px]"><span>🪪 QR الدوام</span></button>
+                    `);
+                }
+            });
+            return res;
+        };
+    }
+
+    // مراقبة القائمة المنسدلة لصفوف الجداول (v70RowActionPopover) لإضافة خيار «🪪 بطاقة دوام QR»
+    (function hookRowPopoverForQrV77() {
+        const obs = new MutationObserver(() => {
+            if (!window.isQrAttendanceEnabledV77()) return;
+            const pop = document.getElementById("v70RowActionPopover");
+            if (!pop || !pop.classList.contains("open") || pop.querySelector(".v77-pop-qr-btn")) return;
+            const anyItem = pop.querySelector("button[onclick]");
+            const m = anyItem?.getAttribute("onclick")?.match(/\('([^']+)'\)/);
+            if (m && m[1]) {
+                const eid = m[1];
+                pop.insertAdjacentHTML("afterbegin", `
+                    <button type="button" class="v77-pop-item v77-pop-qr-btn" onclick="document.getElementById('v70RowActionPopover')?.classList.remove('open'); openEmployeeQrAttendanceCardV77('${eid}');">
+                        <span>🪪 بطاقة دوام QR للموظف</span><span>📲</span>
+                    </button>
+                `);
+            }
+        });
+        const startObs = () => {
+            const pop = document.getElementById("v70RowActionPopover");
+            if (pop) obs.observe(pop, { attributes: true, attributeFilter: ["class"] });
+            else setTimeout(startObs, 500);
+        };
+        startObs();
+    })();
+
+    // ==================== (3) نافذة إصدار وحفظ وطباعة بطاقة دوام QR الفردية للموظف ====================
+    window.openEmployeeQrAttendanceCardV77 = async function(empId) {
+        if (!window.isQrAttendanceEnabledV77()) {
+            alert("ℹ️ هذه المنشأة مضبوطة على «يوجد جهاز بصمة». لتفعيل بطاقة دوام QR كحل بديل يرجى التواصل مع إدارة المنصة.");
+            return;
+        }
+        const comp = curComp();
+        const emp = (comp.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!emp) return;
+
+        document.getElementById("v77EmpQrCardModal")?.remove();
+
+        // جلب الصورة الشخصية بدقة عالية
+        let photoSrc = (emp.personalImg && emp.personalImg !== "__IDB__") ? emp.personalImg : "";
+        if ((!photoSrc || photoSrc === "__IDB__") && typeof getMediaFromDB === "function") {
+            photoSrc = await getMediaFromDB(comp.id, emp.id, "personal");
+        }
+        const initials = String(emp.name || "م").trim().split(/\s+/).slice(0, 2).map(w => w[0] || "").join("");
+        const qrPayload = window.buildEmployeeQrPayloadV77(comp.id, emp.id);
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v77EmpQrCardModal" class="fixed inset-0 z-[9997] bg-slate-950/80 flex items-center justify-center p-4 backdrop-blur-sm">
+                <div class="lux-card max-w-md w-full p-5 text-right space-y-4 border-2 border-teal-500 max-h-[94vh] overflow-y-auto">
+                    <div class="flex items-center justify-between pb-2.5 border-b" style="border-color:var(--border-col);">
+                        <div>
+                            <h3 class="text-base font-black text-teal-800">🪪 بطاقة تسجيل الدوام اليومي (QR)</h3>
+                            <p class="text-[11px] opacity-75">يمسحها المدير أو رئيس القسم بالكاميرا لتسجيل الدخول والانصراف تلقائياً</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('v77EmpQrCardModal')?.remove()" class="btn-lux btn-dark-lux !py-1 !px-3"><span>✕</span></button>
+                    </div>
+
+                    <!-- البطاقة القابلة للتصوير والطباعة -->
+                    <div id="v77PrintableEmpQrCard" class="v77-att-card-wrap">
+                        <div class="v77-att-card-hdr">
+                            <div class="text-[10px] font-extrabold tracking-wide opacity-85" style="color:#fde68a !important;">منصة بصمة HR — بطاقة دوام معتمدة</div>
+                            <div class="text-sm font-black mt-0.5">${window.escapeHtmlV75(comp.name)}</div>
+                        </div>
+
+                        <div class="v77-att-card-avatar">
+                            ${photoSrc
+                                ? `<img src="${photoSrc}" alt="${window.escapeHtmlV75(emp.name)}">`
+                                : `<div class="v77-att-card-initials">${window.escapeHtmlV75(initials)}</div>`}
+                        </div>
+
+                        <div class="px-4 pt-2 pb-4 space-y-2">
+                            <div>
+                                <span class="inline-block px-3 py-0.5 rounded-full text-[11px] font-black num-mono" style="background:#e0f2fe;color:#0369a1 !important;border:1px solid #7dd3fc;">ID #${window.escapeHtmlV75(emp.id)}</span>
+                                <h4 class="text-lg font-black mt-1" style="color:#0f172a !important;">${window.escapeHtmlV75(emp.name)}</h4>
+                                <p class="text-xs font-bold" style="color:#334155 !important;">${window.escapeHtmlV75(emp.mainDept)} — ${window.escapeHtmlV75(emp.subDept || "عام")}</p>
+                            </div>
+
+                            <div id="v77_qr_canvas_box" class="v77-qr-frame"></div>
+
+                            <div class="text-[10.5px] font-extrabold px-2 py-1 rounded-lg" style="background:#f0fdf4;color:#065f46 !important;border:1px solid #bbf7d0;">
+                                📷 وجّه كاميرا هاتف المدير إلى الرمز لتسجيل الحضور والانصراف
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2 text-xs no-print">
+                        <button type="button" onclick="downloadEmployeeQrCardPngV77('${window.escapeHtmlV75(emp.id)}')" class="btn-lux btn-azure-primary !py-2.5"><span>📥 حفظ صورة PNG</span></button>
+                        <button type="button" onclick="printSingleEmployeeQrCardV77()" class="btn-lux btn-ocean-royal !py-2.5"><span>🖨️ طباعة البطاقة</span></button>
+                        <button type="button" onclick="sendEmployeeQrCardWhatsAppV77('${window.escapeHtmlV75(emp.id)}')" class="btn-lux btn-emerald-wa !py-2.5"><span>📲 إرسال واتساب</span></button>
+                        <button type="button" onclick="document.getElementById('v77EmpQrCardModal')?.remove(); openQrAttendanceScannerV77();" class="btn-lux btn-v77-qr-scan !py-2.5"><span>📷 فتح الماسح الآن</span></button>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        const qrBox = document.getElementById("v77_qr_canvas_box");
+        if (qrBox && typeof QRCode !== "undefined") {
+            new QRCode(qrBox, {
+                text: qrPayload,
+                width: 182,
+                height: 182,
+                colorDark: "#061326",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        } else if (qrBox) {
+            qrBox.innerHTML = `<div class="num-mono font-black text-sm">${window.escapeHtmlV75(qrPayload)}</div>`;
+        }
+    };
+
+    window.downloadEmployeeQrCardPngV77 = async function(empId) {
+        const cardEl = document.getElementById("v77PrintableEmpQrCard");
+        if (!cardEl) return;
+        const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (typeof html2canvas === "undefined") {
+            alert("⚠️ مكتبة تصدير الصور غير محملة، يمكنك استخدام زر الطباعة.");
+            return;
+        }
+        try {
+            const canvas = await html2canvas(cardEl, { scale: 3, backgroundColor: "#ffffff", useCORS: true });
+            const a = document.createElement("a");
+            const safeName = String(emp?.name || empId).replace(/[\\/:*?"<>|]+/g, "_");
+            a.download = `بطاقة_دوام_QR_${safeName}_${empId}.png`;
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+            showToast(`📥 تم حفظ بطاقة دوام QR للموظف (${emp?.name || empId}) كصورة عالية الدقة`);
+        } catch (e) {
+            alert("تعذر تصدير الصورة: " + e.message);
+        }
+    };
+
+    window.printSingleEmployeeQrCardV77 = function() {
+        const cardEl = document.getElementById("v77PrintableEmpQrCard");
+        if (!cardEl) return;
+        // تحويل canvas إلى img داخل النسخة المطبوعة حتى يظهر QR في نافذة الطباعة
+        const clone = cardEl.cloneNode(true);
+        const origCanvas = cardEl.querySelector("canvas");
+        const cloneQrBox = clone.querySelector("#v77_qr_canvas_box");
+        if (origCanvas && cloneQrBox) {
+            cloneQrBox.innerHTML = `<img src="${origCanvas.toDataURL("image/png")}" style="width:182px;height:182px;">`;
+        }
+        const win = window.open("", "_blank", "width=520,height=720");
+        if (!win) { window.print(); return; }
+        win.document.write(`
+            <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>طباعة بطاقة دوام QR</title>
+            <style>
+                body { font-family: Arial, Tahoma, sans-serif; display:flex; justify-content:center; align-items:center; min-height:95vh; margin:0; background:#fff; }
+                .v77-att-card-wrap { width: 320px; border-radius: 22px; overflow: hidden; border: 2.5px solid #0284c7; text-align: center; }
+                .v77-att-card-hdr { background: #0c274d; color: #fff; padding: 15px 14px 44px; border-bottom: 3px solid #fbbf24; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .v77-att-card-avatar { width: 86px; height: 86px; border-radius: 22px; margin: -43px auto 0; border: 3px solid #fbbf24; overflow: hidden; background: #0c2344; }
+                .v77-att-card-avatar img { width:100%; height:100%; object-fit:cover; }
+                .v77-att-card-initials { width:100%; height:100%; display:flex; align-items:center; justify-content:center; color:#fde68a; font-size:26px; font-weight:900; }
+                .v77-qr-frame { width: 204px; height: 204px; margin: 10px auto; padding: 9px; border-radius: 18px; border: 2px solid #0284c7; display:flex; align-items:center; justify-content:center; }
+            </style></head><body>${clone.outerHTML}
+            <scr` + `ipt>window.onload=function(){setTimeout(function(){window.print();window.close();},250);};<\/script>
+            </body></html>
+        `);
+        win.document.close();
+    };
+
+    window.sendEmployeeQrCardWhatsAppV77 = async function(empId) {
+        const comp = curComp();
+        const emp = (comp.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!emp) return;
+        await window.downloadEmployeeQrCardPngV77(empId);
+        const cleanNum = typeof formatSyrianWhatsAppNumber === "function" ? formatSyrianWhatsAppNumber(emp.phone || "") : "";
+        const msg =
+            `مرحباً *${emp.name}*،\n` +
+            `مرفق لكم *بطاقة تسجيل الدوام اليومي (QR)* الخاصة بكم في *${comp.name}* ✅\n` +
+            `• الرقم الوظيفي: *#${emp.id}*\n` +
+            `• القسم: ${emp.mainDept} (${emp.subDept || "عام"})\n\n` +
+            `📲 يرجى حفظ صورة البطاقة على هاتفكم (أو طباعتها) وإظهارها للمسؤول عند الحضور والانصراف لتسجيل وقت دوامكم تلقائياً.`;
+        if (cleanNum) {
+            window.open(`https://wa.me/${cleanNum}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        } else {
+            if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+            showToast("📋 تم تنزيل صورة البطاقة ونسخ رسالة واتساب — أرسلها للموظف");
+        }
+    };
+
+    // طباعة جماعية A4 لجميع بطاقات دوام QR (8 بطاقات في الصفحة)
+    window.printAllFacilityQrCardsA4V77 = function() {
+        if (!window.isQrAttendanceEnabledV77()) return;
+        const comp = curComp();
+        let emps = (comp.employees || []).filter(e => !e.endDate);
+        if (sessionRole === "dept_head" && sessionDept) {
+            emps = emps.filter(e => e.mainDept === sessionDept);
+        }
+        if (!emps.length) {
+            alert("لا يوجد موظفون نشطون لطباعة بطاقاتهم.");
+            return;
+        }
+        const win = window.open("", "_blank", "width=950,height=800");
+        if (!win) { alert("يرجى السماح بالنوافذ المنبثقة للطباعة."); return; }
+
+        const cardsHtml = emps.map((e, idx) => `
+            <div class="a4-qr-card">
+                <div class="hdr">
+                    <div class="sub">${window.escapeHtmlV75(comp.name)}</div>
+                    <div class="title">بطاقة دوام QR</div>
+                </div>
+                <div class="emp-name">${window.escapeHtmlV75(e.name)}</div>
+                <div class="emp-meta">ID #${window.escapeHtmlV75(e.id)} • ${window.escapeHtmlV75(e.mainDept)}</div>
+                <div id="a4_qr_${idx}" class="qr-box"></div>
+            </div>
+        `).join("");
+
+        const payloadsJson = JSON.stringify(emps.map(e => window.buildEmployeeQrPayloadV77(comp.id, e.id)));
+
+        win.document.write(`
+            <!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="UTF-8"><title>طباعة بطاقات دوام QR — ${window.escapeHtmlV75(comp.name)}</title>
+            <scr` + `ipt src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>
+            <style>
+                @page { size: A4 portrait; margin: 8mm; }
+                body { font-family: Arial, Tahoma, sans-serif; margin: 0; background: #fff; color: #0f172a; }
+                .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10mm; }
+                .a4-qr-card { border: 1.5px dashed #64748b; border-radius: 14px; padding: 10px; text-align: center; page-break-inside: avoid; }
+                .hdr { background: #0c274d; color: #fff; padding: 6px 10px; border-radius: 9px; margin-bottom: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                .hdr .sub { font-size: 10px; color: #fde68a; font-weight: bold; }
+                .hdr .title { font-size: 13px; font-weight: 900; }
+                .emp-name { font-size: 15px; font-weight: 900; margin-top: 4px; }
+                .emp-meta { font-size: 11px; color: #334155; font-weight: bold; margin-bottom: 6px; }
+                .qr-box { width: 150px; height: 150px; margin: 4px auto; display: flex; align-items: center; justify-content: center; }
+            </style></head><body>
+            <div class="grid">${cardsHtml}</div>
+            <scr` + `ipt>
+                window.onload = function() {
+                    var list = ${payloadsJson};
+                    list.forEach(function(txt, i) {
+                        var el = document.getElementById("a4_qr_" + i);
+                        if (el && typeof QRCode !== "undefined") {
+                            new QRCode(el, { text: txt, width: 146, height: 146, correctLevel: QRCode.CorrectLevel.H });
+                        }
+                    });
+                    setTimeout(function() { window.print(); }, 550);
+                };
+            <\/script></body></html>
+        `);
+        win.document.close();
+    };
+
+    // ==================== (4) محرك ماسح الكاميرا الفوري وتسجيل الدوام التلقائي ====================
+    let v77CamStream = null;
+    let v77ScanTimer = null;
+    let v77FacingMode = "environment"; // الكاميرا الخلفية للهاتف افتراضياً
+    let v77ScanMode = "auto"; // "auto" | "in" | "out"
+    let v77TodayScanHistory = [];
+    const v77RecentScanLocks = {}; // empId -> timestamp لمنع التكرار بالخطأ
+
+    function playQrToneV77(type = "ok") {
+        try {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return;
+            const ctx = new AC();
+            const now = ctx.currentTime;
+            if (type === "ok") {
+                [880, 1318.5].forEach((f, idx) => {
+                    const osc = ctx.createOscillator();
+                    const g = ctx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(f, now + idx * 0.09);
+                    g.gain.setValueAtTime(0.22, now + idx * 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.14);
+                    osc.connect(g); g.connect(ctx.destination);
+                    osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.15);
+                });
+            } else {
+                const osc = ctx.createOscillator();
+                const g = ctx.createGain();
+                osc.type = "sawtooth";
+                osc.frequency.setValueAtTime(240, now);
+                g.gain.setValueAtTime(0.16, now);
+                g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+                osc.connect(g); g.connect(ctx.destination);
+                osc.start(now); osc.stop(now + 0.25);
+            }
+        } catch (e) {}
+    }
+
+    function stopQrScannerCameraV77() {
+        if (v77ScanTimer) {
+            clearTimeout(v77ScanTimer);
+            v77ScanTimer = null;
+        }
+        if (v77CamStream) {
+            try { v77CamStream.getTracks().forEach(t => t.stop()); } catch (e) {}
+            v77CamStream = null;
+        }
+    }
+
+    window.closeQrAttendanceScannerV77 = function() {
+        stopQrScannerCameraV77();
+        document.getElementById("v77QrScannerModal")?.remove();
+    };
+
+    window.switchQrScannerCameraV77 = async function() {
+        v77FacingMode = (v77FacingMode === "environment") ? "user" : "environment";
+        await startQrScannerCameraLoopV77();
+    };
+
+    window.setQrScannerModeV77 = function(mode) {
+        v77ScanMode = mode;
+        ["auto", "in", "out"].forEach(m => {
+            const b = document.getElementById("v77_sm_" + m);
+            if (b) b.className = `btn-lux ${m === mode ? "btn-azure-primary" : "btn-dark-lux"} !py-1 !px-3 !text-[11px]`;
+        });
+    };
+
+    function getLocalTodayStringsV77() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        const hh = String(now.getHours()).padStart(2, "0");
+        const mi = String(now.getMinutes()).padStart(2, "0");
+
+        const yest = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+        const yYyyy = yest.getFullYear();
+        const yMm = String(yest.getMonth() + 1).padStart(2, "0");
+        const yDd = String(yest.getDate()).padStart(2, "0");
+
+        return {
+            ym: `${yyyy}-${mm}`,
+            ds: `${yyyy}-${mm}-${dd}`,
+            hhmm: `${hh}:${mi}`,
+            yestYm: `${yYyyy}-${yMm}`,
+            yestDs: `${yYyyy}-${yMm}-${yDd}`
+        };
+    }
+
+    function calcHoursDiffV77(inStr, outStr) {
+        const mIn = String(inStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+        const mOut = String(outStr || "").trim().match(/^(\d{1,2}):(\d{2})$/);
+        if (!mIn || !mOut) return { hours: 0, isNightShift: false };
+        let min1 = parseInt(mIn[1], 10) * 60 + parseInt(mIn[2], 10);
+        let min2 = parseInt(mOut[1], 10) * 60 + parseInt(mOut[2], 10);
+        let isNight = false;
+        if (min2 < min1) {
+            min2 += 24 * 60;
+            isNight = true;
+        }
+        return { hours: Number(((min2 - min1) / 60).toFixed(2)), isNightShift: isNight };
+    }
+
+    function recalcEmployeeMonthStatsV77(emp, ym) {
+        if (!emp.monthlyAttendance?.[ym]) return;
+        const daysObj = emp.monthlyAttendance[ym].days || {};
+        let totH = 0, miss = 0;
+        Object.values(daysObj).forEach(v => {
+            totH += Number(v.hours) || 0;
+            if (v.missingOut) miss++;
+        });
+        emp.monthlyAttendance[ym].totalHours = Number(totH.toFixed(1));
+        emp.monthlyAttendance[ym].daysPresent = Object.keys(daysObj).length;
+        emp.monthlyAttendance[ym].missingOutDays = miss;
+        emp.monthlyAttendance[ym].updatedAt = new Date().toLocaleString("ar-SY");
+
+        const activePayM = document.getElementById("pay_month")?.value || getLocalTodayStringsV77().ym;
+        if (activePayM === ym) {
+            if (emp.calcMode === "أيام") emp.workDays = emp.monthlyAttendance[ym].daysPresent;
+            else emp.workHours = emp.monthlyAttendance[ym].totalHours;
+        }
+    }
+
+    window.recordEmployeeAttendancePunchV77 = async function(empId, bypassLock = false, forceOverwriteOut = false) {
+        const comp = curComp();
+        const emp = (comp.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        const banner = document.getElementById("v77ScanResultBanner");
+
+        if (!emp) {
+            playQrToneV77("err");
+            if (banner) {
+                banner.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-700 font-black text-xs text-center">❌ لم يتم العثور على موظف برقم (${window.escapeHtmlV75(empId)}) في هذه المنشأة!</div>`;
+            }
+            return;
+        }
+
+        if (sessionRole === "dept_head" && sessionDept && emp.mainDept !== sessionDept) {
+            playQrToneV77("err");
+            if (banner) {
+                banner.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-700 font-black text-xs text-center">⛔ الموظف (${window.escapeHtmlV75(emp.name)}) يتبع لقسم (${window.escapeHtmlV75(emp.mainDept)}) وليس لقسمك!</div>`;
+            }
+            return;
+        }
+
+        if (emp.endDate && String(emp.endDate).trim() !== "") {
+            playQrToneV77("err");
+            if (banner) {
+                banner.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-700 font-black text-xs text-center">⛔ الموظف (${window.escapeHtmlV75(emp.name)}) مسجّل كمتوقف عن العمل بتاريخ (${window.escapeHtmlV75(emp.endDate)})!</div>`;
+            }
+            return;
+        }
+
+        const nowMs = Date.now();
+        const lastLock = v77RecentScanLocks[emp.id] || 0;
+        if (!bypassLock && !forceOverwriteOut && (nowMs - lastLock) < 5 * 60 * 1000) {
+            const secsAgo = Math.max(1, Math.round((nowMs - lastLock) / 1000));
+            if (banner && !banner.dataset.lockedForEmp) {
+                banner.dataset.lockedForEmp = emp.id;
+                playQrToneV77("err");
+                banner.innerHTML = `
+                    <div class="p-3 rounded-xl bg-amber-500/20 border border-amber-500 text-amber-900 text-xs space-y-2 text-center">
+                        <div class="font-black">⏳ تم مسح بطاقة (${window.escapeHtmlV75(emp.name)}) قبل (${secsAgo}) ثانية — وجّه الكاميرا للموظف التالي</div>
+                        <button type="button" onclick="recordEmployeeAttendancePunchV77('${window.escapeHtmlV75(emp.id)}', true, false)" class="btn-lux btn-basma-advance !py-1 !px-3 !text-[11px]"><span>تسجيل حركة جديدة الآن رغم ذلك</span></button>
+                    </div>
+                `;
+            }
+            return;
+        }
+        if (banner) delete banner.dataset.lockedForEmp;
+
+        const { ym, ds, hhmm, yestYm, yestDs } = getLocalTodayStringsV77();
+        if (!emp.monthlyAttendance) emp.monthlyAttendance = {};
+
+        // التحقق أولاً من وجود وردية ليلية مفتوحة من الأمس (دخول بدون انصراف خلال أقل من 16 ساعة)
+        const yestRec = emp.monthlyAttendance[yestYm]?.days?.[yestDs];
+        if (v77ScanMode === "auto" && yestRec && yestRec.in && yestRec.in !== "—" && (yestRec.missingOut || !yestRec.out || yestRec.out === "—")) {
+            const diffObj = calcHoursDiffV77(yestRec.in, hhmm);
+            if (diffObj.hours > 0 && diffObj.hours <= 16) {
+                emp.monthlyAttendance[yestYm].days[yestDs] = {
+                    in: yestRec.in,
+                    out: hhmm,
+                    hours: diffObj.hours,
+                    missingOut: false,
+                    isNightShift: true,
+                    source: "QR"
+                };
+                recalcEmployeeMonthStatsV77(emp, yestYm);
+                v77RecentScanLocks[emp.id] = nowMs;
+                playQrToneV77("ok");
+                if (navigator.vibrate) try { navigator.vibrate(180); } catch (e) {}
+
+                const entry = { time: hhmm, empId: emp.id, name: emp.name, dept: emp.mainDept, action: "انصراف وردية ليلية 🌙", detail: `${yestRec.in} ⬅️ ${hhmm} (${diffObj.hours} س)` };
+                v77TodayScanHistory.unshift(entry);
+                renderQrScannerHistoryListV77();
+                if (banner) {
+                    banner.innerHTML = `
+                        <div class="p-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-950 text-xs text-center space-y-1">
+                            <div class="text-sm font-black text-emerald-800">✅ تم تسجيل انصراف وردية ليلية (${hhmm})</div>
+                            <div class="font-black">${window.escapeHtmlV75(emp.name)} <span class="num-mono">(#${window.escapeHtmlV75(emp.id)})</span></div>
+                            <div class="font-bold">دخول الأمس: <b class="num-mono">${yestRec.in}</b> • انصراف: <b class="num-mono">${hhmm}</b> • الصافي: <b class="num-mono">${diffObj.hours} ساعة</b></div>
+                        </div>
+                    `;
+                }
+                if (typeof recordAuditLog === "function") {
+                    recordAuditLog("بصمة QR", "انصراف وردية ليلية", emp.name, emp.id, `${yestRec.in} -> ${hhmm} (${diffObj.hours} س)`);
+                }
+                await persistData();
+                return;
+            }
+        }
+
+        if (!emp.monthlyAttendance[ym]) {
+            emp.monthlyAttendance[ym] = { days: {}, totalHours: 0, daysPresent: 0, missingOutDays: 0 };
+        }
+        const todayDay = emp.monthlyAttendance[ym].days[ds];
+        let actionLabel = "";
+        let detailLabel = "";
+
+        if (v77ScanMode === "in" || (!todayDay && v77ScanMode !== "out")) {
+            // تسجيل دخول جديد
+            emp.monthlyAttendance[ym].days[ds] = {
+                in: hhmm,
+                out: "—",
+                hours: 0,
+                missingOut: true,
+                isNightShift: false,
+                source: "QR"
+            };
+            actionLabel = "دخول 🟢";
+            detailLabel = `وقت الدخول: ${hhmm}`;
+        } else if (v77ScanMode === "out" && !todayDay) {
+            // تسجيل انصراف بدون دخول مسبق
+            emp.monthlyAttendance[ym].days[ds] = {
+                in: "—",
+                out: hhmm,
+                hours: 0,
+                missingOut: true,
+                isNightShift: false,
+                source: "QR"
+            };
+            actionLabel = "انصراف 🔴";
+            detailLabel = `وقت الانصراف: ${hhmm} (بدون دخول)`;
+        } else if (todayDay && (todayDay.missingOut || !todayDay.out || todayDay.out === "—" || v77ScanMode === "out" || forceOverwriteOut)) {
+            // تسجيل انصراف واحتساب الساعات تلقائياً
+            const diffObj = calcHoursDiffV77(todayDay.in, hhmm);
+            emp.monthlyAttendance[ym].days[ds] = {
+                in: todayDay.in,
+                out: hhmm,
+                hours: diffObj.hours,
+                missingOut: todayDay.in === "—",
+                isNightShift: diffObj.isNightShift,
+                source: "QR"
+            };
+            actionLabel = "انصراف 🔴";
+            detailLabel = `${todayDay.in} ⬅️ ${hhmm} (${diffObj.hours} س)`;
+        } else {
+            // الموظف لديه دخول وانصراف مكتملان اليوم بالفعل
+            v77RecentScanLocks[emp.id] = nowMs;
+            playQrToneV77("err");
+            if (banner) {
+                banner.innerHTML = `
+                    <div class="p-3 rounded-xl bg-sky-500/15 border border-sky-500 text-sky-900 text-xs text-center space-y-2">
+                        <div class="font-black">ℹ️ الموظف (${window.escapeHtmlV75(emp.name)}) أتمّ بصمة الدخول والانصراف اليوم (${todayDay.in} ⬅️ ${todayDay.out} = ${todayDay.hours} س)</div>
+                        <button type="button" onclick="recordEmployeeAttendancePunchV77('${window.escapeHtmlV75(emp.id)}', true, true)" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>🔄 تحديث وقت الانصراف إلى (${hhmm})</span></button>
+                    </div>
+                `;
+            }
+            return;
+        }
+
+        recalcEmployeeMonthStatsV77(emp, ym);
+        v77RecentScanLocks[emp.id] = nowMs;
+        playQrToneV77("ok");
+        if (navigator.vibrate) try { navigator.vibrate(180); } catch (e) {}
+
+        v77TodayScanHistory.unshift({
+            time: hhmm,
+            empId: emp.id,
+            name: emp.name,
+            dept: emp.mainDept,
+            action: actionLabel,
+            detail: detailLabel
+        });
+        renderQrScannerHistoryListV77();
+
+        if (banner) {
+            banner.innerHTML = `
+                <div class="p-3.5 rounded-xl bg-emerald-500/20 border-2 border-emerald-500 text-emerald-950 text-xs text-center space-y-1">
+                    <div class="text-sm font-black text-emerald-800">✅ تم تسجيل (${actionLabel}) الساعة <span class="num-mono">${hhmm}</span></div>
+                    <div class="font-black text-sm">${window.escapeHtmlV75(emp.name)} <span class="num-mono">(#${window.escapeHtmlV75(emp.id)})</span> — ${window.escapeHtmlV75(emp.mainDept)}</div>
+                    <div class="font-bold opacity-85">${window.escapeHtmlV75(detailLabel)} • مجموع الشهر: <b class="num-mono">${emp.monthlyAttendance[ym].totalHours} س</b></div>
+                </div>
+            `;
+        }
+
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("بصمة QR", actionLabel, emp.name, emp.id, detailLabel);
+        }
+        await persistData();
+    };
+
+    function renderQrScannerHistoryListV77() {
+        const box = document.getElementById("v77ScannerHistoryBox");
+        if (!box) return;
+        if (!v77TodayScanHistory.length) {
+            box.innerHTML = `<div class="text-center text-[11px] opacity-65 py-2">لم تُسجّل حركات مسح بالكاميرا في هذه الجلسة بعد.</div>`;
+            return;
+        }
+        box.innerHTML = v77TodayScanHistory.slice(0, 15).map(item => `
+            <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-lg border text-[11.5px]" style="background:var(--card-elevated);border-color:var(--border-col);">
+                <div>
+                    <b>${window.escapeHtmlV75(item.name)}</b> <span class="num-mono opacity-75">(#${window.escapeHtmlV75(item.empId)})</span>
+                    <span class="opacity-70">• ${window.escapeHtmlV75(item.dept)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-black">${item.action}</span>
+                    <span class="num-mono font-bold opacity-85">${window.escapeHtmlV75(item.detail)}</span>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    async function startQrScannerCameraLoopV77() {
+        stopQrScannerCameraV77();
+        const video = document.getElementById("v77ScannerVideo");
+        const statusEl = document.getElementById("v77ScannerCamStatus");
+        if (!video) return;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            if (statusEl) statusEl.innerText = "⚠️ المتصفح لا يدعم فتح الكاميرا (تأكد من فتح المنصة عبر رابط HTTPS). يمكنك استخدام الإدخال اليدوي أدناه.";
+            return;
+        }
+
+        try {
+            if (statusEl) statusEl.innerText = "⏳ جاري تشغيل الكاميرا...";
+            v77CamStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: v77FacingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+                audio: false
+            });
+            video.srcObject = v77CamStream;
+            await video.play();
+            if (statusEl) statusEl.innerText = "🟢 الكاميرا نشطة — وجّه رمز QR الخاص بالموظف داخل المربع الذهبي";
+
+            let nativeDetector = null;
+            if ("BarcodeDetector" in window) {
+                try { nativeDetector = new window.BarcodeDetector({ formats: ["qr_code"] }); } catch (e) {}
+            }
+            const offCanvas = document.createElement("canvas");
+            const offCtx = offCanvas.getContext("2d", { willReadFrequently: true });
+
+            const tick = async () => {
+                if (!v77CamStream || !document.getElementById("v77ScannerVideo")) return;
+                if (video.readyState >= 2) {
+                    let decodedText = "";
+                    // 1) محرك المتصفح المدمج السريع (Android / Edge / Windows)
+                    if (nativeDetector) {
+                        try {
+                            const codes = await nativeDetector.detect(video);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                decodedText = codes[0].rawValue;
+                            }
+                        } catch (e) {}
+                    }
+                    // 2) محرك jsQR الاحتياطي (iPhone Safari / Firefox / All Browsers)
+                    if (!decodedText && typeof window.jsQR === "function" && video.videoWidth > 0) {
+                        const scale = Math.min(1, 560 / video.videoWidth);
+                        offCanvas.width = Math.round(video.videoWidth * scale);
+                        offCanvas.height = Math.round(video.videoHeight * scale);
+                        offCtx.drawImage(video, 0, 0, offCanvas.width, offCanvas.height);
+                        const imgData = offCtx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+                        const code = window.jsQR(imgData.data, offCanvas.width, offCanvas.height, { inversionAttempts: "dontInvert" });
+                        if (code && code.data) decodedText = code.data;
+                    }
+
+                    if (decodedText) {
+                        const parsed = window.parseEmployeeQrPayloadV77(decodedText);
+                        const banner = document.getElementById("v77ScanResultBanner");
+                        if (parsed?.error) {
+                            if (banner && banner.dataset.lastErr !== decodedText) {
+                                banner.dataset.lastErr = decodedText;
+                                playQrToneV77("err");
+                                banner.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-700 font-black text-xs text-center">${window.escapeHtmlV75(parsed.error)}</div>`;
+                            }
+                        } else if (parsed?.compId !== curComp().id) {
+                            if (banner && banner.dataset.lastErr !== decodedText) {
+                                banner.dataset.lastErr = decodedText;
+                                playQrToneV77("err");
+                                banner.innerHTML = `<div class="p-3 rounded-xl bg-rose-500/15 border border-rose-500 text-rose-700 font-black text-xs text-center">⛔ هذه البطاقة تابعة لمنشأة أخرى ولا يمكن مسحها هنا!</div>`;
+                            }
+                        } else if (parsed?.empId) {
+                            if (banner) delete banner.dataset.lastErr;
+                            await window.recordEmployeeAttendancePunchV77(parsed.empId, false, false);
+                        }
+                    }
+                }
+                v77ScanTimer = setTimeout(tick, 160);
+            };
+            tick();
+        } catch (err) {
+            if (statusEl) statusEl.innerText = "⚠️ تعذر الوصول للكاميرا (يرجى منح إذن الكاميرا للمتصفح أو استخدام الإدخال اليدوي بالأسفل).";
+        }
+    }
+
+    window.openQrAttendanceScannerV77 = async function() {
+        if (!window.isQrAttendanceEnabledV77()) {
+            alert("ℹ️ هذه المنشأة مضبوطة على «يوجد جهاز بصمة». لتفعيل ماسح QR يرجى التواصل مع إدارة المنصة.");
+            return;
+        }
+        document.getElementById("v77QrScannerModal")?.remove();
+        v77ScanMode = "auto";
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v77QrScannerModal" class="fixed inset-0 z-[9997] bg-slate-950/85 flex items-center justify-center p-3 md:p-4 backdrop-blur-sm">
+                <div class="lux-card max-w-2xl w-full p-5 text-right space-y-3.5 border-2 border-teal-500 max-h-[94vh] overflow-y-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color:var(--border-col);">
+                        <div>
+                            <h3 class="text-base font-black text-teal-800">📷 ماسح دوام الموظفين الفوري (QR Camera)</h3>
+                            <p class="text-[11px] opacity-75">وجّه كاميرا هاتفك نحو بطاقة دوام الموظف — يُسجّل الوقت تلقائياً في مسير الرواتب</p>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button type="button" onclick="printAllFacilityQrCardsA4V77()" class="btn-lux btn-ocean-royal !py-1 !px-3 !text-[11px]"><span>🖨️ طباعة بطاقات QR جماعياً A4</span></button>
+                            <button type="button" onclick="closeQrAttendanceScannerV77()" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>إغلاق ✕</span></button>
+                        </div>
+                    </div>
+
+                    <!-- أزرار وضع المسح -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" id="v77_sm_auto" onclick="setQrScannerModeV77('auto')" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>🤖 تلقائي ذكي (دخول ثم انصراف)</span></button>
+                            <button type="button" id="v77_sm_in" onclick="setQrScannerModeV77('in')" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>🟢 دخول فقط</span></button>
+                            <button type="button" id="v77_sm_out" onclick="setQrScannerModeV77('out')" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>🔴 انصراف فقط</span></button>
+                        </div>
+                        <button type="button" onclick="switchQrScannerCameraV77()" class="btn-lux btn-cyan-glass !py-1 !px-3 !text-[11px]"><span>🔄 تبديل الكاميرا</span></button>
+                    </div>
+
+                    <!-- شاشة الكاميرا -->
+                    <div class="v77-scanner-viewport">
+                        <video id="v77ScannerVideo" playsinline muted></video>
+                        <div class="v77-scan-reticle">
+                            <div class="v77-scan-laser"></div>
+                        </div>
+                    </div>
+                    <div id="v77ScannerCamStatus" class="text-center text-[11px] font-bold opacity-80"></div>
+
+                    <!-- نتيجة آخر مسح -->
+                    <div id="v77ScanResultBanner"></div>
+
+                    <!-- إدخال يدوي احتياطي برقم الموظف -->
+                    <div class="flex items-center gap-2 pt-1">
+                        <input type="text" id="v77ManualEmpIdInput" placeholder="إدخال يدوي سريع برقم الموظف (ID)..." class="flex-1 lux-input num-mono text-center font-bold"
+                            onkeydown="if(event.key==='Enter'){ const v=this.value.trim(); if(v){ recordEmployeeAttendancePunchV77(v, true, false); this.value=''; } }">
+                        <button type="button" onclick="const inp=document.getElementById('v77ManualEmpIdInput'); const v=inp?.value.trim(); if(v){ recordEmployeeAttendancePunchV77(v, true, false); inp.value=''; }" class="btn-lux btn-azure-primary !py-2 !px-4 !text-xs"><span>✅ تسجيل الوقت الآن</span></button>
+                    </div>
+
+                    <!-- سجل حركات المسح المباشر -->
+                    <div class="space-y-1.5 pt-2 border-t" style="border-color:var(--border-col);">
+                        <div class="text-xs font-black text-sky-800">📋 سجل حركات المسح المباشر في هذه الجلسة:</div>
+                        <div id="v77ScannerHistoryBox" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
+                    </div>
+                </div>
+            </div>
+        `);
+
+        renderQrScannerHistoryListV77();
+        await startQrScannerCameraLoopV77();
+    };
+
+    // ربط تحديث إظهار/إخفاء ميزات QR بدورة العرض الرئيسية
+    const _v77OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        const res = _v77OrigRenderAll.apply(this, arguments);
+        syncFacilityQrVisibilityBodyClassV77();
+        return res;
+    };
+
+    setTimeout(syncFacilityQrVisibilityBodyClassV77, 250);
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
