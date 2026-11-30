@@ -6029,6 +6029,173 @@
         }
     }
 
+
+    /* ==================== 36. حزمة التحصين الأمني المؤسسي v75 (Supabase Auth + RLS + Private Storage + Idle Lock) ==================== */
+    .v75-sec-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 900;
+        background: rgba(16, 185, 129, 0.14);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #047857 !important;
+    }
+    [data-theme="midnight-azure"] .v75-sec-badge {
+        background: rgba(16, 185, 129, 0.22);
+        color: #6ee7b7 !important;
+    }
+    .v75-sec-card {
+        border: 2px solid rgba(16, 185, 129, 0.55) !important;
+        background: linear-gradient(135deg, rgba(236, 253, 245, 0.55) 0%, var(--card-elevated) 100%) !important;
+        border-radius: 14px;
+        padding: 14px 16px;
+    }
+    [data-theme="midnight-azure"] .v75-sec-card {
+        background: linear-gradient(135deg, rgba(6, 78, 59, 0.28) 0%, var(--card-elevated) 100%) !important;
+        border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+    .v75-role-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2px 9px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 900;
+    }
+    .v75-role-hr { background: rgba(2, 132, 199, 0.15); color: #0369a1 !important; border: 1px solid rgba(2, 132, 199, 0.4); }
+    .v75-role-dh { background: rgba(139, 92, 246, 0.15); color: #6d28d9 !important; border: 1px solid rgba(139, 92, 246, 0.4); }
+    [data-theme="midnight-azure"] .v75-role-hr { color: #7dd3fc !important; }
+    [data-theme="midnight-azure"] .v75-role-dh { color: #ddd6fe !important; }
+    .v75-auth-email-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--card-elevated);
+        border: 1px solid var(--border-col);
+        color: var(--text-main) !important;
+    }
+
+
+    /* ==================== 37. حزمة الترقية v76: مركز إدارة المنشآت والاشتراكات الاحترافي (Commercial SaaS Multi-Tenant Console) ==================== */
+    body.basma-isolated-facility #btnOpenFacilitiesConsoleV76,
+    body.basma-isolated-facility #v76MasterFacilitiesSection,
+    body.basma-isolated-facility #btnFactoryResetInMasterV56,
+    body.basma-isolated-facility button[onclick*="openSupabaseBackupsModal"],
+    body.basma-isolated-facility button[onclick*="saveSupabaseBackupSnapshot"],
+    body.is-dept-head-mode #btnOpenFacilitiesConsoleV76 {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    .v76-saas-modal-shell {
+        max-width: 1120px;
+        width: 100%;
+        max-height: 92vh;
+        overflow-y: auto;
+        border: 2px solid #0284c7 !important;
+        border-radius: 22px !important;
+        padding: 0 !important;
+    }
+    .v76-saas-header {
+        background: radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.30) 0%, transparent 50%),
+                    radial-gradient(circle at 86% 80%, rgba(251, 191, 36, 0.22) 0%, transparent 48%),
+                    linear-gradient(150deg, #061326 0%, #0d274d 58%, #071c38 100%);
+        padding: 20px 24px;
+        border-bottom: 3px solid #fbbf24;
+        color: #ffffff;
+    }
+    .v76-saas-header * { color: #f8fafc; }
+    .v76-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 12px;
+    }
+    @media (max-width: 820px) {
+        .v76-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .v76-kpi-card {
+        background: var(--card-elevated);
+        border: 1px solid var(--border-col);
+        border-right: 4px solid var(--kpi-bar, #0284c7);
+        border-radius: 14px;
+        padding: 12px 14px;
+    }
+    .v76-fac-card {
+        background: var(--card-bg);
+        border: 1.5px solid var(--border-col);
+        border-right: 5px solid #0284c7;
+        border-radius: 16px;
+        padding: 14px 16px;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v76-fac-card:hover {
+        border-color: #0284c7;
+        box-shadow: 0 10px 24px -10px rgba(2, 132, 199, 0.25);
+    }
+    .v76-fac-card.is-active-fac {
+        border-color: #fbbf24;
+        border-right-color: #d97706;
+        box-shadow: 0 8px 22px -8px rgba(217, 119, 6, 0.25);
+    }
+    .v76-fac-card.is-suspended-fac {
+        border-right-color: #e11d48;
+        background: rgba(254, 226, 226, 0.18) !important;
+    }
+    .v76-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 2.5px 9px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 900;
+        white-space: nowrap;
+    }
+    .v76-pill-green { background: rgba(16, 185, 129, 0.16); color: #047857 !important; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .v76-pill-amber { background: rgba(245, 158, 11, 0.18); color: #b45309 !important; border: 1px solid rgba(245, 158, 11, 0.48); }
+    .v76-pill-red   { background: rgba(225, 29, 72, 0.16);  color: #be123c !important; border: 1px solid rgba(225, 29, 72, 0.48); }
+    .v76-pill-blue  { background: rgba(2, 132, 199, 0.15);  color: #0369a1 !important; border: 1px solid rgba(2, 132, 199, 0.42); }
+    .v76-pill-vip   { background: linear-gradient(135deg, rgba(251,191,36,0.28), rgba(217,119,6,0.22)); color: #92400e !important; border: 1px solid #d97706; }
+    [data-theme="midnight-azure"] .v76-pill-green { color: #6ee7b7 !important; }
+    [data-theme="midnight-azure"] .v76-pill-amber { color: #fde68a !important; }
+    [data-theme="midnight-azure"] .v76-pill-red   { color: #fda4af !important; }
+    [data-theme="midnight-azure"] .v76-pill-blue  { color: #7dd3fc !important; }
+    [data-theme="midnight-azure"] .v76-pill-vip   { color: #fef08a !important; }
+
+    .v76-template-chip {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        cursor: pointer;
+    }
+    .v76-template-chip:hover {
+        border-color: #0284c7;
+        background: rgba(2, 132, 199, 0.14);
+    }
+    .v76-progress-track {
+        width: 100%;
+        height: 7px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.25);
+        overflow: hidden;
+    }
+    .v76-progress-fill {
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0ea5e9, #0284c7);
+    }
+
     #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
 
 
@@ -17293,9 +17460,13 @@
     function smartMergeAllCompanies(localCompanies, remoteCompanies) {
         if (!remoteCompanies || typeof remoteCompanies !== "object") return localCompanies;
         if (!localCompanies || typeof localCompanies !== "object") return remoteCompanies;
+        const deletedMap = (appData && appData.deletedCompanyIds && typeof appData.deletedCompanyIds === "object")
+            ? appData.deletedCompanyIds
+            : {};
         const result = {};
         const allCompIds = new Set([...Object.keys(remoteCompanies), ...Object.keys(localCompanies)]);
         allCompIds.forEach(cid => {
+            if (deletedMap[cid]) return;
             result[cid] = smartMergeSingleCompany(localCompanies[cid], remoteCompanies[cid], cid);
         });
         return result;
@@ -24472,6 +24643,2215 @@
             sanitizeDeptAndNameColumnsV74();
         }
     }, 180);
+
+
+    // ==================== 75. حزمة التحصين الأمني المؤسسي v75 (Supabase Auth + Server RLS/RPC + Private Storage Signed URLs + XSS + قفل الخمول) ====================
+
+    const V75_SESSION_KEY = "basma_sb_auth_session_v75";
+    const V75_LAST_EMAIL_KEY = "basma_last_email_v75";
+    const V75_IDLE_MINS_KEY = "basma_idle_lock_mins_v75";
+
+    let basmaAuthSessionV75 = null;     // { access_token, refresh_token, expires_at, user }
+    let basmaServerRoleV75 = null;      // { user_id, email, role, state_id, company_id, dept_name, display_name }
+    let basmaServerRpcActiveV75 = false;
+    const basmaSignedUrlCacheV75 = new Map(); // path -> { url, expTs }
+
+    // 1. تنظيف فوري لأي كلمة مرور قديمة محفوظة بنص صريح في localStorage
+    (function purgeLegacyPlaintextPasswordsV75() {
+        try {
+            const oldRem = localStorage.getItem("basma_remember_login_v62");
+            if (oldRem) localStorage.removeItem("basma_remember_login_v62");
+            localStorage.removeItem(BASMA_STORAGE_KEY);
+        } catch (e) {}
+    })();
+
+    // ==================== (1) تعقيم المدخلات ضد هجمات حقن الأكواد (XSS Sanitization) ====================
+    window.escapeHtmlV75 = function(val) {
+        return String(val ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+    };
+
+    window.sanitizeUserTextV75 = function(val) {
+        if (typeof val !== "string") return val;
+        return val
+            .replace(/<\s*\/?\s*(script|iframe|object|embed|style|link|meta|svg|form)[^>]*>/gi, "")
+            .replace(/on[a-z]+\s*=\s*["']?[^"'>\s]+["']?/gi, "")
+            .replace(/javascript\s*:/gi, "")
+            .trim();
+    };
+
+    function sanitizeObjectStringsV75(obj) {
+        if (!obj || typeof obj !== "object") return obj;
+        const skipKeys = new Set(["personalImg", "idFrontImg", "idBackImg", "civilRegImg"]);
+        Object.keys(obj).forEach(k => {
+            if (skipKeys.has(k)) return;
+            if (typeof obj[k] === "string") obj[k] = window.sanitizeUserTextV75(obj[k]);
+        });
+        return obj;
+    }
+
+    const _v75OrigReadForm = window.readFormObject;
+    window.readFormObject = function() {
+        const obj = _v75OrigReadForm.apply(this, arguments);
+        return sanitizeObjectStringsV75(obj);
+    };
+
+    // ==================== (2) إدارة جلسة Supabase Auth الحقيقية (JWT + Auto Refresh) ====================
+    function saveAuthSessionV75(sessionObj, rememberMe = true) {
+        basmaAuthSessionV75 = sessionObj || null;
+        try {
+            localStorage.removeItem(V75_SESSION_KEY);
+            sessionStorage.removeItem(V75_SESSION_KEY);
+            if (sessionObj && sessionObj.access_token) {
+                const payload = JSON.stringify({
+                    access_token: sessionObj.access_token,
+                    refresh_token: sessionObj.refresh_token || "",
+                    expires_at: sessionObj.expires_at || (Math.floor(Date.now() / 1000) + 3500),
+                    user: sessionObj.user ? { id: sessionObj.user.id, email: sessionObj.user.email } : null,
+                    remember: Boolean(rememberMe)
+                });
+                if (rememberMe) localStorage.setItem(V75_SESSION_KEY, payload);
+                else sessionStorage.setItem(V75_SESSION_KEY, payload);
+                if (sessionObj.user?.email) {
+                    localStorage.setItem(V75_LAST_EMAIL_KEY, sessionObj.user.email);
+                }
+            }
+        } catch (e) {}
+    }
+
+    function loadStoredAuthSessionV75() {
+        try {
+            const raw = sessionStorage.getItem(V75_SESSION_KEY) || localStorage.getItem(V75_SESSION_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.access_token) return parsed;
+        } catch (e) {}
+        return null;
+    }
+
+    async function refreshAuthSessionV75() {
+        const sess = basmaAuthSessionV75 || loadStoredAuthSessionV75();
+        if (!sess || !sess.refresh_token) return false;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+                method: "POST",
+                headers: {
+                    "apikey": SUPABASE_KEY,
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ refresh_token: sess.refresh_token })
+            });
+            if (!res.ok) return false;
+            const json = await res.json();
+            if (!json || !json.access_token) return false;
+            saveAuthSessionV75({
+                access_token: json.access_token,
+                refresh_token: json.refresh_token || sess.refresh_token,
+                expires_at: json.expires_at || (Math.floor(Date.now() / 1000) + (Number(json.expires_in) || 3600)),
+                user: json.user || sess.user
+            }, Boolean(sess.remember));
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function ensureValidAuthTokenV75() {
+        if (IS_VIP_HR_DEMO) return true;
+        if (!basmaAuthSessionV75 || !basmaAuthSessionV75.access_token) return false;
+        const nowSec = Math.floor(Date.now() / 1000);
+        const expSec = Number(basmaAuthSessionV75.expires_at) || 0;
+        if (expSec > 0 && (expSec - nowSec) < 180) {
+            const ok = await refreshAuthSessionV75();
+            if (!ok) return false;
+        }
+        return Boolean(basmaAuthSessionV75?.access_token);
+    }
+
+    window.verifyCurrentAuthPasswordV75 = async function(rawPass) {
+        if (IS_VIP_HR_DEMO) return true;
+        const email = basmaAuthSessionV75?.user?.email;
+        if (!email || !rawPass) return false;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                method: "POST",
+                headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                body: JSON.stringify({ email, password: String(rawPass) })
+            });
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    };
+
+    window.signInWithSupabaseAuthV75 = async function(email, password, rememberMe = true) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        const cleanPass = String(password || "");
+        if (!cleanEmail || !cleanPass) {
+            return { ok: false, error: "يرجى إدخال البريد الإلكتروني وكلمة المرور" };
+        }
+        try {
+            const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                method: "POST",
+                headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                body: JSON.stringify({ email: cleanEmail, password: cleanPass })
+            });
+            const json = await res.json().catch(() => ({}));
+            if (!res.ok || !json.access_token) {
+                const rawErr = String(json.error_description || json.msg || json.message || "").toLowerCase();
+                if (rawErr.includes("invalid login")) return { ok: false, error: "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة!" };
+                if (rawErr.includes("email not confirmed")) return { ok: false, error: "⚠️ الحساب غير مفعّل بعد — فعّل خيار Auto Confirm من لوحة Supabase." };
+                return { ok: false, error: `❌ تعذر تسجيل الدخول (${json.error_description || json.msg || res.status})` };
+            }
+
+            saveAuthSessionV75({
+                access_token: json.access_token,
+                refresh_token: json.refresh_token || "",
+                expires_at: json.expires_at || (Math.floor(Date.now() / 1000) + (Number(json.expires_in) || 3600)),
+                user: json.user || { email: cleanEmail }
+            }, rememberMe);
+            return { ok: true, session: basmaAuthSessionV75 };
+        } catch (e) {
+            return { ok: false, error: "⚠️ تعذر الاتصال بسيرفر المصادقة Supabase — تحقق من الإنترنت." };
+        }
+    };
+
+    // ==================== (3) ترقية ترويسات Supabase وتجريد كلمات المرور النصية من JSON ====================
+    getSupabaseHeaders = function(extra = {}) {
+        const h = {
+            "apikey": SUPABASE_KEY,
+            "Content-Type": "application/json",
+            ...extra
+        };
+        if (basmaAuthSessionV75?.access_token) {
+            h["Authorization"] = "Bearer " + basmaAuthSessionV75.access_token;
+        }
+        return h;
+    };
+
+    const _v75OrigBuildPayload = buildBasmaStatePayload;
+    buildBasmaStatePayload = function() {
+        const p = _v75OrigBuildPayload.apply(this, arguments);
+        // لا نرفع أي كلمات سر نصية لقاعدة البيانات بعد اليوم!
+        delete p.adminPass;
+        const cleanComps = {};
+        Object.entries(p.companies || {}).forEach(([cid, c]) => {
+            const copy = { ...c };
+            delete copy.deptPasswords;
+            delete copy.facilityPass;
+            cleanComps[cid] = copy;
+        });
+        p.companies = cleanComps;
+        return p;
+    };
+
+    function applyServerRoleContextV75(roleRow) {
+        if (!roleRow || typeof roleRow !== "object") return;
+        basmaServerRoleV75 = roleRow;
+        if (roleRow.role === "dept_head") {
+            sessionRole = "dept_head";
+            sessionDept = roleRow.dept_name || sessionDept;
+            if (roleRow.company_id && appData.companies?.[roleRow.company_id]) {
+                appData.activeCompanyId = roleRow.company_id;
+            }
+            isMasterOwnerSession = false;
+            dhActiveSubView = "list";
+        } else {
+            sessionRole = "hr";
+            sessionDept = null;
+            if (roleRow.company_id && appData.companies?.[roleRow.company_id]) {
+                appData.activeCompanyId = roleRow.company_id;
+                isMasterOwnerSession = false;
+                document.body.classList.add("basma-isolated-facility");
+            } else {
+                isMasterOwnerSession = true;
+            }
+        }
+    }
+
+    // ==================== (4) سحب وحفظ البيانات عبر الدوال المعزولة بالسيرفر (RPC + RLS) ====================
+    if (!IS_VIP_HR_DEMO) {
+        window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
+            if (!forceApply && !showFeedback && document.getElementById("zkImportPreviewModal")) return false;
+            if (basmaSbPushing && !forceApply) return false;
+
+            // ممنوع تماماً جلب أي بيانات قبل المصادقة الحقيقية مع Supabase Auth!
+            const hasAuth = await ensureValidAuthTokenV75();
+            if (!hasAuth) return false;
+
+            try {
+                // المحاولة الأولى: الدالة المحمية بالسيرفر basma_get_state (عزل كامل حسب الدور والمنشأة والقسم)
+                const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_state`, {
+                    method: "POST",
+                    headers: getSupabaseHeaders(),
+                    body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID }),
+                    cache: "no-store"
+                });
+
+                if (rpcRes.ok) {
+                    basmaServerRpcActiveV75 = true;
+                    const payload = await rpcRes.json();
+                    if (payload?.role) applyServerRoleContextV75(payload.role);
+
+                    if (payload?.empty) {
+                        window.basmaCloudLoadedOnce = true;
+                        setSupabaseBadgeStatus(true, "🔐 سحابة مؤمّنة (RLS)");
+                        return true;
+                    }
+
+                    const remote = payload?.data;
+                    const remoteTs = Number(payload?.updated_at || remote?.updatedAt) || 0;
+                    if (remote && remote.companies) {
+                        const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
+                        if (forceApply || !window.basmaCloudLoadedOnce || remoteTs >= (Number(appData.updatedAt) || 0)) {
+                            appData.companies = remote.companies;
+                            if (remote.theme) appData.theme = remote.theme;
+                            if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
+                            if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
+                            if (remote.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = remote.customEmployeeFieldDefs;
+                            if (remote.activeCompanyId && appData.companies[remote.activeCompanyId]) {
+                                appData.activeCompanyId = remote.activeCompanyId;
+                            } else if (!appData.companies[appData.activeCompanyId]) {
+                                appData.activeCompanyId = Object.keys(appData.companies)[0] || appData.activeCompanyId;
+                            }
+                            if (payload?.role) applyServerRoleContextV75(payload.role);
+                            appData.updatedAt = remoteTs || Date.now();
+                            appData.isDefaultSeed = false;
+                            ensureDataIntegrity();
+                            window.basmaCloudLoadedOnce = true;
+                            if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
+
+                            const newUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
+                            if (isLoggedIn) {
+                                const activeEl = document.activeElement;
+                                const isTyping = activeEl && (activeEl.classList.contains("pay-live-input") || activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA");
+                                if (!isTyping || showFeedback || forceApply) renderAllViews();
+                                if (sessionRole === "hr" && newUnread > prevUnread) {
+                                    playAlertAlarmSound();
+                                    const latest = curComp().hrAlerts[0];
+                                    if (latest) showToast(`🔔 تنبيه جديد: قسم (${latest.dept}) — (${latest.action}) للموظف (${latest.empName})`);
+                                }
+                            }
+                        }
+                        setSupabaseBadgeStatus(true, "🔐 Supabase مؤمّن (RLS)");
+                        if (showFeedback) showToast("🔐 تمت المزامنة المشفّرة مع Supabase بنجاح");
+                        return true;
+                    }
+                } else if (rpcRes.status === 401 || rpcRes.status === 403) {
+                    const errJson = await rpcRes.json().catch(() => ({}));
+                    const errMsg = errJson.message || "حسابك غير مرتبط بصلاحية وصول لهذه المنصة";
+                    if (showFeedback) showToast("⛔ " + errMsg);
+                    return { unauthorized: true, message: errMsg };
+                } else if (rpcRes.status === 404) {
+                    // المستخدم لم يُشغّل سكربت basma_security_setup_v75.sql بعد — تنبيه واضح + مسار مؤقت للمصادق
+                    basmaServerRpcActiveV75 = false;
+                    const fbRes = await fetch(`${SUPABASE_URL}/rest/v1/basma_state?id=eq.${encodeURIComponent(SUPABASE_STATE_ID)}&select=data,updated_at`, {
+                        method: "GET",
+                        headers: getSupabaseHeaders(),
+                        cache: "no-store"
+                    });
+                    if (fbRes.ok) {
+                        const rows = await fbRes.json();
+                        if (Array.isArray(rows) && rows[0]?.data?.companies) {
+                            const remote = rows[0].data;
+                            appData.companies = remote.companies;
+                            if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
+                            if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
+                            if (remote.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = remote.customEmployeeFieldDefs;
+                            appData.updatedAt = Number(rows[0].updated_at || remote.updatedAt) || Date.now();
+                            appData.isDefaultSeed = false;
+                            ensureDataIntegrity();
+                            window.basmaCloudLoadedOnce = true;
+                            if (isLoggedIn) renderAllViews();
+                            setSupabaseBadgeStatus(false, "⚠️ يرجى تشغيل سكربت SQL الأمني");
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            } catch (e) {
+                setSupabaseBadgeStatus(false, "⚠️ انقطاع اتصال Supabase");
+                return false;
+            }
+        };
+
+        window.pushToCloud = async function(silent = true, forceSave = false) {
+            if (!isLoggedIn && !forceSave) return false;
+            if (appData.isDefaultSeed && !forceSave) return false;
+            const hasAuth = await ensureValidAuthTokenV75();
+            if (!hasAuth) return false;
+            if (basmaSbPushing) return false;
+
+            basmaSbPushing = true;
+            try {
+                if (typeof stampLocallyChangedEmployees === "function") stampLocallyChangedEmployees();
+
+                // دمج ذكي قبل الحفظ لمنع تعارض التعديلات المتزامنة
+                if (!window._basmaBypassSmartMerge && basmaServerRpcActiveV75) {
+                    try {
+                        const preRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_state`, {
+                            method: "POST",
+                            headers: getSupabaseHeaders(),
+                            body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID }),
+                            cache: "no-store"
+                        });
+                        if (preRes.ok) {
+                            const preJson = await preRes.json();
+                            if (preJson?.data?.companies && typeof smartMergeAllCompanies === "function") {
+                                appData.companies = smartMergeAllCompanies(appData.companies, preJson.data.companies);
+                                ensureDataIntegrity();
+                            }
+                        }
+                    } catch (e) {}
+                }
+
+                const payload = buildBasmaStatePayload();
+                const nowTs = Date.now();
+                payload.updatedAt = nowTs;
+                appData.updatedAt = nowTs;
+                appData.isDefaultSeed = false;
+
+                let res;
+                if (basmaServerRpcActiveV75) {
+                    res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_state`, {
+                        method: "POST",
+                        headers: getSupabaseHeaders(),
+                        body: JSON.stringify({
+                            p_state_id: SUPABASE_STATE_ID,
+                            p_data: payload,
+                            p_updated_at: nowTs
+                        })
+                    });
+                } else {
+                    res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
+                        method: "POST",
+                        headers: getSupabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
+                        body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
+                    });
+                }
+
+                if (!res.ok) {
+                    setSupabaseBadgeStatus(false, "⚠️ خطأ حفظ Supabase (" + res.status + ")");
+                    if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (" + res.status + ")");
+                    return false;
+                }
+
+                if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
+                setSupabaseBadgeStatus(true, basmaServerRpcActiveV75 ? "🔐 Supabase مؤمّن (RLS)" : "☁️ Supabase متصل");
+                if (isMasterOwnerSession && sessionRole === "hr" && Date.now() - basmaLastAutoBackupTs > 15 * 60 * 1000) {
+                    window.saveSupabaseBackupSnapshot(false);
+                }
+                if (!silent) showToast("🔐 تم الحفظ والمزامنة المؤمّنة في Supabase بنجاح");
+                return true;
+            } catch (e) {
+                setSupabaseBadgeStatus(false, "⚠️ انقطاع الاتصال بالسحابة");
+                if (!silent) showToast("⚠️ تعذر الاتصال بسيرفر Supabase");
+                return false;
+            } finally {
+                basmaSbPushing = false;
+            }
+        };
+    }
+
+    // ==================== (5) إقفال صور الهويات والوثائق (Private Storage + Signed URLs + Batch Signing) ====================
+    window.extractEmpDocsPathV75 = function(rawSrc) {
+        if (!rawSrc || typeof rawSrc !== "string") return null;
+        const s = rawSrc.trim();
+        if (s.startsWith("sb-private://emp-docs/")) {
+            return decodeURIComponent(s.slice("sb-private://emp-docs/".length).split("?")[0]);
+        }
+        const pubMarker = `/storage/v1/object/public/${SUPABASE_STORAGE_BUCKET}/`;
+        const idxPub = s.indexOf(pubMarker);
+        if (idxPub !== -1) {
+            return decodeURIComponent(s.slice(idxPub + pubMarker.length).split("?")[0]);
+        }
+        const authMarker = `/storage/v1/object/authenticated/${SUPABASE_STORAGE_BUCKET}/`;
+        const idxAuth = s.indexOf(authMarker);
+        if (idxAuth !== -1) {
+            return decodeURIComponent(s.slice(idxAuth + authMarker.length).split("?")[0]);
+        }
+        const signMarker = `/storage/v1/object/sign/${SUPABASE_STORAGE_BUCKET}/`;
+        const idxSign = s.indexOf(signMarker);
+        if (idxSign !== -1) {
+            return decodeURIComponent(s.slice(idxSign + signMarker.length).split("?")[0]);
+        }
+        return null;
+    };
+
+    window.getSignedEmpDocUrlV75 = async function(rawSrc) {
+        if (!rawSrc || typeof rawSrc !== "string") return "";
+        if (rawSrc.startsWith("data:image")) return rawSrc;
+        const objPath = window.extractEmpDocsPathV75(rawSrc);
+        if (!objPath) return rawSrc;
+
+        const cached = basmaSignedUrlCacheV75.get(objPath);
+        if (cached && cached.expTs > Date.now() + 60000) return cached.url;
+
+        const hasAuth = await ensureValidAuthTokenV75();
+        if (!hasAuth) return "";
+        try {
+            const encodedPath = objPath.split("/").map(encodeURIComponent).join("/");
+            const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${SUPABASE_STORAGE_BUCKET}/${encodedPath}`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({ expiresIn: 3600 })
+            });
+            if (!res.ok) return rawSrc.startsWith("http") ? rawSrc : "";
+            const json = await res.json();
+            const signedRel = json.signedURL || json.signedUrl || "";
+            if (!signedRel) return "";
+            const fullUrl = signedRel.startsWith("http")
+                ? signedRel
+                : `${SUPABASE_URL}/storage/v1${signedRel.startsWith("/") ? "" : "/"}${signedRel}`;
+            basmaSignedUrlCacheV75.set(objPath, { url: fullUrl, expTs: Date.now() + 50 * 60 * 1000 });
+            return fullUrl;
+        } catch (e) {
+            return "";
+        }
+    };
+
+    async function batchSignEmpDocPathsV75(paths) {
+        const unique = Array.from(new Set(paths.filter(Boolean)));
+        const needSign = unique.filter(p => {
+            const c = basmaSignedUrlCacheV75.get(p);
+            return !(c && c.expTs > Date.now() + 60000);
+        });
+        if (!needSign.length) return;
+        const hasAuth = await ensureValidAuthTokenV75();
+        if (!hasAuth) return;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/storage/v1/object/sign/${SUPABASE_STORAGE_BUCKET}`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({ expiresIn: 3600, paths: needSign })
+            });
+            if (!res.ok) return;
+            const arr = await res.json();
+            if (Array.isArray(arr)) {
+                arr.forEach(item => {
+                    const p = item.path;
+                    const rel = item.signedURL || item.signedUrl || "";
+                    if (p && rel) {
+                        const fullUrl = rel.startsWith("http")
+                            ? rel
+                            : `${SUPABASE_URL}/storage/v1${rel.startsWith("/") ? "" : "/"}${rel}`;
+                        basmaSignedUrlCacheV75.set(p, { url: fullUrl, expTs: Date.now() + 50 * 60 * 1000 });
+                    }
+                });
+            }
+        } catch (e) {}
+    }
+
+    async function hydratePrivateImagesInDOMV75() {
+        if (IS_VIP_HR_DEMO || !basmaAuthSessionV75?.access_token) return;
+        const imgs = Array.from(document.querySelectorAll("img[data-sb-private-src]"));
+        if (!imgs.length) return;
+        const paths = imgs.map(im => window.extractEmpDocsPathV75(im.getAttribute("data-sb-private-src"))).filter(Boolean);
+        if (paths.length) await batchSignEmpDocPathsV75(paths);
+        imgs.forEach(im => {
+            const p = window.extractEmpDocsPathV75(im.getAttribute("data-sb-private-src"));
+            const cached = p ? basmaSignedUrlCacheV75.get(p) : null;
+            if (cached?.url) {
+                im.src = cached.url;
+                im.removeAttribute("data-sb-private-src");
+            }
+        });
+    }
+
+    // ترقية دالة رفع الصور لتحفظ بـ Private Bucket مع Authorization Bearer JWT
+    if (!IS_VIP_HR_DEMO) {
+        window.uploadImageToSupabaseStorage = async function(compId, empId, type, dataUrl) {
+            if (!dataUrl || typeof dataUrl !== "string") return "";
+            if (!dataUrl.startsWith("data:image")) return dataUrl;
+            const hasAuth = await ensureValidAuthTokenV75();
+            if (!hasAuth) return dataUrl;
+            try {
+                const info = dataUrlToBlobInfo(dataUrl);
+                if (!info) return dataUrl;
+
+                const safeSlug = sanitizeStorageSegment(SUPABASE_STATE_ID);
+                const safeComp = sanitizeStorageSegment(compId || curComp()?.id || "orontes");
+                const safeEmp = sanitizeStorageSegment(empId || "emp");
+                const safeType = sanitizeStorageSegment(type || "img");
+                const objectPath = `${safeSlug}/${safeComp}/${safeEmp}/${safeType}.${info.ext}`;
+
+                const headers = getSupabaseHeaders({
+                    "Content-Type": info.mime,
+                    "x-upsert": "true"
+                });
+
+                const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${SUPABASE_STORAGE_BUCKET}/${objectPath}`, {
+                    method: "POST",
+                    headers,
+                    body: info.blob
+                });
+
+                if (res.ok) {
+                    basmaSignedUrlCacheV75.delete(objectPath);
+                    return `sb-private://emp-docs/${objectPath}?v=${Date.now()}`;
+                }
+                return dataUrl;
+            } catch (e) {
+                return dataUrl;
+            }
+        };
+    }
+
+    // ترقية resolveEmpMedia و fetchImageAsSafeDataUrl و compressImageToJpegBase64V59 لدعم الروابط الخاصة الموقّعة
+    const _v75OrigResolveEmpMedia = resolveEmpMedia;
+    resolveEmpMedia = async function(emp, type) {
+        const prop = type === "personal" ? "personalImg" : (type === "front" ? "idFrontImg" : "idBackImg");
+        const val = emp?.[prop] || "";
+        if (val && window.extractEmpDocsPathV75(val)) {
+            const signed = await window.getSignedEmpDocUrlV75(val);
+            if (signed) return signed;
+        }
+        return await _v75OrigResolveEmpMedia(emp, type);
+    };
+
+    const _v75OrigFetchSafeImg = fetchImageAsSafeDataUrl;
+    fetchImageAsSafeDataUrl = async function(src) {
+        if (src && window.extractEmpDocsPathV75(src)) {
+            const signed = await window.getSignedEmpDocUrlV75(src);
+            if (signed) return await _v75OrigFetchSafeImg(signed);
+        }
+        return await _v75OrigFetchSafeImg(src);
+    };
+
+    const _v75OrigCompressExcelImg = compressImageToJpegBase64V59;
+    compressImageToJpegBase64V59 = async function(src, maxW, maxH, quality) {
+        if (src && window.extractEmpDocsPathV75(src)) {
+            const signed = await window.getSignedEmpDocUrlV75(src);
+            if (signed) return await _v75OrigCompressExcelImg(signed, maxW, maxH, quality);
+        }
+        return await _v75OrigCompressExcelImg(src, maxW, maxH, quality);
+    };
+
+    // ترقية صورة الأفاتار المصغّرة في الجداول لدعم Private Storage عبر Batch Signing
+    const _v75OrigBuildBio = window.buildBiometricCheckboxHTML;
+    window.buildBiometricCheckboxHTML = function(emp) {
+        let out = _v75OrigBuildBio.apply(this, arguments);
+        const pVal = emp?.personalImg || "";
+        const objPath = window.extractEmpDocsPathV75(pVal);
+        if (objPath) {
+            const cached = basmaSignedUrlCacheV75.get(objPath);
+            if (pVal.startsWith("sb-private://")) {
+                const avatarHtml = cached?.url
+                    ? `<img src="${cached.url}" class="emp-avatar-mini" title="الصورة الشخصية">`
+                    : `<img data-sb-private-src="${pVal}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="emp-avatar-mini" title="الصورة الشخصية">`;
+                out = out.replace('<div class="inline-flex flex-wrap items-center gap-1.5 no-print">', `<div class="inline-flex flex-wrap items-center gap-1.5 no-print">${avatarHtml}`);
+            } else if (cached?.url) {
+                out = out.replace(`src="${pVal}"`, `src="${cached.url}"`);
+            } else {
+                out = out.replace(`src="${pVal}"`, `data-sb-private-src="${pVal}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"`);
+            }
+        }
+        return out;
+    };
+
+    // ==================== (6) ترقية شاشة الدخول إلى مصادقة Supabase Auth الحقيقية (Email + Password) ====================
+    const _v75OrigUpgradeLogin = upgradeLoginScreenV62;
+    upgradeLoginScreenV62 = function() {
+        if (IS_VIP_HR_DEMO) return;
+        if (document.body.classList.contains("basma-clean-entry-mode")) {
+            // إضافة حقل البريد الإلكتروني أيضاً لوضع الإدخال السريع النظيف
+            const passInp = document.getElementById("loginPass");
+            if (passInp && !document.getElementById("v75LoginEmail")) {
+                const lastEmail = localStorage.getItem(V75_LAST_EMAIL_KEY) || "";
+                passInp.parentElement.insertAdjacentHTML("beforebegin", `
+                    <div class="text-right mb-3">
+                        <label class="block text-xs font-extrabold mb-1">📧 البريد الإلكتروني للحساب:</label>
+                        <input type="email" id="v75LoginEmail" value="${window.escapeHtmlV75(lastEmail)}" placeholder="name@example.com" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
+                    </div>
+                `);
+            }
+            return;
+        }
+
+        const loginCard = document.querySelector("#loginScreen > .lux-card");
+        if (!loginCard) return;
+        if (document.getElementById("basmaSplitLoginV75")) return;
+
+        const pCfg = appData.platformConfig || {};
+        const lastEmail = (() => { try { return localStorage.getItem(V75_LAST_EMAIL_KEY) || ""; } catch (e) { return ""; } })();
+        const waSupport = `https://wa.me/963997811005?text=${encodeURIComponent("مرحباً أستاذ علاء الدين، أحتاج مساعدة في الدخول إلى منصة بصمة HR.")}`;
+
+        loginCard.classList.add("basma-split-login-card");
+        loginCard.innerHTML = `
+            <div id="basmaStableLoginBuilt">
+                <span id="basmaCleanDeptLoginReady" class="hidden"></span>
+                <div id="basmaSplitLoginV75" class="basma-split-grid" dir="rtl">
+                    <div class="basma-split-form-pane text-right">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between gap-2 pb-3 border-b" style="border-color: rgba(2,132,199,0.2);">
+                                <div>
+                                    <div class="text-[11.5px] font-extrabold text-sky-700">${getSmartArabicGreetingV62()}</div>
+                                    <h1 id="v62_loginPlatformName" class="text-2xl font-black basma-gold-title mt-0.5">${pCfg.platformName || "منصة بصمة"}</h1>
+                                    <div class="text-xs font-bold text-slate-600 mt-0.5">بوابة الدخول الآمنة (الإدارة ورؤساء الأقسام)</div>
+                                </div>
+                                <div class="basma-oval-emblem sm-emblem md:hidden">${BASMA_OVAL_FP_SVG}</div>
+                            </div>
+
+                            <div class="p-2.5 rounded-xl border bg-emerald-50/80 border-emerald-300 flex items-center justify-between gap-2 text-[11px] font-extrabold text-emerald-900">
+                                <span>🛡️ مصادقة سيرفر مشفّرة (Supabase Auth + RLS)</span>
+                                <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px]">v75 آمن</span>
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label class="block text-xs font-extrabold text-slate-700">📧 البريد الإلكتروني للحساب:</label>
+                                <input type="email" id="v75LoginEmail" value="${window.escapeHtmlV75(lastEmail)}"
+                                    placeholder="name@example.com" autocomplete="username" dir="ltr"
+                                    class="w-full lux-input !h-11 num-mono font-bold text-center text-sm"
+                                    onkeydown="if(event.key==='Enter') document.getElementById('loginPass')?.focus()">
+                            </div>
+
+                            <div class="space-y-1.5">
+                                <label id="loginPassLabel" class="block text-xs font-extrabold text-slate-700">🔒 كلمة المرور السرية:</label>
+                                <div class="relative">
+                                    <input type="password" id="loginPass"
+                                        placeholder="أدخل كلمة المرور..." autocomplete="current-password"
+                                        class="w-full lux-input !h-11 !pl-11 num-mono font-black text-center text-base tracking-widest"
+                                        onkeydown="if(event.key==='Enter') handleV75LoginClick()">
+                                    <button type="button" id="v62ToggleEye" onclick="toggleV62PassVisibility()" class="basma-pass-eye-btn" title="إظهار / إخفاء كلمة المرور">👁️</button>
+                                </div>
+                                <p id="loginError" class="text-rose-600 text-xs font-extrabold mt-1 hidden text-center"></p>
+                            </div>
+
+                            <div class="flex items-center justify-between gap-2 text-xs">
+                                <label class="inline-flex items-center gap-2 cursor-pointer select-none font-bold text-slate-700">
+                                    <input type="checkbox" id="v75RememberChk" checked class="w-4 h-4 accent-sky-600 rounded">
+                                    <span>إبقاء الجلسة مفعّلة (بدون حفظ كلمة المرور)</span>
+                                </label>
+                                <span class="text-[10.5px] font-extrabold text-sky-700">تحديد الصلاحية تلقائي من السيرفر</span>
+                            </div>
+
+                            <button type="button" id="v75SubmitLoginBtn" onclick="handleV75LoginClick()" class="w-full py-3.5 btn-lux btn-azure-primary text-sm font-black">
+                                <span id="v75LoginBtnText">🔐 تسجيل الدخول الآمن إلى المنظومة</span>
+                            </button>
+                        </div>
+
+                        <div class="basma-login-footer-bar">
+                            <span class="inline-flex items-center gap-1.5 text-emerald-700">
+                                <span class="basma-live-dot"></span>
+                                <span>اتصال مشفّر + صور محمية</span>
+                            </span>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="installPWAApp()" class="text-sky-700 hover:underline font-extrabold bg-transparent border-0 cursor-pointer text-[11px]">📲 تثبيت التطبيق</button>
+                                <span class="opacity-40">|</span>
+                                <button type="button" onclick="openBasmaContactAboutModal()" class="text-amber-700 hover:underline font-extrabold bg-transparent border-0 cursor-pointer text-[11px]">👤 عن المطور واتصل بنا</button>
+                                <span class="opacity-40">|</span>
+                                <a href="${waSupport}" target="_blank" rel="noopener noreferrer" class="text-emerald-700 hover:underline font-extrabold text-[11px] no-underline">💬 الدعم الفني</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="basma-split-showcase-pane text-right">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full text-[10.5px] font-black" style="background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;">BASMA ERP • SECURE CLOUD</span>
+                            <span id="v62_loginOwnerPhone" class="text-[11px] font-bold num-mono opacity-85" dir="ltr">${pCfg.ownerPhone || OWNER_PHONE}</span>
+                        </div>
+
+                        <div class="my-auto py-4 space-y-4">
+                            <div class="flex items-center gap-3.5">
+                                <div class="basma-oval-emblem" style="width:52px;height:68px;">${BASMA_OVAL_FP_SVG}</div>
+                                <div>
+                                    <div class="text-xl font-black" style="color:#ffffff;">حماية مؤسسية متكاملة</div>
+                                    <div class="text-xs font-bold mt-0.5" style="color:#bae6fd;">عزل بيانات حقيقي على مستوى السيرفر وتخزين مشفّر للوثائق</div>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5">
+                                <div class="basma-showcase-feat">
+                                    <span class="basma-showcase-icon">🔐</span>
+                                    <div>
+                                        <div class="text-xs font-black" style="color:#ffffff;">مصادقة سيرفر حقيقية (Supabase Auth)</div>
+                                        <div class="text-[11px] opacity-85">لا تُرسل أي بيانات موظفين أو رواتب إلى المتصفح قبل التحقق الفعلي من الحساب.</div>
+                                    </div>
+                                </div>
+                                <div class="basma-showcase-feat">
+                                    <span class="basma-showcase-icon">🛡️</span>
+                                    <div>
+                                        <div class="text-xs font-black" style="color:#ffffff;">عزل تام للمنشآت والأقسام (Row Level Security)</div>
+                                        <div class="text-[11px] opacity-85">كل رئيس قسم وكل منشأة لا يستلم من السيرفر إلا بياناته المصرح بها فقط.</div>
+                                    </div>
+                                </div>
+                                <div class="basma-showcase-feat">
+                                    <span class="basma-showcase-icon">🪪</span>
+                                    <div>
+                                        <div class="text-xs font-black" style="color:#ffffff;">صور الهويات محمية بروابط موقّعة مؤقتة</div>
+                                        <div class="text-[11px] opacity-85">مجلد التخزين مغلق تماماً عن العموم وتُفتح الوثائق للمصرح لهم فقط.</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t flex items-center justify-between text-[11px]" style="border-color:rgba(125,211,252,0.2);">
+                            <span style="color:#bae6fd;">إدارة وملكية: <b id="v62_loginOwnerName" style="color:#fde68a;">${pCfg.ownerName || OWNER_NAME}</b></span>
+                            <span style="color:#6ee7b7;">Zero-Trust HR Security 🛡️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    };
+
+    window.handleV75LoginClick = async function() {
+        const emailInp = document.getElementById("v75LoginEmail");
+        const passInp = document.getElementById("loginPass");
+        const errEl = document.getElementById("loginError");
+        const btn = document.getElementById("v75SubmitLoginBtn");
+        const txt = document.getElementById("v75LoginBtnText");
+        const remChk = document.getElementById("v75RememberChk");
+
+        const email = (emailInp?.value || "").trim();
+        const pass = passInp?.value || "";
+        const remember = remChk ? remChk.checked : true;
+
+        if (!email || !pass) {
+            if (errEl) { errEl.innerText = "⚠️ يرجى إدخال البريد الإلكتروني وكلمة المرور!"; errEl.classList.remove("hidden"); }
+            return;
+        }
+
+        if (errEl) errEl.classList.add("hidden");
+        if (btn) btn.disabled = true;
+        if (txt) txt.innerText = "⏳ جاري التحقق من الحساب وجلب البيانات المؤمّنة...";
+
+        try {
+            const authRes = await window.signInWithSupabaseAuthV75(email, pass, remember);
+            if (!authRes.ok) {
+                if (errEl) { errEl.innerText = authRes.error; errEl.classList.remove("hidden"); }
+                if (passInp) { passInp.value = ""; passInp.focus(); }
+                return;
+            }
+
+            const pullRes = await window.pullFromCloud(false, true);
+            if (pullRes && pullRes.unauthorized) {
+                saveAuthSessionV75(null);
+                if (errEl) { errEl.innerText = "⛔ " + pullRes.message; errEl.classList.remove("hidden"); }
+                return;
+            }
+
+            const roleLabel = basmaServerRoleV75?.role === "dept_head"
+                ? `مرحباً بك، رئيس قسم (${basmaServerRoleV75.dept_name || sessionDept})`
+                : `🔐 أهلاً بك، ${basmaServerRoleV75?.display_name || OWNER_NAME} (دخول مؤمّن)`;
+
+            if (typeof completeUnifiedLogin === "function") {
+                completeUnifiedLogin(roleLabel);
+            } else {
+                isLoggedIn = true;
+                document.getElementById("loginScreen")?.classList.add("hidden");
+                renderAllViews();
+                switchTab(sessionRole === "dept_head" ? "form" : "dashboard");
+                showToast(roleLabel);
+            }
+            resetIdleTimerV75();
+            hydratePrivateImagesInDOMV75();
+        } finally {
+            if (btn) btn.disabled = false;
+            if (txt) txt.innerText = "🔐 تسجيل الدخول الآمن إلى المنظومة";
+        }
+    };
+
+    window.attemptLogin = window.handleV75LoginClick;
+    window.handleV62LoginClick = window.handleV75LoginClick;
+
+    // ==================== (7) تسجيل الخروج الآمن ومسح الذاكرة + قفل الخمول التلقائي ====================
+    window.lockSystem = async function(reasonMsg = "") {
+        const token = basmaAuthSessionV75?.access_token;
+        isLoggedIn = false;
+        basmaServerRoleV75 = null;
+        basmaSignedUrlCacheV75.clear();
+        saveAuthSessionV75(null);
+
+        // إبطال الجلسة على سيرفر Supabase
+        if (token && !IS_VIP_HR_DEMO) {
+            fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+                method: "POST",
+                headers: { "apikey": SUPABASE_KEY, "Authorization": "Bearer " + token }
+            }).catch(() => {});
+        }
+
+        // تفريغ بيانات الموظفين من ذاكرة المتصفح فوراً حتى لا تبقى في الـ RAM بعد القفل
+        Object.values(appData.companies || {}).forEach(c => {
+            c.employees = [];
+            c.hrAlerts = [];
+            c.auditLogs = [];
+            c.monthlyArchives = [];
+        });
+        window.basmaCloudLoadedOnce = false;
+
+        const ls = document.getElementById("loginScreen");
+        if (ls) ls.classList.remove("hidden");
+        const pInp = document.getElementById("loginPass");
+        if (pInp) { pInp.value = ""; pInp.focus(); }
+        if (reasonMsg) showToast(reasonMsg);
+    };
+
+    let idleLockTimerV75 = null;
+    let idleWarnTimerV75 = null;
+
+    function getIdleLockMinutesV75() {
+        try {
+            const v = localStorage.getItem(V75_IDLE_MINS_KEY);
+            if (v !== null) return Math.max(0, parseInt(v, 10) || 0);
+        } catch (e) {}
+        return 15; // افتراضياً: قفل تلقائي بعد 15 دقيقة خمول
+    }
+
+    window.setIdleLockMinutesV75 = function(mins) {
+        const m = Math.max(0, parseInt(mins, 10) || 0);
+        try { localStorage.setItem(V75_IDLE_MINS_KEY, String(m)); } catch (e) {}
+        resetIdleTimerV75();
+        showToast(m > 0 ? `⏱️ تم ضبط قفل الخمول التلقائي على (${m}) دقيقة` : "⏱️ تم إيقاف قفل الخمول التلقائي");
+    };
+
+    function resetIdleTimerV75() {
+        clearTimeout(idleLockTimerV75);
+        clearTimeout(idleWarnTimerV75);
+        if (IS_VIP_HR_DEMO || !isLoggedIn) return;
+        const mins = getIdleLockMinutesV75();
+        if (mins <= 0) return;
+        const ms = mins * 60 * 1000;
+        if (ms > 35000) {
+            idleWarnTimerV75 = setTimeout(() => {
+                if (isLoggedIn) showToast("⏳ تنبيه أمني: سيتم قفل المنصة تلقائياً خلال 30 ثانية بسبب الخمول");
+            }, ms - 30000);
+        }
+        idleLockTimerV75 = setTimeout(() => {
+            if (isLoggedIn) window.lockSystem("🔒 تم قفل المنصة تلقائياً لحماية البيانات بعد فترة خمول");
+        }, ms);
+    }
+
+    ["mousemove", "keydown", "click", "touchstart"].forEach(ev => {
+        window.addEventListener(ev, () => { if (isLoggedIn) resetIdleTimerV75(); }, { passive: true });
+    });
+
+    // ==================== (8) ربط تغيير كلمة المرور، التصفير، وحذف المنشأة بكلمة مرور Supabase Auth الحقيقية ====================
+    window.saveNewPassword = async function() {
+        const oldP = document.getElementById("cp_oldPass")?.value || "";
+        const newP = document.getElementById("cp_newPass")?.value || "";
+        const confP = document.getElementById("cp_confPass")?.value || "";
+        const msg = document.getElementById("cp_msg");
+        if (msg) msg.classList.remove("hidden");
+
+        if (!oldP || !newP) {
+            if (msg) { msg.innerText = "⚠️ يرجى تعبئة كلمة المرور الحالية والجديدة."; msg.className = "text-xs font-bold text-amber-600 text-center"; }
+            return;
+        }
+        if (newP.length < 8) {
+            if (msg) { msg.innerText = "⚠️ يجب أن تكون كلمة المرور الجديدة 8 أحرف على الأقل."; msg.className = "text-xs font-bold text-amber-600 text-center"; }
+            return;
+        }
+        if (newP !== confP) {
+            if (msg) { msg.innerText = "❌ كلمة المرور الجديدة وتأكيدها غير متطابقتين!"; msg.className = "text-xs font-bold text-rose-600 text-center"; }
+            return;
+        }
+
+        if (msg) { msg.innerText = "⏳ جاري التحقق وتحديث كلمة المرور على السيرفر..."; msg.className = "text-xs font-bold text-sky-600 text-center"; }
+        const validOld = await window.verifyCurrentAuthPasswordV75(oldP);
+        if (!validOld) {
+            if (msg) { msg.innerText = "❌ كلمة المرور الحالية غير صحيحة!"; msg.className = "text-xs font-bold text-rose-600 text-center"; }
+            return;
+        }
+
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+            method: "PUT",
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ password: newP })
+        });
+        if (!res.ok) {
+            const errJ = await res.json().catch(() => ({}));
+            if (msg) { msg.innerText = "❌ تعذر تحديث كلمة المرور: " + (errJ.msg || errJ.message || res.status); msg.className = "text-xs font-bold text-rose-600 text-center"; }
+            return;
+        }
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("الأمان والصلاحيات", "تغيير كلمة مرور حساب Supabase Auth", basmaAuthSessionV75?.user?.email || OWNER_NAME, "AUTH", "تم التحديث بنجاح");
+        }
+        closeChangePasswordModal();
+        showToast("🔐 تم تحديث كلمة مرور حسابك على سيرفر Supabase بنجاح!");
+    };
+
+    window.executeFactoryReset = async function() {
+        if (sessionRole === "dept_head" || urlLockedDept) return;
+        const enteredPass = document.getElementById("resetPassInput")?.value || "";
+        const okPass = await window.verifyCurrentAuthPasswordV75(enteredPass);
+        if (!okPass) {
+            document.getElementById("resetErrorMsg")?.classList.remove("hidden");
+            return;
+        }
+        const compName = curComp()?.name || "المنشأة الحالية";
+        const empCnt = (curComp()?.employees || []).length;
+        if (!confirm(`⚠️ تأكيد نهائي قبل التصفير!\n\nهل أنت متأكد من حذف (${empCnt}) موظف من منشأة (${compName})؟`)) return;
+        curComp().employees = [];
+        closeFactoryResetModal();
+        clearEmployeeForm();
+        await persistData();
+        showToast("تم تصفير ومزامنة سجلات المنشأة الحالية");
+    };
+
+    window.deleteCompanyEntityV73 = async function(compId) {
+        const compIds = Object.keys(appData.companies || {});
+        if (compIds.length <= 1) { alert("⛔ لا يمكن حذف المنشأة الوحيدة المتبقية!"); return; }
+        const target = appData.companies[compId];
+        if (!target) return;
+        const empCnt = (target.employees || []).length;
+        if (!confirm(`⚠️ حذف منشأة نهائياً!\n\nهل أنت متأكد من حذف منشأة «${target.name}» (${empCnt} موظف)؟`)) return;
+
+        const entered = prompt(`🔐 لتأكيد حذف منشأة «${target.name}» نهائياً، أدخل كلمة مرور حسابك (Supabase Auth):`);
+        if (entered === null) return;
+        const okPass = await window.verifyCurrentAuthPasswordV75(entered);
+        if (!okPass) { alert("❌ كلمة المرور غير صحيحة! تم إلغاء الحذف."); return; }
+
+        const deletedName = target.name;
+        delete appData.companies[compId];
+        if (appData.activeCompanyId === compId) {
+            appData.activeCompanyId = Object.keys(appData.companies)[0];
+            activeMasterFilter = "الكل";
+            currentSearchedEmpId = (curComp()?.employees || [])[0]?.id || null;
+            if (typeof clearEmployeeForm === "function") clearEmployeeForm();
+        }
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("إدارة المنشآت", "حذف منشأة نهائياً", deletedName, compId, `كان بها (${empCnt}) موظف`);
+        }
+        await persistData();
+        if (typeof window.openBasmaMasterControl === "function") window.openBasmaMasterControl(true);
+        showToast(`🗑️ تم حذف منشأة (${deletedName}) بنجاح`);
+    };
+
+    // ==================== (9) مركز الأمان وإدارة حسابات الدخول (Supabase Auth + basma_user_roles) داخل الإعدادات ====================
+    window.loadServerUsersPanelV75 = async function() {
+        const host = document.getElementById("v75ServerUsersList");
+        if (!host) return;
+        if (!basmaServerRpcActiveV75) {
+            host.innerHTML = `<div class="p-3 rounded-xl bg-amber-500/15 border border-amber-500 text-xs font-bold">⚠️ لتفعيل إدارة الحسابات والعزل بالسيرفر، شغّل ملف <code>basma_security_setup_v75.sql</code> مرة واحدة في Supabase SQL Editor.</div>`;
+            return;
+        }
+        host.innerHTML = `<div class="text-xs opacity-70 py-2">جاري جلب الحسابات المرتبطة من السيرفر...</div>`;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_list_users`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID })
+            });
+            if (!res.ok) {
+                host.innerHTML = `<div class="text-xs text-rose-600 font-bold">هذه القائمة متاحة لحساب المدير المالك فقط.</div>`;
+                return;
+            }
+            const users = await res.json();
+            if (!Array.isArray(users) || !users.length) {
+                host.innerHTML = `<div class="text-xs opacity-70">لا توجد حسابات مرتبطة بعد.</div>`;
+                return;
+            }
+            host.innerHTML = users.map(u => {
+                const isSelf = u.user_id === basmaAuthSessionV75?.user?.id;
+                const compName = u.company_id ? (appData.companies?.[u.company_id]?.name || u.company_id) : "كل المنشآت (مالك)";
+                const roleBadge = u.role === "hr"
+                    ? `<span class="v75-role-chip v75-role-hr">🛡️ مدير HR</span>`
+                    : `<span class="v75-role-chip v75-role-dh">👥 رئيس قسم: ${window.escapeHtmlV75(u.dept_name || '')}</span>`;
+                return `
+                    <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--card-bg);border-color:var(--border-col);">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <b class="num-mono" dir="ltr">${window.escapeHtmlV75(u.email)}</b>
+                                ${roleBadge}
+                                ${isSelf ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 text-[10px] font-black">حسابك الحالي</span>` : ''}
+                            </div>
+                            <div class="text-[11px] opacity-75 mt-0.5">${window.escapeHtmlV75(u.display_name || '')} • النطاق: <b>${window.escapeHtmlV75(compName)}</b></div>
+                        </div>
+                        ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${u.user_id}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
+                    </div>
+                `;
+            }).join("");
+        } catch (e) {
+            host.innerHTML = `<div class="text-xs text-rose-600 font-bold">تعذر جلب قائمة الحسابات.</div>`;
+        }
+    };
+
+    window.assignServerUserRoleV75 = async function() {
+        const email = (document.getElementById("v75_u_email")?.value || "").trim().toLowerCase();
+        const role = document.getElementById("v75_u_role")?.value || "dept_head";
+        const compId = document.getElementById("v75_u_comp")?.value || "";
+        const deptName = document.getElementById("v75_u_dept")?.value || "";
+        const dispName = (document.getElementById("v75_u_name")?.value || "").trim();
+
+        if (!email) { alert("⚠️ يرجى كتابة البريد الإلكتروني للحساب أولاً!"); return; }
+        if (role === "dept_head" && (!compId || !deptName)) {
+            alert("⚠️ لحساب رئيس القسم يجب اختيار المنشأة والقسم!");
+            return;
+        }
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_assign_user_role`, {
+            method: "POST",
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({
+                p_email: email,
+                p_role: role,
+                p_state_id: SUPABASE_STATE_ID,
+                p_company_id: compId || null,
+                p_dept_name: role === "dept_head" ? deptName : null,
+                p_display_name: dispName || null
+            })
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            alert("❌ " + (json.message || "تعذر ربط الحساب — تأكد من إنشائه أولاً في Supabase Authentication -> Users"));
+            return;
+        }
+        document.getElementById("v75_u_email").value = "";
+        document.getElementById("v75_u_name").value = "";
+        showToast(`✅ تم ربط الحساب (${email}) بالصلاحية بنجاح`);
+        window.loadServerUsersPanelV75();
+    };
+
+    window.revokeServerUserRoleV75 = async function(uid, email) {
+        if (!confirm(`هل تريد سحب صلاحية الدخول للحساب (${email}) فوراً؟`)) return;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_revoke_user_role`, {
+            method: "POST",
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ p_user_id: uid, p_state_id: SUPABASE_STATE_ID })
+        });
+        if (res.ok) {
+            showToast(`🗑️ تم سحب صلاحية الحساب (${email})`);
+            window.loadServerUsersPanelV75();
+        }
+    };
+
+    window.refreshV75RoleDeptPicker = function() {
+        const compId = document.getElementById("v75_u_comp")?.value || "";
+        const deptSel = document.getElementById("v75_u_dept");
+        if (!deptSel) return;
+        const depts = compId && appData.companies?.[compId] ? Object.keys(appData.companies[compId].departments || {}) : [];
+        deptSel.innerHTML = `<option value="">— اختر القسم —</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+    };
+
+    const _v75OrigOpenMasterControl = window.openBasmaMasterControl;
+    if (typeof _v75OrigOpenMasterControl === "function") {
+        window.openBasmaMasterControl = function() {
+            // بما أن الدخول مؤمّن بـ Supabase Auth، نفتح الإعدادات مباشرة للمدير بدون مطالبة بكلمة سر 2026 القديمة
+            isMasterOwnerSession = (sessionRole === "hr" && (!basmaServerRoleV75 || !basmaServerRoleV75.company_id));
+            const res = _v75OrigOpenMasterControl.call(this, true);
+            const modal = document.getElementById("basmaMasterControlModal");
+            if (modal && !document.getElementById("v75SecurityControlCard")) {
+                const card = modal.querySelector(".lux-card");
+                const hdr = card?.querySelector(".border-b");
+                const idleVal = getIdleLockMinutesV75();
+                const comps = Object.values(appData.companies || {});
+                const curEmail = basmaAuthSessionV75?.user?.email || "—";
+
+                const secHtml = `
+                    <div id="v75SecurityControlCard" class="v75-sec-card space-y-3 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color:rgba(16,185,129,0.35);">
+                            <div>
+                                <h4 class="text-sm font-black text-emerald-800">🛡️ مركز الأمان وحسابات الدخول (Supabase Auth + RLS + Private Storage)</h4>
+                                <p class="text-[11px] font-bold opacity-80">الحساب الحالي: <b class="num-mono" dir="ltr">${window.escapeHtmlV75(curEmail)}</b> • حالة العزل بالسيرفر: <b>${basmaServerRpcActiveV75 ? '✅ مفعّل بالكامل' : '⚠️ بانتظار تشغيل SQL'}</b></p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-1.5 font-extrabold">
+                                    <span>⏱️ قفل الخمول:</span>
+                                    <select onchange="setIdleLockMinutesV75(this.value)" class="lux-input !h-8 !py-0.5 !px-2 !text-xs">
+                                        <option value="5" ${idleVal === 5 ? 'selected' : ''}>5 دقائق</option>
+                                        <option value="15" ${idleVal === 15 ? 'selected' : ''}>15 دقيقة</option>
+                                        <option value="30" ${idleVal === 30 ? 'selected' : ''}>30 دقيقة</option>
+                                        <option value="60" ${idleVal === 60 ? 'selected' : ''}>60 دقيقة</option>
+                                        <option value="0" ${idleVal === 0 ? 'selected' : ''}>معطّل</option>
+                                    </select>
+                                </label>
+                                <button type="button" onclick="closeBasmaMasterControl(); openChangePasswordModal();" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>🔑 تغيير كلمة مرور حسابي</span></button>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl border space-y-2.5" style="background:var(--card-bg);border-color:var(--border-col);">
+                            <div class="font-black text-sky-700">➕ ربط حساب مستخدم جديد بدور وصلاحية (أنشئ الحساب أولاً في Supabase -> Authentication -> Users)</div>
+                            <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
+                                <input type="email" id="v75_u_email" placeholder="البريد الإلكتروني (مثال: kitchen@orontes.com)" dir="ltr" class="md:col-span-4 lux-input !h-9 num-mono text-xs">
+                                <input type="text" id="v75_u_name" placeholder="الاسم الظاهر (اختياري)" class="md:col-span-2 lux-input !h-9 text-xs">
+                                <select id="v75_u_role" onchange="document.getElementById('v75_u_dept').disabled=(this.value!=='dept_head')" class="md:col-span-2 lux-input !h-9 text-xs font-bold">
+                                    <option value="dept_head">👥 رئيس قسم</option>
+                                    <option value="hr">🛡️ مدير HR</option>
+                                </select>
+                                <select id="v75_u_comp" onchange="refreshV75RoleDeptPicker()" class="md:col-span-2 lux-input !h-9 text-xs font-bold">
+                                    <option value="">كل المنشآت (للمالك)</option>
+                                    ${comps.map(c => `<option value="${c.id}">${window.escapeHtmlV75(c.name)}</option>`).join("")}
+                                </select>
+                                <select id="v75_u_dept" class="md:col-span-2 lux-input !h-9 text-xs font-bold">
+                                    <option value="">— اختر القسم —</option>
+                                </select>
+                            </div>
+                            <div class="flex justify-end">
+                                <button type="button" onclick="assignServerUserRoleV75()" class="btn-lux btn-emerald-wa !py-1.5 !px-4 !text-xs"><span>✅ اعتماد وربط الحساب بالسيرفر</span></button>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <div class="font-black">📋 الحسابات المصرح لها بالدخول حالياً:</div>
+                            <div id="v75ServerUsersList" class="space-y-1.5"></div>
+                        </div>
+                    </div>
+                `;
+                if (hdr) hdr.insertAdjacentHTML("afterend", secHtml);
+                else if (card) card.insertAdjacentHTML("afterbegin", secHtml);
+
+                // إخفاء حقل كلمة مرور المالك النصية القديمة من الإعدادات حتى لا يظن المستخدم أنها فعالة
+                const oldPassInput = document.getElementById("mc_adminPass");
+                if (oldPassInput) {
+                    const box = oldPassInput.closest("div");
+                    if (box) box.style.display = "none";
+                }
+                window.loadServerUsersPanelV75();
+            }
+            return res;
+        };
+    }
+
+    // ربط تهيئة الصور المحمية (Private Storage) وشارة الأمان في الهيدر مع كل تحديث للواجهة
+    const _v75OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        const res = _v75OrigRenderAll.apply(this, arguments);
+        if (isLoggedIn && !IS_VIP_HR_DEMO) {
+            setTimeout(() => hydratePrivateImagesInDOMV75(), 60);
+        }
+        return res;
+    };
+
+    // ==================== (10) استعادة الجلسة التلقائية عند فتح الصفحة (بدون أي سحب قبل المصادقة) ====================
+    (async function bootSupabaseAuthV75() {
+        if (IS_VIP_HR_DEMO) return;
+        const stored = loadStoredAuthSessionV75();
+        if (!stored || !stored.access_token) {
+            upgradeLoginScreenV62();
+            return;
+        }
+        basmaAuthSessionV75 = stored;
+        const valid = await ensureValidAuthTokenV75();
+        if (!valid) {
+            saveAuthSessionV75(null);
+            upgradeLoginScreenV62();
+            return;
+        }
+        const pullRes = await window.pullFromCloud(false, true);
+        if (pullRes === true) {
+            const roleLabel = basmaServerRoleV75?.role === "dept_head"
+                ? `مرحباً بعودتك، رئيس قسم (${basmaServerRoleV75.dept_name || sessionDept})`
+                : `🔐 تم استعادة جلستك المؤمّنة (${basmaAuthSessionV75?.user?.email || OWNER_NAME})`;
+            if (typeof completeUnifiedLogin === "function") completeUnifiedLogin(roleLabel);
+            resetIdleTimerV75();
+            hydratePrivateImagesInDOMV75();
+        } else {
+            saveAuthSessionV75(null);
+            upgradeLoginScreenV62();
+        }
+    })();
+
+
+    // ==================== 76. حزمة الترقية v76: مركز إدارة المنشآت والاشتراكات الاحترافي (SaaS) + ربط إيميل المالك + إصلاح جذري لحذف المنشأة ====================
+
+    const V76_PLANS = {
+        trial:   { label: "تجريبي (Trial)",   pill: "v76-pill-amber", defaultMax: 25,  defaultDays: 14 },
+        starter: { label: "أساسي (Starter)",  pill: "v76-pill-blue",  defaultMax: 50,  defaultDays: 365 },
+        pro:     { label: "احترافي (Pro)",    pill: "v76-pill-green", defaultMax: 150, defaultDays: 365 },
+        vip:     { label: "مؤسسي (VIP)",      pill: "v76-pill-vip",   defaultMax: 0,   defaultDays: 365 }
+    };
+
+    const V76_DEPT_TEMPLATES = {
+        restaurant: "المطبخ، الصالة، البار، الأراكيل، التنظيف، المحاسبة",
+        factory:    "الإنتاج، المستودعات، الجودة، الصيانة، المبيعات، الإدارة والمحاسبة",
+        company:    "الإدارة العامة، الموارد البشرية، المحاسبة والمالية، المبيعات والتسويق، خدمة العملاء",
+        medical:    "الاستقبال، الأطباء، التمريض، المخبر والأشعة، التعقيم، الإدارة والمحاسبة"
+    };
+
+    let v76CachedAccessMap = { active: [], pending: [] }; // من basma_list_all_access
+
+    window.isPlatformOwnerV76 = function() {
+        if (IS_VIP_HR_DEMO) return true;
+        if (sessionRole !== "hr") return false;
+        if (basmaServerRoleV75 && basmaServerRoleV75.company_id && String(basmaServerRoleV75.company_id).trim() !== "") {
+            return false;
+        }
+        return true;
+    };
+
+    function ensureV76CompanySchemas() {
+        if (!appData.deletedCompanyIds || typeof appData.deletedCompanyIds !== "object") {
+            appData.deletedCompanyIds = {};
+        }
+        Object.values(appData.companies || {}).forEach(c => {
+            if (!c.status) c.status = "active";
+            if (!c.planType || !V76_PLANS[c.planType]) c.planType = "vip";
+            if (c.maxEmployees === undefined || c.maxEmployees === null) c.maxEmployees = 0;
+            if (c.ownerEmail === undefined) c.ownerEmail = "";
+            if (c.ownerName === undefined) c.ownerName = "";
+            if (c.ownerPhone === undefined) c.ownerPhone = "";
+            if (c.subscriptionEnd === undefined) c.subscriptionEnd = "";
+            if (c.saasNotes === undefined) c.saasNotes = "";
+            if (!c.createdAt) c.createdAt = new Date().toISOString().slice(0, 10);
+        });
+    }
+    ensureV76CompanySchemas();
+
+    // ضمان حفظ deletedCompanyIds داخل الحزمة المرسلة لـ Supabase حتى لا ترجع المنشآت المحذوفة أبداً
+    const _v76OrigBuildPayload = buildBasmaStatePayload;
+    buildBasmaStatePayload = function() {
+        const p = _v76OrigBuildPayload.apply(this, arguments);
+        if (appData.deletedCompanyIds && typeof appData.deletedCompanyIds === "object") {
+            p.deletedCompanyIds = appData.deletedCompanyIds;
+        }
+        return p;
+    };
+
+    function addDaysIsoV76(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + Number(days || 0));
+        return d.toISOString().slice(0, 10);
+    }
+
+    function calcDaysLeftV76(dateStr) {
+        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const end = new Date(dateStr + "T00:00:00");
+        return Math.round((end.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+    }
+
+    // ==================== (1) جلب قائمة الحسابات المرتبطة والمعلّقة من السيرفر ====================
+    window.fetchServerAccessListV76 = async function() {
+        if (IS_VIP_HR_DEMO || !basmaServerRpcActiveV75) return v76CachedAccessMap;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_list_all_access`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID })
+            });
+            if (res.ok) {
+                const json = await res.json();
+                v76CachedAccessMap = {
+                    active: Array.isArray(json?.active) ? json.active : [],
+                    pending: Array.isArray(json?.pending) ? json.pending : []
+                };
+                return v76CachedAccessMap;
+            }
+            // fallback لدالة v75 القديمة إن لم يُشغّل SQL v76 بعد
+            const res2 = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_list_users`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID })
+            });
+            if (res2.ok) {
+                const arr = await res2.json();
+                v76CachedAccessMap = { active: Array.isArray(arr) ? arr : [], pending: [] };
+            }
+        } catch (e) {}
+        return v76CachedAccessMap;
+    };
+
+    // ربط بريد إلكتروني بمنشأة محددة على السيرفر + إنشاء اختياري في Supabase Auth بدون المساس بجلسة المدير!
+    async function bindOwnerEmailToFacilityV76({ compId, email, displayName, initPassword = "" }) {
+        const cleanEmail = String(email || "").trim().toLowerCase();
+        if (!cleanEmail) return { ok: true, status: "none", msg: "بدون بريد إلكتروني" };
+
+        let authCreatedNote = "";
+        // إذا أدخل المدير كلمة مرور أولية، نحاول إنشاء الحساب في Supabase Auth (بطلب مستقل لا يمس جلسة المدير!)
+        if (initPassword && initPassword.length >= 6 && !IS_VIP_HR_DEMO) {
+            try {
+                const suRes = await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+                    method: "POST",
+                    headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        email: cleanEmail,
+                        password: initPassword,
+                        data: { display_name: displayName || "", company_id: compId }
+                    })
+                });
+                if (suRes.ok) {
+                    authCreatedNote = " + تم إرسال/إنشاء حساب الدخول في Supabase Auth";
+                }
+            } catch (e) {}
+        }
+
+        if (IS_VIP_HR_DEMO) return { ok: true, status: "active", msg: "وضع المعاينة" };
+
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_assign_user_role`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({
+                    p_email: cleanEmail,
+                    p_role: "hr",
+                    p_state_id: SUPABASE_STATE_ID,
+                    p_company_id: compId,
+                    p_dept_name: null,
+                    p_display_name: displayName || null
+                })
+            });
+            const json = await res.json().catch(() => ({}));
+            if (res.ok && json.ok) {
+                if (json.status === "pending") {
+                    return {
+                        ok: true,
+                        status: "pending",
+                        msg: `⏳ تم حفظ الربط المسبق للإيميل (${cleanEmail}) — سيُفعّل تلقائياً فور إنشاء الحساب في Supabase Auth${authCreatedNote}`
+                    };
+                }
+                return {
+                    ok: true,
+                    status: "active",
+                    msg: `✅ تم ربط الحساب (${cleanEmail}) بالمنشأة وتفعيله فوراً على السيرفر${authCreatedNote}`
+                };
+            }
+            return {
+                ok: false,
+                status: "error",
+                msg: json.message || "تعذر ربط الحساب — تأكد من تشغيل ملف basma_security_setup_v76.sql"
+            };
+        } catch (e) {
+            return { ok: false, status: "error", msg: "تعذر الاتصال بالسيرفر لربط الإيميل" };
+        }
+    }
+
+    // ==================== (2) نافذة إنشاء وتعديل المنشأة الاحترافية (تربط المنشأة بإيميل صاحبها) ====================
+    window.applyV76PlanPreset = function(planKey) {
+        const p = V76_PLANS[planKey];
+        if (!p) return;
+        const maxInp = document.getElementById("v76_f_maxEmps");
+        const endInp = document.getElementById("v76_f_subEnd");
+        if (maxInp) maxInp.value = String(p.defaultMax);
+        if (endInp) endInp.value = addDaysIsoV76(p.defaultDays);
+    };
+
+    window.applyV76DeptTemplate = function(tplKey) {
+        const inp = document.getElementById("v76_f_depts");
+        if (inp && V76_DEPT_TEMPLATES[tplKey]) inp.value = V76_DEPT_TEMPLATES[tplKey];
+    };
+
+    window.openFacilityEditorModalV76 = function(editCompId = null) {
+        if (!window.isPlatformOwnerV76()) {
+            alert("⛔ إدارة وإنشاء المنشآت محصورة بمالك المنصة فقط.");
+            return;
+        }
+        ensureV76CompanySchemas();
+        document.getElementById("v76FacilityEditorModal")?.remove();
+
+        const isEdit = Boolean(editCompId && appData.companies?.[editCompId]);
+        const comp = isEdit ? appData.companies[editCompId] : null;
+        const curDeptsStr = isEdit ? Object.keys(comp.departments || {}).join("، ") : V76_DEPT_TEMPLATES.restaurant;
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v76FacilityEditorModal" class="fixed inset-0 z-[9996] bg-slate-950/80 flex items-center justify-center p-4 backdrop-blur-sm">
+                <div class="lux-card max-w-2xl w-full p-0 text-right max-h-[92vh] overflow-y-auto border-2 border-sky-500">
+                    <div class="v76-saas-header flex items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-base md:text-lg font-black">${isEdit ? '✏️ تعديل إعدادات المنشأة والاشتراك' : '🏢 إنشاء منشأة جديدة وربط حساب صاحبها'}</h3>
+                            <p class="text-[11.5px] opacity-85 mt-0.5">${isEdit ? 'تحديث بيانات العميل، ربط الإيميل، الباقة، وحد الموظفين' : 'كل منشأة معزولة 100% على مستوى السيرفر وتُربط مباشرة بإيميل صاحبها'}</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('v76FacilityEditorModal')?.remove()" class="btn-lux btn-dark-lux !py-1 !px-3"><span>إغلاق ✕</span></button>
+                    </div>
+
+                    <div class="p-5 space-y-4 text-xs">
+                        <input type="hidden" id="v76_f_editId" value="${isEdit ? window.escapeHtmlV75(editCompId) : ''}">
+
+                        <!-- بيانات المنشأة والعميل -->
+                        <div class="p-3.5 rounded-xl border space-y-3" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <div class="font-black text-sky-700 text-xs">1. هوية المنشأة وحساب صاحبها (للعزل الكامل)</div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="md:col-span-2">
+                                    <label class="block font-extrabold mb-1">🏢 اسم المنشأة / الشركة *:</label>
+                                    <input type="text" id="v76_f_name" value="${isEdit ? window.escapeHtmlV75(comp.name) : ''}" placeholder="مثال: مطعم الشام الحديث / شركة النور التجارية" class="w-full lux-input font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-extrabold mb-1">👤 اسم صاحب المنشأة / المدير:</label>
+                                    <input type="text" id="v76_f_ownerName" value="${isEdit ? window.escapeHtmlV75(comp.ownerName || '') : ''}" placeholder="الاسم الكامل للمدير المسؤول..." class="w-full lux-input font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-extrabold mb-1">📱 رقم الهاتف / واتساب العميل:</label>
+                                    <input type="text" id="v76_f_ownerPhone" value="${isEdit ? window.escapeHtmlV75(comp.ownerPhone || '') : ''}" placeholder="09XXXXXXXX" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
+                                </div>
+                                <div class="${isEdit ? 'md:col-span-2' : ''}">
+                                    <label class="block font-extrabold mb-1 text-emerald-700">📧 البريد الإلكتروني لصاحب المنشأة (للربط المعزول) *:</label>
+                                    <input type="email" id="v76_f_ownerEmail" value="${isEdit ? window.escapeHtmlV75(comp.ownerEmail || '') : ''}" placeholder="owner@company.com" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
+                                </div>
+                                ${!isEdit ? `
+                                <div>
+                                    <label class="block font-extrabold mb-1 text-sky-700">🔑 كلمة مرور أولية (اختياري — 8+ أحرف):</label>
+                                    <input type="text" id="v76_f_initPass" placeholder="اتركه فارغاً إن أنشأته من لوحة Supabase" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
+                                </div>
+                                ` : ''}
+                            </div>
+                            <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold">
+                                🛡️ <b>عزل تلقائي ذكي:</b> فور الحفظ يرتبط هذا البريد بالمنشأة على سيرفر Supabase؛ عند تسجيل صاحب المنشأة دخوله بالمنصة أو <b>أداة النسخ الاحتياطي v5</b> لن يرى أو يزامن إلا بيانات وصور منشأته فقط!
+                            </div>
+                        </div>
+
+                        <!-- الباقة والاشتراك -->
+                        <div class="p-3.5 rounded-xl border space-y-3" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <div class="font-black text-amber-700 text-xs">2. الباقة والاشتراك وحدود المنشأة</div>
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                                <div>
+                                    <label class="block font-extrabold mb-1">💎 نوع الباقة:</label>
+                                    <select id="v76_f_plan" onchange="applyV76PlanPreset(this.value)" class="w-full lux-input font-bold">
+                                        <option value="trial" ${(comp?.planType || 'trial') === 'trial' ? 'selected' : ''}>تجريبي (Trial)</option>
+                                        <option value="starter" ${comp?.planType === 'starter' ? 'selected' : ''}>أساسي (Starter)</option>
+                                        <option value="pro" ${comp?.planType === 'pro' ? 'selected' : ''}>احترافي (Pro)</option>
+                                        <option value="vip" ${comp?.planType === 'vip' ? 'selected' : ''}>مؤسسي (VIP)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-extrabold mb-1">📌 حالة الاشتراك:</label>
+                                    <select id="v76_f_status" class="w-full lux-input font-bold">
+                                        <option value="active" ${(comp?.status || 'active') === 'active' ? 'selected' : ''}>🟢 نشطة ومفعّلة</option>
+                                        <option value="suspended" ${comp?.status === 'suspended' ? 'selected' : ''}>🔴 موقوفة مؤقتاً</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block font-extrabold mb-1">👥 حد الموظفين (0=مفتوح):</label>
+                                    <input type="number" id="v76_f_maxEmps" min="0" value="${isEdit ? Number(comp.maxEmployees || 0) : 25}" class="w-full lux-input num-mono text-center font-bold">
+                                </div>
+                                <div>
+                                    <label class="block font-extrabold mb-1">📅 انتهاء الاشتراك:</label>
+                                    <input type="date" id="v76_f_subEnd" value="${isEdit ? window.escapeHtmlV75(comp.subscriptionEnd || '') : addDaysIsoV76(14)}" class="w-full lux-input num-mono text-center font-bold">
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span class="text-[11px] font-bold opacity-75">تمديد سريع:</span>
+                                <button type="button" onclick="document.getElementById('v76_f_subEnd').value='${addDaysIsoV76(14)}'" class="v76-template-chip">+14 يوم</button>
+                                <button type="button" onclick="document.getElementById('v76_f_subEnd').value='${addDaysIsoV76(30)}'" class="v76-template-chip">+شهر</button>
+                                <button type="button" onclick="document.getElementById('v76_f_subEnd').value='${addDaysIsoV76(180)}'" class="v76-template-chip">+6 أشهر</button>
+                                <button type="button" onclick="document.getElementById('v76_f_subEnd').value='${addDaysIsoV76(365)}'" class="v76-template-chip">+سنة كاملة</button>
+                                <button type="button" onclick="document.getElementById('v76_f_subEnd').value=''" class="v76-template-chip">♾️ مفتوح بدون انتهاء</button>
+                            </div>
+                        </div>
+
+                        ${!isEdit ? `
+                        <!-- الأقسام الرئيسية -->
+                        <div class="p-3.5 rounded-xl border space-y-2.5" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-black text-sky-700 text-xs">3. الأقسام الرئيسية للمنشأة (قوالب جاهزة)</span>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <button type="button" onclick="applyV76DeptTemplate('restaurant')" class="v76-template-chip">🍽️ مطعم وكافيه</button>
+                                    <button type="button" onclick="applyV76DeptTemplate('factory')" class="v76-template-chip">🏭 مصنع ومعمل</button>
+                                    <button type="button" onclick="applyV76DeptTemplate('company')" class="v76-template-chip">🏢 شركة تجارية</button>
+                                    <button type="button" onclick="applyV76DeptTemplate('medical')" class="v76-template-chip">🏥 مركز طبي</button>
+                                </div>
+                            </div>
+                            <input type="text" id="v76_f_depts" value="${window.escapeHtmlV75(curDeptsStr)}" class="w-full lux-input font-bold">
+                        </div>
+                        ` : ''}
+
+                        <div>
+                            <label class="block font-extrabold mb-1">📝 ملاحظات إدارية / تفاصيل الاتفاق (تظهر لمالك المنصة فقط):</label>
+                            <input type="text" id="v76_f_notes" value="${isEdit ? window.escapeHtmlV75(comp.saasNotes || '') : ''}" placeholder="مثال: اشتراك سنوي مدفوع شام كاش / فترة تجريبية مجانية..." class="w-full lux-input">
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t" style="border-color:var(--border-col);">
+                            <button type="button" onclick="document.getElementById('v76FacilityEditorModal')?.remove()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                            <button type="button" id="v76SaveFacBtn" onclick="saveFacilityFromEditorV76()" class="btn-lux btn-azure-primary !px-6">
+                                <span>${isEdit ? '💾 حفظ التعديلات وتحديث الربط' : '🚀 إنشاء المنشأة وربط حساب المالك'}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+        setTimeout(() => document.getElementById("v76_f_name")?.focus(), 40);
+    };
+
+    // توجيه زر «+ منشأة» القديم لفتح نافذة إنشاء المنشآت الاحترافية الجديدة
+    window.openNewCompanyModal = function() {
+        window.openFacilityEditorModalV76(null);
+    };
+
+    window.saveFacilityFromEditorV76 = async function() {
+        if (!window.isPlatformOwnerV76()) return;
+        const editId = (document.getElementById("v76_f_editId")?.value || "").trim();
+        const name = window.sanitizeUserTextV75(document.getElementById("v76_f_name")?.value || "");
+        const ownerName = window.sanitizeUserTextV75(document.getElementById("v76_f_ownerName")?.value || "");
+        const ownerPhone = window.sanitizeUserTextV75(document.getElementById("v76_f_ownerPhone")?.value || "");
+        const ownerEmail = (document.getElementById("v76_f_ownerEmail")?.value || "").trim().toLowerCase();
+        const initPass = (document.getElementById("v76_f_initPass")?.value || "").trim();
+        const planType = document.getElementById("v76_f_plan")?.value || "trial";
+        const status = document.getElementById("v76_f_status")?.value || "active";
+        const maxEmployees = Math.max(0, parseInt(document.getElementById("v76_f_maxEmps")?.value || "0", 10) || 0);
+        const subscriptionEnd = (document.getElementById("v76_f_subEnd")?.value || "").trim();
+        const saasNotes = window.sanitizeUserTextV75(document.getElementById("v76_f_notes")?.value || "");
+
+        if (!name) { alert("⚠️ يرجى إدخال اسم المنشأة!"); return; }
+        if (ownerEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(ownerEmail)) {
+            alert("⚠️ صيغة البريد الإلكتروني غير صحيحة!");
+            return;
+        }
+        if (!editId && !ownerEmail) {
+            if (!confirm("لم تدخل بريداً إلكترونياً لصاحب المنشأة. هل تريد إنشاءها بدون ربط إيميل حالياً (يمكنك ربطه لاحقاً)؟")) return;
+        }
+        if (initPass && initPass.length < 8) {
+            alert("⚠️ إذا أدخلت كلمة مرور أولية، يجب أن تكون 8 أحرف على الأقل.");
+            return;
+        }
+
+        const btn = document.getElementById("v76SaveFacBtn");
+        if (btn) btn.disabled = true;
+
+        try {
+            let targetCompId = editId;
+            if (editId && appData.companies?.[editId]) {
+                const c = appData.companies[editId];
+                c.name = name;
+                c.ownerName = ownerName;
+                c.ownerPhone = ownerPhone;
+                c.ownerEmail = ownerEmail;
+                c.planType = planType;
+                c.status = status;
+                c.maxEmployees = maxEmployees;
+                c.subscriptionEnd = subscriptionEnd;
+                c.saasNotes = saasNotes;
+                if (typeof recordAuditLog === "function") {
+                    recordAuditLog("إدارة المنشآت", "تعديل منشأة واشتراك", name, editId, `المالك: ${ownerEmail || '—'} | الباقة: ${planType} | الحالة: ${status}`);
+                }
+            } else {
+                const deptsRaw = (document.getElementById("v76_f_depts")?.value || "").trim();
+                const deptList = deptsRaw.split(/[،,|]/).map(s => window.sanitizeUserTextV75(s)).filter(Boolean);
+                const deptObj = {};
+                const deptPerms = {};
+                (deptList.length ? deptList : ["الإدارة العامة", "المحاسبة", "التشغيل"]).forEach(d => {
+                    deptObj[d] = [`موظف رئيسي - ${d}`, `مساعد - ${d}`];
+                    deptPerms[d] = { ...defaultDeptPerms };
+                });
+                targetCompId = "comp_" + Date.now();
+                appData.companies[targetCompId] = {
+                    id: targetCompId,
+                    name,
+                    ownerName,
+                    ownerPhone,
+                    ownerEmail,
+                    planType,
+                    status,
+                    maxEmployees,
+                    subscriptionEnd,
+                    saasNotes,
+                    createdAt: new Date().toISOString().slice(0, 10),
+                    cloudUrl: "sync.php",
+                    autoSync: true,
+                    deptPermissions: deptPerms,
+                    hrAlerts: [],
+                    auditLogs: [],
+                    monthlyArchives: [],
+                    departments: deptObj,
+                    employees: [] // تبدأ المنشأة نظيفة 100% لبيانات العميل فقط!
+                };
+                if (appData.deletedCompanyIds && appData.deletedCompanyIds[targetCompId]) {
+                    delete appData.deletedCompanyIds[targetCompId];
+                }
+                if (typeof recordAuditLog === "function") {
+                    recordAuditLog("إدارة المنشآت", "إنشاء منشأة جديدة", name, targetCompId, `المالك: ${ownerEmail || '—'} | الباقة: ${planType}`);
+                }
+            }
+
+            // 1. حفظ القاعدة على السيرفر أولاً حتى تكون المنشأة موجودة قبل ربط الدور
+            await persistData();
+
+            // 2. ربط البريد الإلكتروني بالمنشأة على مستوى السيرفر
+            let bindMsg = "";
+            if (ownerEmail) {
+                const bindRes = await bindOwnerEmailToFacilityV76({
+                    compId: targetCompId,
+                    email: ownerEmail,
+                    displayName: ownerName || name,
+                    initPassword: initPass
+                });
+                bindMsg = bindRes.msg;
+            }
+
+            document.getElementById("v76FacilityEditorModal")?.remove();
+            if (document.getElementById("v76FacilitiesConsoleModal")) {
+                await window.renderFacilitiesConsoleListV76();
+            }
+            if (document.getElementById("basmaMasterControlModal")) {
+                window.openBasmaMasterControl(true);
+            }
+            showToast(editId ? `✅ تم تحديث منشأة (${name})` : `🏢 تم إنشاء منشأة (${name}) بنجاح!`);
+            if (bindMsg) {
+                setTimeout(() => showToast(bindMsg), 900);
+            }
+        } finally {
+            if (btn) btn.disabled = false;
+        }
+    };
+
+    // ==================== (3) الإصلاح الجذري لحذف المنشأة (نافذة تأكيد آمنة + إيقاف إحياء smartMerge + سحب صلاحياتها بالسيرفر) ====================
+    window.deleteCompanyEntityV76 = function(compId) {
+        if (!window.isPlatformOwnerV76()) {
+            alert("⛔ حذف المنشآت محصور بمالك المنصة فقط.");
+            return;
+        }
+        const compIds = Object.keys(appData.companies || {});
+        if (compIds.length <= 1) {
+            alert("⛔ لا يمكن حذف المنشأة الوحيدة المتبقية في المنصة! أنشئ منشأة أخرى أولاً.");
+            return;
+        }
+        const target = appData.companies?.[compId];
+        if (!target) {
+            alert("⚠️ المنشأة غير موجودة.");
+            return;
+        }
+        const empCnt = (target.employees || []).length;
+        document.getElementById("v76DeleteCompanyConfirmModal")?.remove();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v76DeleteCompanyConfirmModal" class="fixed inset-0 z-[9998] bg-slate-950/85 flex items-center justify-center p-4 backdrop-blur-sm">
+                <div class="lux-card max-w-md w-full p-6 text-right space-y-4 border-2 border-rose-500">
+                    <div class="flex items-center justify-between pb-2 border-b" style="border-color:var(--border-col);">
+                        <h3 class="text-base font-black text-rose-600">🗑️ تأكيد حذف منشأة نهائياً</h3>
+                        <button type="button" onclick="document.getElementById('v76DeleteCompanyConfirmModal')?.remove()" class="btn-lux btn-dark-lux !py-1 !px-3"><span>✕</span></button>
+                    </div>
+                    <div class="p-3 rounded-xl bg-rose-500/10 border border-rose-500/35 text-xs space-y-1.5">
+                        <div>اسم المنشأة: <b class="text-rose-700">${window.escapeHtmlV75(target.name)}</b></div>
+                        <div>إيميل المالك المرتبط: <b class="num-mono" dir="ltr">${window.escapeHtmlV75(target.ownerEmail || 'غير محدد')}</b></div>
+                        <div>عدد الموظفين بداخلها: <b class="num-mono">${empCnt}</b> موظف</div>
+                        <div class="text-[11px] font-extrabold text-rose-600 pt-1">⚠️ سيتم حذف المنشأة وسحب صلاحية الدخول عن صاحبها ورؤساء أقسامها فوراً من السيرفر!</div>
+                    </div>
+                    <div class="space-y-1.5 text-xs">
+                        <label class="block font-extrabold">🔐 أدخل كلمة مرور حسابك (مالك المنصة) للتأكيد:</label>
+                        <input type="password" id="v76DelCompPass" placeholder="كلمة مرور حسابك في Supabase..." class="w-full lux-input num-mono text-center font-bold"
+                            onkeydown="if(event.key==='Enter') executeDeleteCompanyConfirmedV76('${window.escapeHtmlV75(compId)}')">
+                        <p id="v76DelCompErr" class="text-rose-600 font-extrabold text-center hidden"></p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t" style="border-color:var(--border-col);">
+                        <button type="button" onclick="document.getElementById('v76DeleteCompanyConfirmModal')?.remove()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                        <button type="button" id="v76ConfirmDelBtn" onclick="executeDeleteCompanyConfirmedV76('${window.escapeHtmlV75(compId)}')" class="btn-lux btn-crimson-lux !px-5"><span>🗑️ تأكيد الحذف النهائي</span></button>
+                    </div>
+                </div>
+            </div>
+        `);
+        setTimeout(() => document.getElementById("v76DelCompPass")?.focus(), 40);
+    };
+
+    window.executeDeleteCompanyConfirmedV76 = async function(compId) {
+        const passInp = document.getElementById("v76DelCompPass");
+        const errEl = document.getElementById("v76DelCompErr");
+        const btn = document.getElementById("v76ConfirmDelBtn");
+        const pass = passInp?.value || "";
+
+        if (!pass) {
+            if (errEl) { errEl.innerText = "⚠️ أدخل كلمة المرور أولاً"; errEl.classList.remove("hidden"); }
+            return;
+        }
+        if (errEl) errEl.classList.add("hidden");
+        if (btn) { btn.disabled = true; btn.innerHTML = "<span>⏳ جاري التحقق والحذف...</span>"; }
+
+        try {
+            const okPass = await window.verifyCurrentAuthPasswordV75(pass);
+            if (!okPass) {
+                if (errEl) { errEl.innerText = "❌ كلمة المرور غير صحيحة!"; errEl.classList.remove("hidden"); }
+                if (passInp) { passInp.value = ""; passInp.focus(); }
+                return;
+            }
+
+            const target = appData.companies?.[compId];
+            if (!target) return;
+            const deletedName = target.name;
+            const empCnt = (target.employees || []).length;
+
+            // 1. تسجيل الحذف الصريح لمنع smartMerge من إعادتها أبداً
+            if (!appData.deletedCompanyIds || typeof appData.deletedCompanyIds !== "object") {
+                appData.deletedCompanyIds = {};
+            }
+            appData.deletedCompanyIds[compId] = Date.now();
+            delete appData.companies[compId];
+
+            if (appData.activeCompanyId === compId) {
+                const remaining = Object.keys(appData.companies);
+                appData.activeCompanyId = remaining[0];
+                activeMasterFilter = "الكل";
+                currentSearchedEmpId = (curComp()?.employees || [])[0]?.id || null;
+                if (typeof clearEmployeeForm === "function") clearEmployeeForm();
+            }
+
+            // 2. سحب صلاحيات كافة المستخدمين المرتبطين بهذه المنشأة من سيرفر Supabase
+            if (!IS_VIP_HR_DEMO && basmaServerRpcActiveV75) {
+                try {
+                    await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_delete_company_access`, {
+                        method: "POST",
+                        headers: getSupabaseHeaders(),
+                        body: JSON.stringify({ p_company_id: compId, p_state_id: SUPABASE_STATE_ID })
+                    });
+                } catch (e) {}
+            }
+
+            if (typeof recordAuditLog === "function") {
+                recordAuditLog("إدارة المنشآت", "حذف منشأة نهائياً", deletedName, compId, `تم حذف المنشأة (${empCnt} موظف) وسحب صلاحياتها من السيرفر`);
+            }
+
+            // 3. حفظ فوري مع تجاوز الدمج الذكي لمرة واحدة لضمان مسح المنشأة نهائياً من Supabase!
+            window._basmaBypassSmartMerge = true;
+            try {
+                appData.updatedAt = Date.now();
+                renderAllViews();
+                const saved = await window.pushToCloud(true, true);
+                if (!saved && !IS_VIP_HR_DEMO) {
+                    alert("⚠️ تم حذف المنشأة محلياً لكن تعذر المزامنة مع السيرفر؛ تحقق من الإنترنت ثم اضغط مزامنة.");
+                }
+            } finally {
+                window._basmaBypassSmartMerge = false;
+            }
+
+            document.getElementById("v76DeleteCompanyConfirmModal")?.remove();
+            if (document.getElementById("v76FacilitiesConsoleModal")) {
+                await window.renderFacilitiesConsoleListV76();
+            }
+            if (document.getElementById("basmaMasterControlModal")) {
+                window.openBasmaMasterControl(true);
+            }
+            showToast(`🗑️ تم حذف منشأة (${deletedName}) نهائياً وسحب صلاحياتها من السيرفر!`);
+        } finally {
+            if (btn) { btn.disabled = false; btn.innerHTML = "<span>🗑️ تأكيد الحذف النهائي</span>"; }
+        }
+    };
+
+    // ربط الدالة القديمة بالجديدة حتى يعمل أي زر حذف قديم أيضاً بلا أي مشاكل
+    window.deleteCompanyEntityV73 = window.deleteCompanyEntityV76;
+
+    // ==================== (4) تعليق/تفعيل منشأة + رسالة ترحيب واتساب للعميل ====================
+    window.toggleFacilityStatusV76 = async function(compId) {
+        if (!window.isPlatformOwnerV76()) return;
+        const c = appData.companies?.[compId];
+        if (!c) return;
+        const nextStatus = (c.status === "suspended") ? "active" : "suspended";
+        const verb = nextStatus === "suspended" ? "تعليق" : "تفعيل";
+        if (!confirm(`هل تريد ${verb} اشتراك منشأة «${c.name}»؟`)) return;
+        c.status = nextStatus;
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("إدارة المنشآت", `${verb} اشتراك منشأة`, c.name, compId, `الحالة الجديدة: ${nextStatus}`);
+        }
+        await persistData();
+        if (document.getElementById("v76FacilitiesConsoleModal")) await window.renderFacilitiesConsoleListV76();
+        showToast(nextStatus === "suspended" ? `⏸️ تم تعليق منشأة (${c.name}) على السيرفر` : `▶️ تم تفعيل منشأة (${c.name}) بنجاح`);
+    };
+
+    window.sendFacilityWelcomeWhatsAppV76 = function(compId) {
+        const c = appData.companies?.[compId];
+        if (!c) return;
+        const baseUrl = window.location.origin + window.location.pathname;
+        const planLbl = V76_PLANS[c.planType]?.label || c.planType || "VIP";
+        const subTxt = c.subscriptionEnd ? `صلاحية الاشتراك حتى: ${c.subscriptionEnd}` : "اشتراك مفتوح المدة";
+        const maxTxt = Number(c.maxEmployees || 0) > 0 ? `${c.maxEmployees} موظف` : "غير محدود";
+        const msg =
+            `مرحباً ${c.ownerName || 'بك'}،\n` +
+            `تم تفعيل حساب منشأتكم بنجاح على *منصة بصمة لإدارة الموارد البشرية والرواتب* ✅\n\n` +
+            `🏢 *المنشأة:* ${c.name}\n` +
+            `📧 *البريد الإلكتروني للدخول:* ${c.ownerEmail || 'سيتم تزويدكم به'}\n` +
+            `💎 *الباقة:* ${planLbl} (حد الموظفين: ${maxTxt})\n` +
+            `📅 *${subTxt}*\n` +
+            `🌐 *رابط المنصة المباشر:* ${baseUrl}\n\n` +
+            `🔒 بيانات منشأتكم وصور الوثائق معزولة ومحمية بالكامل على السيرفر، ويمكنكم أيضاً استخدام أداة النسخ الاحتياطي والمزامنة مع Excel بنفس بريدكم الإلكتروني.\n` +
+            `للدعم الفني: علاء الدين العبود — 0997811005`;
+
+        if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+        const phone = typeof formatSyrianWhatsAppNumber === "function" ? formatSyrianWhatsAppNumber(c.ownerPhone || "") : "";
+        if (phone) {
+            window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+            showToast("💬 تم فتح واتساب العميل ونسخ رسالة الترحيب");
+        } else {
+            showToast("📋 تم نسخ رسالة الترحيب وبيانات الدخول — الصقها في واتساب العميل");
+        }
+    };
+
+    // ==================== (5) مركز إدارة المنشآت والاشتراكات الاحترافي (Commercial SaaS Console) ====================
+    window.renderFacilitiesConsoleListV76 = async function() {
+        ensureV76CompanySchemas();
+        await window.fetchServerAccessListV76();
+
+        const comps = Object.values(appData.companies || {});
+        const q = (document.getElementById("v76FacSearch")?.value || "").trim().toLowerCase();
+        const stFilter = document.getElementById("v76FacStatusFilter")?.value || "all";
+
+        // تحديث إحصائيات KPIs العليا
+        let activeCnt = 0, suspendedCnt = 0, expiredCnt = 0, totalEmpsAll = 0;
+        comps.forEach(c => {
+            totalEmpsAll += (c.employees || []).length;
+            const daysLeft = calcDaysLeftV76(c.subscriptionEnd);
+            if (c.status === "suspended") suspendedCnt++;
+            else if (daysLeft !== null && daysLeft < 0) expiredCnt++;
+            else activeCnt++;
+        });
+        const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
+        setTxt("v76_kpi_total", comps.length);
+        setTxt("v76_kpi_active", activeCnt);
+        setTxt("v76_kpi_issues", suspendedCnt + expiredCnt);
+        setTxt("v76_kpi_emps", totalEmpsAll);
+
+        const filtered = comps.filter(c => {
+            const daysLeft = calcDaysLeftV76(c.subscriptionEnd);
+            const isExp = daysLeft !== null && daysLeft < 0;
+            if (stFilter === "active" && (c.status === "suspended" || isExp)) return false;
+            if (stFilter === "trial" && c.planType !== "trial") return false;
+            if (stFilter === "suspended" && c.status !== "suspended") return false;
+            if (stFilter === "expired" && !isExp) return false;
+            if (q) {
+                const blob = `${c.name} ${c.ownerEmail} ${c.ownerName} ${c.ownerPhone} ${c.id} ${c.saasNotes}`.toLowerCase();
+                if (!blob.includes(q)) return false;
+            }
+            return true;
+        });
+
+        const host = document.getElementById("v76FacCardsGrid");
+        if (!host) return;
+        if (!filtered.length) {
+            host.innerHTML = `<div class="p-8 text-center text-xs font-bold opacity-70">لا توجد منشآت مطابقة لخيارات البحث الحالية.</div>`;
+            return;
+        }
+
+        const totalCompsCount = comps.length;
+        host.innerHTML = filtered.map(c => {
+            const isCur = c.id === appData.activeCompanyId;
+            const empCnt = (c.employees || []).length;
+            const maxEmps = Number(c.maxEmployees || 0);
+            const pct = maxEmps > 0 ? Math.min(100, Math.round((empCnt / maxEmps) * 100)) : 0;
+            const daysLeft = calcDaysLeftV76(c.subscriptionEnd);
+            const isExp = daysLeft !== null && daysLeft < 0;
+            const isSusp = c.status === "suspended";
+            const planInfo = V76_PLANS[c.planType] || V76_PLANS.vip;
+
+            // فحص حالة الربط الفعلية على سيرفر Supabase
+            const emailLow = String(c.ownerEmail || "").trim().toLowerCase();
+            const activeLinked = (v76CachedAccessMap.active || []).filter(u => u.company_id === c.id);
+            const pendingLinked = (v76CachedAccessMap.pending || []).filter(u => u.company_id === c.id);
+            const ownerIsActive = emailLow && activeLinked.some(u => String(u.email || "").toLowerCase() === emailLow);
+            const ownerIsPending = emailLow && pendingLinked.some(u => String(u.email || "").toLowerCase() === emailLow);
+
+            let authStatusPill = `<span class="v76-pill v76-pill-amber">⚠️ بدون إيميل مالك</span>`;
+            if (ownerIsActive) authStatusPill = `<span class="v76-pill v76-pill-green">✅ مربوط ومفعّل بالسيرفر</span>`;
+            else if (ownerIsPending) authStatusPill = `<span class="v76-pill v76-pill-blue">⏳ ربط مسبق (بانتظار إنشاء الحساب)</span>`;
+            else if (emailLow) authStatusPill = `<span class="v76-pill v76-pill-amber">🔄 اضغط تعديل لتأكيد الربط</span>`;
+
+            let statusPill = `<span class="v76-pill v76-pill-green">🟢 نشطة</span>`;
+            if (isSusp) statusPill = `<span class="v76-pill v76-pill-red">🔴 موقوفة</span>`;
+            else if (isExp) statusPill = `<span class="v76-pill v76-pill-red">⌛ منتهي الاشتراك</span>`;
+            else if (daysLeft !== null && daysLeft <= 7) statusPill = `<span class="v76-pill v76-pill-amber">⚠️ ينتهي خلال ${daysLeft} يوم</span>`;
+
+            const delDisabled = totalCompsCount <= 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;" title="لا يمكن حذف المنشأة الوحيدة"' : '';
+
+            return `
+                <div class="v76-fac-card ${isCur ? 'is-active-fac' : ''} ${isSusp ? 'is-suspended-fac' : ''} space-y-3 text-xs">
+                    <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b" style="border-color:var(--border-col);">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h4 class="text-sm font-black">${window.escapeHtmlV75(c.name)}</h4>
+                                ${isCur ? `<span class="v76-pill v76-pill-vip">★ مفتوحة الآن</span>` : ''}
+                                ${statusPill}
+                                <span class="v76-pill ${planInfo.pill}">${planInfo.label}</span>
+                            </div>
+                            <div class="text-[11px] opacity-75 mt-1 flex flex-wrap items-center gap-2">
+                                <span>المعرّف: <b class="num-mono">${window.escapeHtmlV75(c.id)}</b></span>
+                                <span>•</span>
+                                <span>الأقسام: <b class="num-mono">${Object.keys(c.departments || {}).length}</b></span>
+                                <span>•</span>
+                                <span>حسابات الدخول المرتبطة: <b class="num-mono">${activeLinked.length}</b> مفعّل / <b class="num-mono">${pendingLinked.length}</b> معلّق</span>
+                            </div>
+                        </div>
+                        <div class="text-left">
+                            ${authStatusPill}
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+                        <div class="p-2.5 rounded-xl border" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <span class="block text-[10.5px] opacity-75">👤 صاحب المنشأة والإيميل المعزول:</span>
+                            <div class="font-black mt-0.5">${window.escapeHtmlV75(c.ownerName || '—')}</div>
+                            <div class="num-mono text-[11px] text-sky-700 font-bold" dir="ltr">${window.escapeHtmlV75(c.ownerEmail || 'غير مرتبط بعد')}</div>
+                            ${c.ownerPhone ? `<div class="num-mono text-[10.5px] opacity-80" dir="ltr">📱 ${window.escapeHtmlV75(c.ownerPhone)}</div>` : ''}
+                        </div>
+
+                        <div class="p-2.5 rounded-xl border" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[10.5px] opacity-75">👥 استهلاك الموظفين:</span>
+                                <b class="num-mono font-black">${empCnt} ${maxEmps > 0 ? '/ ' + maxEmps : '(مفتوح)'}</b>
+                            </div>
+                            ${maxEmps > 0 ? `
+                                <div class="v76-progress-track mt-2">
+                                    <div class="v76-progress-fill" style="width:${pct}%;${pct >= 90 ? 'background:#e11d48;' : ''}"></div>
+                                </div>
+                                <span class="block text-[10px] opacity-75 mt-1">نسبة الاستهلاك: ${pct}%</span>
+                            ` : `<span class="block text-[10.5px] text-emerald-700 font-bold mt-1.5">♾️ عدد موظفين غير محدود</span>`}
+                        </div>
+
+                        <div class="p-2.5 rounded-xl border" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <span class="block text-[10.5px] opacity-75">📅 صلاحية الاشتراك:</span>
+                            <div class="font-black num-mono mt-0.5">${c.subscriptionEnd ? window.escapeHtmlV75(c.subscriptionEnd) : '♾️ مفتوح بدون انتهاء'}</div>
+                            <div class="text-[10.5px] font-bold mt-0.5 ${isExp ? 'text-rose-600' : 'text-emerald-700'}">
+                                ${daysLeft === null ? 'مفعّل بشكل دائم' : (isExp ? `منتهي منذ ${Math.abs(daysLeft)} يوم` : `متبقي ${daysLeft} يوم`)}
+                            </div>
+                        </div>
+                    </div>
+
+                    ${c.saasNotes ? `<div class="text-[11px] font-bold opacity-80 px-1">📝 ${window.escapeHtmlV75(c.saasNotes)}</div>` : ''}
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-col);">
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <button type="button" onclick="switchCompany('${c.id}'); document.getElementById('v76FacilitiesConsoleModal')?.remove();" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>👁️ فتح المنشأة</span></button>
+                            <button type="button" onclick="openFacilityEditorModalV76('${c.id}')" class="btn-lux btn-ocean-royal !py-1 !px-3.5 !text-[11px]"><span>✏️ تعديل / ربط إيميل</span></button>
+                            <button type="button" onclick="toggleFacilityStatusV76('${c.id}')" class="btn-lux ${isSusp ? 'btn-emerald-wa' : 'btn-basma-advance'} !py-1 !px-3.5 !text-[11px]"><span>${isSusp ? '▶️ تفعيل الاشتراك' : '⏸️ تعليق مؤقت'}</span></button>
+                            <button type="button" onclick="sendFacilityWelcomeWhatsAppV76('${c.id}')" class="btn-lux btn-emerald-wa !py-1 !px-3.5 !text-[11px]"><span>💬 ترحيب واتساب</span></button>
+                        </div>
+                        <button type="button" ${delDisabled} onclick="deleteCompanyEntityV76('${c.id}')" class="btn-lux btn-crimson-lux !py-1 !px-3.5 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
+                    </div>
+                </div>
+            `;
+        }).join("");
+    };
+
+    window.openBasmaFacilitiesConsoleV76 = async function() {
+        if (!window.isPlatformOwnerV76()) {
+            alert("⛔ مركز إدارة المنشآت والاشتراكات محصور بمالك المنصة فقط.");
+            return;
+        }
+        document.getElementById("v76FacilitiesConsoleModal")?.remove();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v76FacilitiesConsoleModal" class="fixed inset-0 z-[9993] bg-slate-950/80 flex items-center justify-center p-3 md:p-4 backdrop-blur-sm">
+                <div class="lux-card v76-saas-modal-shell text-right">
+                    <div class="v76-saas-header flex flex-wrap items-center justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="basma-oval-emblem sm-emblem">${BASMA_OVAL_FP_SVG}</div>
+                            <div>
+                                <h3 class="text-base md:text-lg font-black">🏢 مركز إدارة المنشآت والاشتراكات الاحترافي (Basma SaaS Console)</h3>
+                                <p class="text-[11.5px] opacity-85 mt-0.5">إنشاء منشآت العملاء، ربط إيميل المالك بعزل تام، التحكم بالاشتراكات وحدود الموظفين، والحذف الآمن</p>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openFacilityEditorModalV76(null)" class="btn-lux btn-basma-advance !py-1.5 !px-4 !text-xs"><span>🏢 + إنشاء منشأة جديدة</span></button>
+                            <button type="button" onclick="document.getElementById('v76FacilitiesConsoleModal')?.remove()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs"><span>إغلاق ✕</span></button>
+                        </div>
+                    </div>
+
+                    <div class="p-5 space-y-4">
+                        <div class="v76-kpi-grid">
+                            <div class="v76-kpi-card" style="--kpi-bar:#0284c7;">
+                                <span class="text-[11px] font-bold opacity-75 block">إجمالي المنشآت</span>
+                                <b id="v76_kpi_total" class="text-2xl num-mono font-black text-sky-700">0</b>
+                            </div>
+                            <div class="v76-kpi-card" style="--kpi-bar:#10b981;">
+                                <span class="text-[11px] font-bold opacity-75 block">منشآت نشطة</span>
+                                <b id="v76_kpi_active" class="text-2xl num-mono font-black text-emerald-700">0</b>
+                            </div>
+                            <div class="v76-kpi-card" style="--kpi-bar:#e11d48;">
+                                <span class="text-[11px] font-bold opacity-75 block">موقوفة / منتهية</span>
+                                <b id="v76_kpi_issues" class="text-2xl num-mono font-black text-rose-600">0</b>
+                            </div>
+                            <div class="v76-kpi-card" style="--kpi-bar:#d97706;">
+                                <span class="text-[11px] font-bold opacity-75 block">إجمالي الموظفين بالمنصة</span>
+                                <b id="v76_kpi_emps" class="text-2xl num-mono font-black text-amber-700">0</b>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5 text-xs">
+                            <input type="text" id="v76FacSearch" oninput="renderFacilitiesConsoleListV76()" placeholder="🔍 ابحث باسم المنشأة أو إيميل المالك أو رقم الهاتف..." class="flex-1 min-w-[220px] lux-input">
+                            <select id="v76FacStatusFilter" onchange="renderFacilitiesConsoleListV76()" class="lux-input font-bold">
+                                <option value="all">كل الحالات</option>
+                                <option value="active">🟢 النشطة فقط</option>
+                                <option value="trial">🟡 التجريبية فقط</option>
+                                <option value="suspended">🔴 الموقوفة فقط</option>
+                                <option value="expired">⌛ المنتهية فقط</option>
+                            </select>
+                            <button type="button" onclick="renderFacilitiesConsoleListV76()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>🔄 تحديث</span></button>
+                        </div>
+
+                        <div id="v76FacCardsGrid" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        `);
+        await window.renderFacilitiesConsoleListV76();
+    };
+
+    // حقن زر «🏢 إدارة المنشآت» في الهيدر العلوي لمالك المنصة فقط
+    function ensureFacilitiesConsoleHeaderBtnV76() {
+        const hdr = document.getElementById("hrHeaderControls");
+        if (!hdr) return;
+        const isOwner = window.isPlatformOwnerV76();
+        document.body.classList.toggle("basma-isolated-facility", sessionRole === "hr" && !isOwner);
+
+        let btn = document.getElementById("btnOpenFacilitiesConsoleV76");
+        if (!isOwner) {
+            if (btn) btn.remove();
+            return;
+        }
+        if (!btn) {
+            const compBox = document.getElementById("companySwitcherBox") || document.getElementById("companySelector")?.closest("div");
+            const btnHtml = `<button type="button" id="btnOpenFacilitiesConsoleV76" onclick="openBasmaFacilitiesConsoleV76()" class="btn-lux btn-basma-advance !py-1.5 !px-3.5" title="مركز إدارة المنشآت والاشتراكات وربط إيميلات العملاء"><span>🏢 إدارة المنشآت</span></button>`;
+            if (compBox) compBox.insertAdjacentHTML("afterend", btnHtml);
+            else hdr.insertAdjacentHTML("afterbegin", btnHtml);
+        }
+    }
+
+    // ==================== (6) فرض الحد الأقصى للموظفين في الباقة (Client + Server) ====================
+    const _v76OrigSaveNewEmp = window.saveNewEmployee;
+    if (typeof _v76OrigSaveNewEmp === "function") {
+        window.saveNewEmployee = async function() {
+            const comp = curComp();
+            const maxEmps = Number(comp?.maxEmployees || 0);
+            const empId = (document.getElementById("f_id")?.value || "").trim();
+            const isExisting = (comp?.employees || []).some(e => String(e.id).trim() === empId);
+            if (!window.isPlatformOwnerV76() && maxEmps > 0 && !isExisting && (comp?.employees || []).length >= maxEmps) {
+                alert(`⛔ وصلت منشأتك للحد الأقصى المسموح به في باقتك الحالية (${maxEmps} موظف).\nيرجى التواصل مع إدارة منصة بصمة (0997811005) لترقية الباقة.`);
+                return;
+            }
+            return await _v76OrigSaveNewEmp.apply(this, arguments);
+        };
+    }
+
+    // ==================== (7) ترقية قسم «2. إدارة المنشآت» ولوحة المستخدمين داخل الإعدادات ====================
+    const _v76OrigOpenMaster = window.openBasmaMasterControl;
+    if (typeof _v76OrigOpenMaster === "function") {
+        window.openBasmaMasterControl = function() {
+            const res = _v76OrigOpenMaster.apply(this, arguments);
+            const modal = document.getElementById("basmaMasterControlModal");
+            if (!modal) return res;
+
+            const isOwner = window.isPlatformOwnerV76();
+
+            // 1. ترقية قسم المنشآت داخل الإعدادات (إخفاؤه تماماً عن أصحاب المنشآت الفرعية، وترقيته للمالك)
+            const facList = document.getElementById("mc_facilitiesList");
+            if (facList) {
+                const facSection = facList.closest(".p-4.rounded-xl");
+                if (facSection) {
+                    facSection.id = "v76MasterFacilitiesSection";
+                    if (!isOwner) {
+                        facSection.style.display = "none";
+                    } else {
+                        const comps = Object.values(appData.companies || {});
+                        facList.innerHTML = `
+                            <div class="p-3 rounded-xl border bg-sky-500/10 border-sky-400/40 flex flex-wrap items-center justify-between gap-2">
+                                <span class="font-bold">إجمالي المنشآت المسجلة: <b class="num-mono">${comps.length}</b> منشأة — تحكم بالاشتراكات وربط الإيميلات والحذف الآمن من المركز الاحترافي</span>
+                                <button type="button" onclick="closeBasmaMasterControl(); openBasmaFacilitiesConsoleV76();" class="btn-lux btn-azure-primary !py-1.5 !px-4 !text-xs"><span>🏢 فتح مركز إدارة المنشآت (SaaS)</span></button>
+                            </div>
+                        ` + comps.map(c => {
+                            const delDis = comps.length <= 1 ? 'disabled style="opacity:0.45;cursor:not-allowed;"' : '';
+                            return `
+                                <div class="p-3 rounded-xl border flex flex-wrap items-center justify-between gap-2" style="background:var(--card-bg);border-color:var(--border-col);">
+                                    <div>
+                                        <div class="font-black text-xs">${window.escapeHtmlV75(c.name)} <span class="opacity-65 num-mono">(${(c.employees || []).length} موظف)</span></div>
+                                        <div class="text-[11px] opacity-80 num-mono" dir="ltr">📧 ${window.escapeHtmlV75(c.ownerEmail || 'بدون إيميل')} | ${c.status === 'suspended' ? '🔴 موقوفة' : '🟢 نشطة'}</div>
+                                    </div>
+                                    <div class="flex flex-wrap items-center gap-1.5">
+                                        <button type="button" onclick="openFacilityEditorModalV76('${c.id}')" class="btn-lux btn-ocean-royal !py-1 !px-3 !text-[11px]"><span>✏️ تعديل وربط إيميل</span></button>
+                                        <button type="button" onclick="switchCompany('${c.id}'); closeBasmaMasterControl();" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>فتح</span></button>
+                                        <button type="button" ${delDis} onclick="deleteCompanyEntityV76('${c.id}')" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
+                                    </div>
+                                </div>
+                            `;
+                        }).join("");
+                    }
+                }
+            }
+
+            // 2. إذا كان المستخدم صاحب منشأة فرعية (وليس مالك المنصة):
+            //    نخفي عنه تعديل هوية المنصة العامة + نحصر إضافة المستخدمين في «رئيس قسم لمنشأته فقط»
+            if (!isOwner) {
+                const platNameInp = document.getElementById("mc_platformName");
+                const brandSec = platNameInp?.closest(".p-4.rounded-xl");
+                if (brandSec) brandSec.style.display = "none";
+
+                const roleSel = document.getElementById("v75_u_role");
+                if (roleSel) {
+                    roleSel.innerHTML = `<option value="dept_head">👥 رئيس قسم في منشأتي</option>`;
+                    roleSel.value = "dept_head";
+                }
+                const compSel = document.getElementById("v75_u_comp");
+                if (compSel) {
+                    compSel.innerHTML = `<option value="${curComp().id}">${window.escapeHtmlV75(curComp().name)}</option>`;
+                    compSel.value = curComp().id;
+                    if (typeof window.refreshV75RoleDeptPicker === "function") window.refreshV75RoleDeptPicker();
+                }
+            }
+
+            // 3. تحديث قائمة المستخدمين لعرض المفعّلين + المعلّقين (pending)
+            window.loadServerUsersPanelV76();
+            return res;
+        };
+    }
+
+    window.loadServerUsersPanelV76 = async function() {
+        const host = document.getElementById("v75ServerUsersList");
+        if (!host) return;
+        if (!basmaServerRpcActiveV75) return;
+        host.innerHTML = `<div class="text-xs opacity-70 py-2">جاري جلب الحسابات المرتبطة والمعلّقة من السيرفر...</div>`;
+        const data = await window.fetchServerAccessListV76();
+        const activeList = data.active || [];
+        const pendingList = data.pending || [];
+
+        if (!activeList.length && !pendingList.length) {
+            host.innerHTML = `<div class="text-xs opacity-70">لا توجد حسابات مرتبطة بعد.</div>`;
+            return;
+        }
+
+        const activeHtml = activeList.map(u => {
+            const isSelf = u.user_id === basmaAuthSessionV75?.user?.id;
+            const compName = u.company_id ? (appData.companies?.[u.company_id]?.name || u.company_id) : "كل المنشآت (مالك المنصة)";
+            const roleBadge = u.role === "hr"
+                ? `<span class="v75-role-chip v75-role-hr">🛡️ مدير HR</span>`
+                : `<span class="v75-role-chip v75-role-dh">👥 رئيس قسم: ${window.escapeHtmlV75(u.dept_name || '')}</span>`;
+            return `
+                <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:var(--card-bg);border-color:var(--border-col);">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <b class="num-mono" dir="ltr">${window.escapeHtmlV75(u.email)}</b>
+                            ${roleBadge}
+                            <span class="v76-pill v76-pill-green">✅ مفعّل</span>
+                            ${isSelf ? `<span class="v76-pill v76-pill-vip">حسابك</span>` : ''}
+                        </div>
+                        <div class="text-[11px] opacity-75 mt-0.5">${window.escapeHtmlV75(u.display_name || '')} • المنشأة: <b>${window.escapeHtmlV75(compName)}</b></div>
+                    </div>
+                    ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${u.user_id}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
+                </div>
+            `;
+        }).join("");
+
+        const pendingHtml = pendingList.map(p => {
+            const compName = p.company_id ? (appData.companies?.[p.company_id]?.name || p.company_id) : "كل المنشآت";
+            return `
+                <div class="p-2.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style="background:rgba(245,158,11,0.08);border-color:rgba(245,158,11,0.4);">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                            <b class="num-mono" dir="ltr">${window.escapeHtmlV75(p.email)}</b>
+                            <span class="v76-pill v76-pill-amber">⏳ ربط مسبق (بانتظار إنشاء الحساب في Auth)</span>
+                        </div>
+                        <div class="text-[11px] opacity-75 mt-0.5">${p.role === 'hr' ? 'مدير منشأة HR' : 'رئيس قسم: ' + window.escapeHtmlV75(p.dept_name || '')} • المنشأة: <b>${window.escapeHtmlV75(compName)}</b></div>
+                    </div>
+                    <button type="button" onclick="revokePendingRoleV76('${window.escapeHtmlV75(p.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>إلغاء الربط</span></button>
+                </div>
+            `;
+        }).join("");
+
+        host.innerHTML = activeHtml + pendingHtml;
+    };
+
+    window.loadServerUsersPanelV75 = window.loadServerUsersPanelV76;
+
+    window.revokePendingRoleV76 = async function(email) {
+        if (!confirm(`هل تريد إلغاء الربط المسبق للبريد (${email})؟`)) return;
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_revoke_pending_role`, {
+            method: "POST",
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify({ p_email: email, p_state_id: SUPABASE_STATE_ID })
+        });
+        if (res.ok) {
+            showToast(`🗑️ تم إلغاء الربط المسبق لـ (${email})`);
+            window.loadServerUsersPanelV76();
+        }
+    };
+
+    // ربط الترقية v76 بدورة العرض
+    const _v76OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        ensureV76CompanySchemas();
+        const res = _v76OrigRenderAll.apply(this, arguments);
+        if (isLoggedIn) ensureFacilitiesConsoleHeaderBtnV76();
+        return res;
+    };
+
+    setTimeout(() => {
+        ensureV76CompanySchemas();
+        if (isLoggedIn) ensureFacilitiesConsoleHeaderBtnV76();
+    }, 200);
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
