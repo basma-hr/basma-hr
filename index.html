@@ -6498,6 +6498,46 @@
         }
     }
 
+
+    /* ==================== 40. حزمة الترقية v79: ترقية الطباعة الاقتصادية (الحالة + البصمات + نمط 4 + Excel) + 4 قوالب تقارير احترافية جديدة ==================== */
+    .v79-pro-opts-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        margin-top: 10px;
+        border-radius: 12px;
+        background: var(--card-elevated);
+        border: 1px dashed rgba(2, 132, 199, 0.42);
+        font-size: 11.5px;
+    }
+    .v79-live-count-pill {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.12));
+        border: 1.5px solid rgba(13, 148, 136, 0.48);
+        font-size: 12px;
+        font-weight: 800;
+        width: 100%;
+    }
+    .v79-badge-stopped-inline {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #991b1b !important;
+        border: 1px solid #fca5a5;
+        font-size: 9px;
+        font-weight: 900;
+        margin-right: 4px;
+    }
+
     #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
 
 
@@ -29290,6 +29330,1062 @@
         ensureReportsCenterUIV78();
         injectPunchesSortToolsV78();
     }, 300);
+
+
+    // ==================== 79. حزمة الترقية v79: تطوير الطباعة الاقتصادية للحركات (الحالة + البصمات + نمط 4 + Excel) + خيارات وقوالب تقارير احترافية جديدة ====================
+
+    // -------------------- (أ) محرك تصفية وفرز الطباعة الاقتصادية الموحّد --------------------
+    function getEconFilteredEmployeesV79() {
+        const ym = document.getElementById("ep_monthSel")?.value || document.getElementById("pay_month")?.value || getCurrentYearMonthV78();
+        const deptF = document.getElementById("ep_deptSel")?.value || "الكل";
+        const subDeptF = document.getElementById("ep_subDeptSel")?.value || "الكل";
+        const statusF = document.getElementById("ep_statusSel")?.value || "على رأس عمله";
+        const punchF = document.getElementById("ep_punchSel")?.value || "has_punches";
+        const sortBy = document.getElementById("ep_sortBy")?.value || "dept_sub_name";
+        const excOnly = document.getElementById("ep_exceptionsOnly")?.checked || false;
+
+        let emps = (curComp().employees || []).filter(e => {
+            const st = getStatus(e.endDate);
+            if (statusF !== "الكل" && st !== statusF) return false;
+            if (deptF !== "الكل" && e.mainDept !== deptF) return false;
+            if (subDeptF !== "الكل" && (e.subDept || "عام") !== subDeptF) return false;
+
+            const att = window.getEmpAttendanceSummaryV78(e, ym);
+            if (punchF === "has_punches" && !att.hasPunches) return false;
+            if (punchF === "no_punches" && att.hasPunches) return false;
+            if (punchF === "missing_out" && att.missingOutDays <= 0) return false;
+
+            if (excOnly) {
+                if (!att.hasPunches) return true;
+                return att.missingOutDays > 0 || att.totalHours < 180;
+            }
+            return true;
+        });
+
+        // الفرز الاحترافي
+        emps = [...emps];
+        if (sortBy === "hours_desc") {
+            emps.sort((a, b) => window.getEmpAttendanceSummaryV78(b, ym).totalHours - window.getEmpAttendanceSummaryV78(a, ym).totalHours);
+        } else if (sortBy === "status_dept") {
+            emps.sort((a, b) => {
+                const sa = getStatus(a.endDate) === "على رأس عمله" ? 0 : 1;
+                const sb = getStatus(b.endDate) === "على رأس عمله" ? 0 : 1;
+                if (sa !== sb) return sa - sb;
+                const dm = String(a.mainDept || "").localeCompare(String(b.mainDept || ""), "ar");
+                if (dm !== 0) return dm;
+                return String(a.name || "").localeCompare(String(b.name || ""), "ar");
+            });
+        } else {
+            emps = sortEmpsForPrint(emps, sortBy);
+        }
+
+        return { emps, ym, deptF, subDeptF, statusF, punchF, sortBy, excOnly };
+    }
+
+    window.refreshEconLiveSummaryV79 = function() {
+        const box = document.getElementById("ep_liveMatchBadge");
+        if (!box) return;
+        const { emps, ym } = getEconFilteredEmployeesV79();
+        let act = 0, stop = 0, withP = 0, totH = 0;
+        emps.forEach(e => {
+            if (getStatus(e.endDate) === "على رأس عمله") act++; else stop++;
+            const att = window.getEmpAttendanceSummaryV78(e, ym);
+            if (att.hasPunches) withP++;
+            totH += att.totalHours;
+        });
+        totH = Number(totH.toFixed(1));
+        if (!emps.length) {
+            box.innerHTML = `<span class="text-rose-700 font-black">⚠️ لا يوجد موظفون مطابقون للفلاتر الحالية في شهر (${ym}) — جرّب تغيير حالة العمل أو فلتر البصمات.</span>`;
+            return;
+        }
+        box.innerHTML = `
+            <span class="text-emerald-800">✅ جاهز للطباعة: <b class="num-mono text-sm">${emps.length}</b> موظف</span>
+            <span class="opacity-50">|</span>
+            <span>نشط: <b class="num-mono text-emerald-700">${act}</b></span>
+            <span>متوقف: <b class="num-mono text-rose-700">${stop}</b></span>
+            <span>ببصمات: <b class="num-mono text-teal-800">${withP}</b></span>
+            <span>إجمالي الساعات: <b class="num-mono text-sky-800">${totH} س</b></span>
+        `;
+    };
+
+    window.selectEconPrintMode = function(mode) {
+        selectedEconPrintMode = mode;
+        ["matrix_hours", "matrix_inout", "quad_cards", "summary_hours_adv"].forEach(m => {
+            document.getElementById("econCard_" + m)?.classList.toggle("econ-active", m === mode);
+        });
+    };
+
+    window.openEconomicalAttendancePrintModal = function() {
+        if (sessionRole === "dept_head") return;
+        ensureV10AttendanceFields();
+        const curM = document.getElementById("pay_month")?.value || getCurrentYearMonthV78();
+        const monthsSet = new Set([curM]);
+        (curComp().employees || []).forEach(e => Object.keys(e.monthlyAttendance || {}).forEach(m => monthsSet.add(m)));
+        const months = Array.from(monthsSet).sort().reverse();
+        const depts = Object.keys(curComp().departments || {});
+
+        document.getElementById("econPrintAttModal")?.remove();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="econPrintAttModal" class="fixed inset-0 z-[9995] bg-slate-950/80 flex items-center justify-center p-4 backdrop-blur-sm" onclick="if(event.target===this) this.remove()">
+                <div class="lux-card max-w-4xl w-full p-6 text-right space-y-4 border-2 border-teal-500 max-h-[93vh] overflow-y-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-col);">
+                        <div>
+                            <h3 class="text-base font-black text-teal-800">🖨️ محرك الطباعة الاقتصادية الاحترافية لحركات الدوام</h3>
+                            <p class="text-xs font-bold opacity-80">تحكم كامل بحالة الموظف (على رأس عمله / متوقف / الكل) + فلتر البصمات + الاسم بالأخضر الكبير وID بالأحمر الكبير</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('econPrintAttModal').remove()" class="btn-lux btn-dark-lux !py-1 !px-3">إغلاق ✕</button>
+                    </div>
+
+                    <!-- الصف الأول: الشهر + القسم الرئيسي + القسم الفرعي -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-extrabold mb-1">📅 الشهر المطلوب طباعته:</label>
+                            <select id="ep_monthSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input num-mono font-bold">
+                                ${months.map(m => `<option value="${m}" ${m === curM ? 'selected' : ''}>${m}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">🏢 القسم الرئيسي:</label>
+                            <select id="ep_deptSel" onchange="populateEpSubDepts(); refreshEconLiveSummaryV79();" class="w-full lux-input font-bold">
+                                <option value="الكل">كل الأقسام الرئيسية</option>
+                                ${depts.map(d => `<option value="${d}">${d}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">📂 القسم الفرعي:</label>
+                            <select id="ep_subDeptSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-bold">
+                                <option value="الكل">كل الأقسام الفرعية</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- الصف الثاني الجديد: حالة العمل + فلتر البصمات + الفرز -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-extrabold mb-1 text-sky-800">👤 حالة الموظفين المشمولين:</label>
+                            <select id="ep_statusSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-extrabold">
+                                <option value="على رأس عمله">✅ على رأس عملهم فقط</option>
+                                <option value="الكل">📋 الجميع (على رأس عمله + متوقف)</option>
+                                <option value="متوقف عن العمل">🔴 المتوقفون عن العمل فقط</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1 text-teal-800">🕒 فلتر البصمات بالحركات:</label>
+                            <select id="ep_punchSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-extrabold">
+                                <option value="has_punches">✅ لديهم بصمات بالحركات فقط</option>
+                                <option value="الكل">📋 الجميع (ببصمات أو بدون)</option>
+                                <option value="no_punches">🔴 بدون بصمات بالحركات فقط</option>
+                                <option value="missing_out">⚠️ لديهم بصمات ناقصة فقط</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">⇅ ترتيب (فرز) الطباعة:</label>
+                            <select id="ep_sortBy" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-bold">
+                                <option value="dept_sub_name">قسم رئيسي ⬅️ فرعي ⬅️ الاسم</option>
+                                <option value="dept_sub_id">قسم رئيسي ⬅️ فرعي ⬅️ الرقم (ID)</option>
+                                <option value="status_dept">الحالة (نشط ثم متوقف) ⬅️ القسم</option>
+                                <option value="hours_desc">الأعلى ساعات دوام أولاً</option>
+                                <option value="id">الرقم الوظيفي (ID)</option>
+                                <option value="name">الاسم أبجدياً</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- الصف الثالث: خيارات التنسيق -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_splitByDept" checked class="w-4 h-4 accent-sky-600">
+                            <span>📄 فصل كل قسم رئيسي بصفحة مستقلة</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_exceptionsOnly" onchange="refreshEconLiveSummaryV79()" class="w-4 h-4 accent-amber-600">
+                            <span>⚠️ الاستثناءات فقط (نقص ساعات / غياب)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_showStamp" checked class="w-4 h-4 accent-teal-600">
+                            <span>🖋️ تضمين الختم الرسمي وتوقيع HR</span>
+                        </label>
+                    </div>
+
+                    <!-- مؤشر العدد المطابق الحي قبل الطباعة -->
+                    <div id="ep_liveMatchBadge" class="v79-live-count-pill"></div>
+
+                    <!-- أنماط الطباعة الأربعة -->
+                    <div class="space-y-2 text-xs">
+                        <div class="font-black">اختر نمط الطباعة الاحترافي:</div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                            <div id="econCard_matrix_hours" onclick="selectEconPrintMode('matrix_hours')" class="econ-mode-card econ-active">
+                                <div class="text-sm font-black mb-1">📊 1. المصفوفة فائقة التوفير</div>
+                                <p class="text-[11px] font-bold opacity-85">الأيام 1–31 أعمدة، الموظفون صفوف (ساعات اليوم + المجموع).</p>
+                                <div class="mt-2 inline-block px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 font-black text-[10px]">100 موظف ≈ 3–4 أوراق A4</div>
+                            </div>
+                            <div id="econCard_matrix_inout" onclick="selectEconPrintMode('matrix_inout')" class="econ-mode-card">
+                                <div class="text-sm font-black mb-1">🕒 2. مصفوفة الدخول والخروج</div>
+                                <p class="text-[11px] font-bold opacity-85">الأيام 1–31 مع عرض وقت الدخول فوق وقت الانصراف لكل يوم.</p>
+                                <div class="mt-2 inline-block px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-800 font-black text-[10px]">تفاصيل كاملة بسماكة مدمجة</div>
+                            </div>
+                            <div id="econCard_quad_cards" onclick="selectEconPrintMode('quad_cards')" class="econ-mode-card">
+                                <div class="text-sm font-black mb-1">✂️ 3. البطاقات الرباعية للقص</div>
+                                <p class="text-[11px] font-bold opacity-85">4 كشوف دوام كاملة في كل ورقة A4 بخطوط قص لتسليمها للعمال.</p>
+                                <div class="mt-2 inline-block px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 font-black text-[10px]">4 موظفين في كل ورقة A4</div>
+                            </div>
+                            <div id="econCard_summary_hours_adv" onclick="selectEconPrintMode('summary_hours_adv')" class="econ-mode-card">
+                                <div class="text-sm font-black mb-1">💰 4. ملخص الساعات والسلف</div>
+                                <p class="text-[11px] font-bold opacity-85">الاسم + ID + الحالة + الأيام + الساعات + الفرق عن 208 س + السلف.</p>
+                                <div class="mt-2 inline-block px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-800 font-black text-[10px]">مثالي للتدقيق المالي والإداري</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border-col);">
+                        <button type="button" onclick="exportEconomicalPrintExcelV79()" class="btn-lux btn-cyan-glass !px-5"><span>📥 تصدير نفس الفلاتر إلى Excel</span></button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="document.getElementById('econPrintAttModal').remove()" class="btn-lux btn-dark-lux">إلغاء</button>
+                            <button type="button" onclick="launchEconomicalPrintWindow()" class="btn-lux btn-azure-primary !px-7"><span>🖨️ معاينة وطباعة الآن</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+        selectedEconPrintMode = "matrix_hours";
+        populateEpSubDepts();
+        refreshEconLiveSummaryV79();
+    };
+
+    window.launchEconomicalPrintWindow = function() {
+        const { emps, ym, deptF, subDeptF, statusF, punchF, excOnly } = getEconFilteredEmployeesV79();
+        if (!emps.length) {
+            alert("⚠️ لا يوجد موظفون مطابقون لخيارات الطباعة الحالية! عدّل فلتر الحالة أو البصمات.");
+            return;
+        }
+        const splitByDept = document.getElementById("ep_splitByDept")?.checked || false;
+        const showStamp = document.getElementById("ep_showStamp")?.checked !== false;
+        const pCfg = appData.platformConfig || {};
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+        const daysCount = getDaysInYearMonth(ym);
+        const [yr, mo] = ym.split("-").map(Number);
+
+        const statusLbl = statusF === "الكل" ? "الجميع (نشط + متوقف)" : statusF;
+        const punchLblMap = { has_punches: "أصحاب البصمات فقط", "الكل": "الكل", no_punches: "بدون بصمات", missing_out: "بصمات ناقصة" };
+        const punchLbl = punchLblMap[punchF] || punchF;
+
+        const groups = [];
+        if (splitByDept && deptF === "الكل") {
+            const byDept = {};
+            emps.forEach(e => {
+                const d = e.mainDept || "غير مصنف";
+                if (!byDept[d]) byDept[d] = [];
+                byDept[d].push(e);
+            });
+            Object.keys(byDept).sort((a, b) => a.localeCompare(b, "ar")).forEach(d => {
+                groups.push({ label: `قسم: ${d}${subDeptF !== 'الكل' ? ' — ' + subDeptF : ''}`, list: byDept[d] });
+            });
+        } else {
+            groups.push({ label: `القسم: ${deptF}${subDeptF !== 'الكل' ? ' — ' + subDeptF : ''}`, list: emps });
+        }
+
+        const stampHtml = (showStamp && typeof RED_OFFICIAL_HR_STAMP_HTML !== "undefined")
+            ? `<div style="width:130px;height:48px;">${RED_OFFICIAL_HR_STAMP_HTML.replace("basma-red-official-stamp", "")}</div>`
+            : `<span>معتمد عبر ${esc(pCfg.platformName || "منصة بصمة")}</span>`;
+
+        const buildHdr = (grpLabel, count) => `
+            <div class="doc-hdr">
+                <div>
+                    <h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(curComp().name)}</h1>
+                    <div class="sub">كشف حركات الدوام الشهري (${ym}) | ${esc(grpLabel)} | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
+                </div>
+                <div style="text-align:left;font-size:9.5px;font-weight:800;">
+                    <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
+                    <div>عدد الموظفين: ${count} | تاريخ الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                </div>
+            </div>
+        `;
+        const ftrHtml = `
+            <div class="doc-ftr" style="align-items:center;">
+                <span>اعتماد مدير الموارد البشرية (HR): ${esc(pCfg.ownerName || OWNER_NAME)} (${esc(pCfg.ownerPhone || OWNER_PHONE)})</span>
+                ${stampHtml}
+                <span>توقيع الإدارة العامة: ............................</span>
+            </div>
+        `;
+
+        if (selectedEconPrintMode === "matrix_hours" || selectedEconPrintMode === "matrix_inout") {
+            const isInOut = (selectedEconPrintMode === "matrix_inout");
+            const dayHeaders = Array.from({ length: daysCount }, (_, i) => `<th style="width:2.25%;">${i + 1}</th>`).join("");
+
+            const sectionsHtml = groups.map(grp => {
+                let grpDaysSum = 0, grpHoursSum = 0;
+                const rowsHtml = grp.list.map((e, idx) => {
+                    const att = window.getEmpAttendanceSummaryV78(e, ym);
+                    const recDays = e.monthlyAttendance?.[ym]?.days || {};
+                    const st = getStatus(e.endDate);
+                    const isStop = st === "متوقف عن العمل";
+                    grpDaysSum += att.daysPresent;
+                    grpHoursSum += att.totalHours;
+
+                    const cells = [];
+                    for (let d = 1; d <= daysCount; d++) {
+                        const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                        const dr = recDays[ds];
+                        if (!dr) cells.push(`<td class="cell-abs">-</td>`);
+                        else if (isInOut) cells.push(`<td class="${dr.missingOut ? 'cell-miss' : ''}"><span class="io-in">${dr.in}</span><span class="io-out">${dr.out}</span></td>`);
+                        else cells.push(`<td class="${dr.missingOut ? 'cell-miss' : ''}">${dr.missingOut ? dr.hours + '!' : dr.hours}</td>`);
+                    }
+                    const stopTag = isStop ? ` <span class="v79-badge-stopped-inline">متوقف</span>` : "";
+                    return `
+                        <tr class="${isStop ? 'row-inactive' : ''}">
+                            <td>${idx + 1}</td>
+                            <td class="rep-id-red" style="font-size:11.5px !important;">${esc(e.id)}</td>
+                            <td class="td-name"><span class="rep-name-green" style="font-size:11.5px !important;">${esc(e.name)}</span>${stopTag}<span class="sub-dept-tiny">${esc(e.mainDept)} — ${esc(e.subDept || '')}</span></td>
+                            ${cells.join("")}
+                            <td class="cell-tot">${att.daysPresent}</td>
+                            <td class="cell-tot">${att.totalHours}</td>
+                        </tr>
+                    `;
+                }).join("");
+                grpHoursSum = Number(grpHoursSum.toFixed(1));
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr(grp.label, grp.list.length)}
+                        <table class="matrix">
+                            <thead>
+                                <tr>
+                                    <th style="width:2.2%;">م</th>
+                                    <th style="width:4.2%;">ID</th>
+                                    <th style="width:14.5%;">الاسم / القسم الفرعي</th>
+                                    ${dayHeaders}
+                                    <th style="width:3.4%;">أيام</th>
+                                    <th style="width:4.5%;">ساعات</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr style="background:#0f294a;color:#fff;font-weight:900;">
+                                    <td colspan="${daysCount + 3}" style="text-align:left;padding:4px 8px;color:#fff;">إجمالي المجموعة (${grp.list.length} موظف):</td>
+                                    <td style="color:#7dd3fc;">${grpDaysSum}</td>
+                                    <td style="color:#fde047;">${grpHoursSum}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`مصفوفة_الدوام_${ym}`, "landscape", sectionsHtml);
+
+        } else if (selectedEconPrintMode === "summary_hours_adv") {
+            const sectionsHtml = groups.map(grp => {
+                let sDays = 0, sHours = 0;
+                const advMap = {};
+                const rowsHtml = grp.list.map((e, idx) => {
+                    const att = window.getEmpAttendanceSummaryV78(e, ym);
+                    const adv = window.getEmpAdvancesTotalV78(e);
+                    const st = getStatus(e.endDate);
+                    const isStop = st === "متوقف عن العمل";
+                    const diff208 = Number((att.totalHours - 208).toFixed(1));
+                    sDays += att.daysPresent;
+                    sHours += att.totalHours;
+                    advMap[adv.currency] = (advMap[adv.currency] || 0) + adv.totalDeductions;
+                    return `
+                        <tr class="${isStop ? 'row-inactive' : ''}">
+                            <td>${idx + 1}</td>
+                            <td class="rep-id-red">${esc(e.id)}</td>
+                            <td style="text-align:right;"><span class="rep-name-green">${esc(e.name)}</span></td>
+                            <td>${isStop ? '<span class="status-pill-stop">متوقف</span>' : '<span class="status-pill-act">على رأس عمله</span>'}</td>
+                            <td>${esc(e.mainDept)} — ${esc(e.subDept || '—')}</td>
+                            <td style="font-weight:900;">${att.daysPresent} يوم</td>
+                            <td style="font-weight:900;color:#065f46;font-size:12px;">${att.totalHours} س</td>
+                            <td style="font-weight:900;color:${diff208 >= 0 ? '#0369a1' : '#be123c'};">${att.hasPunches ? ((diff208 >= 0 ? '+' : '') + diff208 + ' س') : '—'}</td>
+                            <td style="font-weight:900;color:#be123c;">${adv.totalDeductions.toLocaleString()} ${esc(adv.currency)}</td>
+                            <td style="width:14%;"></td>
+                        </tr>
+                    `;
+                }).join("");
+                sHours = Number(sHours.toFixed(1));
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr(grp.label + " — ملخص الساعات والسلف", grp.list.length)}
+                        <table class="pro-rep">
+                            <thead>
+                                <tr>
+                                    <th style="width:4%;">م</th>
+                                    <th style="width:9%;">ID</th>
+                                    <th style="width:21%;text-align:right;">اسم الموظف</th>
+                                    <th style="width:10%;">الحالة</th>
+                                    <th style="width:14%;">القسم</th>
+                                    <th style="width:7%;">أيام</th>
+                                    <th style="width:8%;">الساعات</th>
+                                    <th style="width:8%;">الفرق / 208</th>
+                                    <th style="width:11%;">السلف والخصم</th>
+                                    <th style="width:8%;">توقيع</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" style="text-align:left;">الإجمالي (${grp.list.length} موظف):</td>
+                                    <td>${sDays} يوم</td>
+                                    <td style="color:#6ee7b7 !important;">${sHours} س</td>
+                                    <td>—</td>
+                                    <td style="color:#fde047 !important;">${formatCurrencyTotalsMapV78(advMap)}</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`ملخص_الساعات_والسلف_${ym}`, "landscape", sectionsHtml);
+
+        } else {
+            const pages = [];
+            groups.forEach(grp => {
+                for (let i = 0; i < grp.list.length; i += 4) {
+                    const chunk = grp.list.slice(i, i + 4);
+                    const cardsHtml = chunk.map(e => {
+                        const att = window.getEmpAttendanceSummaryV78(e, ym);
+                        const recDays = e.monthlyAttendance?.[ym]?.days || {};
+                        const st = getStatus(e.endDate);
+                        const isStop = st === "متوقف عن العمل";
+                        const half = Math.ceil(daysCount / 2);
+                        const buildHalfTbl = (startD, endD) => {
+                            let r = "";
+                            for (let d = startD; d <= endD; d++) {
+                                const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                                const dr = recDays[ds];
+                                r += `<tr class="${dr?.missingOut ? 'cell-miss' : ''}"><td>${d}</td><td>${dr ? dr.in : '-'}</td><td>${dr ? dr.out : '-'}</td><td>${dr ? dr.hours : '-'}</td></tr>`;
+                            }
+                            return `<table class="quad-tbl"><thead><tr><th>ي</th><th>دخول</th><th>خروج</th><th>س</th></tr></thead><tbody>${r}</tbody></table>`;
+                        };
+                        return `
+                            <div class="quad-card" style="${isStop ? 'border-color:#e11d48;background:#fff1f2;' : ''}">
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0369a1;padding-bottom:3px;margin-bottom:4px;">
+                                        <span><b class="rep-name-green" style="font-size:12px !important;">${esc(e.name)}</b> <b class="rep-id-red" style="font-size:12px !important;">(#${esc(e.id)})</b>${isStop ? ' <span class="v79-badge-stopped-inline">متوقف</span>' : ''}</span>
+                                        <span style="font-size:8px;font-weight:800;color:#0369a1;">${esc(e.mainDept)} / ${esc(e.subDept || '')} | ${ym}</span>
+                                    </div>
+                                    <div class="quad-grid-2">
+                                        ${buildHalfTbl(1, half)}
+                                        ${buildHalfTbl(half + 1, daysCount)}
+                                    </div>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid #94a3b8;padding-top:3px;margin-top:4px;font-size:8.5px;font-weight:900;">
+                                    <span>الحضور: ${att.daysPresent} يوم | الساعات: ${att.totalHours} س | سلف: ${(Number(e.deductions)||0).toLocaleString()}</span>
+                                    <span>توقيع: ...........</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                    pages.push(`<div class="quad-page">${cardsHtml}</div>`);
+                }
+            });
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`بطاقات_دوام_رباعية_${ym}`, "portrait", pages.join(""));
+        }
+    };
+
+    window.exportEconomicalPrintExcelV79 = async function() {
+        const { emps, ym, deptF, statusF, punchF } = getEconFilteredEmployeesV79();
+        if (!emps.length) { alert("⚠️ لا يوجد موظفون مطابقون للتصدير!"); return; }
+        const comp = curComp();
+        const pCfg = appData.platformConfig || {};
+        const daysCount = getDaysInYearMonth(ym);
+        const [yr, mo] = ym.split("-").map(Number);
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = `${pCfg.ownerName || OWNER_NAME} - ${pCfg.ownerRole || OWNER_ROLE}`;
+        const ws = wb.addWorksheet(`حركات_${ym}`, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3, xSplit: 3 }] });
+
+        const cols = [
+            { width: 6 }, { width: 13 }, { width: 28 }, { width: 14 }, { width: 16 },
+            ...Array.from({ length: daysCount }, () => ({ width: 6.5 })),
+            { width: 10 }, { width: 12 }, { width: 15 }
+        ];
+        ws.columns = cols;
+        const totalCols = cols.length;
+        const r1 = ws.addRow([`${comp.name} — كشف حركات الدوام الاقتصادي (${ym}) | القسم: ${deptF} | الحالة: ${statusF}`]);
+        r1.height = 28;
+        ws.mergeCells(1, 1, 1, totalCols);
+        r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
+        r1.getCell(1).font = { name: "Arial", size: 12, bold: true, color: { argb: "FF7DD3FC" } };
+        r1.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+        const r2 = ws.addRow([`عدد الموظفين: ${emps.length} | فلتر البصمات: ${punchF} | إعداد: ${pCfg.ownerName || OWNER_NAME}`]);
+        r2.height = 21;
+        ws.mergeCells(2, 1, 2, totalCols);
+        r2.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F294A" } };
+        r2.getCell(1).font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        r2.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+        const dayCols = Array.from({ length: daysCount }, (_, i) => String(i + 1));
+        const r3 = ws.addRow(["م", "ID", "اسم الموظف", "الحالة", "القسم", ...dayCols, "أيام", "ساعات", "السلف"]);
+        r3.height = 24;
+        r3.eachCell(c => {
+            c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0284C7" } };
+            c.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FFFFFFFF" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+        });
+
+        emps.forEach((e, idx) => {
+            const att = window.getEmpAttendanceSummaryV78(e, ym);
+            const recDays = e.monthlyAttendance?.[ym]?.days || {};
+            const st = getStatus(e.endDate);
+            const dayVals = [];
+            for (let d = 1; d <= daysCount; d++) {
+                const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                const dr = recDays[ds];
+                dayVals.push(dr ? (dr.missingOut ? `${dr.hours}!` : dr.hours) : "-");
+            }
+            const row = ws.addRow([idx + 1, e.id, e.name, st, e.mainDept, ...dayVals, att.daysPresent, att.totalHours, Number(e.deductions) || 0]);
+            row.height = 23;
+            const bg = st === "متوقف عن العمل" ? "FFFFF1F2" : (idx % 2 === 0 ? "FFFFFFFF" : "FFF0F9FF");
+            row.eachCell((cell, cn) => {
+                let colArgb = "FF0F172A", sz = 9.5;
+                if (cn === 2) { colArgb = "FFDC2626"; sz = 12; }
+                else if (cn === 3) { colArgb = "FF15803D"; sz = 12; }
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
+                cell.font = { name: "Arial", size: sz, bold: [1, 2, 3, totalCols - 2, totalCols - 1, totalCols].includes(cn), color: { argb: colArgb } };
+                cell.alignment = { horizontal: cn === 3 ? "right" : "center", vertical: "middle" };
+                cell.border = { top: { style: "thin", color: { argb: "FFCBD5E1" } }, bottom: { style: "thin", color: { argb: "FFCBD5E1" } }, left: { style: "thin", color: { argb: "FFCBD5E1" } }, right: { style: "thin", color: { argb: "FFCBD5E1" } } };
+                if (cn === totalCols) cell.numFmt = "#,##0";
+            });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        triggerBufferDownload(buf, `حركات_الدوام_الاقتصادية_${comp.name.replace(/[\\/:*?"<>|]/g, "-")}_${ym}.xlsx`);
+        showToast("📥 تم تصدير مصفوفة حركات الدوام إلى Excel بنجاح");
+    };
+
+    // -------------------- (ب) ترقية مركز التقارير الاحترافي بـ 4 قوالب جديدة + شريط التخصيص المتقدم --------------------
+    function upgradeReportsCenterV79() {
+        const grid = document.querySelector("#v78RepTemplatesBar .v78-rep-templates-grid");
+        if (grid && !document.getElementById("v78_tpl_overtime_shortage")) {
+            grid.insertAdjacentHTML("beforeend", `
+                <button type="button" id="v78_tpl_overtime_shortage" onclick="selectReportTemplateV78('overtime_shortage')" class="v78-rep-tpl-card">
+                    <span class="v78-tpl-icon">⚖️</span>
+                    <div>
+                        <div class="text-xs font-black">الإضافي ونقص الساعات (208 س)</div>
+                        <div class="v78-tpl-desc text-[10.5px] font-bold opacity-75">مقارنة الساعات الفعلية بالمعيار ومبلغ الإضافي/الحسم</div>
+                    </div>
+                </button>
+                <button type="button" id="v78_tpl_financial_movements" onclick="selectReportTemplateV78('financial_movements')" class="v78-rep-tpl-card">
+                    <span class="v78-tpl-icon">💳</span>
+                    <div>
+                        <div class="text-xs font-black">تقرير السلف والمكافآت والخصومات</div>
+                        <div class="v78-tpl-desc text-[10.5px] font-bold opacity-75">كشف مالي تفصيلي للسلف والخصومات والمكافآت</div>
+                    </div>
+                </button>
+                <button type="button" id="v78_tpl_social_security" onclick="selectReportTemplateV78('social_security')" class="v78-rep-tpl-card">
+                    <span class="v78-tpl-icon">🛡️</span>
+                    <div>
+                        <div class="text-xs font-black">تقرير التأمينات الاجتماعية (24.1%)</div>
+                        <div class="v78-tpl-desc text-[10.5px] font-bold opacity-75">أرقام التأمينات ومستحقات 24.1% الشهرية</div>
+                    </div>
+                </button>
+                <button type="button" id="v78_tpl_compliance_audit" onclick="selectReportTemplateV78('compliance_audit')" class="v78-rep-tpl-card">
+                    <span class="v78-tpl-icon">⚠️</span>
+                    <div>
+                        <div class="text-xs font-black">الرقابة والنواقص والاستثناءات</div>
+                        <div class="v78-tpl-desc text-[10.5px] font-bold opacity-75">بصمات ناقصة، قاصرون، أو وثائق غير مكتملة</div>
+                    </div>
+                </button>
+            `);
+        }
+
+        const tplBar = document.getElementById("v78RepTemplatesBar");
+        if (tplBar && !document.getElementById("v79ProPrintOptsBar")) {
+            tplBar.insertAdjacentHTML("beforeend", `
+                <div id="v79ProPrintOptsBar" class="v79-pro-opts-bar">
+                    <div class="flex flex-wrap items-center gap-3">
+                        <span class="font-black text-sky-800">⚙️ خيارات الطباعة والتصدير الاحترافية:</span>
+                        <label class="inline-flex items-center gap-1.5 font-extrabold cursor-pointer">
+                            <input type="checkbox" id="rep_v79_splitDept" class="w-4 h-4 accent-sky-600">
+                            <span>📄 فصل كل قسم بصفحة مستقلة</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 font-extrabold cursor-pointer">
+                            <input type="checkbox" id="rep_v79_showStamp" checked class="w-4 h-4 accent-teal-600">
+                            <span>🖋️ إظهار التواقيع والختم الرسمي</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 font-extrabold">
+                            <span>📐 الورق:</span>
+                            <select id="rep_v79_orient" class="lux-input !h-7 !py-0 !px-2 !text-[11px] font-bold">
+                                <option value="auto">تلقائي ذكي</option>
+                                <option value="landscape">أفقي (A4 Landscape)</option>
+                                <option value="portrait">عمودي (A4 Portrait)</option>
+                            </select>
+                        </label>
+                    </div>
+                    <button type="button" onclick="openEconomicalAttendancePrintModal()" class="btn-lux btn-basma-att !py-1 !px-3.5 !text-[11px]"><span>🖨️ الطباعة الاقتصادية للحركات</span></button>
+                </div>
+            `);
+        }
+    }
+
+    const _v79OrigSelectTpl = window.selectReportTemplateV78;
+    window.selectReportTemplateV78 = function(tplKey) {
+        upgradeReportsCenterV79();
+        v78ActiveReportTemplate = tplKey || "full";
+        ["full", "punches_summary", "compact_status", "departments_breakdown", "overtime_shortage", "financial_movements", "social_security", "compliance_audit"].forEach(k => {
+            document.getElementById("v78_tpl_" + k)?.classList.toggle("tpl-active", k === v78ActiveReportTemplate);
+        });
+
+        const punchSel = document.getElementById("rep_punchFilter");
+        const ssSel = document.getElementById("rep_ssFilter");
+        const sortSel = document.getElementById("rep_sortBy");
+        const pmInp = document.getElementById("rep_punchMonth");
+        if (pmInp && !pmInp.value) pmInp.value = document.getElementById("pay_month")?.value || getCurrentYearMonthV78();
+
+        if (v78ActiveReportTemplate === "punches_summary" || v78ActiveReportTemplate === "overtime_shortage") {
+            if (punchSel) punchSel.value = "has_punches";
+            if (sortSel) sortSel.value = "hours_desc";
+        } else if (v78ActiveReportTemplate === "financial_movements") {
+            if (punchSel && punchSel.value === "has_punches") punchSel.value = "الكل";
+            if (sortSel) sortSel.value = "advances_desc";
+        } else if (v78ActiveReportTemplate === "social_security") {
+            if (punchSel && punchSel.value === "has_punches") punchSel.value = "الكل";
+            if (ssSel) ssSel.value = "insured";
+            if (sortSel) sortSel.value = "dept_sub";
+        } else if (v78ActiveReportTemplate === "compliance_audit") {
+            if (punchSel && punchSel.value === "has_punches") punchSel.value = "الكل";
+            if (ssSel) ssSel.value = "الكل";
+            if (sortSel) sortSel.value = "dept_sub";
+        } else {
+            if (punchSel && punchSel.value === "has_punches") punchSel.value = "الكل";
+            if (ssSel && v78ActiveReportTemplate !== "social_security") ssSel.value = "الكل";
+            if (sortSel && (v78ActiveReportTemplate === "departments_breakdown" || v78ActiveReportTemplate === "compact_status")) sortSel.value = "dept_sub";
+        }
+        window.generateCustomReport();
+    };
+
+    function getComplianceIssuesV79(emp, ym) {
+        const issues = [];
+        const age = calcAge(emp.dob);
+        const st = getStatus(emp.endDate);
+        const att = window.getEmpAttendanceSummaryV78(emp, ym);
+        if (st === "متوقف عن العمل") issues.push("🔴 متوقف عن العمل");
+        if (age !== "" && age < 15) issues.push("🟢 قاصر تحت 15 سنة");
+        else if (age !== "" && age < 18) issues.push("🟠 قاصر (15-17 سنة)");
+        if (att.missingOutDays > 0) issues.push(`⚠️ بصمات ناقصة (${att.missingOutDays})`);
+        if (!att.hasPunches && st === "على رأس عمله") issues.push("🕒 بدون بصمات هذا الشهر");
+        if (!emp.natId || String(emp.natId).trim().length < 8) issues.push("🪪 نقص الرقم الوطني");
+        if (!emp.phone || String(emp.phone).trim().length < 7) issues.push("📱 نقص رقم الهاتف");
+        if (!emp.idFrontImg) issues.push("📄 نقص صورة الهوية");
+        return issues;
+    }
+
+    const _v79OrigGenReport = window.generateCustomReport;
+    window.generateCustomReport = function() {
+        upgradeReportsCenterV79();
+        const res = _v79OrigGenReport.apply(this, arguments);
+
+        const tpl = v78ActiveReportTemplate;
+        if (!["overtime_shortage", "financial_movements", "social_security", "compliance_audit"].includes(tpl)) {
+            return res;
+        }
+
+        const ctx = v78LastReportContext;
+        const comp = curComp();
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+        const headRow = document.getElementById("reportTableHeadRow");
+        const tbody = document.getElementById("reportTableBody");
+        const tfoot = document.querySelector("#officialReportTable tfoot");
+        if (!headRow || !tbody || !tfoot) return res;
+
+        let list = ctx.list || [];
+        let customTitle = "";
+
+        if (tpl === "overtime_shortage") {
+            customTitle = `تقرير الإضافي ونقص الساعات مقارنة بمعيار 208 ساعات — شهر (${ctx.month})`;
+            headRow.innerHTML = `
+                <th class="p-2 border border-slate-600">م</th>
+                <th class="p-2 border border-slate-600">الرقم (ID)</th>
+                <th class="p-2 border border-slate-600 text-right">اسم الموظف</th>
+                <th class="p-2 border border-slate-600">القسم</th>
+                <th class="p-2 border border-slate-600">الراتب الأساسي</th>
+                <th class="p-2 border border-slate-600">الساعات الفعلية</th>
+                <th class="p-2 border border-slate-600">الإضافي (&gt;208)</th>
+                <th class="p-2 border border-slate-600">مبلغ الإضافي (×1.5)</th>
+                <th class="p-2 border border-slate-600">نقص (&lt;208)</th>
+                <th class="p-2 border border-slate-600">حسم النقص</th>
+                <th class="p-2 border border-slate-600">السلف</th>
+            `;
+            let sumHrs = 0, sumOtH = 0, sumShortH = 0;
+            const otPayByC = {}, shDedByC = {}, advByC = {};
+            tbody.innerHTML = !list.length
+                ? `<tr><td colspan="11" class="p-6 text-center font-bold text-slate-600">لا توجد سجلات مطابقة.</td></tr>`
+                : list.map((e, idx) => {
+                    const att = window.getEmpAttendanceSummaryV78(e, ctx.month);
+                    const base = Number(e.salary) || 0;
+                    const hrRate = base / 208;
+                    const otH = att.totalHours > 208 ? Number((att.totalHours - 208).toFixed(1)) : 0;
+                    const otPay = Math.round(otH * hrRate * 1.5);
+                    const shH = (att.hasPunches && att.totalHours < 208) ? Number((208 - att.totalHours).toFixed(1)) : 0;
+                    const shDed = Math.round(shH * hrRate);
+                    const adv = window.getEmpAdvancesTotalV78(e);
+                    const c = adv.currency;
+                    sumHrs += att.totalHours; sumOtH += otH; sumShortH += shH;
+                    otPayByC[c] = (otPayByC[c] || 0) + otPay;
+                    shDedByC[c] = (shDedByC[c] || 0) + shDed;
+                    advByC[c] = (advByC[c] || 0) + adv.totalDeductions;
+                    return `
+                        <tr class="${getRowColorClass(calcAge(e.dob), getStatus(e.endDate))} border-b border-slate-400">
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td>
+                            <td class="p-2 border border-slate-400 rep-id-red">${esc(e.id)}</td>
+                            <td class="p-2 border border-slate-400 text-right rep-name-green">${esc(e.name)}</td>
+                            <td class="p-2 border border-slate-400 font-bold">${esc(e.mainDept)}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${base.toLocaleString()} ${esc(c)}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-sky-900">${att.totalHours} س</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold text-emerald-700">${otH > 0 ? '+' + otH + ' س' : '0'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-emerald-800">${otPay > 0 ? '+' + otPay.toLocaleString() : '0'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold text-rose-700">${shH > 0 ? '-' + shH + ' س' : '0'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-rose-800">${shDed > 0 ? '-' + shDed.toLocaleString() : '0'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold text-amber-900">${adv.totalDeductions.toLocaleString()}</td>
+                        </tr>
+                    `;
+                }).join("");
+            tfoot.innerHTML = `
+                <tr class="bg-slate-900 text-white font-bold text-xs">
+                    <td colspan="5" class="p-2.5 border border-slate-600 text-left">الإجمالي (${list.length} موظف):</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-sky-300">${Number(sumHrs.toFixed(1))} س</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-emerald-300">+${Number(sumOtH.toFixed(1))} س</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-emerald-300">${formatCurrencyTotalsMapV78(otPayByC)}</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-rose-300">-${Number(sumShortH.toFixed(1))} س</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-rose-300">${formatCurrencyTotalsMapV78(shDedByC)}</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-amber-300">${formatCurrencyTotalsMapV78(advByC)}</td>
+                </tr>
+            `;
+
+        } else if (tpl === "financial_movements") {
+            customTitle = `تقرير السلف والخصومات والمكافآت المالية للموظفين — (${ctx.month})`;
+            const finList = list.filter(e => (Number(e.deductions) || 0) > 0 || (Number(e.bonus) || 0) > 0 || (e.financeLogs || []).length > 0);
+            const activeList = finList.length ? finList : list;
+            list = activeList;
+            currentFilteredReportList = list;
+            headRow.innerHTML = `
+                <th class="p-2 border border-slate-600">م</th>
+                <th class="p-2 border border-slate-600">الرقم (ID)</th>
+                <th class="p-2 border border-slate-600 text-right">اسم الموظف</th>
+                <th class="p-2 border border-slate-600">القسم الرئيسي / الفرعي</th>
+                <th class="p-2 border border-slate-600">الراتب الأساسي</th>
+                <th class="p-2 border border-slate-600">المكافآت والإضافي</th>
+                <th class="p-2 border border-slate-600">السلف والخصومات</th>
+                <th class="p-2 border border-slate-600">العملة</th>
+                <th class="p-2 border border-slate-600 text-right">آخر حركة / ملاحظات</th>
+            `;
+            const bonByC = {}, dedByC = {};
+            tbody.innerHTML = !list.length
+                ? `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-600">لا توجد حركات مالية (سلف أو مكافآت) مسجّلة.</td></tr>`
+                : list.map((e, idx) => {
+                    const bon = Number(e.bonus) || 0;
+                    const ded = Number(e.deductions) || 0;
+                    const c = e.currency || "ل.س قديم";
+                    bonByC[c] = (bonByC[c] || 0) + bon;
+                    dedByC[c] = (dedByC[c] || 0) + ded;
+                    const topLog = (e.financeLogs || [])[0];
+                    const logDesc = topLog ? `${topLog.type}: ${(Number(topLog.amount)||0).toLocaleString()}${topLog.note ? ' — ' + topLog.note : ''} (${topLog.time || ''})` : (e.notes || "—");
+                    return `
+                        <tr class="${getRowColorClass(calcAge(e.dob), getStatus(e.endDate))} border-b border-slate-400">
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td>
+                            <td class="p-2 border border-slate-400 rep-id-red">${esc(e.id)}</td>
+                            <td class="p-2 border border-slate-400 text-right rep-name-green">${esc(e.name)}</td>
+                            <td class="p-2 border border-slate-400 font-bold">${esc(e.mainDept)} — ${esc(e.subDept || "—")}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${(Number(e.salary)||0).toLocaleString()}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-emerald-700">${bon > 0 ? '+' + bon.toLocaleString() : '0'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-rose-700">${ded > 0 ? '-' + ded.toLocaleString() : '0'}</td>
+                            <td class="p-2 border border-slate-400 font-bold">${esc(c)}</td>
+                            <td class="p-2 border border-slate-400 text-right text-[11px]">${esc(logDesc)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            tfoot.innerHTML = `
+                <tr class="bg-slate-900 text-white font-bold text-xs">
+                    <td colspan="5" class="p-2.5 border border-slate-600 text-left">إجمالي المكافآت والسلف (${list.length} موظف):</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-emerald-300">${formatCurrencyTotalsMapV78(bonByC)}</td>
+                    <td class="p-2.5 border border-slate-600 num-mono text-amber-300">${formatCurrencyTotalsMapV78(dedByC)}</td>
+                    <td colspan="2" class="p-2.5 border border-slate-600"></td>
+                </tr>
+            `;
+
+        } else if (tpl === "social_security") {
+            customTitle = `تقرير التأمينات الاجتماعية ومستحقات الاشتراك الشهري (24.1%)`;
+            headRow.innerHTML = `
+                <th class="p-2 border border-slate-600">م</th>
+                <th class="p-2 border border-slate-600">الرقم (ID)</th>
+                <th class="p-2 border border-slate-600 text-right">اسم الموظف</th>
+                <th class="p-2 border border-slate-600">القسم</th>
+                <th class="p-2 border border-slate-600">الرقم الوطني</th>
+                <th class="p-2 border border-slate-600">حالة التأمينات</th>
+                <th class="p-2 border border-slate-600">الرقم التأميني</th>
+                <th class="p-2 border border-slate-600">الراتب الخاضع</th>
+                <th class="p-2 border border-slate-600">اشتراك 24.1% شهرياً</th>
+            `;
+            const ssByC = {};
+            let insCnt = 0;
+            tbody.innerHTML = !list.length
+                ? `<tr><td colspan="9" class="p-6 text-center font-bold text-slate-600">لا يوجد موظفون مطابقون لفلتر التأمينات.</td></tr>`
+                : list.map((e, idx) => {
+                    const isIns = Boolean(e.socialSecurityRegistered);
+                    if (isIns) insCnt++;
+                    const fee = (isIns && typeof calcEmpSocialSecurityMonthlyV73 === "function") ? calcEmpSocialSecurityMonthlyV73(e) : (isIns ? Math.round((Number(e.salary)||0) * 0.241) : 0);
+                    const c = e.currency || "ل.س قديم";
+                    ssByC[c] = (ssByC[c] || 0) + fee;
+                    return `
+                        <tr class="${getRowColorClass(calcAge(e.dob), getStatus(e.endDate))} border-b border-slate-400">
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td>
+                            <td class="p-2 border border-slate-400 rep-id-red">${esc(e.id)}</td>
+                            <td class="p-2 border border-slate-400 text-right rep-name-green">${esc(e.name)}</td>
+                            <td class="p-2 border border-slate-400 font-bold">${esc(e.mainDept)}</td>
+                            <td class="p-2 border border-slate-400 num-mono">${esc(e.natId || "—")}</td>
+                            <td class="p-2 border border-slate-400">${isIns ? '<span class="v78-status-pill-act">🛡️ مسجّل</span>' : '<span class="v78-status-pill-stop">غير مسجّل</span>'}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold text-indigo-800">${esc(e.socialSecurityNumber || "—")}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${(Number(e.salary)||0).toLocaleString()} ${esc(c)}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-black text-emerald-800">${fee.toLocaleString()} ${esc(c)}</td>
+                        </tr>
+                    `;
+                }).join("");
+            tfoot.innerHTML = `
+                <tr class="bg-slate-900 text-white font-bold text-xs">
+                    <td colspan="5" class="p-2.5 border border-slate-600 text-left">إجمالي اشتراكات التأمينات الاجتماعية (24.1%):</td>
+                    <td colspan="2" class="p-2.5 border border-slate-600 text-sky-300">مسجّلون: ${insCnt} من ${list.length}</td>
+                    <td colspan="2" class="p-2.5 border border-slate-600 num-mono text-amber-300 text-sm">${formatCurrencyTotalsMapV78(ssByC)}</td>
+                </tr>
+            `;
+
+        } else if (tpl === "compliance_audit") {
+            customTitle = `تقرير الرقابة الإدارية والقانونية والاستثناءات — (${ctx.month})`;
+            const withIssues = list.map(e => ({ emp: e, issues: getComplianceIssuesV79(e, ctx.month) })).filter(x => x.issues.length > 0);
+            list = withIssues.map(x => x.emp);
+            currentFilteredReportList = list;
+            headRow.innerHTML = `
+                <th class="p-2 border border-slate-600">م</th>
+                <th class="p-2 border border-slate-600">الرقم (ID)</th>
+                <th class="p-2 border border-slate-600 text-right">اسم الموظف</th>
+                <th class="p-2 border border-slate-600">القسم الرئيسي / الفرعي</th>
+                <th class="p-2 border border-slate-600">العمر</th>
+                <th class="p-2 border border-slate-600">حالة العمل</th>
+                <th class="p-2 border border-slate-600 text-right">الملاحظات الرقابية والنواقص المكتشفة</th>
+            `;
+            tbody.innerHTML = !withIssues.length
+                ? `<tr><td colspan="7" class="p-6 text-center font-black text-emerald-700">✅ ممتاز! جميع ملفات وبصمات الموظفين مكتملة 100% ولا توجد استثناءات.</td></tr>`
+                : withIssues.map(({ emp: e, issues }, idx) => {
+                    const age = calcAge(e.dob), st = getStatus(e.endDate);
+                    return `
+                        <tr class="${getRowColorClass(age, st)} border-b border-slate-400">
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td>
+                            <td class="p-2 border border-slate-400 rep-id-red">${esc(e.id)}</td>
+                            <td class="p-2 border border-slate-400 text-right rep-name-green">${esc(e.name)}</td>
+                            <td class="p-2 border border-slate-400 font-bold">${esc(e.mainDept)} — ${esc(e.subDept || "—")}</td>
+                            <td class="p-2 border border-slate-400 num-mono font-bold">${age !== "" ? age + " سنة" : "—"}</td>
+                            <td class="p-2 border border-slate-400">${st === "على رأس عمله" ? '<span class="v78-status-pill-act">نشط</span>' : '<span class="v78-status-pill-stop">متوقف</span>'}</td>
+                            <td class="p-2 border border-slate-400 text-right font-extrabold text-amber-900">${issues.map(it => esc(it)).join(" • ")}</td>
+                        </tr>
+                    `;
+                }).join("");
+            tfoot.innerHTML = `
+                <tr class="bg-slate-900 text-white font-bold text-xs">
+                    <td colspan="7" class="p-2.5 border border-slate-600 text-center">إجمالي الملفات التي تحتاج متابعة أو استكمال: <span class="text-amber-300 num-mono">${withIssues.length}</span> ملف</td>
+                </tr>
+            `;
+        }
+
+        const titleEl = document.getElementById("reportDynamicTitle");
+        if (titleEl && customTitle) titleEl.innerText = customTitle;
+        const cntEl = document.getElementById("rep_count");
+        if (cntEl) cntEl.innerText = list.length;
+        v78LastReportContext.title = customTitle || v78LastReportContext.title;
+        v78LastReportContext.list = list;
+        return res;
+    };
+
+    // ترقية طباعة مركز التقارير v79 لدعم اتجاه الورق، إظهار/إخفاء الختم، وفصل الأقسام بصفحات مستقلة
+    window.printOfficialReportV78 = function() {
+        window.generateCustomReport();
+        const ctx = v78LastReportContext;
+        const comp = curComp();
+        const pCfg = appData.platformConfig || {};
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+
+        const orientPref = document.getElementById("rep_v79_orient")?.value || "auto";
+        const splitDept = document.getElementById("rep_v79_splitDept")?.checked || false;
+        const showStamp = document.getElementById("rep_v79_showStamp")?.checked !== false;
+
+        const orientation = orientPref !== "auto"
+            ? orientPref
+            : ((ctx.template === "compact_status" || ctx.template === "punches_summary") ? "portrait" : "landscape");
+
+        const stampHtml = (showStamp && typeof RED_OFFICIAL_HR_STAMP_HTML !== "undefined")
+            ? RED_OFFICIAL_HR_STAMP_HTML.replace("basma-red-official-stamp", "")
+            : "";
+
+        const buildHeader = (subSuffix = "", countVal = ctx.list.length) => `
+            <div class="doc-hdr" style="border-bottom:3px solid #0c274d;padding-bottom:8px;margin-bottom:8px;">
+                <div style="border-right:4px solid #0284c7;padding-right:10px;">
+                    <div style="font-size:11px;font-weight:900;color:#0369a1;">${esc(pCfg.platformName || "منصة بصمة")} — ${esc(comp.name)}</div>
+                    <h1 style="font-size:16px;margin:2px 0 3px;">${esc(ctx.title)}${subSuffix ? ' — ' + esc(subSuffix) : ''}</h1>
+                    <div style="font-size:10px;font-weight:800;color:#334155;">إعداد واعتماد: <b>${esc(pCfg.ownerName || OWNER_NAME)}</b> — ${esc(pCfg.ownerRole || OWNER_ROLE)} | هاتف: <span dir="ltr">${esc(pCfg.ownerPhone || OWNER_PHONE)}</span></div>
+                </div>
+                <div style="text-align:left;font-size:10px;font-weight:800;background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:6px 10px;line-height:1.7;">
+                    <div>الرقم المرجعي: <b style="color:#0369a1;">${esc(ctx.refNo)}</b></div>
+                    <div>التاريخ: <b>${esc(ctx.dateStr)}</b> | العدد: <b>${countVal}</b></div>
+                    <div>دورة الحركات: <b>${esc(ctx.month)}</b></div>
+                </div>
+            </div>
+        `;
+
+        const sigFooter = showStamp ? `
+            <div class="doc-ftr" style="margin-top:14px;padding-top:8px;align-items:center;">
+                <div style="text-align:center;">
+                    <div>مدير الموارد البشرية (HR): <b>${esc(pCfg.ownerName || OWNER_NAME)}</b></div>
+                    <div style="width:140px;height:50px;margin:3px auto 0;">${stampHtml}</div>
+                </div>
+                <div style="text-align:center;">تدقيق المحاسبة والمالية<br><br>.................................</div>
+                <div style="text-align:center;">اعتماد الإدارة العامة والختم<br><br>.................................</div>
+            </div>
+        ` : "";
+
+        // إذا طلب المستخدم فصل كل قسم رئيسي بصفحة مستقلة (للتقارير الجدولية العادية)
+        if (splitDept && ctx.template !== "departments_breakdown") {
+            const origTbl = document.getElementById("officialReportTable");
+            const theadHtml = origTbl?.querySelector("thead")?.innerHTML || "";
+            const rowsArr = Array.from(origTbl?.querySelectorAll("tbody tr") || []);
+            const byDept = {};
+            rowsArr.forEach((tr, idx) => {
+                const empObj = ctx.list[idx];
+                const dName = empObj?.mainDept || "عام";
+                if (!byDept[dName]) byDept[dName] = [];
+                byDept[dName].push(tr.outerHTML);
+            });
+            const deptPages = Object.keys(byDept).sort((a, b) => a.localeCompare(b, "ar")).map(d => `
+                <div class="dept-section-page">
+                    ${buildHeader("قسم: " + d, byDept[d].length)}
+                    <table class="pro-rep"><thead>${theadHtml}</thead><tbody>${byDept[d].join("")}</tbody></table>
+                    ${sigFooter}
+                </div>
+            `).join("");
+            openCleanPrintDocument(ctx.title.replace(/[\\/:*?"<>|]/g, "-"), orientation, deptPages || "<p>لا توجد بيانات</p>");
+            return;
+        }
+
+        const tblClone = document.getElementById("officialReportTable")?.cloneNode(true);
+        if (!tblClone) return;
+        tblClone.className = "pro-rep";
+        tblClone.removeAttribute("id");
+
+        const detailHost = document.getElementById("v78DeptDetailSectionsHost");
+        let extraDetailsHtml = "";
+        if (ctx.template === "departments_breakdown" && detailHost && !detailHost.classList.contains("hidden")) {
+            const dClone = detailHost.cloneNode(true);
+            dClone.querySelectorAll("table").forEach(t => { t.className = "pro-rep"; });
+            dClone.querySelectorAll(".v78-dept-detail-card").forEach(c => { c.className = splitDept ? "dept-section-page dept-block-box" : "dept-block-box"; });
+            extraDetailsHtml = dClone.innerHTML;
+        }
+
+        const kpiCardsHtml = ctx.template === "punches_summary"
+            ? `<div class="kpi-print-grid">
+                    <div class="kpi-print-box"><span>أصحاب البصمات</span><b>${ctx.list.length} موظف</b></div>
+                    <div class="kpi-print-box"><span>أيام الحضور</span><b>${ctx.totals.totalDaysAll} يوم</b></div>
+                    <div class="kpi-print-box"><span>إجمالي الساعات</span><b style="color:#15803d;">${ctx.totals.totalHoursAll} س</b></div>
+                    <div class="kpi-print-box"><span>إجمالي السلف</span><b style="color:#dc2626;">${formatCurrencyTotalsMapV78(ctx.totals.advByCurr)}</b></div>
+                    <div class="kpi-print-box"><span>بصمات ناقصة</span><b>${ctx.totals.totalMissAll}</b></div>
+               </div>`
+            : `<div class="kpi-print-grid">
+                    <div class="kpi-print-box"><span>إجمالي السجلات</span><b>${ctx.list.length}</b></div>
+                    <div class="kpi-print-box"><span>على رأس عملهم</span><b style="color:#15803d;">${ctx.totals.actCnt}</b></div>
+                    <div class="kpi-print-box"><span>متوقفون</span><b style="color:#dc2626;">${ctx.totals.inactCnt}</b></div>
+                    <div class="kpi-print-box"><span>لديهم بصمات (${ctx.month})</span><b>${ctx.totals.punchedCnt}</b></div>
+                    <div class="kpi-print-box"><span>إجمالي الرواتب</span><b>${formatCurrencyTotalsMapV78(ctx.totals.salByCurr)}</b></div>
+               </div>`;
+
+        const bodyHtml = `${buildHeader("", ctx.list.length)}${kpiCardsHtml}${tblClone.outerHTML}${extraDetailsHtml}${sigFooter}`;
+        openCleanPrintDocument(ctx.title.replace(/[\\/:*?"<>|]/g, "-"), orientation, bodyHtml);
+    };
+
+    // ترقية تصدير Excel ليدعم القوالب الأربعة الجديدة بسلاسة وبنفس الألوان (الاسم أخضر كبير + ID أحمر كبير)
+    const _v79OrigExportExcel = window.exportOfficialReportExcelV78;
+    window.exportOfficialReportExcelV78 = async function() {
+        window.generateCustomReport();
+        const tpl = v78ActiveReportTemplate;
+        if (!["overtime_shortage", "financial_movements", "social_security", "compliance_audit"].includes(tpl)) {
+            return await _v79OrigExportExcel.apply(this, arguments);
+        }
+
+        const ctx = v78LastReportContext;
+        const comp = curComp();
+        const pCfg = appData.platformConfig || {};
+        const tbl = document.getElementById("officialReportTable");
+        if (!tbl) return;
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = `${pCfg.ownerName || OWNER_NAME} - ${pCfg.ownerRole || OWNER_ROLE}`;
+        const sheetNameMap = {
+            overtime_shortage: "الإضافي_ونقص_الساعات",
+            financial_movements: "السلف_والمكافآت",
+            social_security: "التأمينات_الاجتماعية",
+            compliance_audit: "الرقابة_والاستثناءات"
+        };
+        const ws = wb.addWorksheet(sheetNameMap[tpl] || "التقرير_الرسمي", { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+
+        const headers = Array.from(tbl.querySelectorAll("thead th")).map(th => th.innerText.replace(/\s+/g, " ").trim());
+        ws.columns = headers.map((h, i) => ({ width: i === 0 ? 7 : (i === 1 ? 15 : (i === 2 ? 30 : (i === headers.length - 1 ? 30 : 17))) }));
+
+        const r1 = ws.addRow([`${comp.name} — ${ctx.title}`]);
+        r1.height = 30; ws.mergeCells(1, 1, 1, headers.length);
+        r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
+        r1.getCell(1).font = { name: "Arial", size: 12, bold: true, color: { argb: "FF7DD3FC" } };
+        r1.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+        const r2 = ws.addRow([`عدد السجلات: ${ctx.list.length} | تاريخ الإصدار: ${ctx.dateStr} | إعداد: ${pCfg.ownerName || OWNER_NAME}`]);
+        r2.height = 22; ws.mergeCells(2, 1, 2, headers.length);
+        r2.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F294A" } };
+        r2.getCell(1).font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+        r2.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+        const r3 = ws.addRow(headers);
+        r3.height = 26;
+        r3.eachCell(c => {
+            c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0284C7" } };
+            c.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+        });
+
+        const bodyTrs = Array.from(tbl.querySelectorAll("tbody tr"));
+        bodyTrs.forEach((tr, idx) => {
+            const cells = Array.from(tr.querySelectorAll("td"));
+            if (cells.length < headers.length) return;
+            const vals = cells.map(td => td.innerText.replace(/\s+/g, " ").trim());
+            const row = ws.addRow(vals);
+            row.height = 24;
+            const isStop = tr.classList.contains("row-inactive");
+            const bg = isStop ? "FFFFF1F2" : (idx % 2 === 0 ? "FFFFFFFF" : "FFF0F9FF");
+            row.eachCell((cell, cn) => {
+                let colArgb = isStop ? "FF9F1239" : "FF0F172A", sz = 10.5;
+                if (cn === 2) { colArgb = "FFDC2626"; sz = 12.5; }
+                else if (cn === 3) { colArgb = "FF15803D"; sz = 12.5; }
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: bg } };
+                cell.font = { name: "Arial", size: sz, bold: [1, 2, 3].includes(cn), color: { argb: colArgb } };
+                cell.alignment = { horizontal: (cn === 3 || cn === headers.length) ? "right" : "center", vertical: "middle", wrapText: cn === headers.length };
+                cell.border = { top: { style: "thin", color: { argb: "FFCBD5E1" } }, bottom: { style: "thin", color: { argb: "FFCBD5E1" } }, left: { style: "thin", color: { argb: "FFCBD5E1" } }, right: { style: "thin", color: { argb: "FFCBD5E1" } } };
+            });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        const safeTitle = ctx.title.replace(/[\\/:*?"<>|]+/g, "-").slice(0, 75);
+        triggerBufferDownload(buf, `${safeTitle}_${ctx.dateStr}.xlsx`);
+        showToast("📥 تم تصدير التقرير الاحترافي إلى Excel بنجاح");
+    };
+    window.exportStyledReportExcel = window.exportOfficialReportExcelV78;
+
+    const _v79OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        const res = _v79OrigRenderAll.apply(this, arguments);
+        upgradeReportsCenterV79();
+        return res;
+    };
+    setTimeout(upgradeReportsCenterV79, 320);
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
