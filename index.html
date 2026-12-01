@@ -1543,7 +1543,9 @@
             return emps.filter(e => {
                 const st = getStatus(e.endDate);
                 if (deptF !== "الكل" && e.mainDept !== deptF) return false;
-                if (subDeptF !== "الكل" && e.subDept !== subDeptF) return false;
+                if (subDeptF === "__EXCLUDE__") {
+                    if (typeof window.isSubDeptExcludedV80 === "function" && window.isSubDeptExcludedV80("pay", e.mainDept, e.subDept)) return false;
+                } else if (subDeptF !== "الكل" && (e.subDept || "عام") !== subDeptF) return false;
                 if (statF !== "الكل" && st !== statF) return false;
                 if (q) {
                     const blob = `${e.id} ${e.name} ${e.mainDept} ${e.subDept} ${e.phone}`.toLowerCase();
@@ -1943,10 +1945,17 @@
         function populateSubDeptDropdown(mainId, subId, includeAll) {
             const mainVal = document.getElementById(mainId).value, subSel = document.getElementById(subId), curSub = subSel.value;
             let subs = [];
-            if (mainVal === "الكل") Object.values(curComp().departments).forEach(arr => subs.push(...arr));
-            else if (curComp().departments[mainVal]) subs = curComp().departments[mainVal];
-            subSel.innerHTML = (includeAll ? `<option value="الكل">الكل</option>` : "") + subs.map(s => `<option value="${s}">${s}</option>`).join("");
-            if (subs.includes(curSub) || (includeAll && curSub === "الكل")) subSel.value = curSub;
+            if (mainVal === "الكل") {
+                Object.values(curComp().departments || {}).forEach(arr => subs.push(...arr));
+                subs = Array.from(new Set(subs));
+            } else if (curComp().departments?.[mainVal]) {
+                subs = Array.from(new Set(curComp().departments[mainVal]));
+            }
+            const prefix = includeAll
+                ? `<option value="الكل">الكل</option><option value="__EXCLUDE__">🚫 كل الأقسام الفرعية باستثناء... (اختيار متعدد)</option>`
+                : "";
+            subSel.innerHTML = prefix + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+            if (subs.includes(curSub) || (includeAll && (curSub === "الكل" || curSub === "__EXCLUDE__"))) subSel.value = curSub;
         }
         function generateNextEmpId() {
             const maxId = curComp().employees.reduce((max, e) => { const n = parseInt(e.id, 10); return (!isNaN(n) && n > max) ? n : max; }, 1000);
@@ -6536,6 +6545,75 @@
         font-size: 9px;
         font-weight: 900;
         margin-right: 4px;
+    }
+
+
+    /* ==================== 41. حزمة الترقية v80: اختيار متعدد «كل الأقسام الفرعية باستثناء...» في الطباعة الاقتصادية والتقارير ومسير الرواتب ==================== */
+    .v80-excl-panel {
+        border: 1.5px dashed rgba(225, 29, 72, 0.50);
+        border-radius: 14px;
+        padding: 11px 13px;
+        background: linear-gradient(135deg, rgba(255, 241, 242, 0.72) 0%, var(--card-elevated) 100%);
+    }
+    [data-theme="midnight-azure"] .v80-excl-panel {
+        background: linear-gradient(135deg, rgba(136, 19, 55, 0.24) 0%, var(--card-elevated) 100%);
+        border-color: rgba(251, 113, 133, 0.45);
+    }
+    .v80-excl-chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 165px;
+        overflow-y: auto;
+        padding: 4px 2px;
+    }
+    .v80-excl-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        border: 1.5px solid var(--border-col);
+        background: var(--input-bg);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .v80-excl-chip:hover {
+        border-color: #e11d48;
+    }
+    .v80-excl-chip.is-excluded {
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+        border-color: #fda4af !important;
+        color: #ffffff !important;
+        text-decoration: line-through;
+    }
+    .v80-excl-chip.is-excluded * {
+        color: #ffffff !important;
+    }
+    .v80-excl-chip input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        accent-color: #e11d48;
+        cursor: pointer;
+        margin: 0;
+    }
+    .v80-excl-main-tag {
+        font-size: 9.5px;
+        font-weight: 800;
+        opacity: 0.72;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(2, 132, 199, 0.12);
+    }
+    .v80-excl-chip.is-excluded .v80-excl-main-tag {
+        background: rgba(255, 255, 255, 0.22);
+        opacity: 1;
+        text-decoration: none;
+        display: inline-block;
     }
 
     #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
@@ -12717,14 +12795,19 @@
         const mainVal = document.getElementById("ep_deptSel")?.value || "الكل";
         const subSel = document.getElementById("ep_subDeptSel");
         if (!subSel) return;
+        const prevVal = subSel.value;
         let subs = [];
         if (mainVal === "الكل") {
             Object.values(curComp().departments || {}).forEach(arr => subs.push(...arr));
             subs = Array.from(new Set(subs));
         } else {
-            subs = curComp().departments?.[mainVal] || [];
+            subs = Array.from(new Set(curComp().departments?.[mainVal] || []));
         }
-        subSel.innerHTML = `<option value="الكل">كل الأقسام الفرعية</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+        subSel.innerHTML = `<option value="الكل">كل الأقسام الفرعية</option><option value="__EXCLUDE__">🚫 كل الأقسام الفرعية باستثناء... (اختيار متعدد)</option>` + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+        if (prevVal === "__EXCLUDE__" || subs.includes(prevVal)) subSel.value = prevVal;
+        if (typeof window.renderSubDeptExcludePanelV80 === "function") {
+            window.renderSubDeptExcludePanelV80("ep", "v80_ep_excludeBox", "ep_deptSel", "ep_subDeptSel", "refreshEconLiveSummaryV79");
+        }
     };
 
     window.openEconomicalAttendancePrintModal = function() {
@@ -28538,7 +28621,9 @@
             const st = getStatus(e.endDate), age = calcAge(e.dob);
             const att = window.getEmpAttendanceSummaryV78(e, punchMonth);
             if (fMain !== "الكل" && e.mainDept !== fMain) return false;
-            if (fSub !== "الكل" && e.subDept !== fSub) return false;
+            if (fSub === "__EXCLUDE__") {
+                if (typeof window.isSubDeptExcludedV80 === "function" && window.isSubDeptExcludedV80("rep", e.mainDept, e.subDept)) return false;
+            } else if (fSub !== "الكل" && (e.subDept || "عام") !== fSub) return false;
             if (fStat !== "الكل" && st !== fStat) return false;
             if (fShift !== "الكل" && e.shift !== fShift) return false;
             if (fSS === "insured" && !e.socialSecurityRegistered) return false;
@@ -28589,7 +28674,12 @@
         };
         let title = tplTitleMap[v78ActiveReportTemplate] || tplTitleMap.full;
         if (fMain !== "الكل") title += ` — قسم ${fMain}`;
-        if (fSub !== "الكل") title += ` (${fSub})`;
+        const repExclLabels = (fSub === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("rep", fMain) : [];
+        if (fSub === "__EXCLUDE__") {
+            if (repExclLabels.length) title += ` (باستثناء: ${repExclLabels.join("، ")})`;
+        } else if (fSub !== "الكل") {
+            title += ` (${fSub})`;
+        }
         if (fStat !== "الكل") title += ` — ${fStat}`;
         if (fPunch === "has_punches" && v78ActiveReportTemplate !== "punches_summary") title += ` — لديهم بصمات (${punchMonth})`;
         if (fPunch === "no_punches") title += ` — بدون بصمات (${punchMonth})`;
@@ -28612,7 +28702,7 @@
         const filtersBar = document.getElementById("rep_appliedFiltersBar");
         if (filtersBar) {
             filtersBar.innerHTML = `
-                <span><b>المنشأة:</b> ${window.escapeHtmlV75(comp.name)} | <b>القسم:</b> (${window.escapeHtmlV75(fMain)}${fSub !== 'الكل' ? ' / ' + window.escapeHtmlV75(fSub) : ''}) | <b>الحالة:</b> (${fStat}) | <b>البصمات (${punchMonth}):</b> (${punchLabelMap[fPunch] || fPunch})</span>
+                <span><b>المنشأة:</b> ${window.escapeHtmlV75(comp.name)} | <b>القسم:</b> (${window.escapeHtmlV75(fMain)}${fSub === '__EXCLUDE__' ? (repExclLabels.length ? ' / الكل باستثناء: ' + window.escapeHtmlV75(repExclLabels.join('، ')) : ' / كل الأقسام الفرعية') : (fSub !== 'الكل' ? ' / ' + window.escapeHtmlV75(fSub) : '')}) | <b>الحالة:</b> (${fStat}) | <b>البصمات (${punchMonth}):</b> (${punchLabelMap[fPunch] || fPunch})</span>
                 <span><b>${pCfg.ownerRole || OWNER_ROLE}:</b> ${pCfg.ownerName || OWNER_NAME} (<span dir="ltr" class="num-mono">${pCfg.ownerPhone || OWNER_PHONE}</span>)</span>
             `;
         }
@@ -28754,8 +28844,15 @@
                 const subSet = new Set(Array.isArray(comp.departments?.[mainD]) ? comp.departments[mainD] : []);
                 filtered.filter(e => e.mainDept === mainD).forEach(e => { if (e.subDept) subSet.add(e.subDept); });
                 let subList = Array.from(subSet);
-                if (fSub !== "الكل") subList = subList.filter(s => s === fSub);
-                if (!subList.length) subList = ["عام"];
+                if (fSub === "__EXCLUDE__") {
+                    subList = subList.filter(s => !(typeof window.isSubDeptExcludedV80 === "function" && window.isSubDeptExcludedV80("rep", mainD, s)));
+                    if (!subList.length) return;
+                } else if (fSub !== "الكل") {
+                    subList = subList.filter(s => s === fSub);
+                    if (!subList.length) return;
+                } else if (!subList.length) {
+                    subList = ["عام"];
+                }
 
                 const mainEmps = filtered.filter(e => e.mainDept === mainD);
                 subList.forEach(subD => {
@@ -29348,7 +29445,9 @@
             const st = getStatus(e.endDate);
             if (statusF !== "الكل" && st !== statusF) return false;
             if (deptF !== "الكل" && e.mainDept !== deptF) return false;
-            if (subDeptF !== "الكل" && (e.subDept || "عام") !== subDeptF) return false;
+            if (subDeptF === "__EXCLUDE__") {
+                if (typeof window.isSubDeptExcludedV80 === "function" && window.isSubDeptExcludedV80("ep", e.mainDept, e.subDept)) return false;
+            } else if (subDeptF !== "الكل" && (e.subDept || "عام") !== subDeptF) return false;
 
             const att = window.getEmpAttendanceSummaryV78(e, ym);
             if (punchF === "has_punches" && !att.hasPunches) return false;
@@ -29453,11 +29552,13 @@
                         </div>
                         <div>
                             <label class="block font-extrabold mb-1">📂 القسم الفرعي:</label>
-                            <select id="ep_subDeptSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-bold">
+                            <select id="ep_subDeptSel" onchange="onEpSubDeptChangeV80()" class="w-full lux-input font-bold">
                                 <option value="الكل">كل الأقسام الفرعية</option>
+                                <option value="__EXCLUDE__">🚫 كل الأقسام الفرعية باستثناء... (اختيار متعدد)</option>
                             </select>
                         </div>
                     </div>
+                    <div id="v80_ep_excludeBox" class="hidden"></div>
 
                     <!-- الصف الثاني الجديد: حالة العمل + فلتر البصمات + الفرز -->
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
@@ -29577,11 +29678,19 @@
                 if (!byDept[d]) byDept[d] = [];
                 byDept[d].push(e);
             });
+            const epExclAll = (subDeptF === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("ep", deptF) : [];
+            const epSubSuffix = subDeptF === "__EXCLUDE__"
+                ? (epExclAll.length ? ` — باستثناء: ${epExclAll.join("، ")}` : "")
+                : (subDeptF !== "الكل" ? ` — ${subDeptF}` : "");
             Object.keys(byDept).sort((a, b) => a.localeCompare(b, "ar")).forEach(d => {
-                groups.push({ label: `قسم: ${d}${subDeptF !== 'الكل' ? ' — ' + subDeptF : ''}`, list: byDept[d] });
+                groups.push({ label: `قسم: ${d}${epSubSuffix}`, list: byDept[d] });
             });
         } else {
-            groups.push({ label: `القسم: ${deptF}${subDeptF !== 'الكل' ? ' — ' + subDeptF : ''}`, list: emps });
+            const epExclAll = (subDeptF === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("ep", deptF) : [];
+            const epSubSuffix = subDeptF === "__EXCLUDE__"
+                ? (epExclAll.length ? ` — باستثناء: ${epExclAll.join("، ")}` : "")
+                : (subDeptF !== "الكل" ? ` — ${subDeptF}` : "");
+            groups.push({ label: `القسم: ${deptF}${epSubSuffix}`, list: emps });
         }
 
         const stampHtml = (showStamp && typeof RED_OFFICIAL_HR_STAMP_HTML !== "undefined")
@@ -29807,7 +29916,10 @@
         ];
         ws.columns = cols;
         const totalCols = cols.length;
-        const r1 = ws.addRow([`${comp.name} — كشف حركات الدوام الاقتصادي (${ym}) | القسم: ${deptF} | الحالة: ${statusF}`]);
+        const epSubVal = document.getElementById("ep_subDeptSel")?.value || "الكل";
+        const epExclXl = (epSubVal === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("ep", deptF) : [];
+        const epExclNote = epExclXl.length ? ` | باستثناء: ${epExclXl.join("، ")}` : (epSubVal !== "الكل" && epSubVal !== "__EXCLUDE__" ? ` / ${epSubVal}` : "");
+        const r1 = ws.addRow([`${comp.name} — كشف حركات الدوام الاقتصادي (${ym}) | القسم: ${deptF}${epExclNote} | الحالة: ${statusF}`]);
         r1.height = 28;
         ws.mergeCells(1, 1, 1, totalCols);
         r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
@@ -30386,6 +30498,194 @@
         return res;
     };
     setTimeout(upgradeReportsCenterV79, 320);
+
+
+    // ==================== 80. حزمة الترقية v80: خيار «كل الأقسام الفرعية باستثناء قسم أو عدة أقسام» باختيار متعدد ====================
+    const V80_EXCL_VAL = "__EXCLUDE__";
+    const v80ExcludedSubDepts = {
+        ep: new Set(),
+        rep: new Set(),
+        pay: new Set()
+    };
+
+    function makeSubDeptKeyV80(mainDept, subDept) {
+        return `${String(mainDept || "").trim()}|||${String(subDept || "عام").trim()}`;
+    }
+
+    function getAvailableSubDeptPairsV80(mainDeptVal) {
+        const comp = curComp();
+        const pairsMap = new Map();
+        const addPair = (m, s) => {
+            const mn = String(m || "").trim();
+            const sn = String(s || "عام").trim();
+            if (!mn) return;
+            if (mainDeptVal && mainDeptVal !== "الكل" && mn !== mainDeptVal) return;
+            const k = makeSubDeptKeyV80(mn, sn);
+            if (!pairsMap.has(k)) pairsMap.set(k, { key: k, mainDept: mn, subDept: sn });
+        };
+
+        Object.entries(comp?.departments || {}).forEach(([m, arr]) => {
+            (Array.isArray(arr) ? arr : []).forEach(s => addPair(m, s));
+        });
+        (comp?.employees || []).forEach(e => {
+            if (e?.mainDept) addPair(e.mainDept, e.subDept || "عام");
+        });
+
+        return Array.from(pairsMap.values()).sort((a, b) => {
+            const cm = a.mainDept.localeCompare(b.mainDept, "ar");
+            if (cm !== 0) return cm;
+            return a.subDept.localeCompare(b.subDept, "ar");
+        });
+    }
+
+    window.isSubDeptExcludedV80 = function(scope, mainDept, subDept) {
+        const set = v80ExcludedSubDepts[scope];
+        if (!set || set.size === 0) return false;
+        return set.has(makeSubDeptKeyV80(mainDept, subDept));
+    };
+
+    window.getExcludedLabelsListV80 = function(scope, mainDeptVal) {
+        const set = v80ExcludedSubDepts[scope];
+        if (!set || set.size === 0) return [];
+        const avail = getAvailableSubDeptPairsV80(mainDeptVal || "الكل");
+        const showMain = (!mainDeptVal || mainDeptVal === "الكل");
+        return avail
+            .filter(p => set.has(p.key))
+            .map(p => showMain ? `${p.subDept} (${p.mainDept})` : p.subDept);
+    };
+
+    window.renderSubDeptExcludePanelV80 = function(scope, containerId, mainDeptId, subDeptId, callbackName) {
+        const host = document.getElementById(containerId);
+        const subSel = document.getElementById(subDeptId);
+        if (!host || !subSel) return;
+
+        if (subSel.value !== V80_EXCL_VAL) {
+            host.classList.add("hidden");
+            host.innerHTML = "";
+            return;
+        }
+
+        const mainVal = document.getElementById(mainDeptId)?.value || "الكل";
+        const pairs = getAvailableSubDeptPairsV80(mainVal);
+        const set = v80ExcludedSubDepts[scope];
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+        const activeExclCount = pairs.filter(p => set.has(p.key)).length;
+        const showMainTag = (mainVal === "الكل");
+
+        host.classList.remove("hidden");
+        host.innerHTML = `
+            <div class="v80-excl-panel space-y-2 text-xs">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span class="font-black text-rose-700">🚫 اختر الأقسام الفرعية المراد استثناؤها (يُشمل الجميع ما عدا المحدّد بالأحمر):</span>
+                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black ${activeExclCount > 0 ? 'bg-rose-600 text-white' : 'bg-slate-200 text-slate-700'}">مستثنى: <span class="num-mono">${activeExclCount}</span> من <span class="num-mono">${pairs.length}</span></span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="clearExcludedSubDeptsV80('${scope}','${containerId}','${mainDeptId}','${subDeptId}','${callbackName}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[10.5px] !min-h-[26px]"><span>إلغاء كل الاستثناءات</span></button>
+                        <button type="button" onclick="excludeAllSubDeptsV80('${scope}','${containerId}','${mainDeptId}','${subDeptId}','${callbackName}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[10.5px] !min-h-[26px]"><span>استثناء الكل</span></button>
+                    </div>
+                </div>
+                <div class="v80-excl-chips-wrap">
+                    ${pairs.length ? pairs.map(p => {
+                        const checked = set.has(p.key);
+                        const safeKey = p.key.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+                        return `
+                            <label class="v80-excl-chip ${checked ? 'is-excluded' : ''}">
+                                <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleExcludedSubDeptV80('${scope}','${safeKey}','${containerId}','${mainDeptId}','${subDeptId}','${callbackName}')">
+                                <span>${esc(p.subDept)}</span>
+                                ${showMainTag ? `<span class="v80-excl-main-tag">${esc(p.mainDept)}</span>` : ''}
+                            </label>
+                        `;
+                    }).join("") : `<span class="opacity-75 font-bold">لا توجد أقسام فرعية متاحة.</span>`}
+                </div>
+            </div>
+        `;
+    };
+
+    window.toggleExcludedSubDeptV80 = function(scope, key, containerId, mainDeptId, subDeptId, callbackName) {
+        const set = v80ExcludedSubDepts[scope];
+        if (!set) return;
+        if (set.has(key)) set.delete(key);
+        else set.add(key);
+        window.renderSubDeptExcludePanelV80(scope, containerId, mainDeptId, subDeptId, callbackName);
+        if (typeof window[callbackName] === "function") window[callbackName]();
+    };
+
+    window.clearExcludedSubDeptsV80 = function(scope, containerId, mainDeptId, subDeptId, callbackName) {
+        v80ExcludedSubDepts[scope]?.clear();
+        window.renderSubDeptExcludePanelV80(scope, containerId, mainDeptId, subDeptId, callbackName);
+        if (typeof window[callbackName] === "function") window[callbackName]();
+    };
+
+    window.excludeAllSubDeptsV80 = function(scope, containerId, mainDeptId, subDeptId, callbackName) {
+        const mainVal = document.getElementById(mainDeptId)?.value || "الكل";
+        const set = v80ExcludedSubDepts[scope];
+        if (!set) return;
+        getAvailableSubDeptPairsV80(mainVal).forEach(p => set.add(p.key));
+        window.renderSubDeptExcludePanelV80(scope, containerId, mainDeptId, subDeptId, callbackName);
+        if (typeof window[callbackName] === "function") window[callbackName]();
+    };
+
+    window.onEpSubDeptChangeV80 = function() {
+        window.renderSubDeptExcludePanelV80("ep", "v80_ep_excludeBox", "ep_deptSel", "ep_subDeptSel", "refreshEconLiveSummaryV79");
+        if (typeof window.refreshEconLiveSummaryV79 === "function") window.refreshEconLiveSummaryV79();
+    };
+
+    function ensureExcludeContainersV80() {
+        const repView = document.getElementById("view-reports");
+        if (repView && !document.getElementById("v80_rep_excludeBox")) {
+            const repGrid = repView.querySelector(".grid.grid-cols-2.md\\:grid-cols-4");
+            if (repGrid) repGrid.insertAdjacentHTML("afterend", `<div id="v80_rep_excludeBox" class="hidden mt-3"></div>`);
+        }
+
+        const payView = document.getElementById("view-payroll");
+        if (payView && !document.getElementById("v80_pay_excludeBox")) {
+            const payGrid = payView.querySelector(".grid.grid-cols-2.md\\:grid-cols-6");
+            if (payGrid) payGrid.insertAdjacentHTML("afterend", `<div id="v80_pay_excludeBox" class="hidden mt-2.5"></div>`);
+        }
+    }
+
+    const _v80OrigGenReport = window.generateCustomReport;
+    window.generateCustomReport = function() {
+        ensureExcludeContainersV80();
+        window.renderSubDeptExcludePanelV80("rep", "v80_rep_excludeBox", "rep_mainDept", "rep_subDept", "generateCustomReport");
+        return _v80OrigGenReport.apply(this, arguments);
+    };
+
+    const _v80OrigResetRep = window.resetReportFilters;
+    window.resetReportFilters = function() {
+        v80ExcludedSubDepts.rep.clear();
+        return _v80OrigResetRep.apply(this, arguments);
+    };
+
+    const _v80OrigRenderPayroll = window.renderPayrollView;
+    window.renderPayrollView = function() {
+        ensureExcludeContainersV80();
+        const res = _v80OrigRenderPayroll.apply(this, arguments);
+        window.renderSubDeptExcludePanelV80("pay", "v80_pay_excludeBox", "pay_deptFilter", "pay_subDeptFilter", "renderPayrollView");
+        return res;
+    };
+
+    const _v80OrigSwitchComp = window.switchCompany;
+    if (typeof _v80OrigSwitchComp === "function") {
+        window.switchCompany = async function() {
+            v80ExcludedSubDepts.ep.clear();
+            v80ExcludedSubDepts.rep.clear();
+            v80ExcludedSubDepts.pay.clear();
+            return await _v80OrigSwitchComp.apply(this, arguments);
+        };
+    }
+
+    const _v80OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        ensureExcludeContainersV80();
+        const res = _v80OrigRenderAll.apply(this, arguments);
+        window.renderSubDeptExcludePanelV80("rep", "v80_rep_excludeBox", "rep_mainDept", "rep_subDept", "generateCustomReport");
+        window.renderSubDeptExcludePanelV80("pay", "v80_pay_excludeBox", "pay_deptFilter", "pay_subDeptFilter", "renderPayrollView");
+        return res;
+    };
+
+    setTimeout(ensureExcludeContainersV80, 350);
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
