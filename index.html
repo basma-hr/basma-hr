@@ -1920,8 +1920,8 @@
             const activeBtn = document.getElementById("tab-" + tabName);
             if (activeBtn) activeBtn.classList.add("active");
             renderAllViews();
-            // v81: إلغاء تحريك التحديد التلقائي عند فتح نموذج الإضافة أو التعديل
-            else if (tabName === "search") setTimeout(() => document.getElementById("smartSearchInput").focus(), 60);
+            // v81/v82.1: إلغاء تحريك التحديد التلقائي عند فتح نموذج الإضافة أو التعديل
+            if (tabName === "search") setTimeout(() => document.getElementById("smartSearchInput").focus(), 60);
         }
 
         function refreshDepartmentDropdowns() {
@@ -11024,9 +11024,15 @@
     if (!window._basmaFastSyncBound) {
         window._basmaFastSyncBound = true;
         /* removed 2500ms loop that closed mobile keyboard on login screen */
-        window.addEventListener("focus", () => pullFromCloud(false, true));
+        window.addEventListener("focus", () => {
+            if (isLoggedIn && !(typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81())) {
+                pullFromCloud(false, false);
+            }
+        });
         document.addEventListener("visibilitychange", () => {
-            if (document.visibilityState === "visible") pullFromCloud(false, true);
+            if (document.visibilityState === "visible" && isLoggedIn && !(typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81())) {
+                pullFromCloud(false, false);
+            }
         });
     }
 
@@ -30977,6 +30983,7 @@
 
     // ---- (1) حارس منع السحب الخلفي المزعج أثناء الإضافة/التعديل أو فتح النوافذ أو الكتابة ----
     window.shouldSkipAutoCloudPullV81 = function() {
+        if (!window.basmaCloudLoadedOnce) return false;
         if (window._v81PauseBgPull) return true;
         if (document.getElementById("v81SocialSecModal")) return true;
         if (document.getElementById("v77QrScannerModal")) return true;
