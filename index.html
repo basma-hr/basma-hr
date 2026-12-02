@@ -13419,6 +13419,135 @@
     .cell-single-punch .io-in { color: #7c2d12 !important; font-weight: 900 !important; }
     .cell-single-punch .io-out { color: #9a3412 !important; border-top: 1px dashed #ea580c !important; }
 
+
+    /* === ترقية v84: صف كامل لكل أيام الشهر (1–31) مع تكبير الخانات عمودياً لتحت + شارة القسم الرئيسي الكبيرة والمميزة في البار العلوي === */
+    .doc-hdr {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        gap: 10px !important;
+        border-bottom: 2.5px solid #0369a1 !important;
+        padding-bottom: 7px !important;
+        margin-bottom: 8px !important;
+    }
+    .doc-hdr-dept-hero {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 22px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #0f294a 0%, #0369a1 100%) !important;
+        border: 2px solid #f59e0b !important;
+        box-shadow: 0 2px 6px rgba(15, 41, 74, 0.18);
+        text-align: center;
+        min-width: 175px;
+        flex-shrink: 0;
+    }
+    .doc-hdr-dept-kicker {
+        font-size: 8.5px;
+        font-weight: 800;
+        color: #fde68a !important;
+        letter-spacing: 0.2px;
+        line-height: 1.1;
+    }
+    .doc-hdr-dept-name {
+        font-size: 19px !important;
+        font-weight: 900 !important;
+        color: #ffffff !important;
+        line-height: 1.22 !important;
+        margin-top: 1px;
+    }
+    .doc-hdr-dept-sub {
+        font-size: 8.5px;
+        font-weight: 800;
+        color: #bae6fd !important;
+        margin-top: 1px;
+    }
+
+    /* مصفوفة الدخول والخروج: كل أيام الشهر في صف واحد + تكبير الخانات عمودياً لتحت */
+    table.matrix.matrix-inout-fullmonth {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        table-layout: fixed !important;
+    }
+    table.matrix.matrix-inout-fullmonth thead {
+        display: table-header-group !important;
+    }
+    table.matrix.matrix-inout-fullmonth tbody tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    table.matrix.matrix-inout-fullmonth th {
+        background: #0f294a !important;
+        color: #ffffff !important;
+        font-size: 9.5px !important;
+        font-weight: 900 !important;
+        padding: 6px 1px !important;
+        border: 1px solid #334155 !important;
+        text-align: center !important;
+    }
+    table.matrix.matrix-inout-fullmonth td {
+        border: 1px solid #94a3b8 !important;
+        text-align: center !important;
+        vertical-align: middle !important;
+        height: 48px !important;
+        padding: 5px 1px !important;
+        line-height: 1.32 !important;
+    }
+    table.matrix.matrix-inout-fullmonth .td-name {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        text-align: right !important;
+        padding: 4px 4px !important;
+        line-height: 1.28 !important;
+    }
+    table.matrix.matrix-inout-fullmonth .io-in {
+        display: block !important;
+        color: #065f46 !important;
+        font-size: 8.9px !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.2px !important;
+        padding-bottom: 3px !important;
+    }
+    table.matrix.matrix-inout-fullmonth .io-out {
+        display: block !important;
+        color: #0369a1 !important;
+        font-size: 8.9px !important;
+        font-weight: 900 !important;
+        letter-spacing: -0.2px !important;
+        border-top: 1px dashed #94a3b8 !important;
+        margin-top: 2px !important;
+        padding-top: 4px !important;
+    }
+    table.matrix.matrix-inout-fullmonth .io-empty {
+        color: #c2410c !important;
+        opacity: 0.75 !important;
+    }
+    table.matrix.matrix-hours-fullmonth thead {
+        display: table-header-group !important;
+    }
+    table.matrix.matrix-hours-fullmonth tbody tr {
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+    }
+    table.matrix.matrix-hours-fullmonth td {
+        height: 32px !important;
+        padding: 4px 1px !important;
+        font-size: 9.5px !important;
+    }
+    table.matrix.matrix-hours-fullmonth .td-name {
+        white-space: normal !important;
+        word-break: break-word !important;
+        overflow: visible !important;
+        text-overflow: clip !important;
+        text-align: right !important;
+        padding: 3px 4px !important;
+        line-height: 1.24 !important;
+    }
+
     /* التقرير المفصّل: احترام ألوان الـ ID والاسم أينما وقعا */
     table.pro-rep.v83-custom-cols-table td { font-size: 11px; padding: 6px 6px; }
     @media print { .print-toolbar { display: none !important; } body { padding: 0; } }
@@ -31993,18 +32122,34 @@
             ? `<div style="width:130px;height:48px;">${RED_OFFICIAL_HR_STAMP_HTML.replace("basma-red-official-stamp", "")}</div>`
             : `<span>معتمد عبر ${esc(pCfg.platformName || "منصة بصمة")}</span>`;
 
-        const buildHdr = (titleSub, grpLabel, count) => `
+        const buildHdr = (titleSub, grpLabel, count, mainDeptOverride, subNoteOverride) => {
+            const rawClean = String(grpLabel || "").replace(/^(?:القسم|قسم):\s*/, "").trim();
+            let heroDept = mainDeptOverride || rawClean.split(" — ")[0].trim();
+            if (!heroDept || heroDept === "الكل") {
+                const uniqD = Array.from(new Set(emps.map(e => e.mainDept).filter(Boolean)));
+                heroDept = uniqD.length === 1 ? uniqD[0] : "جميع الأقسام";
+            }
+            const heroSub = subNoteOverride !== undefined
+                ? subNoteOverride
+                : (rawClean.includes(" — ") ? rawClean.split(" — ").slice(1).join(" — ") : "");
+            return `
             <div class="doc-hdr">
-                <div>
+                <div style="flex:1;min-width:0;">
                     <h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(curComp().name)}</h1>
-                    <div class="sub">${esc(titleSub)} (${ym}) | ${esc(grpLabel)} | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
+                    <div class="sub">${esc(titleSub)} (${ym}) | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
                 </div>
-                <div style="text-align:left;font-size:9.5px;font-weight:800;">
+                <div class="doc-hdr-dept-hero">
+                    <span class="doc-hdr-dept-kicker">القسم الرئيسي</span>
+                    <span class="doc-hdr-dept-name">${esc(heroDept)}</span>
+                    ${heroSub ? `<span class="doc-hdr-dept-sub">${esc(heroSub)}</span>` : ""}
+                </div>
+                <div style="flex:1;text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
                     <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
                 </div>
             </div>
-        `;
+            `;
+        };
         const ftrHtml = `
             <div class="doc-ftr" style="align-items:center;">
                 <span>اعتماد مدير الموارد البشرية (HR): ${esc(pCfg.ownerName || OWNER_NAME)} (${esc(pCfg.ownerPhone || OWNER_PHONE)})</span>
@@ -33201,15 +33346,22 @@
         const modal = document.getElementById("econPrintAttModal");
         if (!modal) return;
 
-        // 1. إضافة خيار «تقسيم الشهر نصفين (1–15 ثم 16–31) لخانات بصمة أكبر وأوضح»
+        // 1. شارة توضيحية لنظام v84: كامل أيام الشهر في نفس الصف + تكبير عمودي للخانات
         const stampLbl = document.getElementById("ep_showStamp")?.closest("label");
         if (stampLbl && !document.getElementById("v83EpSplitHalfWrap")) {
             stampLbl.parentElement.insertAdjacentHTML("afterend", `
                 <div id="v83EpSplitHalfWrap" class="text-xs">
-                    <label class="flex items-center gap-2 p-2.5 rounded-xl border-2 cursor-pointer font-extrabold" style="background: rgba(254, 243, 199, 0.35); border-color: rgba(217, 119, 6, 0.55);">
-                        <input type="checkbox" id="ep_splitHalfMonth" checked class="w-4 h-4 accent-amber-600">
-                        <span>📏 تكبير خانات البصمات (تقسيم الشهر نصفين: 1–15 ثم 16–31 لخانات عريضة وخط أكبر وأوضح — يضيف ورقة أو ورقتين)</span>
-                    </label>
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border font-extrabold" style="background: rgba(224, 242, 254, 0.45); border-color: rgba(2, 132, 199, 0.45);">
+                        <span>📏 نظام المصفوفة الكاملة: كل موظف وصفّه يحتوي كامل أيام الشهر (1–31) مع تكبير عمودي للخانات وإبراز القسم الرئيسي في البار العلوي.</span>
+                        <label class="inline-flex items-center gap-1.5 shrink-0">
+                            <span>ارتفاع خانة البصمة:</span>
+                            <select id="ep_rowHeightMode" class="lux-input !h-7 !py-0 !px-2 !text-[11px] font-black">
+                                <option value="48" selected>كبير ومريح (48px — افتراضي)</option>
+                                <option value="56">كبير جداً (56px)</option>
+                                <option value="40">متوسط (40px)</option>
+                            </select>
+                        </label>
+                    </div>
                 </div>
             `);
         }
@@ -33249,7 +33401,6 @@
         }
         const splitByDept = document.getElementById("ep_splitByDept")?.checked || false;
         const showStamp = document.getElementById("ep_showStamp")?.checked !== false;
-        const splitHalfMonth = document.getElementById("ep_splitHalfMonth")?.checked || false;
         const pCfg = appData.platformConfig || {};
         const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
         const daysCount = getDaysInYearMonth(ym);
@@ -33283,18 +33434,34 @@
             ? `<div style="width:130px;height:48px;">${RED_OFFICIAL_HR_STAMP_HTML.replace("basma-red-official-stamp", "")}</div>`
             : `<span>معتمد عبر ${esc(pCfg.platformName || "منصة بصمة")}</span>`;
 
-        const buildHdr = (titleSub, grpLabel, count) => `
+        const buildHdr = (titleSub, grpLabel, count, mainDeptOverride, subNoteOverride) => {
+            const rawClean = String(grpLabel || "").replace(/^(?:القسم|قسم):\s*/, "").trim();
+            let heroDept = mainDeptOverride || rawClean.split(" — ")[0].trim();
+            if (!heroDept || heroDept === "الكل") {
+                const uniqD = Array.from(new Set(emps.map(e => e.mainDept).filter(Boolean)));
+                heroDept = uniqD.length === 1 ? uniqD[0] : "جميع الأقسام";
+            }
+            const heroSub = subNoteOverride !== undefined
+                ? subNoteOverride
+                : (rawClean.includes(" — ") ? rawClean.split(" — ").slice(1).join(" — ") : "");
+            return `
             <div class="doc-hdr">
-                <div>
+                <div style="flex:1;min-width:0;">
                     <h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(curComp().name)}</h1>
-                    <div class="sub">${esc(titleSub)} (${ym}) | ${esc(grpLabel)} | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
+                    <div class="sub">${esc(titleSub)} (${ym}) | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
                 </div>
-                <div style="text-align:left;font-size:9.5px;font-weight:800;">
+                <div class="doc-hdr-dept-hero">
+                    <span class="doc-hdr-dept-kicker">القسم الرئيسي</span>
+                    <span class="doc-hdr-dept-name">${esc(heroDept)}</span>
+                    ${heroSub ? `<span class="doc-hdr-dept-sub">${esc(heroSub)}</span>` : ""}
+                </div>
+                <div style="flex:1;text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
                     <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
                 </div>
             </div>
-        `;
+            `;
+        };
         const ftrHtml = `
             <div class="doc-ftr" style="align-items:center;">
                 <span>اعتماد مدير الموارد البشرية (HR): ${esc(pCfg.ownerName || OWNER_NAME)} (${esc(pCfg.ownerPhone || OWNER_PHONE)})</span>
@@ -33330,9 +33497,10 @@
             return;
         }
 
-        // === النمط 1 و 2: مصفوفة الساعات / مصفوفة الدخول والخروج النظيفة والمكبّرة ===
+        // === النمط 1 و 2 (v84): كامل أيام الشهر (1–31) في صف واحد لكل موظف + تكبير عمودي للخانات لتحت + قسم رئيسي كبير ومميز بالترويسة ===
         if (mode === "matrix_hours" || mode === "matrix_inout") {
             const isInOut = (mode === "matrix_inout");
+            const chosenCellH = parseInt(document.getElementById("ep_rowHeightMode")?.value || "48", 10) || 48;
             const legendBar = `
                 <div class="matrix-legend-bar">
                     <span>دليل الألوان:</span>
@@ -33343,20 +33511,20 @@
                 </div>
             `;
 
-            const renderRangeTable = (grp, startDay, endDay, includeTotals, partLabel) => {
-                const spanDays = endDay - startDay + 1;
-                const isSplit = splitHalfMonth;
-                // حساب عرض الأعمدة: تصغير خانة الاسم وإعطاء أقصى عرض لخانات البصمات
-                const wSeq = isSplit ? 2.2 : 1.4;
-                const wId = isSplit ? 4.2 : 2.8;
-                const wName = isSplit ? 10.5 : 8.2;
-                const wWork = includeTotals ? (isSplit ? 3.5 : 2.3) : 0;
-                const wOff = includeTotals ? (isSplit ? 3.5 : 2.3) : 0;
-                const wHrs = includeTotals ? (isSplit ? 4.5 : 3.0) : 0;
-                const remPct = 100 - (wSeq + wId + wName + wWork + wOff + wHrs);
-                const wDay = (remPct / spanDays).toFixed(2);
+            // كامل أيام الشهر (1..daysCount) في نفس الصف + تصغير خانة الاسم مع احتواء الاسم كامل + تكبير عمودي للخانات
+            const wSeq = 1.3;
+            const wId = 2.7;
+            const wName = 8.2;
+            const wWork = 2.2;
+            const wOff = 2.2;
+            const wHrs = 2.8;
+            const remPct = 100 - (wSeq + wId + wName + wWork + wOff + wHrs);
+            const wDay = (remPct / daysCount).toFixed(2);
 
-                const dayHeaders = Array.from({ length: spanDays }, (_, i) => `<th style="width:${wDay}%;">${startDay + i}</th>`).join("");
+            const dayHeaders = Array.from({ length: daysCount }, (_, i) => `<th style="width:${wDay}%;">${i + 1}</th>`).join("");
+            const cellHeightInline = isInOut ? `height:${chosenCellH}px !important;` : `height:32px !important;`;
+
+            const sectionsHtml = groups.map(grp => {
                 let grpWorkSum = 0, grpOffSum = 0, grpHoursSum = 0, grpSingleSum = 0;
 
                 const rowsHtml = grp.list.map((e, idx) => {
@@ -33368,11 +33536,11 @@
                     grpSingleSum += stInfo.singlePunchCount;
 
                     const cells = [];
-                    for (let d = startDay; d <= endDay; d++) {
+                    for (let d = 1; d <= daysCount; d++) {
                         const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
                         const dr = stInfo.recDays[ds];
                         if (!dr) {
-                            cells.push(`<td class="cell-abs">-</td>`);
+                            cells.push(`<td class="cell-abs" style="${cellHeightInline}">-</td>`);
                         } else {
                             const isSingle = isDaySinglePunchV82(dr);
                             const cls = isSingle ? "cell-single-punch" : (dr.isNightShift ? "cell-night-shift" : "");
@@ -33383,39 +33551,34 @@
                                 const cleanOut = (rawOut && rawOut !== "-" && rawOut !== "—" && !rawOut.includes("?") && !rawOut.includes("ناقص")) ? esc(rawOut) : "";
                                 if (isSingle) {
                                     const onlyTime = cleanIn || cleanOut || "—";
-                                    cells.push(`<td class="${cls}"><span class="io-in">${onlyTime}</span><span class="io-out io-empty">—</span></td>`);
+                                    cells.push(`<td class="${cls}" style="${cellHeightInline}"><span class="io-in">${onlyTime}</span><span class="io-out io-empty">—</span></td>`);
                                 } else {
-                                    cells.push(`<td class="${cls}"><span class="io-in">${cleanIn || "—"}</span><span class="io-out">${cleanOut || "—"}</span></td>`);
+                                    cells.push(`<td class="${cls}" style="${cellHeightInline}"><span class="io-in">${cleanIn || "—"}</span><span class="io-out">${cleanOut || "—"}</span></td>`);
                                 }
                             } else {
-                                // مصفوفة الساعات: تلوين الخانة فقط بدون أي نص أو رمز مشوّه
-                                cells.push(`<td class="${cls}">${dr.hours}</td>`);
+                                cells.push(`<td class="${cls}" style="${cellHeightInline}">${dr.hours}</td>`);
                             }
                         }
                     }
                     const stopTag = isStop ? ` <span class="v79-badge-stopped-inline">متوقف</span>` : "";
-                    const idFs = isSplit ? "11.5px" : "10px";
-                    const nameFs = isSplit ? "10.5px" : "8.8px";
                     return `
                         <tr class="${isStop ? 'row-inactive' : ''}">
-                            <td>${idx + 1}</td>
-                            <td class="rep-id-red" style="font-size:${idFs} !important;">${esc(e.id)}</td>
-                            <td class="td-name"><span class="rep-name-green" style="font-size:${nameFs} !important;">${esc(e.name)}</span>${stopTag}</td>
+                            <td style="${cellHeightInline}">${idx + 1}</td>
+                            <td class="rep-id-red" style="${cellHeightInline}font-size:10px !important;">${esc(e.id)}</td>
+                            <td class="td-name" style="${cellHeightInline}"><span class="rep-name-green" style="font-size:9.6px !important;">${esc(e.name)}</span>${stopTag}</td>
                             ${cells.join("")}
-                            ${includeTotals ? `
-                                <td class="cell-work-lg">${stInfo.daysPresent}</td>
-                                <td class="cell-off">${stInfo.offDays}</td>
-                                <td class="cell-tot-lg">${stInfo.totalHours}</td>
-                            ` : ""}
+                            <td class="cell-work-lg" style="${cellHeightInline}">${stInfo.daysPresent}</td>
+                            <td class="cell-off" style="${cellHeightInline}">${stInfo.offDays}</td>
+                            <td class="cell-tot-lg" style="${cellHeightInline}">${stInfo.totalHours}</td>
                         </tr>
                     `;
                 }).join("");
 
                 grpHoursSum = Number(grpHoursSum.toFixed(1));
-                const tblClasses = `matrix ${isInOut ? 'matrix-inout-lg' : 'matrix-hours-v82'}${isSplit ? ' matrix-inout-split' : ''}`;
+                const tblClasses = isInOut ? "matrix matrix-inout-fullmonth" : "matrix matrix-hours-v82 matrix-hours-fullmonth";
                 return `
                     <div class="dept-section-page">
-                        ${buildHdr((isInOut ? "مصفوفة الدخول والخروج المكبّرة" : "مصفوفة ساعات الدوام والعطل") + (partLabel ? " — " + partLabel : ""), grp.label, grp.list.length)}
+                        ${buildHdr(isInOut ? "مصفوفة الدخول والخروج الكاملة (جميع أيام الشهر)" : "مصفوفة ساعات الدوام والعطل الشهرية", grp.label, grp.list.length)}
                         ${legendBar}
                         <table class="${tblClasses}">
                             <thead>
@@ -33424,37 +33587,24 @@
                                     <th style="width:${wId}%;">ID</th>
                                     <th style="width:${wName}%;">الاسم</th>
                                     ${dayHeaders}
-                                    ${includeTotals ? `
-                                        <th style="width:${wWork}%;">دوام</th>
-                                        <th style="width:${wOff}%;background:#9f1239;">عطل</th>
-                                        <th style="width:${wHrs}%;">ساعات</th>
-                                    ` : ""}
+                                    <th style="width:${wWork}%;">دوام</th>
+                                    <th style="width:${wOff}%;background:#9f1239;">عطل</th>
+                                    <th style="width:${wHrs}%;">ساعات</th>
                                 </tr>
                             </thead>
                             <tbody>${rowsHtml}</tbody>
-                            ${includeTotals ? `
                             <tfoot>
                                 <tr style="background:#0f294a;color:#fff;font-weight:900;">
-                                    <td colspan="${spanDays + 3}" style="text-align:left;padding:5px 8px;color:#fff;font-size:9.5px;">إجمالي المجموعة (${grp.list.length} موظف${grpSingleSum > 0 ? ' | أيام ببصمة واحدة: ' + grpSingleSum : ''}):</td>
-                                    <td style="color:#6ee7b7;font-size:9.5px;">${grpWorkSum}</td>
-                                    <td style="color:#fda4af;font-size:9.5px;">${grpOffSum}</td>
-                                    <td style="color:#fde047;font-size:9.5px;">${grpHoursSum}</td>
+                                    <td colspan="${daysCount + 3}" style="height:28px !important;text-align:left;padding:5px 8px;color:#fff;font-size:9.5px;">إجمالي المجموعة (${grp.list.length} موظف${grpSingleSum > 0 ? ' | أيام ببصمة واحدة: ' + grpSingleSum : ''}):</td>
+                                    <td style="height:28px !important;color:#6ee7b7;font-size:9.5px;">${grpWorkSum}</td>
+                                    <td style="height:28px !important;color:#fda4af;font-size:9.5px;">${grpOffSum}</td>
+                                    <td style="height:28px !important;color:#fde047;font-size:9.5px;">${grpHoursSum}</td>
                                 </tr>
                             </tfoot>
-                            ` : ""}
                         </table>
                         ${ftrHtml}
                     </div>
                 `;
-            };
-
-            const sectionsHtml = groups.map(grp => {
-                if (splitHalfMonth) {
-                    const mid = 15;
-                    return renderRangeTable(grp, 1, mid, false, `النصف الأول (أيام 1 – ${mid})`) +
-                           renderRangeTable(grp, mid + 1, daysCount, true, `النصف الثاني (أيام ${mid + 1} – ${daysCount}) والإجماليات`);
-                }
-                return renderRangeTable(grp, 1, daysCount, true, "");
             }).join("");
 
             document.getElementById("econPrintAttModal")?.remove();
