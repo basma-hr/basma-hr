@@ -1920,7 +1920,7 @@
             const activeBtn = document.getElementById("tab-" + tabName);
             if (activeBtn) activeBtn.classList.add("active");
             renderAllViews();
-            if (tabName === "form") setTimeout(() => document.getElementById("f_id").focus(), 60);
+            // v81: إلغاء تحريك التحديد التلقائي عند فتح نموذج الإضافة أو التعديل
             else if (tabName === "search") setTimeout(() => document.getElementById("smartSearchInput").focus(), 60);
         }
 
@@ -2272,10 +2272,11 @@
             const kbdFields = Array.from(document.querySelectorAll(".kbd-field"));
             kbdFields.forEach((el, idx) => {
                 el.addEventListener("keydown", (ev) => {
-                    if (ev.key === "Enter") { ev.preventDefault(); if (idx === kbdFields.length - 1) saveNewEmployee(); else { const nextEl = kbdFields[idx + 1]; nextEl.focus(); if (nextEl.select) nextEl.select(); } }
-                    else if (ev.key === "ArrowDown" && el.tagName !== "SELECT") { ev.preventDefault(); const nextEl = kbdFields[(idx + 1) % kbdFields.length]; nextEl.focus(); if (nextEl.select) nextEl.select(); }
-                    else if (ev.key === "ArrowUp" && el.tagName !== "SELECT") { ev.preventDefault(); const prevEl = kbdFields[(idx - 1 + kbdFields.length) % kbdFields.length]; prevEl.focus(); if (prevEl.select) prevEl.select(); }
-                    else if (ev.key === "Escape") { ev.preventDefault(); clearEmployeeForm(); }
+                    if (ev.key === "Enter" && el.tagName !== "TEXTAREA") {
+                        ev.preventDefault();
+                        if (idx === kbdFields.length - 1) saveNewEmployee();
+                        else { const nextEl = kbdFields[idx + 1]; if (nextEl) nextEl.focus(); }
+                    }
                 });
             });
             window.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s" && !document.getElementById("view-form").classList.contains("hidden")) { ev.preventDefault(); saveNewEmployee(); } });
@@ -6616,6 +6617,186 @@
         display: inline-block;
     }
 
+
+    /* ==================== 42. حزمة الترقية v81: إلغاء OCR وتفريغ البيانات + عزل القائمين والمتوقفين بزرين + إيقاف/عودة للعمل + نافذة التأمينات الموثوقة ==================== */
+    /* إخفاء شريط OCR وأزراره نهائياً + إخفاء زر تفريغ الحقول والمسودة التلقائية */
+    #ocrActionToolbar,
+    #btnManualRunOcr,
+    #smartDraftRecoveryBox,
+    #view-form button[onclick="clearEmployeeForm()"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* إخفاء صارم لبطاقات رفع الصور غير المختارة */
+    .v81-doc-hidden {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* شريط أزرار عزل القائمين على رأس عملهم والمتوقفين عن العمل (في السجل الشامل ومسير الرواتب) */
+    .v81-status-split-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--card-bg);
+        border: 1.5px solid var(--border-col);
+    }
+    .v81-status-tabs-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .v81-split-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 9999px;
+        font-size: 12.5px;
+        font-weight: 900;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .v81-split-btn .v81-cnt-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 900;
+        background: rgba(15, 23, 42, 0.10);
+    }
+    .v81-split-btn.is-active-working {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+        border-color: #6ee7b7 !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.45) !important;
+    }
+    .v81-split-btn.is-active-working *,
+    .v81-split-btn.is-active-stopped * {
+        color: #ffffff !important;
+    }
+    .v81-split-btn.is-active-working .v81-cnt-pill,
+    .v81-split-btn.is-active-stopped .v81-cnt-pill {
+        background: rgba(255, 255, 255, 0.24) !important;
+    }
+    .v81-split-btn.is-active-stopped {
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+        border-color: #fda4af !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.45) !important;
+    }
+
+    /* زر إيقاف عن العمل / عودة للعمل في صف كل موظف */
+    .v81-status-toggle-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 4px 10px !important;
+        min-height: 28px !important;
+        border-radius: 9999px !important;
+        font-size: 11px !important;
+        font-weight: 900 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        border: 1.5px solid transparent !important;
+    }
+    .v81-btn-stop-work {
+        background: linear-gradient(135deg, #f97316 0%, #dc2626 100%) !important;
+        border-color: #fed7aa !important;
+        color: #ffffff !important;
+    }
+    .v81-btn-stop-work * { color: #ffffff !important; }
+    .v81-btn-stop-work:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    }
+    .v81-btn-return-work {
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%) !important;
+        border-color: #a7f3d0 !important;
+        color: #ffffff !important;
+    }
+    .v81-btn-return-work * { color: #ffffff !important; }
+    .v81-btn-return-work:hover {
+        background: linear-gradient(135deg, #059669 0%, #065f46 100%) !important;
+    }
+    .v81-return-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 800;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #065f46 !important;
+    }
+    [data-theme="midnight-azure"] .v81-return-date-pill {
+        color: #6ee7b7 !important;
+    }
+
+    /* إخفاء نافذة التأمينات السريعة فوق كل الطبقات */
+    #v81SocialSecModal {
+        position: fixed;
+        inset: 0;
+        z-index: 99996 !important;
+        background: rgba(4, 12, 26, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+
+    /* ==================== 43. حزمة الترقية v82: تقارير الحركات الاقتصادية الذكية الموسّعة ==================== */
+    .v82-econ-modes-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+    }
+    @media (max-width: 960px) {
+        .v82-econ-modes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+        .v82-econ-modes-grid { grid-template-columns: 1fr; }
+    }
+    .v82-econ-modes-grid .econ-mode-card {
+        padding: 10px 11px;
+        border-radius: 13px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .v82-smart-tag {
+        display: inline-block;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 900;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16));
+        color: #92400e;
+        border: 1px solid rgba(217, 119, 6, 0.42);
+    }
+    [data-theme="midnight-azure"] .v82-smart-tag {
+        color: #fde68a;
+        border-color: rgba(251, 191, 36, 0.45);
+    }
+
     #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
 
 
@@ -10750,16 +10931,11 @@
         }
     };
 
-    // تفعيل القراءة التلقائية فور رفع صورة وجه أو قفا الهوية
+    // تم إلغاء القراءة التلقائية للهوية (OCR) بناءً على طلب v81 — رفع الصور فقط بدون تعديل أو تفريغ الحقول
     const v5HandleMediaUpload = window.handleEmpMediaUpload;
     window.handleEmpMediaUpload = async function(ev, type) {
         await v5HandleMediaUpload(ev, type);
-        updateEmpCompletenessMeter();
-        if (type === "front" && tempIdFrontData) {
-            setTimeout(() => runSmartIdOcrExtraction(tempIdFrontData), 250);
-        } else if (type === "back" && tempIdBackData) {
-            setTimeout(() => runSmartIdOcrExtraction(tempIdBackData), 250);
-        }
+        if (typeof updateEmpCompletenessMeter === "function") updateEmpCompletenessMeter();
     };
 
     // 22.3 حل جذري لتأخر تحديث أكواد وصلاحيات الأقسام (مزامنة فورية فائقة السرعة بدون كاش)
@@ -12944,7 +13120,7 @@
 <title>${title}</title>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
-    @page { size: A4 ${pageOrientation}; margin: 6mm; }
+    @page { size: A4 ${pageOrientation}; margin: 4mm; }
     * { box-sizing: border-box; font-family: 'Tajawal', 'Cairo', sans-serif; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
     body { margin: 0; padding: 10px; background: #ffffff; color: #0f172a; font-size: 10px; }
     .print-toolbar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px; background: #0f294a; color: #fff; border-radius: 10px; margin-bottom: 10px; }
@@ -12995,7 +13171,101 @@
     .dept-block-hdr { display: flex; justify-content: space-between; align-items: center; background: #e0f2fe; border-right: 4px solid #0284c7; padding: 6px 10px; border-radius: 7px; margin-bottom: 6px; }
     .status-pill-act { display: inline-block; padding: 2px 9px; border-radius: 99px; background: #dcfce7; color: #166534 !important; border: 1px solid #86efac; font-weight: 900; font-size: 10px; }
     .status-pill-stop { display: inline-block; padding: 2px 9px; border-radius: 99px; background: #fee2e2; color: #991b1b !important; border: 1px solid #fca5a5; font-weight: 900; font-size: 10px; }
+
+    /* === ترقية v82: تكبير خط وخانات مصفوفة الدخول والخروج + تمييز البصمة الواحدة + عمود العطل + التقارير الذكية === */
+    .matrix-legend-bar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        padding: 4px 10px; margin-bottom: 6px; border-radius: 7px;
+        background: #f8fafc; border: 1px solid #cbd5e1; font-size: 9px; font-weight: 800; color: #334155;
+    }
+    .lg-dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; vertical-align: middle; margin-left: 3px; border: 1px solid #94a3b8; }
+    .lg-dot-single { background: #fed7aa; border-color: #ea580c; }
+    .lg-dot-night { background: #e0e7ff; border-color: #4f46e5; }
+    .lg-dot-off { background: #ffe4e6; border-color: #e11d48; }
+    .lg-dot-ok { background: #ecfdf5; border-color: #059669; }
+
+    /* مصفوفة الساعات المحدّثة */
+    table.matrix.matrix-hours-v82 th { font-size: 9px; padding: 4px 1px; }
+    table.matrix.matrix-hours-v82 td { font-size: 8.8px; padding: 3px 1px; }
+
+    /* مصفوفة الدخول والخروج المكبّرة والواضحة جداً */
+    table.matrix.matrix-inout-lg { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.matrix.matrix-inout-lg th {
+        background: #0f294a; color: #ffffff; font-weight: 900;
+        font-size: 9.5px; padding: 5px 1px; border: 1px solid #334155; text-align: center;
+    }
+    table.matrix.matrix-inout-lg td {
+        border: 1px solid #94a3b8; text-align: center;
+        padding: 3.5px 1px; font-size: 8.8px; font-weight: 800;
+        vertical-align: middle; line-height: 1.28; height: 30px;
+    }
+    table.matrix.matrix-inout-lg .td-name {
+        font-size: 10.5px !important; padding: 3px 5px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    table.matrix.matrix-inout-lg .sub-dept-tiny { font-size: 7.5px; color: #475569; margin-top: 1px; }
+    table.matrix.matrix-inout-lg .io-in {
+        display: block; color: #065f46; font-size: 8.4px; font-weight: 900; letter-spacing: -0.25px;
+    }
+    table.matrix.matrix-inout-lg .io-out {
+        display: block; color: #0369a1; font-size: 8.4px; font-weight: 900; letter-spacing: -0.25px;
+        border-top: 1px dashed #cbd5e1; margin-top: 1px; padding-top: 1px;
+    }
+
+    /* تمييز بارز ولافت للأيام التي فيها بصمة واحدة فقط */
+    .cell-single-punch {
+        background: #ffedd5 !important;
+        color: #9a3412 !important;
+        border: 1.5px solid #ea580c !important;
+        font-weight: 900 !important;
+    }
+    .cell-single-punch .io-in { color: #9a3412 !important; font-weight: 900 !important; }
+    .cell-single-punch .io-out {
+        color: #dc2626 !important; font-weight: 900 !important; font-size: 7.8px !important;
+        border-top: 1px dashed #fb923c !important;
+    }
+
+    /* تمييز خفيف للوردية الليلية */
+    .cell-night-shift { background: #eef2ff !important; }
+
+    /* عمود عدد أيام العطل */
+    .cell-off {
+        background: #fff1f2 !important;
+        color: #be123c !important;
+        font-weight: 900 !important;
+        font-size: 9.5px !important;
+    }
+    .cell-tot-lg {
+        background: #e0f2fe !important;
+        color: #0c4a6e !important;
+        font-weight: 900 !important;
+        font-size: 9.5px !important;
+    }
+    .cell-work-lg {
+        background: #dcfce7 !important;
+        color: #166534 !important;
+        font-weight: 900 !important;
+        font-size: 9.5px !important;
+    }
+
+    /* تنسيق شارات التقارير الذكية */
+    .v82-single-chip {
+        display: inline-block; padding: 2px 7px; margin: 2px; border-radius: 6px;
+        background: #ffedd5; border: 1px solid #ea580c; color: #9a3412 !important;
+        font-size: 9.5px; font-weight: 900; font-family: 'Cairo', monospace;
+    }
+    .v82-pct-bar {
+        display: inline-block; width: 46px; height: 7px; background: #e2e8f0; border-radius: 99px; overflow: hidden; vertical-align: middle; margin-right: 4px;
+    }
+    .v82-pct-fill { display: block; height: 100%; background: #059669; }
+    .v82-top-box {
+        margin-top: 10px; border: 1.5px solid #d97706; border-radius: 10px; padding: 8px 12px;
+        background: #fffbeb; page-break-inside: avoid;
+    }
+    .v82-top-box h3 { margin: 0 0 6px 0; font-size: 11.5px; font-weight: 900; color: #92400e; }
+    .v82-top-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; }
+    .v82-top-item { background: #ffffff; border: 1px solid #fcd34d; border-radius: 8px; padding: 5px 8px; font-size: 9.5px; font-weight: 800; }
     @media print { .print-toolbar { display: none !important; } body { padding: 0; } }
+
 </style>
 </head>
 <body>
@@ -16194,10 +16464,12 @@
         enforceDayThemeAlways();
     };
 
-    // مزامنة سريعة كل 4 ثوانٍ لضمان المزامنة الفورية بين الأقسام والموقع الرئيسي
+    // مزامنة ذكية خفيفة لا تقطع الإدخال أو التعديل ولا تحرّك التحديد أبداً (v81)
     setInterval(() => {
-        if (isLoggedIn) window.pullFromCloud(false, false);
-    }, 4000);
+        if (!isLoggedIn) return;
+        if (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()) return;
+        window.pullFromCloud(false, false);
+    }, 8000);
 
     enforceDayThemeAlways();
     rebuildCleanDeptLoginCardIfNeeded();
@@ -21482,11 +21754,13 @@
 
                 let editBtn = btns.find(b => (b.innerText || "").includes("تعديل") || (b.getAttribute("onclick") || "").includes("loadEmployeeToForm"));
                 let attBtn = btns.find(b => b.classList.contains("btn-basma-att") || (b.getAttribute("onclick") || "").includes("openEmployeeAttendanceModal"));
+                let statusBtn = btns.find(b => b.classList.contains("v81-status-toggle-btn"));
                 const keepSet = new Set();
                 if (editBtn) keepSet.add(editBtn);
+                if (statusBtn) keepSet.add(statusBtn);
                 if (attBtn) keepSet.add(attBtn);
                 for (const b of btns) {
-                    if (keepSet.size >= 2) break;
+                    if (keepSet.size >= 3) break;
                     if (!b.classList.contains("btn-crimson-lux")) keepSet.add(b);
                 }
 
@@ -24414,7 +24688,7 @@
     window.onFormSocialSecurityToggleV73 = function() {
         updateFormSocialSecurityPreviewV73();
         if (document.getElementById("f_socialSecurityRegistered")?.checked) {
-            document.getElementById("f_socialSecurityNumber")?.focus();
+            // v81: عدم تحريك التحديد تلقائياً
         }
     };
 
@@ -25327,7 +25601,7 @@
     // ==================== (4) سحب وحفظ البيانات عبر الدوال المعزولة بالسيرفر (RPC + RLS) ====================
     if (!IS_VIP_HR_DEMO) {
         window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
-            if (!forceApply && !showFeedback && document.getElementById("zkImportPreviewModal")) return false;
+            if (!forceApply && !showFeedback && (document.getElementById("zkImportPreviewModal") || (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()))) return false;
             if (basmaSbPushing && !forceApply) return false;
 
             // ممنوع تماماً جلب أي بيانات قبل المصادقة الحقيقية مع Supabase Auth!
@@ -25358,7 +25632,7 @@
                     const remoteTs = Number(payload?.updated_at || remote?.updatedAt) || 0;
                     if (remote && remote.companies) {
                         const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
-                        if (forceApply || !window.basmaCloudLoadedOnce || remoteTs >= (Number(appData.updatedAt) || 0)) {
+                        if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
                             appData.companies = remote.companies;
                             if (remote.theme) appData.theme = remote.theme;
                             if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
@@ -30686,6 +30960,1614 @@
     };
 
     setTimeout(ensureExcludeContainersV80, 350);
+
+
+    // ==================== 81. حزمة الترقية v81: إلغاء OCR + تثبيت التحديد + إظهار حقل الصورة المختارة فقط + عزل الشغالين والمتوقفين + حفظ التأمينات + إيقاف/عودة للعمل ====================
+
+    window.v81MasterStatusMode = "active"; // "active" | "stopped"
+    window._v81PauseBgPull = false;
+
+    function getLocalTodayIsoV81() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const dd = String(now.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+    }
+
+    // ---- (1) حارس منع السحب الخلفي المزعج أثناء الإضافة/التعديل أو فتح النوافذ أو الكتابة ----
+    window.shouldSkipAutoCloudPullV81 = function() {
+        if (window._v81PauseBgPull) return true;
+        if (document.getElementById("v81SocialSecModal")) return true;
+        if (document.getElementById("v77QrScannerModal")) return true;
+        if (document.getElementById("econPrintAttModal")) return true;
+        if (document.getElementById("empMonthlyAttModal")) return true;
+
+        // إذا كان المستخدم داخل تبويب إضافة/تعديل موظف (سواء HR أو رئيس قسم) لا نعيد رسم النموذج تلقائياً!
+        const formView = document.getElementById("view-form");
+        if (formView && !formView.classList.contains("hidden")) {
+            return true;
+        }
+
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA" || ae.tagName === "SELECT")) {
+            return true;
+        }
+        if (typeof lastUserKeystrokeTime !== "undefined" && (Date.now() - lastUserKeystrokeTime) < 4000) {
+            return true;
+        }
+        return false;
+    };
+
+    // ---- (2) إلغاء OCR وتفريغ البيانات التلقائي نهائياً ----
+    window.runSmartIdOcrExtraction = async function() { return false; };
+    window.checkSavedFormDraft = function() {
+        document.getElementById("smartDraftRecoveryBox")?.classList.add("hidden");
+    };
+    window.saveFormDraftCache = function() {};
+    window.restoreFormDraftCache = function() {};
+
+    // ---- (3) إظهار حقل الصورة المختارة فقط بدقة 100% (هوية / إخراج قيد / صورة شخصية) ----
+    function assignStrictDocZoneIdsV81() {
+        const bioSec = document.getElementById("basmaPersonalExtraFieldsWrap");
+        if (!bioSec) return;
+
+        // إزالة شريط OCR إن وُجد
+        document.getElementById("ocrActionToolbar")?.remove();
+
+        const mapByInput = [
+            ["inp_personalFile", "zone_personalCard"],
+            ["inp_idFrontFile", "zone_idFrontCard"],
+            ["inp_idBackFile", "zone_idBackCard"],
+            ["inp_civilRegFile", "zone_civilRegCard"]
+        ];
+        let gridEl = document.getElementById("basmaDocUploadGrid");
+        mapByInput.forEach(([inpId, zoneId]) => {
+            const inp = document.getElementById(inpId);
+            const card = inp ? inp.closest(".id-upload-zone") : null;
+            if (card) {
+                card.id = zoneId;
+                if (!gridEl && card.parentElement) {
+                    gridEl = card.parentElement;
+                    gridEl.id = "basmaDocUploadGrid";
+                }
+            }
+        });
+
+        const exportIdBtn = bioSec.querySelector('button[onclick*="exportCurrentFormEmpIdToPdf"]');
+        if (exportIdBtn && exportIdBtn.parentElement) {
+            exportIdBtn.parentElement.id = "btnFormExportIdWrap";
+        }
+
+        const sel = document.getElementById("f_docTypeSelector");
+        if (sel && !sel.hasAttribute("data-v81-strict")) {
+            const prev = sel.value;
+            sel.setAttribute("data-v81-strict", "1");
+            sel.innerHTML = `
+                <option value="">— اختر نوع الصورة / الوثيقة لإظهار حقلها فقط —</option>
+                <option value="id">🪪 الهوية الشخصية (وجه + قفا فقط)</option>
+                <option value="civil">📜 إخراج القيد فقط</option>
+                <option value="personal">👤 الصورة الشخصية فقط</option>
+            `;
+            sel.value = ["id", "civil", "personal"].includes(prev) ? prev : "";
+            window.toggleFormDocUploadZones(sel.value);
+        }
+    }
+
+    window.toggleFormDocUploadZones = function(mode) {
+        assignStrictDocZoneIdsV81();
+        const grid = document.getElementById("basmaDocUploadGrid");
+        const pCard = document.getElementById("zone_personalCard");
+        const fCard = document.getElementById("zone_idFrontCard");
+        const bCard = document.getElementById("zone_idBackCard");
+        const cCard = document.getElementById("zone_civilRegCard");
+        const cBtns = document.getElementById("civilPdfExportBtns");
+        const idExportWrap = document.getElementById("btnFormExportIdWrap");
+
+        const setVis = (el, show) => {
+            if (!el) return;
+            el.classList.toggle("hidden", !show);
+            el.classList.toggle("v81-doc-hidden", !show);
+        };
+
+        // إخفاء كافة الحقول أولاً
+        [pCard, fCard, bCard, cCard, cBtns, idExportWrap].forEach(el => setVis(el, false));
+        document.getElementById("ocrActionToolbar")?.remove();
+
+        if (!mode || !["id", "civil", "personal"].includes(mode)) {
+            setVis(grid, false);
+            return;
+        }
+
+        setVis(grid, true);
+        if (mode === "id") {
+            setVis(fCard, true);
+            setVis(bCard, true);
+            if (sessionRole !== "dept_head") setVis(idExportWrap, true);
+        } else if (mode === "civil") {
+            setVis(cCard, true);
+            if (sessionRole !== "dept_head") setVis(cBtns, true);
+        } else if (mode === "personal") {
+            setVis(pCard, true);
+        }
+    };
+
+    const _v81OrigLoadEmpForm = window.loadEmployeeToForm;
+    window.loadEmployeeToForm = async function(empId) {
+        await _v81OrigLoadEmpForm.apply(this, arguments);
+        assignStrictDocZoneIdsV81();
+        const sel = document.getElementById("f_docTypeSelector");
+        if (sel) {
+            sel.value = "";
+            window.toggleFormDocUploadZones("");
+        }
+    };
+
+    // ---- (4) إصلاح حفظ التأمينات الاجتماعية والرقم التأميني مباشرة من السجل الشامل بدون prompt ----
+    window.closeV81SocialSecModal = function() {
+        window._v81PauseBgPull = false;
+        document.getElementById("v81SocialSecModal")?.remove();
+    };
+
+    window.openV81SocialSecModal = function(empId, preChecked = null) {
+        if (typeof ensureV73SocialSecuritySchema === "function") ensureV73SocialSecuritySchema();
+        const emp = (curComp()?.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!emp) return;
+
+        window._v81PauseBgPull = true;
+        document.getElementById("v81SocialSecModal")?.remove();
+
+        const isIns = preChecked !== null ? Boolean(preChecked) : Boolean(emp.socialSecurityRegistered);
+        const curNum = String(emp.socialSecurityNumber || "").trim();
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+        const safeId = esc(emp.id).replace(/'/g, "\\'");
+        const fee = Math.round((Number(emp.salary) || 0) * 0.241);
+        const cur = emp.currency || "ل.س قديم";
+
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="v81SocialSecModal" onclick="if(event.target===this) closeV81SocialSecModal()">
+                <div class="lux-card max-w-md w-full p-5 text-right space-y-4 border-2 border-sky-500">
+                    <div class="flex items-center justify-between pb-2.5 border-b" style="border-color:var(--border-col);">
+                        <div>
+                            <h3 class="text-sm font-black text-sky-700">🛡️ بيانات التأمينات الاجتماعية — <span style="color:#15803d;">${esc(emp.name)}</span></h3>
+                            <p class="text-[11px] font-bold opacity-80">الرقم الوظيفي: <b class="num-mono" style="color:#dc2626;">#${esc(emp.id)}</b> | القسم: ${esc(emp.mainDept)}</p>
+                        </div>
+                        <button type="button" onclick="closeV81SocialSecModal()" class="btn-lux btn-dark-lux !py-1 !px-2.5">✕</button>
+                    </div>
+
+                    <div class="space-y-3 text-xs">
+                        <label class="flex items-center gap-3 p-3 rounded-xl border cursor-pointer font-extrabold" style="background:var(--card-elevated);border-color:var(--border-col);">
+                            <input type="checkbox" id="v81_ss_chk" ${isIns ? "checked" : ""} class="w-5 h-5 accent-sky-600 cursor-pointer">
+                            <div>
+                                <span class="block text-sm font-black">مسجّل في التأمينات الاجتماعية (مؤمّن)</span>
+                                <span class="block text-[11px] font-bold opacity-75">اشتراك شهري 24.1% للعرض: <b class="num-mono text-emerald-700">${fee.toLocaleString()} ${esc(cur)}</b></span>
+                            </div>
+                        </label>
+
+                        <div>
+                            <label class="block font-extrabold mb-1.5 text-sky-800">🔢 الرقم التأميني للموظف:</label>
+                            <input type="text" id="v81_ss_num" value="${esc(curNum)}" placeholder="أدخل الرقم التأميني هنا..." class="w-full lux-input num-mono text-center font-black !text-sm"
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); saveV81SocialSecModal('${safeId}'); }">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end gap-2 pt-3 border-t" style="border-color:var(--border-col);">
+                        <button type="button" onclick="closeV81SocialSecModal()" class="btn-lux btn-dark-lux">إلغاء</button>
+                        <button type="button" onclick="saveV81SocialSecModal('${safeId}')" class="btn-lux btn-azure-primary !px-6"><span>💾 حفظ وتأكيد التأمينات</span></button>
+                    </div>
+                </div>
+            </div>
+        `);
+    };
+
+    window.saveV81SocialSecModal = async function(empId) {
+        const chk = document.getElementById("v81_ss_chk");
+        const numInp = document.getElementById("v81_ss_num");
+        const isIns = chk ? Boolean(chk.checked) : true;
+        const ssNum = String(numInp?.value || "").trim();
+
+        // جلب الكائن الحي مباشرة من المصفوفة الحالية قبل الحفظ لضمان عدم ضياع أي تعديل
+        const liveEmp = (curComp()?.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!liveEmp) {
+            closeV81SocialSecModal();
+            return;
+        }
+
+        liveEmp.socialSecurityRegistered = isIns || Boolean(ssNum);
+        liveEmp.socialSecurityNumber = liveEmp.socialSecurityRegistered ? ssNum : "";
+        liveEmp._empUpdatedAt = Date.now();
+        appData.isDefaultSeed = false;
+
+        // مزامنة الحقول إذا كان نفس الموظف مفتوحاً في نموذج التعديل
+        if (String(document.getElementById("f_id")?.value || "").trim() === String(liveEmp.id).trim()) {
+            const fChk = document.getElementById("f_socialSecurityRegistered");
+            const fNum = document.getElementById("f_socialSecurityNumber");
+            if (fChk) fChk.checked = liveEmp.socialSecurityRegistered;
+            if (fNum) fNum.value = liveEmp.socialSecurityNumber;
+            if (typeof updateFormSocialSecurityPreviewV73 === "function") updateFormSocialSecurityPreviewV73();
+        }
+
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog(
+                "التأمينات الاجتماعية",
+                liveEmp.socialSecurityRegistered ? "حفظ وتحديث التأمينات" : "إلغاء التأمينات",
+                liveEmp.name,
+                liveEmp.id,
+                liveEmp.socialSecurityRegistered ? `الرقم التأميني: ${liveEmp.socialSecurityNumber || "بدون رقم"}` : "غير مسجّل"
+            );
+        }
+
+        closeV81SocialSecModal();
+        const ok = await persistData();
+        showToast(ok === false
+            ? `⏳ تم تحديث التأمينات محلياً لـ (${liveEmp.name}) وجاري المزامنة...`
+            : `✅ تم حفظ حالة التأمينات والرقم التأميني لـ (${liveEmp.name}) بنجاح`
+        );
+    };
+
+    window.toggleEmpSocialSecurityV73 = async function(empId, isChecked) {
+        if (typeof ensureV73SocialSecuritySchema === "function") ensureV73SocialSecuritySchema();
+        const liveEmp = (curComp()?.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!liveEmp) return;
+
+        const checkedVal = Boolean(isChecked);
+        liveEmp.socialSecurityRegistered = checkedVal;
+        liveEmp._empUpdatedAt = Date.now();
+        appData.isDefaultSeed = false;
+
+        if (String(document.getElementById("f_id")?.value || "").trim() === String(liveEmp.id).trim()) {
+            const fChk = document.getElementById("f_socialSecurityRegistered");
+            if (fChk) fChk.checked = checkedVal;
+        }
+
+        // حفظ فوري أولاً قبل فتح نافذة إدخال الرقم التأميني حتى لا يضيع التفعيل أبداً
+        await persistData();
+
+        if (checkedVal && !String(liveEmp.socialSecurityNumber || "").trim()) {
+            window.openV81SocialSecModal(liveEmp.id, true);
+        } else {
+            showToast(checkedVal ? `🛡️ تم تفعيل وحفظ التأمينات لـ (${liveEmp.name})` : `✅ تم إلغاء وحفظ حالة التأمينات لـ (${liveEmp.name})`);
+        }
+    };
+
+    window.editEmpSocialSecurityNumberV73 = async function(empId) {
+        window.openV81SocialSecModal(empId, null);
+    };
+
+    // ---- (5) إيقاف عن العمل / عودة للعمل بتاريخ اليوم تلقائياً ----
+    window.stopEmployeeWorkV81 = async function(empId) {
+        const liveEmp = (curComp()?.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!liveEmp) return;
+        if (sessionRole === "dept_head" && liveEmp.mainDept !== sessionDept) return;
+
+        const todayIso = getLocalTodayIsoV81();
+        if (!confirm(`⛔ هل تريد إيقاف الموظف (${liveEmp.name} — #${liveEmp.id}) عن العمل بتاريخ اليوم (${todayIso})؟\nسيتم نقله تلقائياً إلى قائمة «المتوقفون عن العمل».`)) return;
+
+        liveEmp.endDate = todayIso;
+        if (!Array.isArray(liveEmp.statusHistory)) liveEmp.statusHistory = [];
+        liveEmp.statusHistory.unshift({
+            action: "إيقاف عن العمل",
+            date: todayIso,
+            time: new Date().toLocaleString("ar-SY")
+        });
+        liveEmp._empUpdatedAt = Date.now();
+        appData.isDefaultSeed = false;
+
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("حالة العمل", "إيقاف عن العمل", liveEmp.name, liveEmp.id, `تاريخ الإيقاف التلقائي: ${todayIso}`);
+        }
+        await persistData();
+        showToast(`⛔ تم إيقاف (${liveEmp.name}) عن العمل بتاريخ ${todayIso} ونقله لقائمة المتوقفين`);
+    };
+
+    window.returnEmployeeToWorkV81 = async function(empId) {
+        const liveEmp = (curComp()?.employees || []).find(e => String(e.id).trim() === String(empId).trim());
+        if (!liveEmp) return;
+        if (sessionRole === "dept_head" && liveEmp.mainDept !== sessionDept) return;
+
+        const todayIso = getLocalTodayIsoV81();
+        if (!confirm(`🔄 هل تريد تسجيل عودة الموظف (${liveEmp.name} — #${liveEmp.id}) إلى العمل بتاريخ اليوم (${todayIso})؟\nسيتم نقله تلقائياً إلى قائمة «القائمون على رأس عملهم».`)) return;
+
+        const prevEnd = liveEmp.endDate || "";
+        liveEmp.endDate = "";
+        liveEmp.returnDate = todayIso;
+        if (!liveEmp.hireDate) liveEmp.hireDate = todayIso;
+        if (!Array.isArray(liveEmp.statusHistory)) liveEmp.statusHistory = [];
+        liveEmp.statusHistory.unshift({
+            action: "عودة للعمل",
+            date: todayIso,
+            prevEndDate: prevEnd,
+            time: new Date().toLocaleString("ar-SY")
+        });
+        liveEmp._empUpdatedAt = Date.now();
+        appData.isDefaultSeed = false;
+
+        if (typeof recordAuditLog === "function") {
+            recordAuditLog("حالة العمل", "عودة للعمل", liveEmp.name, liveEmp.id, `تاريخ العودة التلقائي: ${todayIso}${prevEnd ? " (بعد توقف " + prevEnd + ")" : ""}`);
+        }
+        await persistData();
+        showToast(`🔄 تم تسجيل عودة (${liveEmp.name}) للعمل بتاريخ ${todayIso} ونقله للقائمين على رأس عملهم`);
+    };
+
+    function injectStopReturnButtonsV81() {
+        if (sessionRole !== "hr") return;
+        const emps = curComp()?.employees || [];
+
+        ["masterTableBody", "dashboardQuickTable", "payrollTableBody"].forEach(tbId => {
+            const tb = document.getElementById(tbId);
+            if (!tb) return;
+            tb.querySelectorAll("tr").forEach(tr => {
+                const idCell = tr.querySelector("td:nth-child(2)");
+                const nameCell = tr.querySelector("td:nth-child(3)");
+                const lastTd = tr.lastElementChild;
+                if (!idCell || !lastTd) return;
+                const empId = idCell.textContent.trim();
+                const emp = emps.find(e => String(e.id).trim() === empId);
+                if (!emp) return;
+
+                const isStopped = getStatus(emp.endDate) === "متوقف عن العمل";
+                const safeId = String(emp.id).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+
+                // إظهار شارة تاريخ العودة للعمل تحت الاسم إذا عاد للعمل مؤخراً
+                if (nameCell && emp.returnDate && !isStopped && !nameCell.querySelector(".v81-return-date-pill")) {
+                    const holder = nameCell.querySelector(".basma-bio-badges-holder") || nameCell;
+                    holder.insertAdjacentHTML("beforeend", ` <span class="v81-return-date-pill num-mono no-print" title="تاريخ آخر عودة للعمل">🔄 عودة: ${emp.returnDate}</span>`);
+                }
+
+                // إزالة أي زر قديم وإعادة بنائه حسب الحالة الحالية بدقة (لا يظهر زر العودة للشغالين ولا زر الإيقاف للمتوقفين)
+                lastTd.querySelectorAll(".v81-status-toggle-btn").forEach(b => b.remove());
+                const actBox = lastTd.querySelector("div") || lastTd;
+                const btnHtml = isStopped
+                    ? `<button type="button" onclick="returnEmployeeToWorkV81('${safeId}')" class="v81-status-toggle-btn v81-btn-return-work no-print" title="إعادة الموظف للعمل بتاريخ اليوم تلقائياً"><span>🔄 عودة للعمل</span></button>`
+                    : `<button type="button" onclick="stopEmployeeWorkV81('${safeId}')" class="v81-status-toggle-btn v81-btn-stop-work no-print" title="إيقاف الموظف عن العمل بتاريخ اليوم تلقائياً"><span>⛔ إيقاف عن العمل</span></button>`;
+
+                actBox.insertAdjacentHTML("afterbegin", btnHtml);
+            });
+        });
+
+        // إعادة تشغيل التنظيم الخفيف لصفوف الجدول مع إبقاء زر الإيقاف/العودة ظاهراً دائماً
+        if (typeof compactTableActionRowsV70 === "function") {
+            try { compactTableActionRowsV70(); } catch (e) {}
+        }
+    }
+
+    // ---- (6) عزل القائمين على رأس عملهم والمتوقفين عن العمل بزرَّين مستقلين في السجل الشامل ومسير الرواتب ----
+    window.setMasterStatusModeV81 = function(mode) {
+        window.v81MasterStatusMode = (mode === "stopped") ? "stopped" : "active";
+        window.renderMasterTable();
+    };
+
+    window.setPayrollStatusModeV81 = function(mode) {
+        const sel = document.getElementById("pay_statusFilter");
+        if (sel) {
+            sel.value = (mode === "stopped") ? "متوقف عن العمل" : "على رأس عمله";
+        }
+        window.renderPayrollView();
+    };
+
+    function ensureAndSyncStatusSplitBarsV81() {
+        if (sessionRole !== "hr") return;
+        const emps = curComp()?.employees || [];
+        const activeEmps = emps.filter(e => getStatus(e.endDate) === "على رأس عمله");
+        const stoppedEmps = emps.filter(e => getStatus(e.endDate) === "متوقف عن العمل");
+
+        // 1) شريط العزل في السجل الشامل (#view-master)
+        const masterSec = document.getElementById("view-master");
+        if (masterSec) {
+            if (!document.getElementById("v81MasterStatusSplitBar")) {
+                masterSec.insertAdjacentHTML("afterbegin", `
+                    <div id="v81MasterStatusSplitBar" class="v81-status-split-bar no-print">
+                        <div class="v81-status-tabs-group">
+                            <button type="button" id="v81BtnMasterActive" onclick="setMasterStatusModeV81('active')" class="v81-split-btn">
+                                <span>✅ القائمون على رأس عملهم</span>
+                                <span id="v81MasterActiveCnt" class="v81-cnt-pill num-mono">0</span>
+                            </button>
+                            <button type="button" id="v81BtnMasterStopped" onclick="setMasterStatusModeV81('stopped')" class="v81-split-btn">
+                                <span>🔴 المتوقفون عن العمل</span>
+                                <span id="v81MasterStoppedCnt" class="v81-cnt-pill num-mono">0</span>
+                            </button>
+                        </div>
+                        <span id="v81MasterSplitHint" class="text-xs font-extrabold opacity-80"></span>
+                    </div>
+                `);
+            }
+            const isAct = window.v81MasterStatusMode !== "stopped";
+            document.getElementById("v81BtnMasterActive")?.classList.toggle("is-active-working", isAct);
+            document.getElementById("v81BtnMasterStopped")?.classList.toggle("is-active-stopped", !isAct);
+            const cA = document.getElementById("v81MasterActiveCnt");
+            const cS = document.getElementById("v81MasterStoppedCnt");
+            const hEl = document.getElementById("v81MasterSplitHint");
+            if (cA) cA.innerText = activeEmps.length;
+            if (cS) cS.innerText = stoppedEmps.length;
+            if (hEl) hEl.innerText = isAct
+                ? "معروض حالياً: القائمون على رأس عملهم فقط — أي إيقاف عن العمل ينقل الموظف تلقائياً لقائمة المتوقفين"
+                : "معروض حالياً: المتوقفون عن العمل فقط — اضغط «🔄 عودة للعمل» لإرجاع أي موظف للقائمين على رأس عملهم";
+
+            // تحديث عدادات أزرار الأقسام في السجل الشامل لتطابق الفئة المعروضة فقط (شغالين أو متوقفين)
+            const targetSubset = isAct ? activeEmps : stoppedEmps;
+            const depts = ["الكل", ...Object.keys(curComp().departments || {})];
+            const bar = document.getElementById("sheetTabsBar");
+            if (bar) {
+                bar.innerHTML = depts.map(d => {
+                    const cnt = d === "الكل" ? targetSubset.length : targetSubset.filter(e => e.mainDept === d).length;
+                    const lbl = d === "الكل" ? (isAct ? "كل الشغالين" : "كل المتوقفين") : d;
+                    return `<button onclick="activeMasterFilter='${d}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${lbl} (${cnt})</span></button>`;
+                }).join("");
+            }
+        }
+
+        // 2) شريط العزل في مسير الرواتب (#view-payroll)
+        const paySec = document.getElementById("view-payroll");
+        if (paySec) {
+            const topCard = paySec.querySelector(".lux-card.no-print");
+            if (topCard && !document.getElementById("v81PayrollStatusSplitBar")) {
+                topCard.insertAdjacentHTML("afterbegin", `
+                    <div id="v81PayrollStatusSplitBar" class="v81-status-split-bar mb-3 no-print" style="background:var(--card-elevated);">
+                        <div class="v81-status-tabs-group">
+                            <button type="button" id="v81BtnPayActive" onclick="setPayrollStatusModeV81('active')" class="v81-split-btn">
+                                <span>✅ القائمون على رأس عملهم</span>
+                                <span id="v81PayActiveCnt" class="v81-cnt-pill num-mono">0</span>
+                            </button>
+                            <button type="button" id="v81BtnPayStopped" onclick="setPayrollStatusModeV81('stopped')" class="v81-split-btn">
+                                <span>🔴 المتوقفون عن العمل</span>
+                                <span id="v81PayStoppedCnt" class="v81-cnt-pill num-mono">0</span>
+                            </button>
+                        </div>
+                        <span id="v81PaySplitHint" class="text-xs font-extrabold opacity-80"></span>
+                    </div>
+                `);
+            }
+            const payStatVal = document.getElementById("pay_statusFilter")?.value || "على رأس عمله";
+            const isPayAct = payStatVal === "على رأس عمله";
+            const isPayStop = payStatVal === "متوقف عن العمل";
+            document.getElementById("v81BtnPayActive")?.classList.toggle("is-active-working", isPayAct);
+            document.getElementById("v81BtnPayStopped")?.classList.toggle("is-active-stopped", isPayStop);
+            const pA = document.getElementById("v81PayActiveCnt");
+            const pS = document.getElementById("v81PayStoppedCnt");
+            const pH = document.getElementById("v81PaySplitHint");
+            if (pA) pA.innerText = activeEmps.length;
+            if (pS) pS.innerText = stoppedEmps.length;
+            if (pH) pH.innerText = isPayStop
+                ? "مسير رواتب المتوقفين عن العمل (للتصفية النهائية)"
+                : (isPayAct ? "مسير رواتب القائمين على رأس عملهم فقط" : "عرض جميع الموظفين (نشط + متوقف)");
+        }
+    }
+
+    function applyMasterStatusIsolationV81() {
+        if (sessionRole !== "hr") return;
+        const tbody = document.getElementById("masterTableBody");
+        if (!tbody) return;
+        const emps = curComp()?.employees || [];
+        const wantStopped = window.v81MasterStatusMode === "stopped";
+        let visIdx = 0;
+
+        Array.from(tbody.querySelectorAll("tr")).forEach(tr => {
+            if (tr.classList.contains("master-id-empty-row") || tr.classList.contains("v81-empty-status-row")) return;
+            const idCell = tr.querySelector("td:nth-child(2)");
+            if (!idCell) return;
+            const empId = idCell.textContent.trim();
+            const emp = emps.find(e => String(e.id).trim() === empId);
+            if (!emp) return;
+
+            const isStopped = getStatus(emp.endDate) === "متوقف عن العمل";
+            if (wantStopped !== isStopped) {
+                tr.style.display = "none";
+                tr.dataset.v81HiddenByStatus = "1";
+            } else {
+                if (tr.dataset.v81HiddenByStatus === "1") {
+                    delete tr.dataset.v81HiddenByStatus;
+                }
+                if (tr.style.display !== "none") {
+                    visIdx++;
+                    const seqCell = tr.querySelector("td:nth-child(1)");
+                    if (seqCell) seqCell.textContent = String(visIdx);
+                }
+            }
+        });
+
+        tbody.querySelectorAll(".v81-empty-status-row").forEach(r => r.remove());
+        if (visIdx === 0) {
+            tbody.insertAdjacentHTML("beforeend", `
+                <tr class="v81-empty-status-row">
+                    <td colspan="18" class="p-6 text-center font-black opacity-75">
+                        ${wantStopped ? "لا يوجد موظفون متوقفون عن العمل في هذا العرض." : "لا يوجد موظفون قائمون على رأس عملهم في هذا العرض."}
+                    </td>
+                </tr>
+            `);
+        }
+    }
+
+    // ربط حزمة v81 بدورات العرض
+    const _v81OrigRenderMaster = window.renderMasterTable;
+    window.renderMasterTable = function() {
+        const res = _v81OrigRenderMaster.apply(this, arguments);
+        ensureAndSyncStatusSplitBarsV81();
+        applyMasterStatusIsolationV81();
+        injectStopReturnButtonsV81();
+        return res;
+    };
+
+    const _v81OrigRenderPayroll = window.renderPayrollView;
+    window.renderPayrollView = function() {
+        const res = _v81OrigRenderPayroll.apply(this, arguments);
+        ensureAndSyncStatusSplitBarsV81();
+        injectStopReturnButtonsV81();
+        return res;
+    };
+
+    const _v81OrigRenderDash = window.renderDashboard;
+    if (typeof _v81OrigRenderDash === "function") {
+        window.renderDashboard = function() {
+            const res = _v81OrigRenderDash.apply(this, arguments);
+            injectStopReturnButtonsV81();
+            return res;
+        };
+    }
+
+    const _v81OrigRenderAll = window.renderAllViews;
+    window.renderAllViews = function() {
+        const res = _v81OrigRenderAll.apply(this, arguments);
+        assignStrictDocZoneIdsV81();
+        ensureAndSyncStatusSplitBarsV81();
+        applyMasterStatusIsolationV81();
+        injectStopReturnButtonsV81();
+        return res;
+    };
+
+    setTimeout(() => {
+        assignStrictDocZoneIdsV81();
+        ensureAndSyncStatusSplitBarsV81();
+        applyMasterStatusIsolationV81();
+        injectStopReturnButtonsV81();
+    }, 360);
+
+
+    // ==================== 82. حزمة الترقية v82: تطوير تقارير الحركات الاقتصادية الذكية (تكبير مصفوفة الدخول والخروج + تمييز البصمة الواحدة + عمود العطل + التقرير المالي الدوامي الشامل + 3 تقارير ذكية جديدة) ====================
+
+    function isDaySinglePunchV82(dr) {
+        if (!dr) return false;
+        if (dr.missingOut) return true;
+        const inT = String(dr.in || "").trim();
+        const outT = String(dr.out || "").trim();
+        const emptyOut = !outT || outT === "-" || outT === "—" || outT === "?" || outT === "ناقص" || outT.includes("?");
+        const emptyIn = !inT || inT === "-" || inT === "—" || inT === "?" || inT.includes("?");
+        if ((inT && !emptyIn && emptyOut) || (outT && !emptyOut && emptyIn)) return true;
+        if (inT && outT && !emptyIn && inT === outT) return true;
+        return false;
+    }
+
+    function analyzeEmpMonthAttendanceV82(emp, ym, daysCount) {
+        const rec = emp?.monthlyAttendance?.[ym];
+        const recDays = (rec && rec.days && typeof rec.days === "object") ? rec.days : {};
+        const [yr, mo] = ym.split("-").map(Number);
+
+        let daysPresent = 0;
+        let totalHours = 0;
+        let nightShiftCount = 0;
+        const singlePunchList = [];
+
+        for (let d = 1; d <= daysCount; d++) {
+            const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+            const dr = recDays[ds];
+            if (!dr) continue;
+            daysPresent++;
+            const hrs = Number(dr.hours) || 0;
+            totalHours += hrs;
+            if (dr.isNightShift) nightShiftCount++;
+            if (isDaySinglePunchV82(dr)) {
+                const inT = String(dr.in || "").trim();
+                const outT = String(dr.out || "").trim();
+                const shownTime = (inT && inT !== "-" && inT !== "—") ? inT : outT;
+                singlePunchList.push({ day: d, dateStr: ds, time: shownTime || "—", hours: hrs });
+            }
+        }
+
+        totalHours = Number(totalHours.toFixed(1));
+        const offDays = Math.max(0, daysCount - daysPresent);
+        const hasPunches = daysPresent > 0;
+        const attendancePct = daysCount > 0 ? Math.round((daysPresent / daysCount) * 100) : 0;
+        const baseSal = Number(emp?.salary) || 0;
+        const hourlyRate = baseSal / 208;
+        const overtimeHours = totalHours > 208 ? Number((totalHours - 208).toFixed(1)) : 0;
+        const shortageHours = (hasPunches && totalHours < 208) ? Number((208 - totalHours).toFixed(1)) : 0;
+        const overtimePayEst = Math.round(overtimeHours * hourlyRate * 1.5);
+        const shortageDedEst = Math.round(shortageHours * hourlyRate);
+        const advObj = window.getEmpAdvancesTotalV78 ? window.getEmpAdvancesTotalV78(emp) : { totalDeductions: Number(emp?.deductions) || 0, currency: emp?.currency || "ل.س قديم" };
+        const advances = Number(advObj.totalDeductions) || 0;
+        const bonuses = Number(emp?.bonus) || 0;
+        const currency = advObj.currency || emp?.currency || "ل.س قديم";
+
+        return {
+            recDays,
+            hasPunches,
+            daysPresent,
+            offDays,
+            totalHours,
+            singlePunchList,
+            singlePunchCount: singlePunchList.length,
+            nightShiftCount,
+            attendancePct,
+            baseSal,
+            overtimeHours,
+            shortageHours,
+            overtimePayEst,
+            shortageDedEst,
+            advances,
+            bonuses,
+            currency
+        };
+    }
+
+    const V82_ECON_MODES = [
+        "matrix_hours",
+        "matrix_inout",
+        "quad_cards",
+        "summary_hours_adv",
+        "smart_single_punch_audit",
+        "smart_overtime_night",
+        "smart_dept_exec"
+    ];
+
+    window.selectEconPrintMode = function(mode) {
+        selectedEconPrintMode = V82_ECON_MODES.includes(mode) ? mode : "matrix_hours";
+        V82_ECON_MODES.forEach(m => {
+            document.getElementById("econCard_" + m)?.classList.toggle("econ-active", m === selectedEconPrintMode);
+        });
+    };
+
+    window.openEconomicalAttendancePrintModal = function() {
+        if (sessionRole === "dept_head") return;
+        ensureV10AttendanceFields();
+        const curM = document.getElementById("pay_month")?.value || getCurrentYearMonthV78();
+        const monthsSet = new Set([curM]);
+        (curComp().employees || []).forEach(e => Object.keys(e.monthlyAttendance || {}).forEach(m => monthsSet.add(m)));
+        const months = Array.from(monthsSet).sort().reverse();
+        const depts = Object.keys(curComp().departments || {});
+
+        document.getElementById("econPrintAttModal")?.remove();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="econPrintAttModal" class="fixed inset-0 z-[9995] bg-slate-950/80 flex items-center justify-center p-3 md:p-4 backdrop-blur-sm" onclick="if(event.target===this) this.remove()">
+                <div class="lux-card max-w-5xl w-full p-5 md:p-6 text-right space-y-3.5 border-2 border-teal-500 max-h-[94vh] overflow-y-auto">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-col);">
+                        <div>
+                            <h3 class="text-base font-black text-teal-800">🖨️ محرك تقارير الحركات الاقتصادية والذكية (7 أنماط احترافية)</h3>
+                            <p class="text-xs font-bold opacity-80">مصفوفة الدخول والخروج المكبّرة + تمييز أيام البصمة الواحدة + عمود أيام العطل + التقرير المالي والدوامي + تقارير ذكية للتدقيق والإدارة</p>
+                        </div>
+                        <button type="button" onclick="document.getElementById('econPrintAttModal').remove()" class="btn-lux btn-dark-lux !py-1 !px-3">إغلاق ✕</button>
+                    </div>
+
+                    <!-- الصف الأول: الشهر + القسم الرئيسي + القسم الفرعي (مع اختيار متعدد للاستثناء v80) -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-extrabold mb-1">📅 الشهر المطلوب طباعته:</label>
+                            <select id="ep_monthSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input num-mono font-bold">
+                                ${months.map(m => `<option value="${m}" ${m === curM ? 'selected' : ''}>${m}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">🏢 القسم الرئيسي:</label>
+                            <select id="ep_deptSel" onchange="populateEpSubDepts(); refreshEconLiveSummaryV79();" class="w-full lux-input font-bold">
+                                <option value="الكل">كل الأقسام الرئيسية</option>
+                                ${depts.map(d => `<option value="${d}">${d}</option>`).join("")}
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">📂 القسم الفرعي:</label>
+                            <select id="ep_subDeptSel" onchange="onEpSubDeptChangeV80()" class="w-full lux-input font-bold">
+                                <option value="الكل">كل الأقسام الفرعية</option>
+                                <option value="__EXCLUDE__">🚫 كل الأقسام الفرعية باستثناء... (اختيار متعدد)</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="v80_ep_excludeBox" class="hidden"></div>
+
+                    <!-- الصف الثاني: حالة العمل + فلتر البصمات + الفرز -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div>
+                            <label class="block font-extrabold mb-1 text-sky-800">👤 حالة الموظفين المشمولين:</label>
+                            <select id="ep_statusSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-extrabold">
+                                <option value="على رأس عمله">✅ على رأس عملهم فقط</option>
+                                <option value="الكل">📋 الجميع (على رأس عمله + متوقف)</option>
+                                <option value="متوقف عن العمل">🔴 المتوقفون عن العمل فقط</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1 text-teal-800">🕒 فلتر البصمات بالحركات:</label>
+                            <select id="ep_punchSel" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-extrabold">
+                                <option value="has_punches">✅ لديهم بصمات بالحركات فقط</option>
+                                <option value="الكل">📋 الجميع (ببصمات أو بدون)</option>
+                                <option value="no_punches">🔴 بدون بصمات بالحركات فقط</option>
+                                <option value="missing_out">⚠️ لديهم بصمات مفردة/ناقصة فقط</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-extrabold mb-1">⇅ ترتيب (فرز) الطباعة:</label>
+                            <select id="ep_sortBy" onchange="refreshEconLiveSummaryV79()" class="w-full lux-input font-bold">
+                                <option value="dept_sub_name">قسم رئيسي ⬅️ فرعي ⬅️ الاسم</option>
+                                <option value="dept_sub_id">قسم رئيسي ⬅️ فرعي ⬅️ الرقم (ID)</option>
+                                <option value="status_dept">الحالة (نشط ثم متوقف) ⬅️ القسم</option>
+                                <option value="hours_desc">الأعلى ساعات دوام أولاً</option>
+                                <option value="id">الرقم الوظيفي (ID)</option>
+                                <option value="name">الاسم أبجدياً</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- الصف الثالث: خيارات التنسيق -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_splitByDept" checked class="w-4 h-4 accent-sky-600">
+                            <span>📄 فصل كل قسم رئيسي بصفحة مستقلة</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_exceptionsOnly" onchange="refreshEconLiveSummaryV79()" class="w-4 h-4 accent-amber-600">
+                            <span>⚠️ الاستثناءات فقط (نقص ساعات / بصمة مفردة)</span>
+                        </label>
+                        <label class="flex items-center gap-2 p-2.5 rounded-xl border cursor-pointer font-extrabold" style="background: var(--card-elevated); border-color: var(--border-col);">
+                            <input type="checkbox" id="ep_showStamp" checked class="w-4 h-4 accent-teal-600">
+                            <span>🖋️ تضمين الختم الرسمي وتوقيع HR</span>
+                        </label>
+                    </div>
+
+                    <!-- مؤشر العدد المطابق الحي -->
+                    <div id="ep_liveMatchBadge" class="v79-live-count-pill"></div>
+
+                    <!-- أنماط وتقارير الطباعة السبعة -->
+                    <div class="space-y-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-black">اختر التقرير أو نمط الطباعة الذكي:</span>
+                            <span class="text-[11px] font-bold opacity-75">الاسم بالأخضر الكبير • ID بالأحمر الكبير • البصمة الواحدة باللون البرتقالي</span>
+                        </div>
+                        <div class="v82-econ-modes-grid">
+                            <div id="econCard_matrix_hours" onclick="selectEconPrintMode('matrix_hours')" class="econ-mode-card econ-active">
+                                <div>
+                                    <div class="text-xs font-black mb-1">📊 1. مصفوفة الساعات + العطل</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">الأيام 1–31 ساعات + تمييز البصمة الواحدة + عمود أيام الدوام وعمود العطل.</p>
+                                </div>
+                                <div class="mt-2"><span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-800 font-black text-[9.5px]">اقتصادي فائق التوفير</span></div>
+                            </div>
+
+                            <div id="econCard_matrix_inout" onclick="selectEconPrintMode('matrix_inout')" class="econ-mode-card">
+                                <div>
+                                    <div class="text-xs font-black mb-1">🕒 2. مصفوفة الدخول والخروج (مكبّرة)</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">خط وخانات أكبر + تلوين الأيام ببصمة واحدة بالبرتقالي + عمود أيام العطل.</p>
+                                </div>
+                                <div class="mt-2"><span class="px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-800 font-black text-[9.5px]">محدّث • واضح ومكبّر</span></div>
+                            </div>
+
+                            <div id="econCard_summary_hours_adv" onclick="selectEconPrintMode('summary_hours_adv')" class="econ-mode-card">
+                                <div>
+                                    <div class="text-xs font-black mb-1">💰 3. كشف الدوام والعطل والسلف والمكافآت</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">الاسم + ID + الساعات + أيام الدوام + أيام العطل + قيمة السلف + المكافآت.</p>
+                                </div>
+                                <div class="mt-2"><span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-800 font-black text-[9.5px]">شامل ومالي جاهز للتدقيق</span></div>
+                            </div>
+
+                            <div id="econCard_quad_cards" onclick="selectEconPrintMode('quad_cards')" class="econ-mode-card">
+                                <div>
+                                    <div class="text-xs font-black mb-1">✂️ 4. البطاقات الرباعية للقص</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">4 كشوف كاملة بكل ورقة A4 مع الدوام والعطل والسلف والمكافآت وتوقيع العامل.</p>
+                                </div>
+                                <div class="mt-2"><span class="px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-800 font-black text-[9.5px]">4 موظفين في ورقة A4</span></div>
+                            </div>
+
+                            <div id="econCard_smart_single_punch_audit" onclick="selectEconPrintMode('smart_single_punch_audit')" class="econ-mode-card">
+                                <div>
+                                    <div class="text-xs font-black mb-1">🚨 5. تدقيق البصمات المفردة والغياب</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">يكشف تلقائياً كل يوم ببصمة واحدة مع تاريخه ووقته الدقيق لمعالجته قبل الرواتب.</p>
+                                </div>
+                                <div class="mt-2"><span class="v82-smart-tag">✨ تقرير ذكي جديد</span></div>
+                            </div>
+
+                            <div id="econCard_smart_overtime_night" onclick="selectEconPrintMode('smart_overtime_night')" class="econ-mode-card">
+                                <div>
+                                    <div class="text-xs font-black mb-1">🌙 6. الورديات الليلية والإضافي (208 س)</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">عدد الورديات الليلية + ساعات الإضافي فوق 208 أو النقص + مبلغ الإضافي ×1.5.</p>
+                                </div>
+                                <div class="mt-2"><span class="v82-smart-tag">✨ تقرير ذكي جديد</span></div>
+                            </div>
+
+                            <div id="econCard_smart_dept_exec" onclick="selectEconPrintMode('smart_dept_exec')" class="econ-mode-card md:col-span-2">
+                                <div>
+                                    <div class="text-xs font-black mb-1">🏆 7. التقرير التنفيذي المقارن للأقسام والالتزام (للإدارة العليا)</div>
+                                    <p class="text-[10.5px] font-bold opacity-85">مقارنة شاملة لكل قسم (عدد الموظفين، الدوام، العطل، نسبة الالتزام %، الساعات، البصمات المفردة، السلف والمكافآت) + قائمة أعلى 5 موظفين التزاماً.</p>
+                                </div>
+                                <div class="mt-2"><span class="v82-smart-tag">✨ تقرير ذكي جديد • ملخص تنفيذي فاخر</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border-col);">
+                        <button type="button" onclick="exportEconomicalPrintExcelV79()" class="btn-lux btn-cyan-glass !px-5"><span>📥 تصدير هذا التقرير إلى Excel</span></button>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="document.getElementById('econPrintAttModal').remove()" class="btn-lux btn-dark-lux">إلغاء</button>
+                            <button type="button" onclick="launchEconomicalPrintWindow()" class="btn-lux btn-azure-primary !px-7"><span>🖨️ معاينة وطباعة الآن</span></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `);
+        selectedEconPrintMode = "matrix_inout";
+        selectEconPrintMode("matrix_inout");
+        populateEpSubDepts();
+        refreshEconLiveSummaryV79();
+    };
+
+    window.launchEconomicalPrintWindow = function() {
+        const { emps, ym, deptF, subDeptF, statusF, punchF, excOnly } = getEconFilteredEmployeesV79();
+        if (!emps.length) {
+            alert("⚠️ لا يوجد موظفون مطابقون لخيارات الطباعة الحالية! عدّل فلتر الحالة أو البصمات.");
+            return;
+        }
+        const splitByDept = document.getElementById("ep_splitByDept")?.checked || false;
+        const showStamp = document.getElementById("ep_showStamp")?.checked !== false;
+        const pCfg = appData.platformConfig || {};
+        const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
+        const daysCount = getDaysInYearMonth(ym);
+        const [yr, mo] = ym.split("-").map(Number);
+
+        const statusLbl = statusF === "الكل" ? "الجميع (نشط + متوقف)" : statusF;
+        const punchLblMap = { has_punches: "أصحاب البصمات فقط", "الكل": "الكل", no_punches: "بدون بصمات", missing_out: "بصمات مفردة/ناقصة" };
+        const punchLbl = punchLblMap[punchF] || punchF;
+
+        const epExclAll = (subDeptF === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("ep", deptF) : [];
+        const epSubSuffix = subDeptF === "__EXCLUDE__"
+            ? (epExclAll.length ? ` — باستثناء: ${epExclAll.join("، ")}` : "")
+            : (subDeptF !== "الكل" ? ` — ${subDeptF}` : "");
+
+        const groups = [];
+        if (splitByDept && deptF === "الكل" && selectedEconPrintMode !== "smart_dept_exec") {
+            const byDept = {};
+            emps.forEach(e => {
+                const d = e.mainDept || "غير مصنف";
+                if (!byDept[d]) byDept[d] = [];
+                byDept[d].push(e);
+            });
+            Object.keys(byDept).sort((a, b) => a.localeCompare(b, "ar")).forEach(d => {
+                groups.push({ label: `قسم: ${d}${epSubSuffix}`, list: byDept[d] });
+            });
+        } else {
+            groups.push({ label: `القسم: ${deptF}${epSubSuffix}`, list: emps });
+        }
+
+        const stampHtml = (showStamp && typeof RED_OFFICIAL_HR_STAMP_HTML !== "undefined")
+            ? `<div style="width:130px;height:48px;">${RED_OFFICIAL_HR_STAMP_HTML.replace("basma-red-official-stamp", "")}</div>`
+            : `<span>معتمد عبر ${esc(pCfg.platformName || "منصة بصمة")}</span>`;
+
+        const buildHdr = (titleSub, grpLabel, count) => `
+            <div class="doc-hdr">
+                <div>
+                    <h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(curComp().name)}</h1>
+                    <div class="sub">${esc(titleSub)} (${ym}) | ${esc(grpLabel)} | الحالة: (${statusLbl}) | البصمات: (${punchLbl})${excOnly ? ' | الاستثناءات فقط' : ''}</div>
+                </div>
+                <div style="text-align:left;font-size:9.5px;font-weight:800;">
+                    <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
+                    <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                </div>
+            </div>
+        `;
+        const ftrHtml = `
+            <div class="doc-ftr" style="align-items:center;">
+                <span>اعتماد مدير الموارد البشرية (HR): ${esc(pCfg.ownerName || OWNER_NAME)} (${esc(pCfg.ownerPhone || OWNER_PHONE)})</span>
+                ${stampHtml}
+                <span>توقيع الإدارة العامة: ............................</span>
+            </div>
+        `;
+
+        // ==================== النمط 1 و 2: مصفوفة الساعات / مصفوفة الدخول والخروج المكبّرة + البصمة الواحدة + عمود العطل ====================
+        if (selectedEconPrintMode === "matrix_hours" || selectedEconPrintMode === "matrix_inout") {
+            const isInOut = (selectedEconPrintMode === "matrix_inout");
+            const dayHeaders = Array.from({ length: daysCount }, (_, i) => `<th style="width:2.32%;">${i + 1}</th>`).join("");
+            const legendBar = `
+                <div class="matrix-legend-bar">
+                    <span>دليل الألوان:</span>
+                    <span><i class="lg-dot lg-dot-ok"></i> دوام مكتمل (دخول + خروج)</span>
+                    <span><i class="lg-dot lg-dot-single"></i> يوم ببصمة واحدة فقط (ناقص — برتقالي)</span>
+                    <span><i class="lg-dot lg-dot-night"></i> وردية ليلية</span>
+                    <span><i class="lg-dot lg-dot-off"></i> عطلة / غياب (محسوبة في عمود العطل)</span>
+                </div>
+            `;
+
+            const sectionsHtml = groups.map(grp => {
+                let grpWorkSum = 0, grpOffSum = 0, grpHoursSum = 0, grpSingleSum = 0;
+                const rowsHtml = grp.list.map((e, idx) => {
+                    const stInfo = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                    const isStop = getStatus(e.endDate) === "متوقف عن العمل";
+                    grpWorkSum += stInfo.daysPresent;
+                    grpOffSum += stInfo.offDays;
+                    grpHoursSum += stInfo.totalHours;
+                    grpSingleSum += stInfo.singlePunchCount;
+
+                    const cells = [];
+                    for (let d = 1; d <= daysCount; d++) {
+                        const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                        const dr = stInfo.recDays[ds];
+                        if (!dr) {
+                            cells.push(`<td class="cell-abs">-</td>`);
+                        } else {
+                            const isSingle = isDaySinglePunchV82(dr);
+                            const cls = isSingle ? "cell-single-punch" : (dr.isNightShift ? "cell-night-shift" : "");
+                            if (isInOut) {
+                                const inVal = esc(dr.in || "—");
+                                const outVal = isSingle ? "⚠️بصمة1" : esc(dr.out || "—");
+                                cells.push(`<td class="${cls}"><span class="io-in">${inVal}</span><span class="io-out">${outVal}</span></td>`);
+                            } else {
+                                cells.push(`<td class="${cls}">${isSingle ? (dr.hours + '⚠️') : dr.hours}</td>`);
+                            }
+                        }
+                    }
+                    const stopTag = isStop ? ` <span class="v79-badge-stopped-inline">متوقف</span>` : "";
+                    const singleTag = stInfo.singlePunchCount > 0 ? ` <span style="color:#c2410c;font-size:7.5px;font-weight:900;">(⚠️${stInfo.singlePunchCount})</span>` : "";
+                    return `
+                        <tr class="${isStop ? 'row-inactive' : ''}">
+                            <td>${idx + 1}</td>
+                            <td class="rep-id-red" style="font-size:${isInOut ? '12px' : '11.5px'} !important;">${esc(e.id)}</td>
+                            <td class="td-name"><span class="rep-name-green" style="font-size:${isInOut ? '12px' : '11.5px'} !important;">${esc(e.name)}</span>${stopTag}${singleTag}<span class="sub-dept-tiny">${esc(e.mainDept)} — ${esc(e.subDept || '')}</span></td>
+                            ${cells.join("")}
+                            <td class="cell-work-lg">${stInfo.daysPresent}</td>
+                            <td class="cell-off">${stInfo.offDays}</td>
+                            <td class="cell-tot-lg">${stInfo.totalHours}</td>
+                        </tr>
+                    `;
+                }).join("");
+                grpHoursSum = Number(grpHoursSum.toFixed(1));
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr(isInOut ? "مصفوفة الدخول والخروج المكبّرة (مع تمييز البصمة الواحدة والعطل)" : "مصفوفة ساعات الدوام والعطل الشهرية", grp.label, grp.list.length)}
+                        ${legendBar}
+                        <table class="matrix ${isInOut ? 'matrix-inout-lg' : 'matrix-hours-v82'}">
+                            <thead>
+                                <tr>
+                                    <th style="width:1.9%;">م</th>
+                                    <th style="width:3.8%;">ID</th>
+                                    <th style="width:12.6%;">الاسم / القسم الفرعي</th>
+                                    ${dayHeaders}
+                                    <th style="width:3.0%;">دوام</th>
+                                    <th style="width:3.0%;background:#9f1239;">عطل</th>
+                                    <th style="width:4.1%;">ساعات</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr style="background:#0f294a;color:#fff;font-weight:900;">
+                                    <td colspan="${daysCount + 3}" style="text-align:left;padding:5px 8px;color:#fff;font-size:9.5px;">إجمالي المجموعة (${grp.list.length} موظف${grpSingleSum > 0 ? ' | إجمالي أيام البصمة الواحدة: ' + grpSingleSum : ''}):</td>
+                                    <td style="color:#6ee7b7;font-size:9.5px;">${grpWorkSum}</td>
+                                    <td style="color:#fda4af;font-size:9.5px;">${grpOffSum}</td>
+                                    <td style="color:#fde047;font-size:9.5px;">${grpHoursSum}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`${isInOut ? 'مصفوفة_الدخول_والخروج' : 'مصفوفة_الساعات'}_${ym}`, "landscape", sectionsHtml);
+
+        // ==================== النمط 3: التقرير الشامل (الاسم + ID + الساعات + أيام الدوام + العطل + السلف + المكافآت) ====================
+        } else if (selectedEconPrintMode === "summary_hours_adv") {
+            const sectionsHtml = groups.map(grp => {
+                let sWork = 0, sOff = 0, sHours = 0, sSingle = 0;
+                const advMap = {}, bonMap = {};
+                const rowsHtml = grp.list.map((e, idx) => {
+                    const stInfo = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                    const isStop = getStatus(e.endDate) === "متوقف عن العمل";
+                    sWork += stInfo.daysPresent;
+                    sOff += stInfo.offDays;
+                    sHours += stInfo.totalHours;
+                    sSingle += stInfo.singlePunchCount;
+                    advMap[stInfo.currency] = (advMap[stInfo.currency] || 0) + stInfo.advances;
+                    bonMap[stInfo.currency] = (bonMap[stInfo.currency] || 0) + stInfo.bonuses;
+
+                    return `
+                        <tr class="${isStop ? 'row-inactive' : ''}">
+                            <td>${idx + 1}</td>
+                            <td class="rep-id-red">${esc(e.id)}</td>
+                            <td style="text-align:right;">
+                                <span class="rep-name-green">${esc(e.name)}</span>
+                                ${isStop ? ' <span class="v79-badge-stopped-inline">متوقف</span>' : ''}
+                                <div style="font-size:9px;color:#475569;font-weight:700;">${esc(e.mainDept)} — ${esc(e.subDept || '—')}</div>
+                            </td>
+                            <td style="font-weight:900;color:#166534;background:#ecfdf5;font-size:12px;">${stInfo.daysPresent} يوم</td>
+                            <td style="font-weight:900;color:#be123c;background:#fff1f2;font-size:12px;">${stInfo.offDays} يوم</td>
+                            <td style="font-weight:900;color:#0c4a6e;background:#f0f9ff;font-size:12.5px;">
+                                ${stInfo.totalHours} س
+                                ${stInfo.singlePunchCount > 0 ? `<div style="font-size:8.5px;color:#c2410c;">⚠️ ${stInfo.singlePunchCount} بصمة مفردة</div>` : ''}
+                            </td>
+                            <td style="font-weight:900;color:#be123c;font-size:11.5px;">${stInfo.advances.toLocaleString()} ${esc(stInfo.currency)}</td>
+                            <td style="font-weight:900;color:#047857;font-size:11.5px;">${stInfo.bonuses.toLocaleString()} ${esc(stInfo.currency)}</td>
+                            <td style="width:12%;"></td>
+                        </tr>
+                    `;
+                }).join("");
+                sHours = Number(sHours.toFixed(1));
+                const kpiHtml = `
+                    <div class="kpi-print-grid">
+                        <div class="kpi-print-box"><span>عدد الموظفين</span><b>${grp.list.length} موظف</b></div>
+                        <div class="kpi-print-box"><span>إجمالي أيام الدوام</span><b style="color:#15803d;">${sWork} يوم</b></div>
+                        <div class="kpi-print-box"><span>إجمالي أيام العطل</span><b style="color:#be123c;">${sOff} يوم</b></div>
+                        <div class="kpi-print-box"><span>إجمالي الساعات</span><b style="color:#0369a1;">${sHours} س</b></div>
+                        <div class="kpi-print-box"><span>إجمالي السلف</span><b style="color:#dc2626;">${formatCurrencyTotalsMapV78(advMap)}</b></div>
+                        <div class="kpi-print-box"><span>إجمالي المكافآت</span><b style="color:#047857;">${formatCurrencyTotalsMapV78(bonMap)}</b></div>
+                    </div>
+                `;
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr("تقرير الساعات وأيام الدوام والعطل والسلف والمكافآت", grp.label, grp.list.length)}
+                        ${kpiHtml}
+                        <table class="pro-rep">
+                            <thead>
+                                <tr>
+                                    <th style="width:4%;">م</th>
+                                    <th style="width:9%;">ID</th>
+                                    <th style="width:24%;text-align:right;">اسم الموظف / القسم</th>
+                                    <th style="width:9%;">أيام الدوام</th>
+                                    <th style="width:9%;">أيام العطل</th>
+                                    <th style="width:11%;">عدد الساعات</th>
+                                    <th style="width:12%;">قيمة السلف</th>
+                                    <th style="width:12%;">قيمة المكافآت</th>
+                                    <th style="width:10%;">توقيع / ملاحظة</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="3" style="text-align:left;">الإجمالي العام (${grp.list.length} موظف${sSingle > 0 ? ' | ' + sSingle + ' بصمة مفردة' : ''}):</td>
+                                    <td style="color:#6ee7b7 !important;">${sWork} يوم</td>
+                                    <td style="color:#fda4af !important;">${sOff} يوم</td>
+                                    <td style="color:#7dd3fc !important;">${sHours} س</td>
+                                    <td style="color:#fde047 !important;">${formatCurrencyTotalsMapV78(advMap)}</td>
+                                    <td style="color:#6ee7b7 !important;">${formatCurrencyTotalsMapV78(bonMap)}</td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`تقرير_الدوام_والعطل_والسلف_والمكافآت_${ym}`, "landscape", sectionsHtml);
+
+        // ==================== النمط 5 (ذكي جديد): تقرير تدقيق البصمات المفردة والغياب ====================
+        } else if (selectedEconPrintMode === "smart_single_punch_audit") {
+            const sectionsHtml = groups.map(grp => {
+                const enriched = grp.list.map(e => ({ emp: e, info: analyzeEmpMonthAttendanceV82(e, ym, daysCount) }));
+                // نعرض أصحاب البصمات المفردة أولاً، ثم الغائبين كلياً
+                const flagged = enriched
+                    .filter(x => x.info.singlePunchCount > 0 || !x.info.hasPunches)
+                    .sort((a, b) => b.info.singlePunchCount - a.info.singlePunchCount);
+
+                let totalSingles = 0, noPunchCnt = 0;
+                const rowsHtml = !flagged.length
+                    ? `<tr><td colspan="8" style="padding:18px;font-weight:900;color:#15803d;font-size:12px;">✅ ممتاز! لا توجد أي أيام ببصمة واحدة أو غياب كامل في هذه المجموعة لشهر ${ym}.</td></tr>`
+                    : flagged.map(({ emp: e, info }, idx) => {
+                        totalSingles += info.singlePunchCount;
+                        if (!info.hasPunches) noPunchCnt++;
+                        const chipsHtml = info.singlePunchList.length
+                            ? info.singlePunchList.map(sp => `<span class="v82-single-chip">يوم ${sp.day} (${sp.time})</span>`).join(" ")
+                            : `<span style="color:#dc2626;font-weight:900;">🔴 بدون أي بصمة مسجّلة طوال الشهر</span>`;
+                        return `
+                            <tr class="${!info.hasPunches ? 'row-inactive' : ''}">
+                                <td>${idx + 1}</td>
+                                <td class="rep-id-red">${esc(e.id)}</td>
+                                <td style="text-align:right;">
+                                    <span class="rep-name-green">${esc(e.name)}</span>
+                                    <div style="font-size:9px;color:#475569;">${esc(e.mainDept)} — ${esc(e.subDept || '—')}</div>
+                                </td>
+                                <td style="font-weight:900;color:#166534;">${info.daysPresent} يوم</td>
+                                <td style="font-weight:900;color:#be123c;">${info.offDays} يوم</td>
+                                <td style="font-weight:900;color:#c2410c;background:#ffedd5;font-size:12px;">${info.singlePunchCount}</td>
+                                <td style="text-align:right;line-height:1.6;">${chipsHtml}</td>
+                                <td style="width:11%;"></td>
+                            </tr>
+                        `;
+                    }).join("");
+
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr("🚨 التقرير الذكي لتدقيق البصمات المفردة (بصمة واحدة) والغياب", grp.label, flagged.length)}
+                        <div class="kpi-print-grid">
+                            <div class="kpi-print-box"><span>إجمالي مفحوص</span><b>${grp.list.length} موظف</b></div>
+                            <div class="kpi-print-box"><span>موظفون بحاجة لتدقيق</span><b style="color:#c2410c;">${flagged.length} موظف</b></div>
+                            <div class="kpi-print-box"><span>إجمالي أيام البصمة الواحدة</span><b style="color:#ea580c;">${totalSingles} يوم</b></div>
+                            <div class="kpi-print-box"><span>بدون بصمات نهائياً</span><b style="color:#dc2626;">${noPunchCnt} موظف</b></div>
+                        </div>
+                        <table class="pro-rep">
+                            <thead>
+                                <tr>
+                                    <th style="width:4%;">م</th>
+                                    <th style="width:8%;">ID</th>
+                                    <th style="width:20%;text-align:right;">اسم الموظف / القسم</th>
+                                    <th style="width:8%;">الدوام</th>
+                                    <th style="width:8%;">العطل</th>
+                                    <th style="width:9%;background:#c2410c;">بصمات مفردة</th>
+                                    <th style="width:32%;text-align:right;">التواريخ والأوقات الدقيقة للبصمات الواحدة</th>
+                                    <th style="width:11%;">قرار المدير</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="5" style="text-align:left;">إجمالي حالات التدقيق (${flagged.length} موظف):</td>
+                                    <td style="color:#fed7aa !important;">${totalSingles} يوم</td>
+                                    <td colspan="2" style="text-align:right;">يرجى استكمال أوقات الانصراف الناقصة قبل اعتماد الرواتب</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`تدقيق_البصمات_المفردة_${ym}`, "landscape", sectionsHtml);
+
+        // ==================== النمط 6 (ذكي جديد): تقرير الورديات الليلية والساعات الإضافية (208 س) ====================
+        } else if (selectedEconPrintMode === "smart_overtime_night") {
+            const sectionsHtml = groups.map(grp => {
+                let sHrs = 0, sNight = 0, sOtH = 0, sShortH = 0;
+                const otPayMap = {}, shDedMap = {};
+                const rowsHtml = grp.list.map((e, idx) => {
+                    const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                    sHrs += info.totalHours;
+                    sNight += info.nightShiftCount;
+                    sOtH += info.overtimeHours;
+                    sShortH += info.shortageHours;
+                    otPayMap[info.currency] = (otPayMap[info.currency] || 0) + info.overtimePayEst;
+                    shDedMap[info.currency] = (shDedMap[info.currency] || 0) + info.shortageDedEst;
+
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td class="rep-id-red">${esc(e.id)}</td>
+                            <td style="text-align:right;">
+                                <span class="rep-name-green">${esc(e.name)}</span>
+                                <div style="font-size:9px;color:#475569;">${esc(e.mainDept)} — ${esc(e.subDept || '—')}</div>
+                            </td>
+                            <td style="font-weight:900;">${info.daysPresent} ي / <span style="color:#be123c;">${info.offDays} ع</span></td>
+                            <td style="font-weight:900;color:#4338ca;background:#eef2ff;">${info.nightShiftCount} ليلة</td>
+                            <td style="font-weight:900;color:#0c4a6e;font-size:12px;">${info.totalHours} س</td>
+                            <td style="font-weight:900;color:#047857;background:#ecfdf5;">${info.overtimeHours > 0 ? '+' + info.overtimeHours + ' س' : '0'}</td>
+                            <td style="font-weight:900;color:#065f46;background:#ecfdf5;">${info.overtimePayEst > 0 ? '+' + info.overtimePayEst.toLocaleString() + ' ' + esc(info.currency) : '0'}</td>
+                            <td style="font-weight:900;color:#be123c;background:#fff1f2;">${info.shortageHours > 0 ? '-' + info.shortageHours + ' س' : '0'}</td>
+                            <td style="font-weight:900;color:#9f1239;background:#fff1f2;">${info.shortageDedEst > 0 ? '-' + info.shortageDedEst.toLocaleString() + ' ' + esc(info.currency) : '0'}</td>
+                            <td style="font-weight:900;">${info.attendancePct}%</td>
+                        </tr>
+                    `;
+                }).join("");
+                sHrs = Number(sHrs.toFixed(1));
+                sOtH = Number(sOtH.toFixed(1));
+                sShortH = Number(sShortH.toFixed(1));
+
+                return `
+                    <div class="dept-section-page">
+                        ${buildHdr("🌙 التقرير الذكي للورديات الليلية والساعات الإضافية (معيار 208 ساعات)", grp.label, grp.list.length)}
+                        <div class="kpi-print-grid">
+                            <div class="kpi-print-box"><span>إجمالي الساعات</span><b style="color:#0369a1;">${sHrs} س</b></div>
+                            <div class="kpi-print-box"><span>إجمالي الورديات الليلية</span><b style="color:#4338ca;">${sNight} ليلة</b></div>
+                            <div class="kpi-print-box"><span>ساعات إضافية (&gt;208)</span><b style="color:#047857;">+${sOtH} س</b></div>
+                            <div class="kpi-print-box"><span>تقدير الإضافي (×1.5)</span><b style="color:#065f46;">${formatCurrencyTotalsMapV78(otPayMap)}</b></div>
+                            <div class="kpi-print-box"><span>تقدير حسم النقص</span><b style="color:#be123c;">${formatCurrencyTotalsMapV78(shDedMap)}</b></div>
+                        </div>
+                        <table class="pro-rep">
+                            <thead>
+                                <tr>
+                                    <th style="width:3.5%;">م</th>
+                                    <th style="width:7.5%;">ID</th>
+                                    <th style="width:20%;text-align:right;">اسم الموظف / القسم</th>
+                                    <th style="width:9%;">دوام / عطل</th>
+                                    <th style="width:8%;">ورديات ليلية</th>
+                                    <th style="width:9%;">إجمالي الساعات</th>
+                                    <th style="width:8%;">إضافي (&gt;208)</th>
+                                    <th style="width:11%;">مبلغ الإضافي (×1.5)</th>
+                                    <th style="width:8%;">نقص (&lt;208)</th>
+                                    <th style="width:10%;">حسم النقص</th>
+                                    <th style="width:6%;">الالتزام</th>
+                                </tr>
+                            </thead>
+                            <tbody>${rowsHtml}</tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="4" style="text-align:left;">الإجمالي (${grp.list.length} موظف):</td>
+                                    <td style="color:#c7d2fe !important;">${sNight} ليلة</td>
+                                    <td style="color:#7dd3fc !important;">${sHrs} س</td>
+                                    <td style="color:#6ee7b7 !important;">+${sOtH} س</td>
+                                    <td style="color:#6ee7b7 !important;">${formatCurrencyTotalsMapV78(otPayMap)}</td>
+                                    <td style="color:#fda4af !important;">-${sShortH} س</td>
+                                    <td style="color:#fda4af !important;">${formatCurrencyTotalsMapV78(shDedMap)}</td>
+                                    <td>—</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        ${ftrHtml}
+                    </div>
+                `;
+            }).join("");
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`تقرير_الورديات_الليلية_والإضافي_${ym}`, "landscape", sectionsHtml);
+
+        // ==================== النمط 7 (ذكي جديد): التقرير التنفيذي المقارن للأقسام والالتزام ====================
+        } else if (selectedEconPrintMode === "smart_dept_exec") {
+            const deptMap = {};
+            const allEnriched = [];
+            let gEmps = 0, gWork = 0, gOff = 0, gHours = 0, gSingle = 0, gNight = 0;
+            const gAdvMap = {}, gBonMap = {};
+
+            emps.forEach(e => {
+                const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                allEnriched.push({ emp: e, info });
+                const dKey = e.mainDept || "غير مصنف";
+                if (!deptMap[dKey]) {
+                    deptMap[dKey] = { dept: dKey, count: 0, work: 0, off: 0, hours: 0, single: 0, night: 0, advMap: {}, bonMap: {} };
+                }
+                const dm = deptMap[dKey];
+                dm.count++; dm.work += info.daysPresent; dm.off += info.offDays;
+                dm.hours += info.totalHours; dm.single += info.singlePunchCount; dm.night += info.nightShiftCount;
+                dm.advMap[info.currency] = (dm.advMap[info.currency] || 0) + info.advances;
+                dm.bonMap[info.currency] = (dm.bonMap[info.currency] || 0) + info.bonuses;
+
+                gEmps++; gWork += info.daysPresent; gOff += info.offDays;
+                gHours += info.totalHours; gSingle += info.singlePunchCount; gNight += info.nightShiftCount;
+                gAdvMap[info.currency] = (gAdvMap[info.currency] || 0) + info.advances;
+                gBonMap[info.currency] = (gBonMap[info.currency] || 0) + info.bonuses;
+            });
+            gHours = Number(gHours.toFixed(1));
+            const gAvgPct = (gEmps * daysCount) > 0 ? Math.round((gWork / (gEmps * daysCount)) * 100) : 0;
+
+            const deptRows = Object.values(deptMap)
+                .sort((a, b) => b.hours - a.hours)
+                .map((dm, idx) => {
+                    const pct = (dm.count * daysCount) > 0 ? Math.round((dm.work / (dm.count * daysCount)) * 100) : 0;
+                    const avgHrs = dm.count > 0 ? (dm.hours / dm.count).toFixed(1) : "0";
+                    return `
+                        <tr>
+                            <td>${idx + 1}</td>
+                            <td style="text-align:right;font-weight:900;color:#0f294a;font-size:12px;">🏢 ${esc(dm.dept)}</td>
+                            <td style="font-weight:900;">${dm.count}</td>
+                            <td style="font-weight:900;color:#166534;">${dm.work} يوم</td>
+                            <td style="font-weight:900;color:#be123c;">${dm.off} يوم</td>
+                            <td style="font-weight:900;color:#0369a1;font-size:12px;">${Number(dm.hours.toFixed(1))} س</td>
+                            <td style="font-weight:800;">${avgHrs} س/موظف</td>
+                            <td style="font-weight:900;">${pct}% <span class="v82-pct-bar"><span class="v82-pct-fill" style="width:${pct}%;"></span></span></td>
+                            <td style="font-weight:900;color:${dm.single > 0 ? '#c2410c' : '#15803d'};">${dm.single}</td>
+                            <td style="font-weight:900;color:#be123c;">${formatCurrencyTotalsMapV78(dm.advMap)}</td>
+                            <td style="font-weight:900;color:#047857;">${formatCurrencyTotalsMapV78(dm.bonMap)}</td>
+                        </tr>
+                    `;
+                }).join("");
+
+            const top5 = [...allEnriched]
+                .filter(x => x.info.hasPunches)
+                .sort((a, b) => b.info.totalHours - a.info.totalHours)
+                .slice(0, 5);
+            const top5Html = top5.length ? `
+                <div class="v82-top-box">
+                    <h3>🏆 لوحة الشرف — أعلى 5 موظفين التزاماً وساعات عمل خلال شهر (${ym})</h3>
+                    <div class="v82-top-list">
+                        ${top5.map((x, i) => `
+                            <div class="v82-top-item">
+                                <span style="color:#d97706;">#${i + 1}</span>
+                                <span class="rep-name-green" style="font-size:11.5px !important;">${esc(x.emp.name)}</span>
+                                <span class="rep-id-red" style="font-size:11px !important;">(${esc(x.emp.id)})</span>
+                                <div style="font-size:9px;color:#334155;margin-top:2px;">${esc(x.emp.mainDept)} | <b>${x.info.totalHours} س</b> | دوام: ${x.info.daysPresent} ي | عطل: ${x.info.offDays} ي</div>
+                            </div>
+                        `).join("")}
+                    </div>
+                </div>
+            ` : "";
+
+            const execHtml = `
+                <div class="dept-section-page">
+                    ${buildHdr("🏆 التقرير التنفيذي المقارن للأقسام ومؤشرات الالتزام والمالية", `القسم: ${deptF}${epSubSuffix}`, gEmps)}
+                    <div class="kpi-print-grid">
+                        <div class="kpi-print-box"><span>إجمالي الكادر</span><b>${gEmps} موظف</b></div>
+                        <div class="kpi-print-box"><span>إجمالي أيام الدوام</span><b style="color:#15803d;">${gWork} يوم</b></div>
+                        <div class="kpi-print-box"><span>إجمالي أيام العطل</span><b style="color:#be123c;">${gOff} يوم</b></div>
+                        <div class="kpi-print-box"><span>متوسط الالتزام العام</span><b style="color:#0369a1;">${gAvgPct}%</b></div>
+                        <div class="kpi-print-box"><span>إجمالي الساعات</span><b style="color:#0c4a6e;">${gHours} س</b></div>
+                        <div class="kpi-print-box"><span>بصمات مفردة</span><b style="color:#c2410c;">${gSingle}</b></div>
+                        <div class="kpi-print-box"><span>إجمالي السلف</span><b style="color:#dc2626;">${formatCurrencyTotalsMapV78(gAdvMap)}</b></div>
+                        <div class="kpi-print-box"><span>إجمالي المكافآت</span><b style="color:#047857;">${formatCurrencyTotalsMapV78(gBonMap)}</b></div>
+                    </div>
+                    <table class="pro-rep">
+                        <thead>
+                            <tr>
+                                <th style="width:4%;">م</th>
+                                <th style="width:16%;text-align:right;">القسم الرئيسي</th>
+                                <th style="width:6%;">العدد</th>
+                                <th style="width:8%;">أيام الدوام</th>
+                                <th style="width:8%;">أيام العطل</th>
+                                <th style="width:9%;">إجمالي الساعات</th>
+                                <th style="width:9%;">المتوسط</th>
+                                <th style="width:12%;">نسبة الالتزام</th>
+                                <th style="width:7%;">بصمات مفردة</th>
+                                <th style="width:11%;">إجمالي السلف</th>
+                                <th style="width:10%;">إجمالي المكافآت</th>
+                            </tr>
+                        </thead>
+                        <tbody>${deptRows}</tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="2" style="text-align:left;">الإجمالي التنفيذي العام:</td>
+                                <td>${gEmps}</td>
+                                <td style="color:#6ee7b7 !important;">${gWork} يوم</td>
+                                <td style="color:#fda4af !important;">${gOff} يوم</td>
+                                <td style="color:#7dd3fc !important;">${gHours} س</td>
+                                <td>${gEmps ? (gHours / gEmps).toFixed(1) : '0'} س</td>
+                                <td style="color:#fde047 !important;">${gAvgPct}%</td>
+                                <td style="color:#fed7aa !important;">${gSingle}</td>
+                                <td style="color:#fde047 !important;">${formatCurrencyTotalsMapV78(gAdvMap)}</td>
+                                <td style="color:#6ee7b7 !important;">${formatCurrencyTotalsMapV78(gBonMap)}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                    ${top5Html}
+                    ${ftrHtml}
+                </div>
+            `;
+
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`التقرير_التنفيذي_للأقسام_${ym}`, "landscape", execHtml);
+
+        // ==================== النمط 4: البطاقات الرباعية للقص (محدّثة بالبصمة الواحدة والعطل والمكافآت) ====================
+        } else {
+            const pages = [];
+            groups.forEach(grp => {
+                for (let i = 0; i < grp.list.length; i += 4) {
+                    const chunk = grp.list.slice(i, i + 4);
+                    const cardsHtml = chunk.map(e => {
+                        const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                        const isStop = getStatus(e.endDate) === "متوقف عن العمل";
+                        const half = Math.ceil(daysCount / 2);
+                        const buildHalfTbl = (startD, endD) => {
+                            let r = "";
+                            for (let d = startD; d <= endD; d++) {
+                                const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                                const dr = info.recDays[ds];
+                                const isSingle = isDaySinglePunchV82(dr);
+                                r += `<tr class="${isSingle ? 'cell-single-punch' : ''}"><td>${d}</td><td>${dr ? (dr.in || '-') : '-'}</td><td>${dr ? (isSingle ? '⚠️بصمة1' : (dr.out || '-')) : '-'}</td><td>${dr ? dr.hours : '-'}</td></tr>`;
+                            }
+                            return `<table class="quad-tbl"><thead><tr><th>ي</th><th>دخول</th><th>خروج</th><th>س</th></tr></thead><tbody>${r}</tbody></table>`;
+                        };
+                        return `
+                            <div class="quad-card" style="${isStop ? 'border-color:#e11d48;background:#fff1f2;' : ''}">
+                                <div>
+                                    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #0369a1;padding-bottom:3px;margin-bottom:4px;">
+                                        <span><b class="rep-name-green" style="font-size:12px !important;">${esc(e.name)}</b> <b class="rep-id-red" style="font-size:12px !important;">(#${esc(e.id)})</b>${isStop ? ' <span class="v79-badge-stopped-inline">متوقف</span>' : ''}</span>
+                                        <span style="font-size:8px;font-weight:800;color:#0369a1;">${esc(e.mainDept)} / ${esc(e.subDept || '')} | ${ym}</span>
+                                    </div>
+                                    <div class="quad-grid-2">
+                                        ${buildHalfTbl(1, half)}
+                                        ${buildHalfTbl(half + 1, daysCount)}
+                                    </div>
+                                </div>
+                                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;border-top:1px solid #94a3b8;padding-top:3px;margin-top:4px;font-size:8px;font-weight:900;gap:3px;">
+                                    <span>دوام: ${info.daysPresent} ي | عطل: <b style="color:#be123c;">${info.offDays} ي</b> | ساعات: ${info.totalHours} س | سلف: ${info.advances.toLocaleString()} | مكافأة: ${info.bonuses.toLocaleString()}</span>
+                                    <span>توقيع: .........</span>
+                                </div>
+                            </div>
+                        `;
+                    }).join("");
+                    pages.push(`<div class="quad-page">${cardsHtml}</div>`);
+                }
+            });
+            document.getElementById("econPrintAttModal")?.remove();
+            openCleanPrintDocument(`بطاقات_دوام_رباعية_${ym}`, "portrait", pages.join(""));
+        }
+    };
+
+    // ==================== ترقية تصدير Excel في الطباعة الاقتصادية ليتوافق مع التقرير المختار (يشمل العطل والمكافآت وتلوين البصمة الواحدة) ====================
+    window.exportEconomicalPrintExcelV79 = async function() {
+        const { emps, ym, deptF, statusF, punchF } = getEconFilteredEmployeesV79();
+        if (!emps.length) { alert("⚠️ لا يوجد موظفون مطابقون للتصدير!"); return; }
+        const comp = curComp();
+        const pCfg = appData.platformConfig || {};
+        const daysCount = getDaysInYearMonth(ym);
+        const [yr, mo] = ym.split("-").map(Number);
+        const epSubVal = document.getElementById("ep_subDeptSel")?.value || "الكل";
+        const epExclXl = (epSubVal === "__EXCLUDE__" && typeof window.getExcludedLabelsListV80 === "function") ? window.getExcludedLabelsListV80("ep", deptF) : [];
+        const epExclNote = epExclXl.length ? ` | باستثناء: ${epExclXl.join("، ")}` : (epSubVal !== "الكل" && epSubVal !== "__EXCLUDE__" ? ` / ${epSubVal}` : "");
+
+        const wb = new ExcelJS.Workbook();
+        wb.creator = `${pCfg.ownerName || OWNER_NAME} - ${pCfg.ownerRole || OWNER_ROLE}`;
+
+        const styleHeader = (ws, titleTxt, subTxt, headers) => {
+            const colCnt = headers.length;
+            const r1 = ws.addRow([titleTxt]);
+            r1.height = 28; ws.mergeCells(1, 1, 1, colCnt);
+            r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
+            r1.getCell(1).font = { name: "Arial", size: 12, bold: true, color: { argb: "FF7DD3FC" } };
+            r1.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+            const r2 = ws.addRow([subTxt]);
+            r2.height = 21; ws.mergeCells(2, 1, 2, colCnt);
+            r2.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F294A" } };
+            r2.getCell(1).font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            r2.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+            const r3 = ws.addRow(headers);
+            r3.height = 26;
+            r3.eachCell(c => {
+                c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0284C7" } };
+                c.font = { name: "Arial", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+                c.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+            });
+        };
+
+        const mode = selectedEconPrintMode || "matrix_inout";
+        const safeComp = comp.name.replace(/[\\/:*?"<>|]/g, "-");
+
+        if (mode === "summary_hours_adv") {
+            const ws = wb.addWorksheet(`ملخص_الدوام_والمالية_${ym}`, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+            const headers = ["م", "ID", "اسم الموظف", "القسم الرئيسي", "القسم الفرعي", "الحالة", "أيام الدوام", "أيام العطل", "عدد الساعات", "بصمات مفردة", "قيمة السلف", "قيمة المكافآت", "العملة"];
+            ws.columns = [{ width: 6 }, { width: 13 }, { width: 28 }, { width: 16 }, { width: 16 }, { width: 14 }, { width: 12 }, { width: 12 }, { width: 13 }, { width: 13 }, { width: 15 }, { width: 15 }, { width: 12 }];
+            styleHeader(ws, `${comp.name} — تقرير الدوام والعطل والساعات والسلف والمكافآت (${ym}) | ${deptF}${epExclNote}`, `العدد: ${emps.length} | الحالة: ${statusF} | أيام الشهر: ${daysCount}`, headers);
+
+            emps.forEach((e, idx) => {
+                const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                const st = getStatus(e.endDate);
+                const row = ws.addRow([idx + 1, e.id, e.name, e.mainDept, e.subDept || "—", st, info.daysPresent, info.offDays, info.totalHours, info.singlePunchCount, info.advances, info.bonuses, info.currency]);
+                row.height = 24;
+                const bg = st === "متوقف عن العمل" ? "FFFFF1F2" : (idx % 2 === 0 ? "FFFFFFFF" : "FFF0F9FF");
+                row.eachCell((cell, cn) => {
+                    let colArgb = "FF0F172A", sz = 10.5, fillBg = bg;
+                    if (cn === 2) { colArgb = "FFDC2626"; sz = 12.5; }
+                    else if (cn === 3) { colArgb = "FF15803D"; sz = 12.5; }
+                    else if (cn === 8) { colArgb = "FFBE123C"; fillBg = "FFFFF1F2"; }
+                    else if (cn === 10 && info.singlePunchCount > 0) { colArgb = "FF9A3412"; fillBg = "FFFFEDD5"; }
+                    else if (cn === 11) { colArgb = "FFBE123C"; }
+                    else if (cn === 12) { colArgb = "FF047857"; }
+                    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+                    cell.font = { name: "Arial", size: sz, bold: [1, 2, 3, 7, 8, 9, 10, 11, 12].includes(cn), color: { argb: colArgb } };
+                    cell.alignment = { horizontal: cn === 3 ? "right" : "center", vertical: "middle" };
+                    cell.border = { top: { style: "thin", color: { argb: "FFCBD5E1" } }, bottom: { style: "thin", color: { argb: "FFCBD5E1" } }, left: { style: "thin", color: { argb: "FFCBD5E1" } }, right: { style: "thin", color: { argb: "FFCBD5E1" } } };
+                    if (cn === 11 || cn === 12) cell.numFmt = "#,##0";
+                });
+            });
+            const buf = await wb.xlsx.writeBuffer();
+            triggerBufferDownload(buf, `تقرير_الدوام_والعطل_والسلف_والمكافآت_${safeComp}_${ym}.xlsx`);
+            showToast("📥 تم تصدير تقرير الدوام والعطل والسلف والمكافآت إلى Excel بنجاح");
+            return;
+        }
+
+        if (mode === "smart_single_punch_audit") {
+            const ws = wb.addWorksheet(`تدقيق_البصمات_المفردة_${ym}`, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+            const headers = ["م", "ID", "اسم الموظف", "القسم", "أيام الدوام", "أيام العطل", "عدد البصمات المفردة", "تواريخ وأوقات البصمات الواحدة"];
+            ws.columns = [{ width: 6 }, { width: 13 }, { width: 28 }, { width: 18 }, { width: 12 }, { width: 12 }, { width: 16 }, { width: 48 }];
+            styleHeader(ws, `${comp.name} — تقرير تدقيق البصمات المفردة والغياب (${ym}) | ${deptF}${epExclNote}`, `إعداد: ${pCfg.ownerName || OWNER_NAME}`, headers);
+
+            const flagged = emps.map(e => ({ emp: e, info: analyzeEmpMonthAttendanceV82(e, ym, daysCount) }))
+                .filter(x => x.info.singlePunchCount > 0 || !x.info.hasPunches)
+                .sort((a, b) => b.info.singlePunchCount - a.info.singlePunchCount);
+
+            flagged.forEach(({ emp: e, info }, idx) => {
+                const detailTxt = info.singlePunchList.length
+                    ? info.singlePunchList.map(sp => `يوم ${sp.day} (${sp.time})`).join(" • ")
+                    : "بدون أي بصمة مسجّلة طوال الشهر";
+                const row = ws.addRow([idx + 1, e.id, e.name, `${e.mainDept} — ${e.subDept || ''}`, info.daysPresent, info.offDays, info.singlePunchCount, detailTxt]);
+                row.height = 24;
+                row.eachCell((cell, cn) => {
+                    let colArgb = "FF0F172A", sz = 10.5, fillBg = idx % 2 === 0 ? "FFFFFFFF" : "FFFFF7ED";
+                    if (cn === 2) { colArgb = "FFDC2626"; sz = 12.5; }
+                    else if (cn === 3) { colArgb = "FF15803D"; sz = 12.5; }
+                    else if (cn === 7 || cn === 8) { colArgb = "FF9A3412"; fillBg = "FFFFEDD5"; }
+                    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+                    cell.font = { name: "Arial", size: sz, bold: [1, 2, 3, 7].includes(cn), color: { argb: colArgb } };
+                    cell.alignment = { horizontal: (cn === 3 || cn === 8) ? "right" : "center", vertical: "middle", wrapText: cn === 8 };
+                    cell.border = { top: { style: "thin", color: { argb: "FFCBD5E1" } }, bottom: { style: "thin", color: { argb: "FFCBD5E1" } }, left: { style: "thin", color: { argb: "FFCBD5E1" } }, right: { style: "thin", color: { argb: "FFCBD5E1" } } };
+                });
+            });
+            const buf = await wb.xlsx.writeBuffer();
+            triggerBufferDownload(buf, `تدقيق_البصمات_المفردة_${safeComp}_${ym}.xlsx`);
+            showToast("📥 تم تصدير تقرير تدقيق البصمات المفردة إلى Excel بنجاح");
+            return;
+        }
+
+        if (mode === "smart_overtime_night" || mode === "smart_dept_exec") {
+            const ws = wb.addWorksheet(mode === "smart_overtime_night" ? `الليلي_والإضافي_${ym}` : `مقارنة_الأقسام_${ym}`, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+            if (mode === "smart_overtime_night") {
+                const headers = ["م", "ID", "اسم الموظف", "القسم", "أيام الدوام", "أيام العطل", "ورديات ليلية", "إجمالي الساعات", "ساعات إضافية (>208)", "مبلغ الإضافي (×1.5)", "نقص ساعات (<208)", "حسم النقص", "الالتزام %"];
+                ws.columns = [{ width: 6 }, { width: 13 }, { width: 28 }, { width: 18 }, { width: 11 }, { width: 11 }, { width: 12 }, { width: 13 }, { width: 14 }, { width: 16 }, { width: 14 }, { width: 15 }, { width: 11 }];
+                styleHeader(ws, `${comp.name} — تقرير الورديات الليلية والساعات الإضافية (${ym}) | ${deptF}${epExclNote}`, `المعيار الشهري: 208 ساعات (الإضافي × 1.5)`, headers);
+                emps.forEach((e, idx) => {
+                    const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                    const row = ws.addRow([idx + 1, e.id, e.name, e.mainDept, info.daysPresent, info.offDays, info.nightShiftCount, info.totalHours, info.overtimeHours, info.overtimePayEst, info.shortageHours, info.shortageDedEst, `${info.attendancePct}%`]);
+                    row.height = 23;
+                    row.eachCell((cell, cn) => {
+                        let colArgb = "FF0F172A", sz = 10.5;
+                        if (cn === 2) { colArgb = "FFDC2626"; sz = 12; }
+                        else if (cn === 3) { colArgb = "FF15803D"; sz = 12; }
+                        cell.font = { name: "Arial", size: sz, bold: [1, 2, 3, 8, 10, 12].includes(cn), color: { argb: colArgb } };
+                        cell.alignment = { horizontal: cn === 3 ? "right" : "center", vertical: "middle" };
+                        if (cn === 10 || cn === 12) cell.numFmt = "#,##0";
+                    });
+                });
+            } else {
+                const headers = ["م", "القسم الرئيسي", "عدد الموظفين", "أيام الدوام", "أيام العطل", "إجمالي الساعات", "نسبة الالتزام %", "بصمات مفردة", "إجمالي السلف", "إجمالي المكافآت"];
+                ws.columns = [{ width: 6 }, { width: 24 }, { width: 13 }, { width: 13 }, { width: 13 }, { width: 15 }, { width: 14 }, { width: 14 }, { width: 18 }, { width: 18 }];
+                styleHeader(ws, `${comp.name} — التقرير التنفيذي المقارن للأقسام والالتزام (${ym})`, `إعداد: ${pCfg.ownerName || OWNER_NAME}`, headers);
+                const dMap = {};
+                emps.forEach(e => {
+                    const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+                    const dk = e.mainDept || "غير مصنف";
+                    if (!dMap[dk]) dMap[dk] = { dept: dk, count: 0, work: 0, off: 0, hours: 0, single: 0, advMap: {}, bonMap: {} };
+                    dMap[dk].count++; dMap[dk].work += info.daysPresent; dMap[dk].off += info.offDays;
+                    dMap[dk].hours += info.totalHours; dMap[dk].single += info.singlePunchCount;
+                    dMap[dk].advMap[info.currency] = (dMap[dk].advMap[info.currency] || 0) + info.advances;
+                    dMap[dk].bonMap[info.currency] = (dMap[dk].bonMap[info.currency] || 0) + info.bonuses;
+                });
+                Object.values(dMap).sort((a, b) => b.hours - a.hours).forEach((dm, idx) => {
+                    const pct = (dm.count * daysCount) > 0 ? Math.round((dm.work / (dm.count * daysCount)) * 100) : 0;
+                    const row = ws.addRow([idx + 1, dm.dept, dm.count, dm.work, dm.off, Number(dm.hours.toFixed(1)), `${pct}%`, dm.single, formatCurrencyTotalsMapV78(dm.advMap), formatCurrencyTotalsMapV78(dm.bonMap)]);
+                    row.height = 24;
+                    row.eachCell((cell, cn) => {
+                        cell.font = { name: "Arial", size: 10.5, bold: [1, 2, 6, 7].includes(cn) };
+                        cell.alignment = { horizontal: cn === 2 ? "right" : "center", vertical: "middle" };
+                    });
+                });
+            }
+            const buf = await wb.xlsx.writeBuffer();
+            triggerBufferDownload(buf, `${mode === "smart_overtime_night" ? "الليلي_والإضافي" : "التقرير_التنفيذي_للأقسام"}_${safeComp}_${ym}.xlsx`);
+            showToast("📥 تم تصدير التقرير الذكي إلى Excel بنجاح");
+            return;
+        }
+
+        // المصفوفة الافتراضية (matrix_hours أو matrix_inout) مع تلوين البصمة الواحدة بالبرتقالي + العطل + السلف + المكافآت
+        const isInOutXl = (mode === "matrix_inout");
+        const ws = wb.addWorksheet(`حركات_${ym}`, { views: [{ rightToLeft: true, state: "frozen", ySplit: 3, xSplit: 3 }] });
+        const dayCols = Array.from({ length: daysCount }, (_, i) => String(i + 1));
+        const headers = ["م", "ID", "اسم الموظف", "الحالة", "القسم", ...dayCols, "أيام الدوام", "أيام العطل", "الساعات", "بصمات مفردة", "السلف", "المكافآت"];
+        ws.columns = [
+            { width: 6 }, { width: 13 }, { width: 28 }, { width: 14 }, { width: 16 },
+            ...Array.from({ length: daysCount }, () => ({ width: isInOutXl ? 11 : 6.5 })),
+            { width: 11 }, { width: 11 }, { width: 11 }, { width: 12 }, { width: 14 }, { width: 14 }
+        ];
+        styleHeader(ws, `${comp.name} — ${isInOutXl ? 'مصفوفة الدخول والخروج' : 'مصفوفة الساعات'} (${ym}) | القسم: ${deptF}${epExclNote} | الحالة: ${statusF}`, `عدد الموظفين: ${emps.length} | فلتر البصمات: ${punchF} | الأيام البرتقالية = بصمة واحدة فقط`, headers);
+
+        const totalCols = headers.length;
+        emps.forEach((e, idx) => {
+            const info = analyzeEmpMonthAttendanceV82(e, ym, daysCount);
+            const st = getStatus(e.endDate);
+            const dayVals = [];
+            const singleDayColNums = new Set();
+            for (let d = 1; d <= daysCount; d++) {
+                const ds = `${yr}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+                const dr = info.recDays[ds];
+                if (!dr) {
+                    dayVals.push("-");
+                } else {
+                    const isSingle = isDaySinglePunchV82(dr);
+                    if (isSingle) singleDayColNums.add(5 + d);
+                    if (isInOutXl) dayVals.push(isSingle ? `${dr.in || '-'}\n⚠️بصمة1` : `${dr.in || '-'}\n${dr.out || '-'}`);
+                    else dayVals.push(isSingle ? `${dr.hours}⚠️` : dr.hours);
+                }
+            }
+            const row = ws.addRow([idx + 1, e.id, e.name, st, e.mainDept, ...dayVals, info.daysPresent, info.offDays, info.totalHours, info.singlePunchCount, info.advances, info.bonuses]);
+            row.height = isInOutXl ? 30 : 23;
+            const baseBg = st === "متوقف عن العمل" ? "FFFFF1F2" : (idx % 2 === 0 ? "FFFFFFFF" : "FFF0F9FF");
+            row.eachCell((cell, cn) => {
+                let colArgb = "FF0F172A", sz = isInOutXl ? 9.5 : 9.5, fillBg = baseBg;
+                if (cn === 2) { colArgb = "FFDC2626"; sz = 12; }
+                else if (cn === 3) { colArgb = "FF15803D"; sz = 12; }
+                else if (singleDayColNums.has(cn)) { colArgb = "FF9A3412"; fillBg = "FFFFEDD5"; }
+                else if (cn === totalCols - 4) { colArgb = "FFBE123C"; fillBg = "FFFFF1F2"; } // أيام العطل
+                else if (cn === totalCols - 2 && info.singlePunchCount > 0) { colArgb = "FF9A3412"; fillBg = "FFFFEDD5"; }
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: fillBg } };
+                cell.font = { name: "Arial", size: sz, bold: [1, 2, 3, totalCols - 5, totalCols - 4, totalCols - 3, totalCols - 2, totalCols - 1, totalCols].includes(cn) || singleDayColNums.has(cn), color: { argb: colArgb } };
+                cell.alignment = { horizontal: cn === 3 ? "right" : "center", vertical: "middle", wrapText: isInOutXl && cn > 5 && cn <= 5 + daysCount };
+                cell.border = { top: { style: "thin", color: { argb: "FFCBD5E1" } }, bottom: { style: "thin", color: { argb: "FFCBD5E1" } }, left: { style: "thin", color: { argb: "FFCBD5E1" } }, right: { style: "thin", color: { argb: "FFCBD5E1" } } };
+                if (cn === totalCols - 1 || cn === totalCols) cell.numFmt = "#,##0";
+            });
+        });
+
+        const buf = await wb.xlsx.writeBuffer();
+        triggerBufferDownload(buf, `حركات_الدوام_الاقتصادية_${safeComp}_${ym}.xlsx`);
+        showToast("📥 تم تصدير مصفوفة حركات الدوام والعطل والمالية إلى Excel بنجاح");
+    };
 
     // تشغيل أولي نظيف وفوري بدون أي ومضة: نبني الشاشة المقسمة قبل إظهار الصفحة!
     injectBackgroundWatermark();
