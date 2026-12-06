@@ -1,0 +1,2371 @@
+/* منصة بصمة HR — 02: واجهة بصمة، الأزرار، الجداول، الكاميرا، الوضع النظيف */
+/* ==================== 1. الثيم النهاري والليلي المتناسق (ألوان خطوط واضحة جداً) ==================== */
+    :root, [data-theme="mist-sky"] {
+        --bg-base: #eaf6ff !important;
+        --bg-gradient: linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 50%, #ffffff 100%) !important;
+        --card-bg: rgba(255, 255, 255, 0.96) !important;
+        --card-elevated: #f1f8fe !important;
+        --header-bg: rgba(255, 255, 255, 0.97) !important;
+        --nav-bg: rgba(240, 249, 255, 0.97) !important;
+        --input-bg: #ffffff !important;
+        --text-main: #0f172a !important;
+        --text-sub: #334155 !important;
+        --text-muted: #475569 !important;
+        --border-col: rgba(2, 132, 199, 0.28) !important;
+        --table-head-bg: linear-gradient(180deg, #d8effd 0%, #bae6fd 100%) !important;
+        --table-head-text: #0f172a !important;
+        --table-row-even: rgba(240, 249, 255, 0.72) !important;
+        --table-row-hover: rgba(125, 211, 252, 0.25) !important;
+        --watermark-opacity: 0.06;
+        --basma-font: 'Tajawal', 'Almarai', sans-serif;
+    }
+
+    [data-theme="midnight-azure"], [data-theme="deep-sapphire"] {
+        --bg-base: #07101e !important;
+        --bg-gradient: linear-gradient(160deg, #050c18 0%, #0b1930 50%, #091326 100%) !important;
+        --card-bg: rgba(15, 28, 52, 0.95) !important;
+        --card-elevated: rgba(22, 40, 72, 0.96) !important;
+        --header-bg: rgba(8, 17, 34, 0.97) !important;
+        --nav-bg: rgba(11, 23, 44, 0.97) !important;
+        --input-bg: #0a1528 !important;
+        --text-main: #f8fafc !important;
+        --text-sub: #e2e8f0 !important;
+        --text-muted: #94a3b8 !important;
+        --border-col: rgba(56, 189, 248, 0.28) !important;
+        --table-head-bg: linear-gradient(180deg, #0f294a 0%, #0c1f3a 100%) !important;
+        --table-head-text: #ffffff !important;
+        --table-row-even: rgba(255, 255, 255, 0.03) !important;
+        --table-row-hover: rgba(56, 189, 248, 0.16) !important;
+        --watermark-opacity: 0.08;
+        --basma-font: 'Tajawal', 'Almarai', sans-serif;
+    }
+
+    * {
+        font-family: var(--basma-font) !important;
+        box-sizing: border-box;
+        -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, h5, .font-title {
+        font-family: 'Almarai', 'Tajawal', sans-serif !important;
+        letter-spacing: 0 !important;
+        color: var(--text-main) !important;
+    }
+
+    /* ==================== 2. تمرير سلس وخفيف 60fps ==================== */
+    html, body {
+        height: auto !important;
+        min-height: 100dvh !important;
+        max-height: none !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        display: block !important;
+        background-color: var(--bg-base) !important;
+        background-image: var(--bg-gradient) !important;
+        color: var(--text-main) !important;
+    }
+    body::before { display: none !important; }
+
+    main, .app-scroll {
+        max-height: none !important;
+        height: auto !important;
+        overflow: visible !important;
+        padding: 16px 20px !important;
+        position: relative;
+        z-index: 2;
+    }
+
+    #basmaBgWatermark {
+        position: fixed;
+        top: 52%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: min(420px, 72vw);
+        height: min(540px, 78vh);
+        pointer-events: none;
+        z-index: 0;
+        opacity: var(--watermark-opacity);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    #basmaBgWatermark svg { width: 100%; height: 100%; }
+
+    /* ==================== 3. ضبط دقيق لألوان الخطوط في النهاري والليلي (دون التأثير على الأزرار الملونة) ==================== */
+    body { color: var(--text-main); }
+
+    [data-theme="mist-sky"] .text-slate-300,
+    [data-theme="mist-sky"] .text-slate-400 { color: #334155 !important; }
+    [data-theme="mist-sky"] .text-sky-200,
+    [data-theme="mist-sky"] .text-sky-300,
+    [data-theme="mist-sky"] .text-sky-400 { color: #0369a1 !important; }
+    [data-theme="mist-sky"] .text-cyan-200,
+    [data-theme="mist-sky"] .text-cyan-300,
+    [data-theme="mist-sky"] .text-cyan-400 { color: #0e7490 !important; }
+    [data-theme="mist-sky"] .text-emerald-300,
+    [data-theme="mist-sky"] .text-emerald-400 { color: #047857 !important; }
+    [data-theme="mist-sky"] .text-amber-300,
+    [data-theme="mist-sky"] .text-amber-400 { color: #b45309 !important; }
+    [data-theme="mist-sky"] .text-rose-300,
+    [data-theme="mist-sky"] .text-rose-400 { color: #be123c !important; }
+    [data-theme="mist-sky"] header,
+    [data-theme="mist-sky"] nav { color: #0f172a !important; }
+
+    [data-theme="midnight-azure"] .text-slate-400,
+    [data-theme="midnight-azure"] .text-slate-300 { color: #cbd5e1 !important; }
+    [data-theme="midnight-azure"] .text-sky-300,
+    [data-theme="midnight-azure"] .text-sky-400 { color: #7dd3fc !important; }
+    [data-theme="midnight-azure"] .text-cyan-300,
+    [data-theme="midnight-azure"] .text-cyan-400 { color: #67e8f9 !important; }
+    [data-theme="midnight-azure"] .text-emerald-300,
+    [data-theme="midnight-azure"] .text-emerald-400 { color: #6ee7b7 !important; }
+    [data-theme="midnight-azure"] .text-amber-300,
+    [data-theme="midnight-azure"] .text-amber-400 { color: #fde68a !important; }
+    [data-theme="midnight-azure"] .text-rose-300,
+    [data-theme="midnight-azure"] .text-rose-400 { color: #fda4af !important; }
+
+    /* أوراق التقارير ومسير الرواتب (خلفية بيضاء ونص أسود واضح مع الحفاظ على ألوان الأزرار) */
+    #reportPaper, #payrollPaper {
+        background-color: #ffffff !important;
+        color: #0f172a !important;
+    }
+    #reportPaper td, #reportPaper th, #reportPaper h2, #reportPaper h4, #reportPaper p,
+    #payrollPaper td, #payrollPaper th, #payrollPaper h2, #payrollPaper h4, #payrollPaper p {
+        color: #0f172a;
+    }
+
+    .row-inactive { background-color: rgba(244, 63, 94, 0.20) !important; font-weight: 800 !important; }
+    .row-under18 { background-color: rgba(245, 158, 11, 0.20) !important; font-weight: 800 !important; }
+    .row-under15 { background-color: rgba(16, 185, 129, 0.20) !important; font-weight: 800 !important; }
+    [data-theme="mist-sky"] .row-inactive td,
+    [data-theme="mist-sky"] .row-under18 td,
+    [data-theme="mist-sky"] .row-under15 td { color: #090d16 !important; }
+    [data-theme="midnight-azure"] .row-inactive td { color: #fecdd3 !important; }
+    [data-theme="midnight-azure"] .row-under18 td { color: #fde68a !important; }
+    [data-theme="midnight-azure"] .row-under15 td { color: #a7f3d0 !important; }
+    #payrollPaper .row-inactive td, #reportPaper .row-inactive td { color: #881337 !important; }
+    #payrollPaper .row-under18 td, #reportPaper .row-under18 td { color: #78350f !important; }
+    #payrollPaper .row-under15 td, #reportPaper .row-under15 td { color: #064e3b !important; }
+
+    /* ==================== 4. الوميض الذهبي داخل حروف منصة بصمة والفضي لاسم المالك ==================== */
+    @keyframes goldLetterShimmer { 0% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
+    .basma-gold-title {
+        display: inline-block !important;
+        font-family: 'Almarai', 'Tajawal', sans-serif !important;
+        font-weight: 900 !important;
+        background-image: linear-gradient(115deg, var(--text-main) 0%, var(--text-main) 38%, #d97706 44%, #fbbf24 48%, #fef08a 50%, #fbbf24 52%, #d97706 56%, var(--text-main) 62%, var(--text-main) 100%) !important;
+        background-size: 240% 100% !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        color: transparent !important;
+        animation: goldLetterShimmer 3.5s linear infinite !important;
+        line-height: 1.25 !important;
+    }
+
+    @keyframes thinSilverLineSweep { 0% { background-position: 200% 0; } 100% { background-position: -100% 0; } }
+    .owner-shimmer-name, .owner-shimmer-phone {
+        display: inline-block !important;
+        background-image: linear-gradient(115deg, var(--text-main) 0%, var(--text-main) 45%, #94a3b8 48%, #ffffff 50%, #94a3b8 52%, var(--text-main) 55%, var(--text-main) 100%) !important;
+        background-size: 240% 100% !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        color: transparent !important;
+        animation: thinSilverLineSweep 3.6s linear infinite !important;
+        font-weight: 900 !important;
+    }
+
+    @keyframes ovalFpSilverPulse { 0% { stroke-dashoffset: 180; } 50% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -180; } }
+    .basma-oval-emblem {
+        position: relative !important;
+        width: 46px !important;
+        height: 60px !important;
+        border-radius: 50% / 46% !important;
+        background: linear-gradient(155deg, #0c2340 0%, #0369a1 55%, #0284c7 100%) !important;
+        border: 2px solid #fbbf24 !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.28) !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex-shrink: 0 !important;
+        overflow: hidden !important;
+    }
+    .basma-oval-emblem.sm-emblem { width: 32px !important; height: 42px !important; }
+    .oval-fp-base { stroke: rgba(186, 230, 253, 0.3); stroke-width: 2.1; stroke-linecap: round; fill: none; }
+    .oval-fp-glow { stroke: url(#ovalFpSilverGradient); stroke-width: 2.6; stroke-linecap: round; fill: none; stroke-dasharray: 44 136; animation: ovalFpSilverPulse 3.2s linear infinite; }
+    .oval-fp-glow.d1 { animation-delay: -0.8s; }
+    .oval-fp-glow.d2 { animation-delay: -1.6s; }
+    .oval-fp-glow.d3 { animation-delay: -2.4s; }
+
+    /* ==================== 5. شاشة الدخول الموحدة (للموقع والأقسام) ==================== */
+    #loginScreen {
+        background: radial-gradient(circle at 20% 20%, rgba(186, 230, 253, 0.88) 0%, transparent 45%),
+                    radial-gradient(circle at 80% 80%, rgba(224, 242, 254, 0.92) 0%, transparent 50%),
+                    linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 50%, #ffffff 100%) !important;
+        padding: 16px !important;
+    }
+    #loginScreen > .lux-card {
+        background: linear-gradient(145deg, rgba(255, 255, 255, 0.98) 0%, rgba(240, 249, 255, 0.96) 100%) !important;
+        border: 2px solid #0284c7 !important;
+        border-radius: 20px !important;
+        box-shadow: 0 20px 45px -12px rgba(2, 132, 199, 0.25) !important;
+        color: #090d16 !important;
+        width: 100% !important;
+        max-width: 440px !important;
+        padding: 24px 20px !important;
+    }
+    [data-theme="midnight-azure"] #loginScreen {
+        background: radial-gradient(circle at center, rgba(14, 28, 54, 0.96) 0%, rgba(5, 11, 24, 0.99) 100%) !important;
+    }
+    [data-theme="midnight-azure"] #loginScreen > .lux-card {
+        background: rgba(12, 25, 48, 0.96) !important;
+        border-color: #38bdf8 !important;
+        color: #f8fafc !important;
+    }
+
+    /* ==================== 6. ألوان الأزرار الأصلية للتصميم الأساسي + الحركات والوميض التفاعلي (60fps) ==================== */
+    header, nav {
+        position: relative !important;
+        z-index: 30 !important;
+        background: var(--header-bg) !important;
+        border-bottom: 1px solid var(--border-col) !important;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, 0.07) !important;
+        backdrop-filter: none !important;
+    }
+    nav { background: var(--nav-bg) !important; }
+
+    .lux-card {
+        background: var(--card-bg) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        border: 1px solid var(--border-col) !important;
+        border-radius: 14px !important;
+        box-shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.11) !important;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease !important;
+    }
+    .lux-card-hover:hover {
+        transform: translateY(-4px) !important;
+        border-color: #38bdf8 !important;
+        box-shadow: 0 14px 28px -8px rgba(2, 132, 199, 0.22) !important;
+    }
+
+    .lux-input, select.lux-input, textarea.lux-input {
+        background: var(--input-bg) !important;
+        border: 1px solid var(--border-col) !important;
+        border-radius: 9px !important;
+        padding: 6px 11px !important;
+        height: 37px !important;
+        color: var(--text-main) !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    textarea.lux-input { height: auto !important; }
+    .lux-input:focus, select.lux-input:focus, textarea.lux-input:focus {
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.25) !important;
+        outline: none !important;
+    }
+
+    @keyframes basmaBtnShimmer {
+        0% { transform: translateX(180%) skewX(-24deg); }
+        38%, 100% { transform: translateX(-220%) skewX(-24deg); }
+    }
+    @keyframes basmaRippleWave {
+        0% { transform: translate(-50%, -50%) scale(0); opacity: 0.75; }
+        100% { transform: translate(-50%, -50%) scale(4); opacity: 0; }
+    }
+    .basma-click-ripple {
+        position: absolute;
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(186, 230, 253, 0.45) 50%, transparent 72%);
+        pointer-events: none;
+        z-index: 9;
+        animation: basmaRippleWave 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .btn-lux, .btn-basma-advance, .btn-basma-leave, .btn-basma-wa-direct, .btn-basma-holo-card, .btn-basma-wa-inline, .btn-pdf-id-unified {
+        position: relative !important;
+        overflow: hidden !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        border-radius: 10px !important;
+        padding: 7px 14px !important;
+        min-height: 34px !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        white-space: nowrap !important;
+        box-shadow: 0 5px 14px -4px rgba(2, 12, 27, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.32) !important;
+        transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.22s ease, filter 0.2s ease !important;
+        cursor: pointer !important;
+        text-decoration: none !important;
+        user-select: none !important;
+    }
+    /* وميض خفيف وسلس على الأزرار الرئيسية */
+    .btn-lux::after, .btn-basma-advance::after, .btn-basma-leave::after, .btn-basma-holo-card::after {
+        content: '' !important;
+        display: block !important;
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 55% !important;
+        height: 100% !important;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent) !important;
+        animation: basmaBtnShimmer 4.8s infinite cubic-bezier(0.22, 1, 0.36, 1) !important;
+        pointer-events: none !important;
+        z-index: 1 !important;
+    }
+    .btn-lux > *, .btn-basma-advance > *, .btn-basma-leave > *, .btn-basma-holo-card > * {
+        position: relative;
+        z-index: 2;
+    }
+    .btn-lux:hover, .btn-basma-advance:hover, .btn-basma-leave:hover, .btn-basma-wa-inline:hover, .btn-basma-holo-card:hover, .btn-pdf-id-unified:hover {
+        transform: translateY(-2.5px) scale(1.02) !important;
+        filter: brightness(1.07) !important;
+        box-shadow: 0 10px 22px -5px rgba(2, 132, 199, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-lux:hover::after, .btn-basma-advance:hover::after, .btn-basma-leave:hover::after, .btn-basma-holo-card:hover::after {
+        animation-duration: 1.5s !important;
+    }
+    .btn-lux:active, .btn-basma-advance:active, .btn-basma-leave:active, .btn-basma-holo-card:active, .btn-basma-wa-inline:active {
+        transform: translateY(1px) scale(0.97) !important;
+        transition-duration: 0.08s !important;
+    }
+
+    /* الألوان الصحيحة للأزرار حسب التصميم الأساسي مع نص أبيض صريح وواضح */
+    .btn-azure-primary {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%) !important;
+        border: 1px solid #7dd3fc !important;
+        color: #ffffff !important;
+    }
+    .btn-ocean-royal {
+        background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%) !important;
+        border: 1px solid #93c5fd !important;
+        color: #ffffff !important;
+    }
+    .btn-cyan-glass {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%) !important;
+        border: 1px solid #bae6fd !important;
+        color: #ffffff !important;
+    }
+    .btn-emerald-wa, .btn-basma-wa-direct, .btn-basma-wa-inline, .wa-inline-btn {
+        background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%) !important;
+        border: 1px solid #86efac !important;
+        color: #ffffff !important;
+    }
+    .btn-crimson-lux {
+        background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%) !important;
+        border: 1px solid #fda4af !important;
+        color: #ffffff !important;
+    }
+    .btn-basma-advance {
+        background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%) !important;
+        border: 1px solid #fde68a !important;
+        color: #ffffff !important;
+    }
+    .btn-basma-leave {
+        background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%) !important;
+        border: 1px solid #c4b5fd !important;
+        color: #ffffff !important;
+    }
+    .btn-basma-holo-card, .btn-pdf-id-unified {
+        background: linear-gradient(135deg, #0284c7 0%, #1d4ed8 100%) !important;
+        border: 1px solid #7dd3fc !important;
+        color: #ffffff !important;
+    }
+    .btn-dark-lux {
+        background: var(--card-elevated) !important;
+        border: 1px solid var(--border-col) !important;
+        color: var(--text-main) !important;
+    }
+    .btn-dark-lux:hover { border-color: #0284c7 !important; }
+
+    /* ضمان بقاء النص داخل كافة الأزرار الملونة والتبويبات النشطة باللون الأبيض دائماً */
+    .btn-azure-primary *, .btn-ocean-royal *, .btn-cyan-glass *,
+    .btn-emerald-wa *, .btn-crimson-lux *, .btn-basma-advance *,
+    .btn-basma-leave *, .btn-basma-holo-card *, .btn-pdf-id-unified *,
+    .btn-basma-wa-direct *, .btn-basma-wa-inline *, .wa-inline-btn *,
+    .nav-tab.active *, .sort-pill-btn.active-sort * {
+        color: #ffffff !important;
+    }
+    .btn-dark-lux * {
+        color: var(--text-main) !important;
+    }
+
+    td .btn-lux, td .btn-basma-advance, td .btn-basma-leave, td .btn-basma-wa-direct, td .btn-basma-holo-card, td .btn-basma-wa-inline {
+        padding: 4px 9px !important;
+        min-height: 28px !important;
+        font-size: 11px !important;
+        border-radius: 7px !important;
+    }
+
+    .nav-tab {
+        border-radius: 10px !important;
+        padding: 7px 14px !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        color: var(--text-main) !important;
+        background: var(--card-elevated) !important;
+        border: 1px solid var(--border-col) !important;
+        transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+    .nav-tab:hover {
+        transform: translateY(-2px) !important;
+        border-color: #38bdf8 !important;
+        background: rgba(56, 189, 248, 0.14) !important;
+    }
+    .nav-tab.active {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border: 1px solid #7dd3fc !important;
+        box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    /* ==================== 7. الجداول والفرز والبصمة والصور ==================== */
+    table { width: 100% !important; border-collapse: collapse !important; }
+    .soft-table-head, #payrollPaper thead tr, #reportPaper thead tr {
+        background: var(--table-head-bg) !important;
+        color: var(--table-head-text) !important;
+        border-bottom: 2px solid #0284c7 !important;
+    }
+    .soft-table-head th, #payrollPaper thead th, #reportPaper thead th {
+        color: var(--table-head-text) !important;
+        font-weight: 800 !important;
+        padding: 8px 7px !important;
+        white-space: nowrap !important;
+        font-size: 11.5px !important;
+        border: 1px solid var(--border-col) !important;
+        cursor: pointer;
+        user-select: none;
+    }
+    #payrollPaper thead tr, #reportPaper thead tr {
+        background: linear-gradient(180deg, #0f294a 0%, #132d52 100%) !important;
+    }
+    #payrollPaper thead th, #reportPaper thead th,
+    #payrollPaper thead th *, #reportPaper thead th *,
+    #payrollPaper tfoot td, #reportPaper tfoot td {
+        color: #ffffff !important;
+    }
+    #payrollPaper tfoot tr, #reportPaper tfoot tr {
+        background: #0f294a !important;
+    }
+
+    tbody td {
+        padding: 6px 8px !important;
+        color: var(--text-main);
+        font-weight: 700 !important;
+        font-size: 12px !important;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        border: 1px solid var(--border-col) !important;
+    }
+    tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) { background-color: var(--table-row-even) !important; }
+    tbody tr:hover { background-color: var(--table-row-hover) !important; }
+
+    .pay-live-input {
+        height: 28px !important;
+        padding: 2px 5px !important;
+        font-size: 12px !important;
+        font-weight: 800 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+        border: 1px solid #0284c7 !important;
+        border-radius: 5px !important;
+        text-align: center !important;
+    }
+
+    .basma-universal-sort-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 14px;
+        margin-bottom: 10px;
+        border-radius: 12px;
+        background: var(--card-elevated);
+        border: 1px solid var(--border-col);
+        font-size: 12px;
+    }
+    .sort-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 5px 10px;
+        border-radius: 7px;
+        font-size: 11.5px;
+        font-weight: 800;
+        background: var(--input-bg);
+        color: var(--text-main) !important;
+        border: 1px solid var(--border-col);
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.18s ease;
+    }
+    .sort-pill-btn:hover { border-color: #0284c7; transform: translateY(-1px); }
+    .sort-pill-btn.active-sort {
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border-color: #0369a1 !important;
+    }
+
+    .fp-check-label {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 7px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        user-select: none;
+        border: 1px solid transparent;
+    }
+    .fp-check-label.fp-yes { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.5); }
+    .fp-check-label.fp-no { background: rgba(148, 163, 184, 0.18); border-color: rgba(148, 163, 184, 0.45); }
+    .fp-check-input { width: 15px; height: 15px; accent-color: #059669; cursor: pointer; }
+
+    .id-upload-zone {
+        border: 1.5px dashed #0284c7;
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+        background: var(--card-elevated);
+        cursor: pointer;
+        min-height: 155px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        transition: all 0.2s ease;
+    }
+    .id-upload-zone:hover { border-color: #0369a1; background: rgba(56, 189, 248, 0.1); transform: translateY(-2px); }
+    .id-thumb-preview { width: 100%; height: 112px; object-fit: contain; border-radius: 8px; background: #ffffff; border: 1px solid var(--border-col); margin-top: 6px; }
+    .emp-avatar-mini { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 1.5px solid #0284c7; background: #e0f2fe; flex-shrink: 0; }
+
+    .dept-emp-row {
+        background: var(--card-bg);
+        border: 1px solid var(--border-col);
+        border-right: 4px solid #0284c7;
+        border-radius: 11px;
+        padding: 12px 15px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .dept-emp-row:hover { transform: translateY(-2px); box-shadow: 0 8px 18px -6px rgba(2, 132, 199, 0.18); }
+    .dept-emp-row.is-stopped { background: rgba(244, 63, 94, 0.14) !important; border-right-color: #e11d48 !important; }
+
+    .basma-choice-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .basma-choice-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .basma-choice-btn {
+        padding: 10px 8px;
+        border-radius: 10px;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        font-size: 13px;
+        font-weight: 800;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .basma-choice-btn:hover { transform: translateY(-1px); border-color: #0284c7; }
+    .basma-choice-btn.active-advance { background: #fef3c7 !important; border-color: #d97706 !important; color: #92400e !important; }
+    .basma-choice-btn.active-overtime { background: #d1fae5 !important; border-color: #059669 !important; color: #065f46 !important; }
+    .basma-choice-btn.active-deduct { background: #ffe4e6 !important; border-color: #e11d48 !important; color: #9f1239 !important; }
+    .basma-choice-btn.active-leave { background: #ede9fe !important; border-color: #7c3aed !important; color: #5b21b6 !important; }
+
+    #basmaOfficialFooter {
+        margin-top: 24px;
+        padding: 14px 20px;
+        border-top: 1px solid var(--border-col);
+        background: var(--header-bg);
+        text-align: center;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-main);
+        position: relative;
+        z-index: 20;
+    }
+
+    @media (max-width: 768px) {
+        html, body { width: 100% !important; max-width: 100vw !important; overflow-x: hidden !important; -webkit-text-size-adjust: 100% !important; }
+        header { padding: 10px 12px !important; gap: 8px !important; }
+        header > div:first-child { width: 100% !important; }
+        #hrHeaderControls, #hrExcelControls { width: 100% !important; overflow-x: auto !important; flex-wrap: nowrap !important; padding-bottom: 4px !important; -webkit-overflow-scrolling: touch !important; }
+        #hrHeaderControls > *, #hrExcelControls > * { flex-shrink: 0 !important; }
+        nav { padding: 8px 10px !important; gap: 6px !important; }
+        #hrNavTabs { width: 100% !important; display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; padding-bottom: 4px !important; gap: 6px !important; -webkit-overflow-scrolling: touch !important; }
+        #hrNavTabs .nav-tab { flex-shrink: 0 !important; font-size: 11.5px !important; padding: 6px 12px !important; }
+        main, .app-scroll { padding: 10px !important; width: 100% !important; max-width: 100vw !important; }
+        .lux-card { padding: 12px !important; border-radius: 14px !important; }
+        .dept-emp-row { flex-direction: column !important; align-items: stretch !important; padding: 11px !important; }
+        .dept-emp-row > div:last-child { width: 100% !important; display: grid !important; grid-template-columns: repeat(2, 1fr) !important; gap: 6px !important; }
+        .basma-universal-sort-bar { padding: 8px 10px !important; flex-direction: column !important; align-items: stretch !important; }
+        .basma-universal-sort-bar .sort-pills-scroll { display: flex !important; flex-wrap: nowrap !important; overflow-x: auto !important; gap: 5px !important; padding-bottom: 3px !important; }
+    }
+
+    
+    /* ==================== 8. إصلاح طباعة وتوليد PDF لمسير الرواتب (ضمان ظهور عمود صافي الراتب 100%) ==================== */
+    @media print {
+        @page { size: A4 landscape; margin: 5mm !important; }
+        body { background: #ffffff !important; color: #000000 !important; }
+        #basmaBgWatermark, #basmaOfficialFooter, .basma-universal-sort-bar, .no-print { display: none !important; }
+        #payrollPaper, #reportPaper {
+            width: 100% !important;
+            max-width: 100% !important;
+            padding: 4px !important;
+            margin: 0 !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        #payrollPaper .overflow-x-auto, #reportPaper .overflow-x-auto {
+            overflow: visible !important;
+            width: 100% !important;
+        }
+        #payrollPaper table, #reportPaper table {
+            width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 9px !important;
+        }
+        #payrollPaper th, #payrollPaper td, #reportPaper th, #reportPaper td {
+            padding: 3px 2px !important;
+            white-space: normal !important;
+            word-wrap: break-word !important;
+            font-size: 9px !important;
+            line-height: 1.25 !important;
+        }
+        #payrollPaper select, #payrollPaper input {
+            border: none !important;
+            background: transparent !important;
+            width: auto !important;
+            max-width: 100% !important;
+            font-size: 9px !important;
+            padding: 0 !important;
+            height: auto !important;
+            appearance: none !important;
+            -webkit-appearance: none !important;
+        }
+    }
+    
+    /* ==================== 9. توحيد ألوان الأزرار السوداء + إخفاء التصفير من الأقسام + تحسينات بصرية مبهرة ==================== */
+    body.is-dept-head-mode #btnResetFactoryNav,
+    body.is-dept-head-mode #factoryResetModal {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* توحيد ألوان قائمة اختيار المنشأة، قائمة الثيم، وشارة متصل بالسيرفر (إلغاء الأسود نهائياً) */
+    #companySwitcherBox {
+        background: var(--card-elevated) !important;
+        border: 1px solid var(--border-col) !important;
+        border-radius: 12px !important;
+        padding: 4px 8px !important;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.1) !important;
+    }
+    #companySelector, #themeSelector {
+        background: var(--input-bg) !important;
+        color: var(--text-main) !important;
+        border: 1px solid var(--border-col) !important;
+        border-radius: 9px !important;
+        font-weight: 800 !important;
+        padding: 5px 12px !important;
+        box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08) !important;
+        transition: all 0.2s ease !important;
+    }
+    #companySelector:hover, #themeSelector:hover {
+        border-color: #0284c7 !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.18) !important;
+    }
+    #excelStatusBadge {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(56, 189, 248, 0.16) 100%) !important;
+        color: var(--text-main) !important;
+        border: 1px solid rgba(16, 185, 129, 0.45) !important;
+        border-radius: 10px !important;
+        padding: 6px 12px !important;
+        font-weight: 800 !important;
+        font-size: 11.5px !important;
+        box-shadow: 0 2px 8px rgba(16, 185, 129, 0.12) !important;
+    }
+    .basma-live-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #10b981;
+        box-shadow: 0 0 8px #10b981;
+        display: inline-block;
+        animation: pulse 1.8s infinite;
+    }
+
+    /* شريط التقدم العلوي عند التمرير */
+    #basmaScrollProgress {
+        position: fixed;
+        top: 0;
+        right: 0;
+        height: 3px;
+        width: 0%;
+        background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24);
+        z-index: 9999;
+        transition: width 0.1s ease-out;
+        pointer-events: none;
+    }
+
+    /* زر العودة للأعلى العائم */
+    #basmaBackToTop {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        z-index: 90;
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+        color: #ffffff !important;
+        border: 1px solid #7dd3fc;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+        font-weight: 900;
+        cursor: pointer;
+        opacity: 0;
+        transform: translateY(20px);
+        pointer-events: none;
+        transition: all 0.25s ease;
+    }
+    #basmaBackToTop.show {
+        opacity: 1;
+        transform: translateY(0);
+        pointer-events: auto;
+    }
+    #basmaBackToTop:hover {
+        transform: translateY(-3px) scale(1.06);
+        box-shadow: 0 12px 26px rgba(2, 132, 199, 0.5);
+    }
+
+    /* تحسين لمسة بطاقات مؤشرات الأداء KPI */
+    #view-dashboard .grid.grid-cols-2.md\:grid-cols-6 > .lux-card {
+        position: relative;
+        overflow: hidden;
+    }
+    #view-dashboard .grid.grid-cols-2.md\:grid-cols-6 > .lux-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 3px;
+        background: linear-gradient(90deg, transparent, #38bdf8, #0284c7, transparent);
+        opacity: 0.7;
+    }
+    
+    /* ==================== 10. حزمة الإضافات البصرية المبهرة لمنصة بصمة وهوية المالك (v5 Executive Prestige) ==================== */
+
+    /* 1. شاشة الإقلاع البيومترية الذكية (Splash Intro) */
+    #basmaSplashIntro {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        background: radial-gradient(circle at center, #0c2340 0%, #050c18 100%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 18px;
+        transition: opacity 0.55s ease, visibility 0.55s ease;
+        cursor: pointer;
+    }
+    #basmaSplashIntro.splash-done {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+    }
+    @keyframes splashLaserScan {
+        0%, 100% { top: 8%; opacity: 0.4; }
+        50% { top: 86%; opacity: 1; }
+    }
+    @keyframes splashRingExpand {
+        0% { transform: scale(0.88); opacity: 0.7; }
+        100% { transform: scale(1.45); opacity: 0; }
+    }
+    .splash-fp-wrap {
+        position: relative;
+        width: 96px;
+        height: 122px;
+        border-radius: 50% / 46%;
+        background: linear-gradient(155deg, rgba(14, 40, 78, 0.95), rgba(2, 132, 199, 0.45));
+        border: 2.5px solid #fbbf24;
+        box-shadow: 0 0 38px rgba(56, 189, 248, 0.55), inset 0 0 22px rgba(251, 191, 36, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+    }
+    .splash-fp-wrap::after {
+        content: '';
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        height: 3px;
+        border-radius: 99px;
+        background: linear-gradient(90deg, transparent, #38bdf8, #fef08a, #38bdf8, transparent);
+        box-shadow: 0 0 14px #fbbf24, 0 0 20px #38bdf8;
+        animation: splashLaserScan 1.15s ease-in-out infinite;
+    }
+    .splash-radar {
+        position: absolute;
+        width: 120px;
+        height: 145px;
+        border-radius: 50% / 46%;
+        border: 2px solid rgba(56, 189, 248, 0.65);
+        animation: splashRingExpand 1.3s ease-out infinite;
+        pointer-events: none;
+    }
+    .splash-title {
+        font-family: 'Almarai', 'Tajawal', sans-serif !important;
+        font-size: 32px;
+        font-weight: 900;
+        background: linear-gradient(110deg, #ffffff 0%, #7dd3fc 28%, #fbbf24 50%, #7dd3fc 72%, #ffffff 100%);
+        background-size: 220% auto;
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        animation: goldLetterShimmer 2.2s linear infinite;
+    }
+    .splash-owner-sub {
+        font-size: 13px;
+        font-weight: 700;
+        color: #bae6fd !important;
+        letter-spacing: 0.3px;
+    }
+
+    /* 2. شعار البصمة التفاعلي مع النبض الراداري عند المرور */
+    @keyframes radarHoverPulse {
+        0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.65), 0 0 0 0 rgba(251, 191, 36, 0.5); }
+        70% { box-shadow: 0 0 0 12px rgba(56, 189, 248, 0), 0 0 0 20px rgba(251, 191, 36, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0), 0 0 0 0 rgba(251, 191, 36, 0); }
+    }
+    .basma-oval-emblem {
+        cursor: pointer;
+        transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease !important;
+    }
+    .basma-oval-emblem:hover {
+        transform: scale(1.09) !important;
+        animation: radarHoverPulse 1.25s infinite !important;
+    }
+    .basma-oval-emblem:hover .oval-fp-glow {
+        animation-duration: 1.1s !important;
+    }
+
+    /* 3. إطار نيون ناعم متحرك لشاشة الدخول (Conic Border) */
+    @keyframes loginConicSpin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    #loginScreen > .lux-card {
+        position: relative !important;
+        overflow: visible !important;
+        z-index: 2 !important;
+    }
+    #loginScreen > .lux-card::before {
+        content: '';
+        position: absolute;
+        inset: -3px;
+        border-radius: 22px;
+        padding: 2.5px;
+        background: conic-gradient(from 0deg, #38bdf8, #0284c7, #fbbf24, #ffffff, #38bdf8);
+        -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask-composite: exclude;
+        pointer-events: none;
+        opacity: 0.92;
+        z-index: -1;
+    }
+
+    /* 4. بطاقة المالك التنفيذية (Executive Founder Pill + Verified Badge) */
+    @keyframes dualGoldSilverShimmer {
+        0% { background-position: 220% 0; }
+        100% { background-position: -120% 0; }
+    }
+    .executive-founder-pill {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 3px 11px !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(224, 242, 254, 0.92) 100%) !important;
+        border: 1.5px solid #d97706 !important;
+        box-shadow: 0 3px 10px rgba(217, 119, 6, 0.16), inset 0 1px 0 #ffffff !important;
+        cursor: pointer !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    [data-theme="midnight-azure"] .executive-founder-pill {
+        background: linear-gradient(135deg, rgba(15, 32, 62, 0.95) 0%, rgba(25, 48, 88, 0.95) 100%) !important;
+        border-color: #fbbf24 !important;
+        box-shadow: 0 3px 12px rgba(251, 191, 36, 0.22) !important;
+    }
+    .executive-founder-pill:hover {
+        transform: translateY(-2px) scale(1.03) !important;
+        box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32) !important;
+    }
+    .founder-dual-shimmer {
+        font-weight: 900 !important;
+        font-size: 12.5px !important;
+        background-image: linear-gradient(115deg, var(--text-main) 0%, var(--text-main) 34%, #d97706 42%, #fde047 48%, #ffffff 52%, #94a3b8 58%, var(--text-main) 66%, var(--text-main) 100%) !important;
+        background-size: 240% 100% !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        animation: dualGoldSilverShimmer 3.8s linear infinite !important;
+    }
+    .verified-owner-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 17px;
+        height: 17px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #0284c7, #fbbf24);
+        color: #ffffff !important;
+        font-size: 10px;
+        font-weight: 900;
+        flex-shrink: 0;
+        box-shadow: 0 0 8px rgba(2, 132, 199, 0.45);
+    }
+
+    /* 5. كبسولة رقم الهاتف التفاعلية + القائمة المنبثقة */
+    .smart-phone-chip-wrap {
+        position: relative;
+        display: inline-block;
+    }
+    .smart-phone-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 11px;
+        border-radius: 999px;
+        background: var(--input-bg);
+        border: 1.5px solid rgba(2, 132, 199, 0.42);
+        cursor: pointer;
+        transition: all 0.2s ease;
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.12);
+    }
+    .smart-phone-chip:hover {
+        border-color: #fbbf24;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(2, 132, 199, 0.24);
+    }
+    #smartPhonePopover {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        min-width: 195px;
+        z-index: 999;
+        background: var(--card-bg);
+        border: 1.5px solid #0284c7;
+        border-radius: 12px;
+        padding: 8px;
+        box-shadow: 0 14px 32px rgba(2, 12, 28, 0.35);
+        display: none;
+        flex-direction: column;
+        gap: 6px;
+    }
+    #smartPhonePopover.open { display: flex; }
+
+    /* 6. شريط الترحيب الذكي حسب الوقت أعلى لوحة القيادة */
+    #basmaGreetingBanner {
+        background: linear-gradient(125deg, var(--card-bg) 0%, var(--card-elevated) 100%);
+        border: 1px solid var(--border-col);
+        border-right: 4px solid #d97706;
+        border-radius: 14px;
+        padding: 12px 18px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        box-shadow: 0 6px 20px -6px rgba(2, 132, 199, 0.12);
+    }
+    .live-clock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 14px;
+        border-radius: 10px;
+        background: var(--input-bg);
+        border: 1px solid var(--border-col);
+        font-family: 'JetBrains Mono', 'Tajawal', monospace !important;
+        font-weight: 800;
+        font-size: 13px;
+    }
+
+    /* 7. زر الدعم الفني العائم لرؤساء الأقسام */
+    #deptHeadSupportFab {
+        position: fixed;
+        bottom: 22px;
+        left: 22px;
+        z-index: 92;
+        display: none;
+        align-items: center;
+        gap: 8px;
+        padding: 9px 16px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #16a34a 0%, #059669 100%);
+        color: #ffffff !important;
+        border: 1.5px solid #86efac;
+        box-shadow: 0 10px 24px rgba(5, 150, 105, 0.4);
+        font-size: 12px;
+        font-weight: 800;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    #deptHeadSupportFab * { color: #ffffff !important; }
+    #deptHeadSupportFab:hover {
+        transform: translateY(-3px) scale(1.03);
+        box-shadow: 0 14px 30px rgba(5, 150, 105, 0.55);
+    }
+    body.is-dept-head-mode #deptHeadSupportFab { display: inline-flex; }
+
+    /* 8. العلامة المائية الرسمية في التقارير ومسير الرواتب (شاشة وطباعة) + التوقيع الرقمي */
+    #payrollPaper, #reportPaper {
+        position: relative !important;
+        overflow: hidden !important;
+    }
+    .official-paper-watermark {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-24deg);
+        font-size: 46px;
+        font-weight: 900;
+        color: rgba(2, 132, 199, 0.065) !important;
+        border: 4px double rgba(2, 132, 199, 0.08);
+        padding: 12px 34px;
+        border-radius: 16px;
+        pointer-events: none;
+        white-space: nowrap;
+        z-index: 0;
+        user-select: none;
+    }
+    .owner-animated-sig {
+        width: 135px;
+        height: 40px;
+        margin: 2px auto 0;
+        display: block;
+    }
+    .owner-animated-sig path {
+        stroke: #0369a1;
+        stroke-width: 2.2;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    
+    /* ==================== 11. حزمة الترقية v6: إطارات الكبسولة المتدرجة لجميع الأزرار + إخفاء التصدير بالأقسام + OCR ==================== */
+
+    /* إخفاء جميع أزرار التصدير والطباعة والتحميل في صفحات رؤساء الأقسام */
+    body.is-dept-head-mode .dept-hide-export,
+    body.is-dept-head-mode .btn-pdf-id-unified,
+    body.is-dept-head-mode #civilPdfExportBtns,
+    body.is-dept-head-mode #btnModalExportIdColorPdf,
+    body.is-dept-head-mode #btnModalExportIdBwPdf,
+    body.is-dept-head-mode #btnFormExportIdWrap,
+    body.is-dept-head-mode button[onclick*="exportCurrentFormEmpIdToPdf"],
+    body.is-dept-head-mode button[onclick*="exportEmployeeIdToPdf"],
+    body.is-dept-head-mode button[onclick*="exportEmployeeCivilRegToPdf"],
+    body.is-dept-head-mode button[onclick*="exportCurrentFormCivilRegToPdf"],
+    body.is-dept-head-mode #basmaIdCardViewerModal a[download] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* تحويل جميع الأزرار إلى كبسولات فخمة ذات إطار مضيء متناسق مع تدرج لون كل زر */
+    .btn-lux, .btn-basma-advance, .btn-basma-leave, .btn-basma-wa-direct, .btn-basma-holo-card, .btn-basma-wa-inline, .btn-pdf-id-unified, .nav-tab, .sort-pill-btn {
+        border-radius: 9999px !important;
+        padding: 7px 16px !important;
+        border-width: 1.5px !important;
+        border-style: solid !important;
+    }
+    td .btn-lux, td .btn-basma-advance, td .btn-basma-leave, td .btn-basma-wa-direct, td .btn-basma-holo-card, td .btn-basma-wa-inline {
+        border-radius: 9999px !important;
+        padding: 4px 11px !important;
+    }
+
+    /* إطار سماوي متدرج لأزرار Azure Primary */
+    .btn-azure-primary, .nav-tab.active, .sort-pill-btn.active-sort {
+        border-color: #bae6fd !important;
+        box-shadow: 0 0 0 2.5px rgba(56, 189, 248, 0.30), 0 6px 16px -4px rgba(2, 132, 199, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+    }
+    .btn-azure-primary:hover, .nav-tab.active:hover {
+        box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.48), 0 10px 22px -4px rgba(2, 132, 199, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+    }
+
+    /* إطار أزرق ملكي لأزرار Ocean Royal */
+    .btn-ocean-royal {
+        border-color: #bfdbfe !important;
+        box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.32), 0 6px 16px -4px rgba(29, 78, 216, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-ocean-royal:hover {
+        box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.48), 0 10px 22px -4px rgba(29, 78, 216, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* إطار سيان بلوري لأزرار Cyan Glass */
+    .btn-cyan-glass {
+        border-color: #a5f3fc !important;
+        box-shadow: 0 0 0 2.5px rgba(14, 165, 233, 0.30), 0 6px 16px -4px rgba(3, 105, 161, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-cyan-glass:hover {
+        box-shadow: 0 0 0 3.5px rgba(34, 211, 238, 0.46), 0 10px 22px -4px rgba(3, 105, 161, 0.52), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* إطار أخضر زمردي لأزرار واتساب */
+    .btn-emerald-wa, .btn-basma-wa-direct, .btn-basma-wa-inline {
+        border-color: #bbf7d0 !important;
+        box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.32), 0 6px 16px -4px rgba(22, 163, 74, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-emerald-wa:hover, .btn-basma-wa-inline:hover {
+        box-shadow: 0 0 0 3.5px rgba(34, 197, 94, 0.48), 0 10px 22px -4px rgba(22, 163, 74, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* إطار أحمر ياقوتي لأزرار الحذف والخروج */
+    .btn-crimson-lux {
+        border-color: #fecdd3 !important;
+        box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.30), 0 6px 16px -4px rgba(159, 18, 57, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+    }
+    .btn-crimson-lux:hover {
+        box-shadow: 0 0 0 3.5px rgba(244, 63, 94, 0.48), 0 10px 22px -4px rgba(159, 18, 57, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+    }
+
+    /* إطار ذهبي كهرماني لأزرار السلف والإعدادات */
+    .btn-basma-advance {
+        border-color: #fef08a !important;
+        box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.34), 0 6px 16px -4px rgba(217, 119, 6, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+    }
+    .btn-basma-advance:hover {
+        box-shadow: 0 0 0 3.5px rgba(251, 191, 36, 0.52), 0 10px 22px -4px rgba(217, 119, 6, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.65) !important;
+    }
+
+    /* إطار بنفسجي فاخر لأزرار الإجازات */
+    .btn-basma-leave {
+        border-color: #ddd6fe !important;
+        box-shadow: 0 0 0 2.5px rgba(139, 92, 246, 0.32), 0 6px 16px -4px rgba(109, 40, 217, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+    .btn-basma-leave:hover {
+        box-shadow: 0 0 0 3.5px rgba(167, 139, 250, 0.48), 0 10px 22px -4px rgba(109, 40, 217, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.6) !important;
+    }
+
+    /* إطار أزرق-نيلي لأزرار البطاقة ومشاركة التقرير */
+    .btn-basma-holo-card, .btn-pdf-id-unified {
+        border-color: #93c5fd !important;
+        box-shadow: 0 0 0 2.5px rgba(2, 132, 199, 0.32), 0 6px 16px -4px rgba(29, 78, 216, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+
+    /* إطار زجاجي-سماوي لأزرار Dark Lux والتبويبات العادية */
+    .btn-dark-lux, .nav-tab:not(.active), .sort-pill-btn:not(.active-sort) {
+        border-color: rgba(2, 132, 199, 0.42) !important;
+        box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.14), 0 3px 10px -3px rgba(2, 132, 199, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.45) !important;
+    }
+    .btn-dark-lux:hover, .nav-tab:not(.active):hover, .sort-pill-btn:not(.active-sort):hover {
+        border-color: #0284c7 !important;
+        box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28), 0 6px 14px -3px rgba(2, 132, 199, 0.28) !important;
+    }
+
+    /* وميض أخضر للحقول المعبأة تلقائياً بالذكاء الاصطناعي (OCR) */
+    @keyframes ocrFieldFlash {
+        0% { box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.65); border-color: #10b981; }
+        100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    .ocr-filled-glow {
+        animation: ocrFieldFlash 2.2s ease-out;
+    }
+
+    /* شريط اكتمال ملف الموظف الذكي */
+    #empCompletenessBarWrap {
+        background: var(--card-elevated);
+        border: 1px solid var(--border-col);
+        border-radius: 12px;
+        padding: 9px 14px;
+    }
+    
+    /* ==================== 12. حزمة الترقية v7: الرقابة الذكية + إغلاق وأرشفة الشهر + تقييم الموظف وموظف الشهر ==================== */
+    .btn-basma-star {
+        background: linear-gradient(135deg, #eab308 0%, #ca8a04 100%) !important;
+        border: 1.5px solid #fef08a !important;
+        color: #ffffff !important;
+        border-radius: 9999px !important;
+        padding: 7px 14px !important;
+        min-height: 34px !important;
+        font-weight: 800 !important;
+        font-size: 12px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 5px !important;
+        cursor: pointer !important;
+        box-shadow: 0 0 0 2.5px rgba(234, 179, 8, 0.32), 0 6px 16px -4px rgba(202, 138, 4, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.55) !important;
+        transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+    }
+    .btn-basma-star * { color: #ffffff !important; }
+    .btn-basma-star:hover {
+        transform: translateY(-2px) scale(1.03) !important;
+        box-shadow: 0 0 0 3.5px rgba(250, 204, 21, 0.52), 0 10px 22px -4px rgba(202, 138, 4, 0.55) !important;
+    }
+    td .btn-basma-star { padding: 4px 10px !important; min-height: 28px !important; font-size: 11px !important; }
+
+    .star-rating-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(245, 158, 11, 0.16));
+        border: 1px solid rgba(217, 119, 6, 0.55);
+        font-size: 11px;
+        font-weight: 900;
+        cursor: pointer;
+    }
+    .star-picker-btn {
+        font-size: 30px;
+        cursor: pointer;
+        transition: transform 0.16s ease, filter 0.16s ease;
+        background: transparent;
+        border: none;
+        padding: 2px 4px;
+        line-height: 1;
+        filter: grayscale(1) opacity(0.45);
+    }
+    .star-picker-btn.star-active {
+        filter: none;
+        transform: scale(1.14);
+        text-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+    }
+    .criteria-chip {
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+    .criteria-chip.chip-on {
+        background: linear-gradient(135deg, #f59e0b, #d97706) !important;
+        border-color: #fde68a !important;
+        color: #ffffff !important;
+    }
+    .radar-item-card {
+        background: var(--card-elevated);
+        border: 1px solid var(--border-col);
+        border-radius: 12px;
+        padding: 11px 13px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .radar-emp-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        background: var(--card-bg);
+        border: 1px solid var(--border-col);
+        cursor: pointer;
+        transition: all 0.16s ease;
+    }
+    .radar-emp-chip:hover {
+        border-color: #0284c7;
+        transform: translateY(-1px);
+    }
+    .eom-trophy-card {
+        background: linear-gradient(135deg, rgba(254, 243, 199, 0.38) 0%, var(--card-bg) 55%, rgba(224, 242, 254, 0.35) 100%) !important;
+        border: 2px solid #d97706 !important;
+        box-shadow: 0 10px 26px -8px rgba(217, 119, 6, 0.26) !important;
+    }
+    [data-theme="midnight-azure"] .eom-trophy-card {
+        background: linear-gradient(135deg, rgba(120, 53, 15, 0.35) 0%, var(--card-bg) 55%, rgba(12, 74, 110, 0.38) 100%) !important;
+        border-color: #fbbf24 !important;
+    }
+    body.is-dept-head-mode button[onclick*="exportEmployeeOfMonthCertPdf"],
+    body.is-dept-head-mode #basmaSmartRadarPanel,
+    body.is-dept-head-mode #basmaEmpOfMonthPanel {
+        display: none !important;
+    }
+    
+    /* ==================== 13. حزمة الترقية v10: إلغاء تكبير الأزرار (تغيير اللون فقط عند الضغط) + صفحة حركات الموظف + الطباعة الاقتصادية ==================== */
+
+    /* إلغاء أي تكبير أو قفز مزعج لجميع الأزرار والعناصر التفاعلية عند المرور أو الضغط */
+    .btn-lux, .btn-lux:hover, .btn-lux:active,
+    .btn-basma-advance, .btn-basma-advance:hover, .btn-basma-advance:active,
+    .btn-basma-leave, .btn-basma-leave:hover, .btn-basma-leave:active,
+    .btn-basma-star, .btn-basma-star:hover, .btn-basma-star:active,
+    .btn-basma-wa-direct, .btn-basma-wa-direct:hover, .btn-basma-wa-direct:active,
+    .btn-basma-wa-inline, .btn-basma-wa-inline:hover, .btn-basma-wa-inline:active,
+    .btn-basma-holo-card, .btn-basma-holo-card:hover, .btn-basma-holo-card:active,
+    .btn-pdf-id-unified, .btn-pdf-id-unified:hover, .btn-pdf-id-unified:active,
+    .btn-basma-att, .btn-basma-att:hover, .btn-basma-att:active,
+    .nav-tab, .nav-tab:hover, .nav-tab:active, .nav-tab.active, .nav-tab.active:hover,
+    .sort-pill-btn, .sort-pill-btn:hover, .sort-pill-btn:active,
+    .wa-inline-btn, .wa-inline-btn:hover, .wa-inline-btn:active,
+    .basma-choice-btn, .basma-choice-btn:hover, .basma-choice-btn:active,
+    .executive-founder-pill, .executive-founder-pill:hover, .executive-founder-pill:active,
+    .smart-phone-chip, .smart-phone-chip:hover, .smart-phone-chip:active,
+    .basma-oval-emblem, .basma-oval-emblem:hover, .basma-oval-emblem:active,
+    #basmaBackToTop:hover, #deptHeadSupportFab:hover {
+        transform: none !important;
+        transition: background 0.16s ease, background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease !important;
+    }
+    .basma-click-ripple { display: none !important; }
+
+    /* استبدال التكبير بتغيير لون أنيق وواضح عند المرور والضغط */
+    .btn-azure-primary:hover, .nav-tab.active:hover { background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important; }
+    .btn-azure-primary:active, .nav-tab.active:active { background: linear-gradient(135deg, #075985 0%, #0c4a6e 100%) !important; border-color: #38bdf8 !important; }
+
+    .btn-ocean-royal:hover { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%) !important; }
+    .btn-ocean-royal:active { background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%) !important; border-color: #60a5fa !important; }
+
+    .btn-cyan-glass:hover { background: linear-gradient(135deg, #0369a1 0%, #075985 100%) !important; }
+    .btn-cyan-glass:active { background: linear-gradient(135deg, #0c4a6e 0%, #082f49 100%) !important; border-color: #22d3ee !important; }
+
+    .btn-emerald-wa:hover, .btn-basma-wa-inline:hover, .wa-inline-btn:hover { background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important; }
+    .btn-emerald-wa:active, .btn-basma-wa-inline:active, .wa-inline-btn:active { background: linear-gradient(135deg, #166534 0%, #14532d 100%) !important; border-color: #4ade80 !important; }
+
+    .btn-crimson-lux:hover { background: linear-gradient(135deg, #be123c 0%, #881337 100%) !important; }
+    .btn-crimson-lux:active { background: linear-gradient(135deg, #881337 0%, #4c0519 100%) !important; border-color: #fb7185 !important; }
+
+    .btn-basma-advance:hover { background: linear-gradient(135deg, #d97706 0%, #b45309 100%) !important; }
+    .btn-basma-advance:active { background: linear-gradient(135deg, #92400e 0%, #78350f 100%) !important; border-color: #fbbf24 !important; }
+
+    .btn-basma-leave:hover { background: linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%) !important; }
+    .btn-basma-leave:active { background: linear-gradient(135deg, #5b21b6 0%, #4c1d95 100%) !important; border-color: #a78bfa !important; }
+
+    .btn-basma-star:hover { background: linear-gradient(135deg, #ca8a04 0%, #a16207 100%) !important; }
+    .btn-basma-star:active { background: linear-gradient(135deg, #854d0e 0%, #713f12 100%) !important; border-color: #facc15 !important; }
+
+    .btn-basma-holo-card:hover, .btn-pdf-id-unified:hover { background: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 100%) !important; }
+    .btn-basma-holo-card:active, .btn-pdf-id-unified:active { background: linear-gradient(135deg, #1e3a8a 0%, #172554 100%) !important; }
+
+    .btn-dark-lux:hover, .nav-tab:not(.active):hover, .sort-pill-btn:not(.active-sort):hover {
+        background: rgba(2, 132, 199, 0.16) !important;
+        border-color: #0284c7 !important;
+    }
+    .btn-dark-lux:active, .nav-tab:not(.active):active, .sort-pill-btn:not(.active-sort):active {
+        background: rgba(2, 132, 199, 0.30) !important;
+        border-color: #0369a1 !important;
+    }
+
+    /* زر حركات الدوام الشهري */
+    .btn-basma-att {
+        background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%) !important;
+        border: 1.5px solid #99f6e4 !important;
+        color: #ffffff !important;
+        border-radius: 9999px !important;
+        padding: 4px 11px !important;
+        min-height: 28px !important;
+        font-weight: 800 !important;
+        font-size: 11px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        cursor: pointer !important;
+        box-shadow: 0 0 0 2.5px rgba(13, 148, 136, 0.28), 0 4px 12px -3px rgba(15, 118, 110, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+    }
+    .btn-basma-att * { color: #ffffff !important; }
+    .btn-basma-att:hover { background: linear-gradient(135deg, #0f766e 0%, #115e59 100%) !important; }
+    .btn-basma-att:active { background: linear-gradient(135deg, #115e59 0%, #134e4a 100%) !important; border-color: #2dd4bf !important; }
+
+    .econ-mode-card {
+        border: 2px solid var(--border-col);
+        background: var(--card-elevated);
+        border-radius: 14px;
+        padding: 12px 14px;
+        cursor: pointer;
+        text-align: right;
+        transition: background-color 0.16s ease, border-color 0.16s ease;
+    }
+    .econ-mode-card.econ-active {
+        border-color: #0284c7 !important;
+        background: rgba(2, 132, 199, 0.14) !important;
+    }
+    body.is-dept-head-mode #btnEconomicalPrintAtt,
+    body.is-dept-head-mode #btnEmpAttPrintPdf {
+        display: none !important;
+    }
+    
+    /* ==================== 14. حزمة الترقية v12: وضع الخصوصية + شريط الأوامر السريع Ctrl+K + تقسيط السلف ==================== */
+    body.basma-privacy-blur #kpi-payroll,
+    body.basma-privacy-blur #pay_kpiBase,
+    body.basma-privacy-blur #pay_kpiOvertime,
+    body.basma-privacy-blur #pay_kpiDeduct,
+    body.basma-privacy-blur #pay_kpiNet,
+    body.basma-privacy-blur #payrollTableBody td:nth-child(6),
+    body.basma-privacy-blur #payrollTableBody td:nth-child(8),
+    body.basma-privacy-blur #payrollTableBody td:nth-child(10),
+    body.basma-privacy-blur #payrollTableBody td:nth-child(11),
+    body.basma-privacy-blur #payrollTableBody td:nth-child(12),
+    body.basma-privacy-blur #payrollTableBody td:nth-child(13),
+    body.basma-privacy-blur #payrollPaper tfoot td,
+    body.basma-privacy-blur #dashboardQuickTable td:nth-child(10),
+    body.basma-privacy-blur #masterTableBody td:nth-child(15),
+    body.basma-privacy-blur #statsTableBody td:nth-child(8),
+    body.basma-privacy-blur #f_salary {
+        filter: blur(7px) !important;
+        user-select: none !important;
+    }
+
+    .loan-pill-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 1px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 900;
+        background: rgba(245, 158, 11, 0.22);
+        border: 1px solid rgba(217, 119, 6, 0.55);
+        color: #92400e;
+        cursor: pointer;
+    }
+    [data-theme="midnight-azure"] .loan-pill-badge { color: #fde68a; }
+
+    #basmaCmdPaletteModal {
+        position: fixed;
+        inset: 0;
+        z-index: 9998;
+        background: rgba(2, 8, 23, 0.72);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding-top: 10vh;
+    }
+    #basmaCmdPaletteModal.open { display: flex; }
+    .cmd-item-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 12.5px;
+        font-weight: 800;
+        border: 1px solid transparent;
+    }
+    .cmd-item-row:hover {
+        background: rgba(2, 132, 199, 0.14);
+        border-color: rgba(2, 132, 199, 0.35);
+    }
+    body.is-dept-head-mode #btnPrivacyToggle,
+    body.is-dept-head-mode #btnCashDenomCalc,
+    body.is-dept-head-mode #btnSigningSheetPrint,
+    body.is-dept-head-mode #btnJsonBackupQuick {
+        display: none !important;
+    }
+    
+    /* ==================== 15. حزمة الترقية v14: تنظيف الأقسام + تصغير الدعم + مزامنة سحابية فورية بدون قديم ==================== */
+    /* إخفاء شريط الفرز بالكامل في صفحات رؤساء الأقسام والإبقاء على مربع البحث فقط */
+    body.is-dept-head-mode .basma-universal-sort-bar,
+    body.is-dept-head-mode #dhEmployeesClickableList ~ .basma-universal-sort-bar {
+        display: none !important;
+    }
+
+    /* إخفاء زر "تثبيت التطبيق" من الشريط الرئيسي العلوي */
+    header #pwaInstallBtn {
+        display: none !important;
+    }
+
+    /* تصغير زر "تواصل مع الإدارة / الدعم الفني" وإلغاء حركات الطفو والنبض المزعجة */
+    body.is-dept-head-mode #deptHeadSupportFab {
+        padding: 5px 11px !important;
+        min-height: 28px !important;
+        font-size: 11px !important;
+        bottom: 14px !important;
+        left: 14px !important;
+        border-radius: 9999px !important;
+        animation: none !important;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.32) !important;
+    }
+    /* إيقاف الحركات الثقيلة في صفحات الأقسام فقط لضمان خفة فائقة بدون تعليق */
+    body.is-dept-head-mode .basma-oval-emblem,
+    body.is-dept-head-mode .oval-fp-glow,
+    body.is-dept-head-mode .basma-live-dot,
+    body.is-dept-head-mode .animate-pulse,
+    body.is-dept-head-mode .animate-ping,
+    body.is-dept-head-mode .btn-lux::after,
+    body.is-dept-head-mode .btn-basma-advance::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    
+    /* ==================== 16. حزمة الترقية v16: تجميد عمود ID والاسم + الختم الأحمر الرسمي + إخفاء الحركات بالأقسام ==================== */
+    /* إخفاء زر الحركات بالكامل في بوابة رؤساء الأقسام */
+    body.is-dept-head-mode .btn-basma-att,
+    body.is-dept-head-mode button[onclick*="openEmployeeAttendanceModal"] {
+        display: none !important;
+    }
+
+    /* إخفاء التوقيع المرسوم القديم نهائياً */
+    .owner-animated-sig {
+        display: none !important;
+    }
+
+    /* الختم الرسمي الأحمر العصري HR.Alaa Aldin Alaboud */
+    .basma-red-official-stamp {
+        display: inline-block;
+        width: 118px;
+        height: 118px;
+        margin: 4px auto 0;
+        transform: rotate(-7deg);
+        user-select: none;
+        pointer-events: none;
+    }
+    .basma-red-official-stamp svg {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* تجميد عمود (م) و (ID) و (الاسم) في مسير الرواتب عند السحب الأفقي (RTL Sticky) */
+    #payrollPaper .overflow-x-auto {
+        position: relative;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+    #payrollPaper table th:nth-child(1),
+    #payrollPaper table td:nth-child(1) {
+        position: sticky;
+        right: 0;
+        min-width: 34px;
+        width: 34px;
+        z-index: 12;
+    }
+    #payrollPaper table th:nth-child(2),
+    #payrollPaper table td:nth-child(2) {
+        position: sticky;
+        right: 34px;
+        min-width: 68px;
+        width: 68px;
+        z-index: 12;
+    }
+    #payrollPaper table th:nth-child(3),
+    #payrollPaper table td:nth-child(3) {
+        position: sticky;
+        right: 102px;
+        min-width: 165px;
+        z-index: 12;
+        box-shadow: -4px 0 8px -3px rgba(15, 23, 42, 0.22);
+    }
+    #payrollPaper thead th:nth-child(1),
+    #payrollPaper thead th:nth-child(2),
+    #payrollPaper thead th:nth-child(3) {
+        z-index: 25 !important;
+        background: #102a4c !important;
+        color: #ffffff !important;
+    }
+    #payrollPaper tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(1),
+    #payrollPaper tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(2),
+    #payrollPaper tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(3) {
+        background-color: #ffffff !important;
+    }
+    #payrollPaper tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(1),
+    #payrollPaper tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(2),
+    #payrollPaper tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(3) {
+        background-color: #f0f9ff !important;
+    }
+    #payrollPaper tbody tr.row-inactive td:nth-child(1),
+    #payrollPaper tbody tr.row-inactive td:nth-child(2),
+    #payrollPaper tbody tr.row-inactive td:nth-child(3) {
+        background-color: #ffe4e6 !important;
+    }
+    #payrollPaper tbody tr.row-under18 td:nth-child(1),
+    #payrollPaper tbody tr.row-under18 td:nth-child(2),
+    #payrollPaper tbody tr.row-under18 td:nth-child(3) {
+        background-color: #fef3c7 !important;
+    }
+    #payrollPaper tbody tr.row-under15 td:nth-child(1),
+    #payrollPaper tbody tr.row-under15 td:nth-child(2),
+    #payrollPaper tbody tr.row-under15 td:nth-child(3) {
+        background-color: #d1fae5 !important;
+    }
+    @media print {
+        #payrollPaper table th:nth-child(1), #payrollPaper table td:nth-child(1),
+        #payrollPaper table th:nth-child(2), #payrollPaper table td:nth-child(2),
+        #payrollPaper table th:nth-child(3), #payrollPaper table td:nth-child(3) {
+            position: static !important;
+            box-shadow: none !important;
+        }
+    }
+    
+    /* ==================== 17. حزمة الترقية v17: شعار BASMA PLATFORM الإنجليزي المتحرك + واجهة أقسام خفيفة ومعزولة + الختم الرسمي النظيف ==================== */
+    @keyframes basmaEnShimmer {
+        0% { background-position: 220% 50%; }
+        100% { background-position: -120% 50%; }
+    }
+    .basma-en-animated-badge {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 6px !important;
+        padding: 3px 12px !important;
+        border-radius: 999px !important;
+        background: linear-gradient(135deg, rgba(12, 35, 64, 0.92), rgba(2, 132, 199, 0.85)) !important;
+        border: 1.5px solid #fbbf24 !important;
+        box-shadow: 0 4px 14px rgba(2, 132, 199, 0.28) !important;
+        cursor: pointer;
+        transition: box-shadow 0.2s ease, border-color 0.2s ease !important;
+    }
+    .basma-en-animated-badge:hover {
+        border-color: #fef08a !important;
+        box-shadow: 0 6px 20px rgba(251, 191, 36, 0.42) !important;
+    }
+    .basma-en-text {
+        font-family: 'JetBrains Mono', 'Readex Pro', sans-serif !important;
+        font-size: 11.5px !important;
+        font-weight: 900 !important;
+        letter-spacing: 1.2px !important;
+        background-image: linear-gradient(110deg, #ffffff 0%, #7dd3fc 28%, #fbbf24 50%, #fef08a 58%, #38bdf8 78%, #ffffff 100%) !important;
+        background-size: 240% auto !important;
+        -webkit-background-clip: text !important;
+        background-clip: text !important;
+        -webkit-text-fill-color: transparent !important;
+        animation: basmaEnShimmer 3.2s linear infinite !important;
+    }
+
+    .basma-red-official-stamp {
+        width: 175px !important;
+        height: 88px !important;
+        transform: rotate(-4deg) !important;
+    }
+
+    /* إخفاء كافة عناصر الإدارة عن رؤساء الأقسام لضمان خفة فائقة وعزل 100% */
+    body.is-dept-head-mode #hrHeaderControls,
+    body.is-dept-head-mode #hrExcelControls,
+    body.is-dept-head-mode #hrNavTabs,
+    body.is-dept-head-mode #btnResetFactoryNav,
+    body.is-dept-head-mode #view-dashboard,
+    body.is-dept-head-mode #view-payroll,
+    body.is-dept-head-mode #view-search,
+    body.is-dept-head-mode #view-reports,
+    body.is-dept-head-mode #view-master,
+    body.is-dept-head-mode #view-stats,
+    body.is-dept-head-mode .btn-basma-leave,
+    body.is-dept-head-mode button[onclick*="openJustifiedLeaveModal"],
+    body.is-dept-head-mode button[onclick*="deleteEmployeeById"],
+    body.is-dept-head-mode button[onclick*="deleteEmployeeFromForm"],
+    body.is-dept-head-mode #basmaBgWatermark {
+        display: none !important;
+    }
+    body.is-dept-head-mode .lux-card {
+        box-shadow: 0 2px 8px rgba(2, 132, 199, 0.08) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+
+    
+    /* ==================== 18. حزمة الترقية v18: الختم متعدد الألوان اللامع + مساعد الذكاء الاصطناعي الكرتوني 3D ==================== */
+    .basma-red-official-stamp {
+        width: 108px !important;
+        height: 108px !important;
+        transform: rotate(-6deg) !important;
+        filter: drop-shadow(0 3px 6px rgba(15, 41, 74, 0.22));
+    }
+
+    /* إخفاء زر البحث السريع التقليدي واستبداله بمساعد الذكاء الاصطناعي الكرتوني 3D */
+    button[onclick="openCommandPalette()"] {
+        display: none !important;
+    }
+
+    /* مساعد الذكاء الاصطناعي الكرتوني ثلاثي الأبعاد (3D Cartoon AI Mascot) */
+    @keyframes aiFloat3D {
+        0%, 100% { transform: translateY(0px) rotate(0deg); }
+        50% { transform: translateY(-9px) rotate(2deg); }
+    }
+    @keyframes aiBlinkEye {
+        0%, 92%, 100% { transform: scaleY(1); }
+        96% { transform: scaleY(0.1); }
+    }
+    @keyframes aiAntennaWag {
+        0%, 100% { transform: rotate(-10deg); }
+        50% { transform: rotate(12deg); }
+    }
+    @keyframes aiFunnyJumpSpin {
+        0% { transform: translateY(0) scale(1) rotate(0deg); }
+        30% { transform: translateY(-22px) scale(1.16) rotate(-12deg); }
+        65% { transform: translateY(-10px) scale(1.12) rotate(14deg); }
+        100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes aiShadowPulse {
+        0%, 100% { transform: scale(1); opacity: 0.32; }
+        50% { transform: scale(0.78); opacity: 0.16; }
+    }
+
+    #basma3dAiMascot {
+        position: fixed;
+        bottom: 24px;
+        left: 24px;
+        z-index: 96;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        cursor: pointer;
+        user-select: none;
+    }
+    body.is-dept-head-mode #basma3dAiMascot { display: none !important; }
+    @media print { #basma3dAiMascot { display: none !important; } }
+
+    .ai-mascot-bubble {
+        position: absolute;
+        bottom: 92px;
+        left: 0;
+        white-space: nowrap;
+        background: linear-gradient(135deg, #ffffff 0%, #e0f2fe 100%);
+        color: #0f172a !important;
+        border: 2px solid #0284c7;
+        border-radius: 14px;
+        padding: 5px 11px;
+        font-size: 11px;
+        font-weight: 900;
+        box-shadow: 0 8px 20px rgba(2, 132, 199, 0.28);
+        opacity: 0;
+        transform: translateY(8px) scale(0.92);
+        transition: all 0.25s ease;
+        pointer-events: none;
+    }
+    #basma3dAiMascot:hover .ai-mascot-bubble,
+    #basma3dAiMascot.ai-talking .ai-mascot-bubble {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+
+    .ai-bot-body-wrap {
+        position: relative;
+        width: 72px;
+        height: 80px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        animation: aiFloat3D 2.8s ease-in-out infinite;
+    }
+    #basma3dAiMascot.ai-funny-jump .ai-bot-body-wrap {
+        animation: aiFunnyJumpSpin 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+    }
+
+    .ai-antenna {
+        width: 4px;
+        height: 12px;
+        background: linear-gradient(180deg, #fbbf24, #0284c7);
+        border-radius: 4px;
+        position: relative;
+        transform-origin: bottom center;
+        animation: aiAntennaWag 2.2s ease-in-out infinite;
+    }
+    .ai-antenna::before {
+        content: '';
+        position: absolute;
+        top: -8px;
+        left: -4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 65%, #b45309);
+        box-shadow: 0 0 12px #fbbf24;
+    }
+
+    .ai-head-3d {
+        width: 58px;
+        height: 46px;
+        border-radius: 22px 22px 18px 18px;
+        background: radial-gradient(circle at 30% 22%, #ffffff 0%, #bae6fd 38%, #0284c7 85%, #0c4a6e 100%);
+        border: 2px solid #7dd3fc;
+        box-shadow: 0 10px 22px rgba(2, 132, 199, 0.45), inset 0 4px 8px rgba(255, 255, 255, 0.85), inset 0 -5px 10px rgba(7, 25, 52, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: relative;
+    }
+    .ai-visor-3d {
+        width: 44px;
+        height: 26px;
+        border-radius: 12px;
+        background: linear-gradient(160deg, #071426 0%, #0f294a 100%);
+        border: 1.5px solid #38bdf8;
+        box-shadow: inset 0 2px 6px rgba(0,0,0,0.7), 0 0 8px rgba(56,189,248,0.4);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        position: relative;
+    }
+    .ai-eyes-row {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 11px;
+    }
+    .ai-eye {
+        width: 8px;
+        height: 10px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffffff 15%, #38bdf8 60%, #0284c7 100%);
+        box-shadow: 0 0 8px #38bdf8;
+        animation: aiBlinkEye 3.8s infinite;
+    }
+    .ai-smile {
+        width: 12px;
+        height: 5px;
+        border-bottom: 2.2px solid #7dd3fc;
+        border-radius: 0 0 10px 10px;
+    }
+    .ai-torso-3d {
+        width: 36px;
+        height: 20px;
+        margin-top: -3px;
+        border-radius: 10px 10px 16px 16px;
+        background: radial-gradient(circle at 35% 25%, #e0f2fe 0%, #0284c7 75%, #075985 100%);
+        border: 1.5px solid #7dd3fc;
+        box-shadow: 0 6px 14px rgba(2, 132, 199, 0.35), inset 0 2px 4px rgba(255,255,255,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 9px;
+        font-weight: 900;
+        color: #fef08a !important;
+    }
+    .ai-shadow-floor {
+        width: 42px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(2, 20, 45, 0.42);
+        filter: blur(3px);
+        margin-top: 2px;
+        animation: aiShadowPulse 2.8s ease-in-out infinite;
+    }
+
+    
+    /* ==================== 19. حزمة الترقية v20: الختم المستطيل + تمرير مسير الرواتب الذكي + زر البيانات الموحد + باب الخروج بالزاوية اليسرى ==================== */
+    .basma-red-official-stamp {
+        width: 172px !important;
+        height: 62px !important;
+        transform: rotate(-3deg) !important;
+        filter: drop-shadow(0 2px 5px rgba(15, 41, 74, 0.16));
+    }
+
+    /* إخفاء زر الرمز من الهيدر العلوي (نُقل إلى إعدادات وصلاحيات بصمة) */
+    #hrHeaderControls button[onclick="openChangePasswordModal()"] {
+        display: none !important;
+    }
+
+    /* إخفاء زر خروج/قفل القديم واستبداله بأيقونة باب مفتوح في الزاوية اليسرى */
+    nav button[onclick="lockSystem()"] {
+        display: none !important;
+    }
+
+    #basmaCornerExitBtn {
+        position: fixed;
+        top: 10px;
+        left: 12px;
+        z-index: 75;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #e11d48 0%, #9f1239 100%);
+        color: #ffffff !important;
+        border: 1.5px solid #fda4af;
+        box-shadow: 0 4px 12px rgba(159, 18, 57, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+    #basmaCornerExitBtn:hover {
+        background: linear-gradient(135deg, #be123c 0%, #881337 100%);
+    }
+    @media print { #basmaCornerExitBtn { display: none !important; } }
+
+    /* قائمة البيانات الموحدة (متصل بالسيرفر + ربط Excel + استيراد + تصدير Excel) */
+    #basmaDataMenuWrap {
+        position: relative;
+        display: inline-block;
+    }
+    #basmaDataMenuDropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        min-width: 225px;
+        z-index: 999;
+        background: var(--card-bg);
+        border: 1.5px solid #0284c7;
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: 0 16px 36px rgba(2, 12, 28, 0.34);
+        display: none;
+        flex-direction: column;
+        gap: 7px;
+    }
+    #basmaDataMenuDropdown.open { display: flex; }
+
+    /* مسير الرواتب: تثبيت رأس الجدول + حاوية بارتفاع 66vh ليكون شريط التمرير الأفقي ظاهراً دائماً دون النزول لآخر القائمة */
+    #payrollPaper .overflow-x-auto {
+        max-height: 66vh !important;
+        overflow: auto !important;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+    }
+    #payrollPaper thead th {
+        position: sticky;
+        top: 0;
+        z-index: 20 !important;
+    }
+    #payrollPaper thead th:nth-child(1),
+    #payrollPaper thead th:nth-child(2),
+    #payrollPaper thead th:nth-child(3) {
+        z-index: 35 !important;
+    }
+    .payroll-quick-scroll-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 8px;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: #f0f9ff;
+        border: 1px solid #bae6fd;
+    }
+    @media print {
+        #payrollPaper .overflow-x-auto {
+            max-height: none !important;
+            overflow: visible !important;
+            border: none !important;
+        }
+        #payrollPaper thead th { position: static !important; }
+        .payroll-quick-scroll-bar { display: none !important; }
+    }
+
+    /* ألوان خطوط تقرير الحركات (لون الخط فقط بدون تلوين الخلفية) */
+    .att-font-red, .att-font-red td { color: #dc2626 !important; background-color: transparent !important; font-weight: 800 !important; }
+    .att-font-green, .att-font-green td { color: #15803d !important; background-color: transparent !important; font-weight: 800 !important; }
+    .att-font-orange, .att-font-orange td { color: #c2410c !important; background-color: transparent !important; font-weight: 800 !important; }
+    .att-font-purple, .att-font-purple td { color: #7c3aed !important; background-color: transparent !important; font-weight: 800 !important; }
+
+    
+    /* ==================== 20. حزمة الترقية v21: إصلاح ظهور قائمة البيانات فوق كل العناصر ==================== */
+    header { z-index: 15 !important; position: relative !important; }
+    nav { z-index: 14 !important; position: relative !important; }
+    #basmaDataMenuDropdown {
+        position: fixed !important;
+        z-index: 99999 !important;
+        top: auto;
+        left: auto;
+        min-width: 235px;
+    }
+    
+    /* ==================== 21. حزمة الترقية v22: تثبيت الثيم النهاري + تمرير سلس للقسم العلوي + إصلاح طبقات النوافذ ==================== */
+    /* إخفاء زر اختيار الثيم نهائياً وتثبيت الثيم النهاري */
+    #themeSelector { display: none !important; }
+
+    /* جعل الهيدر وشريط التنقل مدمجين ومتحركين بسلاسة مع الصفحة وعدم تغطية أي نافذة منبثقة */
+    header {
+        position: relative !important;
+        z-index: 15 !important;
+        padding: 8px 16px !important;
+        gap: 8px !important;
+    }
+    nav {
+        position: relative !important;
+        z-index: 14 !important;
+        padding: 6px 16px !important;
+    }
+    #basmaCornerExitBtn {
+        z-index: 35 !important;
+    }
+
+    /* ضمان ظهور كافة النوافذ المنبثقة فوق الهيدر وكل عناصر الصفحة */
+    #loginScreen,
+    #deptHeadsModal,
+    #alertsModal,
+    #cloudModal,
+    #fieldLabelsModal,
+    #changePasswordModal,
+    #newCompanyModal,
+    #factoryResetModal,
+    #deptActiveFinanceModal,
+    #justifiedLeaveModal,
+    #basmaMasterControlModal,
+    #basmaIdCardViewerModal,
+    #payslipPreviewModal,
+    #basmaCmdPaletteModal {
+        z-index: 9990 !important;
+    }
+    #basmaDataMenuDropdown {
+        z-index: 9999 !important;
+    }
+    #futuristicToast {
+        z-index: 99995 !important;
+    }
+
+    
+    /* ==================== 22. حزمة الترقية v26: إخفاء زر البيانات بالأقسام + إظهار الراتب والعملة دائماً ==================== */
+    body.is-dept-head-mode #basmaDataMenuWrap,
+    body.is-dept-head-mode #basmaDataMenuDropdown,
+    body.is-dept-head-mode #btnBasmaDataMenu {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    #f_salary, #f_currency {
+        display: block !important;
+    }
+
+    /* ==================== 23. حزمة الترقية v32: تلوين زر الحركات بالأحمر لمن بلا بصمات + تجميد عمود الرقم والاسم بالسجل الشامل ==================== */
+    .btn-basma-att-empty {
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+        border: 1.5px solid #fda4af !important;
+        color: #ffffff !important;
+        box-shadow: 0 0 0 2.5px rgba(225, 29, 72, 0.28), 0 4px 12px -3px rgba(159, 18, 57, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.45) !important;
+    }
+    .btn-basma-att-empty:hover { background: linear-gradient(135deg, #be123c 0%, #881337 100%) !important; }
+    .btn-basma-att-empty:active { background: linear-gradient(135deg, #881337 0%, #4c0519 100%) !important; border-color: #fb7185 !important; }
+
+    /* تجميد عمود (م) و (الرقم ID) و (الاسم) + رأس الجدول في السجل الشامل (#view-master) */
+    #view-master .overflow-x-auto {
+        position: relative;
+        max-height: 70vh !important;
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 12px;
+    }
+    #view-master thead th {
+        position: sticky;
+        top: 0;
+        z-index: 20 !important;
+    }
+    #view-master table th:nth-child(1),
+    #view-master table td:nth-child(1) {
+        position: sticky;
+        right: 0;
+        min-width: 36px;
+        width: 36px;
+        z-index: 12;
+    }
+    #view-master table th:nth-child(2),
+    #view-master table td:nth-child(2) {
+        position: sticky;
+        right: 36px;
+        min-width: 72px;
+        width: 72px;
+        z-index: 12;
+    }
+    #view-master table th:nth-child(3),
+    #view-master table td:nth-child(3) {
+        position: sticky;
+        right: 108px;
+        min-width: 185px;
+        z-index: 12;
+        box-shadow: -4px 0 8px -3px rgba(15, 23, 42, 0.22);
+    }
+    #view-master thead th:nth-child(1),
+    #view-master thead th:nth-child(2),
+    #view-master thead th:nth-child(3) {
+        z-index: 35 !important;
+        background: #bae6fd !important;
+        color: #0f172a !important;
+    }
+    #view-master tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(1),
+    #view-master tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(2),
+    #view-master tbody tr:not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(3) {
+        background-color: #ffffff !important;
+    }
+    #view-master tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(1),
+    #view-master tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(2),
+    #view-master tbody tr:nth-child(even):not(.row-inactive):not(.row-under18):not(.row-under15) td:nth-child(3) {
+        background-color: #f0f9ff !important;
+    }
+    #view-master tbody tr.row-inactive td:nth-child(1),
+    #view-master tbody tr.row-inactive td:nth-child(2),
+    #view-master tbody tr.row-inactive td:nth-child(3) {
+        background-color: #ffe4e6 !important;
+    }
+    #view-master tbody tr.row-under18 td:nth-child(1),
+    #view-master tbody tr.row-under18 td:nth-child(2),
+    #view-master tbody tr.row-under18 td:nth-child(3) {
+        background-color: #fef3c7 !important;
+    }
+    #view-master tbody tr.row-under15 td:nth-child(1),
+    #view-master tbody tr.row-under15 td:nth-child(2),
+    #view-master tbody tr.row-under15 td:nth-child(3) {
+        background-color: #d1fae5 !important;
+    }
+    .att-time-inline {
+        width: 96px;
+        height: 28px !important;
+        padding: 2px 6px !important;
+        border: 1px solid #94a3b8;
+        border-radius: 7px;
+        background: #ffffff;
+        color: #0f172a;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-size: 11.5px;
+        font-weight: 800;
+        text-align: center;
+    }
+    .att-time-inline:focus {
+        border-color: #0284c7;
+        box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.25);
+        outline: none;
+    }
+
+
+    /* ==================== 24. حزمة الترقية v36: كاميرا مباشرة مع إطار التحديد المطابق لملف التصدير بدون حفظ على الجهاز ==================== */
+    #basmaLiveCamModal {
+        position: fixed;
+        inset: 0;
+        z-index: 99998;
+        background: rgba(2, 8, 23, 0.92);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 12px;
+    }
+    #basmaLiveCamModal.open { display: flex; }
+    .cam-viewport-stage {
+        position: relative;
+        width: 100%;
+        max-width: 740px;
+        aspect-ratio: 16 / 10;
+        background: #020617;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 2px solid #38bdf8;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+    .cam-viewport-stage video {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+    /* قناع معتم خارج إطار الهوية المطابق لملف التصدير (نسبة 540x330 ≈ 1.636) */
+    .cam-guide-box-id {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 78%;
+        aspect-ratio: 540 / 330;
+        max-height: 82%;
+        border: 3px solid #fbbf24;
+        border-radius: 12px;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 24px rgba(251, 191, 36, 0.55);
+        pointer-events: none;
+    }
+    .cam-guide-box-personal {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        height: 76%;
+        aspect-ratio: 1 / 1;
+        border: 3px solid #38bdf8;
+        border-radius: 16px;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 24px rgba(56, 189, 248, 0.55);
+        pointer-events: none;
+    }
+    .cam-guide-box-civil {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        height: 86%;
+        aspect-ratio: 210 / 297;
+        max-width: 82%;
+        border: 3px solid #10b981;
+        border-radius: 10px;
+        box-shadow: 0 0 0 9999px rgba(2, 6, 23, 0.62), 0 0 24px rgba(16, 185, 129, 0.55);
+        pointer-events: none;
+    }
+    .cam-viewport-stage.is-portrait-doc {
+        aspect-ratio: 3 / 4;
+        max-width: 460px;
+        margin: 0 auto;
+    }
+    .cam-corner-tag {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        background: rgba(15, 23, 42, 0.88);
+        color: #fef08a;
+        border: 1px solid #fbbf24;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .cam-zone-btns {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+        justify-content: center;
+    }
+
+
+    /* ==================== 25. حزمة الترقية v44/v46: زر توليد إضبارة عمل PDF + تثبيت خط Arial ومنع تقطع الحروف العربية ==================== */
+    #basmaDossierRenderStage,
+    #basmaDossierRenderStage *,
+    .dossier-exact-contract,
+    .dossier-exact-contract * {
+        font-family: Arial, "Helvetica Neue", Tahoma, sans-serif !important;
+        letter-spacing: 0 !important;
+        word-spacing: normal !important;
+        font-variant-ligatures: normal !important;
+    }
+    #basmaDossierPreviewModal {
+        z-index: 9995 !important;
+    }
+    .btn-basma-dossier {
+        background: linear-gradient(135deg, #0f766e 0%, #0d9488 55%, #115e59 100%) !important;
+        border: 1.5px solid #99f6e4 !important;
+        color: #ffffff !important;
+        border-radius: 9999px !important;
+        font-weight: 800 !important;
+        cursor: pointer !important;
+        box-shadow: 0 0 0 2px rgba(13, 148, 136, 0.25), 0 4px 12px -3px rgba(15, 118, 110, 0.42) !important;
+    }
+    .btn-basma-dossier * { color: #ffffff !important; }
+    .btn-basma-dossier:hover { background: linear-gradient(135deg, #115e59 0%, #134e4a 100%) !important; }
+    body.is-dept-head-mode .btn-basma-dossier,
+    body.is-dept-head-mode button[onclick*="generateWorkDossierPdf"] {
+        display: none !important;
+    }
+
+
+    /* ==================== 26. حزمة الترقية v48: وضع إدخال البيانات النظيف السريع (?mode=entry) بدون أي مؤثرات أو شعارات متحركة ==================== */
+    body.basma-clean-entry-mode,
+    body.basma-clean-entry-mode * {
+        animation: none !important;
+        transition: none !important;
+    }
+    body.basma-clean-entry-mode *::before,
+    body.basma-clean-entry-mode *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+    body.basma-clean-entry-mode .btn-lux::after,
+    body.basma-clean-entry-mode .btn-basma-advance::after,
+    body.basma-clean-entry-mode .btn-basma-leave::after,
+    body.basma-clean-entry-mode .btn-basma-holo-card::after {
+        display: none !important;
+    }
+    body.basma-clean-entry-mode {
+        background: #f1f5f9 !important;
+        background-image: none !important;
+    }
+    body.basma-clean-entry-mode #basmaSplashIntro,
+    body.basma-clean-entry-mode #basmaBgWatermark,
+    body.basma-clean-entry-mode #basma3dAiMascot,
+    body.basma-clean-entry-mode #basmaOfficialFooter,
+    body.basma-clean-entry-mode #basmaScrollProgress,
+    body.basma-clean-entry-mode #basmaBackToTop,
+    body.basma-clean-entry-mode #basmaCornerExitBtn,
+    body.basma-clean-entry-mode header,
+    body.basma-clean-entry-mode nav,
+    body.basma-clean-entry-mode #view-dashboard,
+    body.basma-clean-entry-mode #view-payroll,
+    body.basma-clean-entry-mode #view-search,
+    body.basma-clean-entry-mode #view-reports,
+    body.basma-clean-entry-mode #view-master,
+    body.basma-clean-entry-mode #view-stats,
+    body.basma-clean-entry-mode #view-form > .lg\:col-span-4,
+    body.basma-clean-entry-mode #deptAddBoxCard,
+    body.basma-clean-entry-mode #hrSidebarShortcuts,
+    body.basma-clean-entry-mode #deptHeadRosterCard,
+    body.basma-clean-entry-mode #btnEditLabelsForm {
+        display: none !important;
+    }
+    body.basma-clean-entry-mode main {
+        max-width: 1060px !important;
+        margin: 0 auto !important;
+        padding: 14px !important;
+    }
+    body.basma-clean-entry-mode #view-form {
+        display: block !important;
+    }
+    body.basma-clean-entry-mode #view-form > .lg\:col-span-8 {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+    body.basma-clean-entry-mode .lux-card {
+        background: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+        border-radius: 12px !important;
+    }
+    body.basma-clean-entry-mode #loginScreen {
+        background: #f1f5f9 !important;
+    }
+    body.basma-clean-entry-mode #loginScreen > .lux-card::before {
+        display: none !important;
+    }
+    body.basma-clean-entry-mode #loginScreen .basma-oval-emblem {
+        display: none !important;
+    }
+
+
+    /* ==================== 27. حزمة الترقية v56: عزل المنشآت + تنظيم الأزرار + قائمة التقارير والطباعة بالمسير ==================== */
+    /* إخفاء زر الحقول وزر إخفاء الأرقام من الهيدر العلوي (نُقلا لمكانهما الجديد) */
+    #hrHeaderControls button[onclick="openFieldLabelsModal()"],
+    #hrHeaderControls #btnPrivacyToggle,
+    #hrHeaderControls #btnJsonBackupQuick,
+    #hrHeaderControls button[onclick="openCloudModal()"],
+    nav #btnResetFactoryNav {
+        display: none !important;
+    }
+
+    /* عزل المنشآت تماماً عند الدخول عبر رابط منشأة مخصصة */
+    body.basma-isolated-facility #companySwitcherBox,
+    body.basma-isolated-facility #companySelector,
+    body.basma-isolated-facility button[onclick*="openNewCompanyModal"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* قائمة التقارير والطباعة الموحدة في مسير الرواتب */
+    #payrollReportsMenuWrap {
+        position: relative;
+        display: inline-block;
+    }
+    #payrollReportsDropdown {
+        position: fixed;
+        min-width: 245px;
+        z-index: 99999 !important;
+        background: var(--card-bg);
+        border: 1.5px solid #0284c7;
+        border-radius: 14px;
+        padding: 10px;
+        box-shadow: 0 16px 36px rgba(2, 12, 28, 0.34);
+        display: none;
+        flex-direction: column;
+        gap: 7px;
+    }
+    #payrollReportsDropdown.open { display: flex; }
+    #payrollReportsDropdown > button,
+    #payrollReportsDropdown > label {
+        width: 100% !important;
+        justify-content: center !important;
+    }

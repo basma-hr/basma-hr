@@ -1,0 +1,1172 @@
+/* منصة بصمة HR — 04: مركز التقارير v78–v86، المواهب ESS/ATS v87–v88، ونظام العُهد v89 */
+/* ==================== 39. حزمة الترقية v78: مركز التقارير الاحترافي الشامل + تنسيق الاسم بالأخضر الكبير والـ ID بالأحمر الكبير ==================== */
+    /* توحيد لون وحجم رقم ID (أحمر كبير وواضح) واسم الموظف (أخضر كبير وواضح) في كل تقارير المنصة شاشةً وطباعةً */
+    .rep-id-red,
+    #reportPaper tbody td:nth-child(2),
+    #payrollPaper tbody td:nth-child(2) {
+        color: #dc2626 !important;
+        font-weight: 900 !important;
+        font-size: 14.5px !important;
+        font-family: 'JetBrains Mono', 'Cairo', monospace !important;
+        letter-spacing: 0.25px;
+    }
+    .rep-name-green,
+    #reportPaper tbody td:nth-child(3),
+    #payrollPaper tbody td:nth-child(3) {
+        color: #15803d !important;
+        font-weight: 900 !important;
+        font-size: 14.5px !important;
+    }
+    #reportPaper tbody td:nth-child(3) .rep-sub-note,
+    #payrollPaper tbody td:nth-child(3) .rep-sub-note,
+    #payrollPaper tbody td:nth-child(3) .ss-fee-chip,
+    #payrollPaper tbody td:nth-child(3) .fp-check-label,
+    #payrollPaper tbody td:nth-child(3) .v74-ss-inline-row {
+        font-size: 10.5px !important;
+        font-weight: 800 !important;
+    }
+    /* ضمان بقاء الأحمر والأخضر واضحَين حتى في الصفوف الملوّنة (المتوقفون / القاصرون) */
+    #reportPaper tbody tr.row-inactive td:nth-child(2),
+    #reportPaper tbody tr.row-under18 td:nth-child(2),
+    #reportPaper tbody tr.row-under15 td:nth-child(2),
+    #payrollPaper tbody tr.row-inactive td:nth-child(2),
+    #payrollPaper tbody tr.row-under18 td:nth-child(2),
+    #payrollPaper tbody tr.row-under15 td:nth-child(2) {
+        color: #dc2626 !important;
+    }
+    #reportPaper tbody tr.row-inactive td:nth-child(3),
+    #reportPaper tbody tr.row-under18 td:nth-child(3),
+    #reportPaper tbody tr.row-under15 td:nth-child(3),
+    #payrollPaper tbody tr.row-inactive td:nth-child(3),
+    #payrollPaper tbody tr.row-under18 td:nth-child(3),
+    #payrollPaper tbody tr.row-under15 td:nth-child(3) {
+        color: #15803d !important;
+    }
+
+    /* شريط قوالب مركز التقارير الاحترافي */
+    .v78-rep-templates-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    @media (max-width: 960px) {
+        .v78-rep-templates-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 540px) {
+        .v78-rep-templates-grid { grid-template-columns: 1fr; }
+    }
+    .v78-rep-tpl-card {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 13px;
+        border-radius: 14px;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        text-align: right;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+    }
+    .v78-rep-tpl-card:hover {
+        border-color: #0284c7;
+        background: rgba(2, 132, 199, 0.10);
+    }
+    .v78-rep-tpl-card.tpl-active {
+        background: linear-gradient(135deg, #0c274d 0%, #0369a1 65%, #0284c7 100%) !important;
+        border-color: #fbbf24 !important;
+        box-shadow: 0 8px 20px -6px rgba(2, 132, 199, 0.45) !important;
+    }
+    .v78-rep-tpl-card.tpl-active * {
+        color: #ffffff !important;
+    }
+    .v78-rep-tpl-card.tpl-active .v78-tpl-desc {
+        color: #bae6fd !important;
+    }
+    .v78-tpl-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(2, 132, 199, 0.12);
+        border: 1px solid rgba(2, 132, 199, 0.30);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        flex-shrink: 0;
+    }
+    .v78-rep-tpl-card.tpl-active .v78-tpl-icon {
+        background: rgba(255, 255, 255, 0.18);
+        border-color: rgba(251, 191, 36, 0.7);
+    }
+    .v78-dept-detail-card {
+        border: 1.5px solid #cbd5e1;
+        border-right: 4px solid #0284c7;
+        border-radius: 14px;
+        padding: 12px 14px;
+        background: #ffffff;
+        margin-bottom: 14px;
+    }
+    .v78-status-pill-act {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #dcfce7;
+        color: #166534 !important;
+        border: 1px solid #86efac;
+        font-weight: 900;
+        font-size: 11px;
+    }
+    .v78-status-pill-stop {
+        display: inline-block;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #991b1b !important;
+        border: 1px solid #fca5a5;
+        font-weight: 900;
+        font-size: 11px;
+    }
+    @media print {
+        #reportPaper tbody td:nth-child(2),
+        #payrollPaper tbody td:nth-child(2),
+        .rep-id-red {
+            color: #dc2626 !important;
+            font-size: 12.5px !important;
+            font-weight: 900 !important;
+        }
+        #reportPaper tbody td:nth-child(3),
+        #payrollPaper tbody td:nth-child(3),
+        .rep-name-green {
+            color: #15803d !important;
+            font-size: 12.5px !important;
+            font-weight: 900 !important;
+        }
+    }
+
+
+    /* ==================== 40. حزمة الترقية v79: ترقية الطباعة الاقتصادية (الحالة + البصمات + نمط 4 + Excel) + 4 قوالب تقارير احترافية جديدة ==================== */
+    .v79-pro-opts-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 12px;
+        margin-top: 10px;
+        border-radius: 12px;
+        background: var(--card-elevated);
+        border: 1px dashed rgba(2, 132, 199, 0.42);
+        font-size: 11.5px;
+    }
+    .v79-live-count-pill {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(2, 132, 199, 0.12));
+        border: 1.5px solid rgba(13, 148, 136, 0.48);
+        font-size: 12px;
+        font-weight: 800;
+        width: 100%;
+    }
+    .v79-badge-stopped-inline {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: #fee2e2;
+        color: #991b1b !important;
+        border: 1px solid #fca5a5;
+        font-size: 9px;
+        font-weight: 900;
+        margin-right: 4px;
+    }
+
+
+    /* ==================== 41. حزمة الترقية v80: اختيار متعدد «كل الأقسام الفرعية باستثناء...» في الطباعة الاقتصادية والتقارير ومسير الرواتب ==================== */
+    .v80-excl-panel {
+        border: 1.5px dashed rgba(225, 29, 72, 0.50);
+        border-radius: 14px;
+        padding: 11px 13px;
+        background: linear-gradient(135deg, rgba(255, 241, 242, 0.72) 0%, var(--card-elevated) 100%);
+    }
+    [data-theme="midnight-azure"] .v80-excl-panel {
+        background: linear-gradient(135deg, rgba(136, 19, 55, 0.24) 0%, var(--card-elevated) 100%);
+        border-color: rgba(251, 113, 133, 0.45);
+    }
+    .v80-excl-chips-wrap {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 165px;
+        overflow-y: auto;
+        padding: 4px 2px;
+    }
+    .v80-excl-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 5px 11px;
+        border-radius: 999px;
+        font-size: 11.5px;
+        font-weight: 800;
+        border: 1.5px solid var(--border-col);
+        background: var(--input-bg);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .v80-excl-chip:hover {
+        border-color: #e11d48;
+    }
+    .v80-excl-chip.is-excluded {
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+        border-color: #fda4af !important;
+        color: #ffffff !important;
+        text-decoration: line-through;
+    }
+    .v80-excl-chip.is-excluded * {
+        color: #ffffff !important;
+    }
+    .v80-excl-chip input[type="checkbox"] {
+        width: 14px;
+        height: 14px;
+        accent-color: #e11d48;
+        cursor: pointer;
+        margin: 0;
+    }
+    .v80-excl-main-tag {
+        font-size: 9.5px;
+        font-weight: 800;
+        opacity: 0.72;
+        padding: 1px 6px;
+        border-radius: 999px;
+        background: rgba(2, 132, 199, 0.12);
+    }
+    .v80-excl-chip.is-excluded .v80-excl-main-tag {
+        background: rgba(255, 255, 255, 0.22);
+        opacity: 1;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+
+    /* ==================== 42. حزمة الترقية v81: إلغاء OCR وتفريغ البيانات + عزل القائمين والمتوقفين بزرين + إيقاف/عودة للعمل + نافذة التأمينات الموثوقة ==================== */
+    /* إخفاء شريط OCR وأزراره نهائياً + إخفاء زر تفريغ الحقول والمسودة التلقائية */
+    #ocrActionToolbar,
+    #btnManualRunOcr,
+    #smartDraftRecoveryBox,
+    #view-form button[onclick="clearEmployeeForm()"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* إخفاء صارم لبطاقات رفع الصور غير المختارة */
+    .v81-doc-hidden {
+        display: none !important;
+        visibility: hidden !important;
+    }
+
+    /* شريط أزرار عزل القائمين على رأس عملهم والمتوقفين عن العمل (في السجل الشامل ومسير الرواتب) */
+    .v81-status-split-bar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: var(--card-bg);
+        border: 1.5px solid var(--border-col);
+    }
+    .v81-status-tabs-group {
+        display: inline-flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .v81-split-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 18px;
+        border-radius: 9999px;
+        font-size: 12.5px;
+        font-weight: 900;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+    .v81-split-btn .v81-cnt-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 900;
+        background: rgba(15, 23, 42, 0.10);
+    }
+    .v81-split-btn.is-active-working {
+        background: linear-gradient(135deg, #059669 0%, #047857 100%) !important;
+        border-color: #6ee7b7 !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px -4px rgba(5, 150, 105, 0.45) !important;
+    }
+    .v81-split-btn.is-active-working *,
+    .v81-split-btn.is-active-stopped * {
+        color: #ffffff !important;
+    }
+    .v81-split-btn.is-active-working .v81-cnt-pill,
+    .v81-split-btn.is-active-stopped .v81-cnt-pill {
+        background: rgba(255, 255, 255, 0.24) !important;
+    }
+    .v81-split-btn.is-active-stopped {
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%) !important;
+        border-color: #fda4af !important;
+        color: #ffffff !important;
+        box-shadow: 0 6px 16px -4px rgba(225, 29, 72, 0.45) !important;
+    }
+
+    /* زر إيقاف عن العمل / عودة للعمل في صف كل موظف */
+    .v81-status-toggle-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 4px !important;
+        padding: 4px 10px !important;
+        min-height: 28px !important;
+        border-radius: 9999px !important;
+        font-size: 11px !important;
+        font-weight: 900 !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        border: 1.5px solid transparent !important;
+    }
+    .v81-btn-stop-work {
+        background: linear-gradient(135deg, #f97316 0%, #dc2626 100%) !important;
+        border-color: #fed7aa !important;
+        color: #ffffff !important;
+    }
+    .v81-btn-stop-work * { color: #ffffff !important; }
+    .v81-btn-stop-work:hover {
+        background: linear-gradient(135deg, #dc2626 0%, #991b1b 100%) !important;
+    }
+    .v81-btn-return-work {
+        background: linear-gradient(135deg, #10b981 0%, #047857 100%) !important;
+        border-color: #a7f3d0 !important;
+        color: #ffffff !important;
+    }
+    .v81-btn-return-work * { color: #ffffff !important; }
+    .v81-btn-return-work:hover {
+        background: linear-gradient(135deg, #059669 0%, #065f46 100%) !important;
+    }
+    .v81-return-date-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 800;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #065f46 !important;
+    }
+    [data-theme="midnight-azure"] .v81-return-date-pill {
+        color: #6ee7b7 !important;
+    }
+
+    /* إخفاء نافذة التأمينات السريعة فوق كل الطبقات */
+    #v81SocialSecModal {
+        position: fixed;
+        inset: 0;
+        z-index: 99996 !important;
+        background: rgba(4, 12, 26, 0.72);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+    }
+
+
+    /* ==================== 43. حزمة الترقية v82: تقارير الحركات الاقتصادية الذكية الموسّعة ==================== */
+    .v82-econ-modes-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+    }
+    @media (max-width: 960px) {
+        .v82-econ-modes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 560px) {
+        .v82-econ-modes-grid { grid-template-columns: 1fr; }
+    }
+    .v82-econ-modes-grid .econ-mode-card {
+        padding: 10px 11px;
+        border-radius: 13px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .v82-smart-tag {
+        display: inline-block;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 900;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.22), rgba(217, 119, 6, 0.16));
+        color: #92400e;
+        border: 1px solid rgba(217, 119, 6, 0.42);
+    }
+    [data-theme="midnight-azure"] .v82-smart-tag {
+        color: #fde68a;
+        border-color: rgba(251, 191, 36, 0.45);
+    }
+
+
+    /* ==================== 44. حزمة الترقية v83: مصمّم التقارير المفصّلة (اختيار الأعمدة بحرية) + تحسينات المصفوفة ==================== */
+    .v83-col-builder-panel {
+        border: 1.5px solid rgba(2, 132, 199, 0.45);
+        border-radius: 16px;
+        padding: 13px 15px;
+        background: linear-gradient(135deg, rgba(224, 242, 254, 0.42) 0%, var(--card-elevated) 100%);
+        margin-top: 10px;
+    }
+    [data-theme="midnight-azure"] .v83-col-builder-panel {
+        background: linear-gradient(135deg, rgba(12, 74, 110, 0.30) 0%, var(--card-elevated) 100%);
+        border-color: rgba(56, 189, 248, 0.42);
+    }
+    .v83-col-group-title {
+        font-size: 11px;
+        font-weight: 900;
+        color: #0369a1;
+        margin-bottom: 5px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+    [data-theme="midnight-azure"] .v83-col-group-title { color: #7dd3fc; }
+    .v83-col-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5.5px;
+    }
+    .v83-col-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4.5px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1.5px solid var(--border-col);
+        background: var(--input-bg);
+        color: var(--text-main) !important;
+        cursor: pointer;
+        user-select: none;
+        transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+    .v83-col-chip:hover { border-color: #0284c7; }
+    .v83-col-chip.is-picked {
+        background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%) !important;
+        border-color: #7dd3fc !important;
+        color: #ffffff !important;
+    }
+    .v83-col-chip.is-picked * { color: #ffffff !important; }
+    .v83-col-chip input[type="checkbox"] {
+        width: 13.5px;
+        height: 13.5px;
+        accent-color: #0284c7;
+        margin: 0;
+        cursor: pointer;
+    }
+    .v83-preset-chip {
+        padding: 3.5px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 900;
+        border: 1px solid rgba(2, 132, 199, 0.40);
+        background: var(--input-bg);
+        color: var(--text-main) !important;
+        cursor: pointer;
+    }
+    .v83-preset-chip:hover {
+        background: rgba(2, 132, 199, 0.15);
+        border-color: #0284c7;
+    }
+
+    /* تحرير جدول التقرير المفصّل من قواعد nth-child(2)/(3) الثابتة بحيث يتلون فقط عمود ID بالأحمر وعمود الاسم بالأخضر */
+    #reportPaper table.v83-custom-cols-table tbody td:nth-child(2),
+    #reportPaper table.v83-custom-cols-table tbody td:nth-child(3) {
+        color: #0f172a !important;
+        font-size: 12px !important;
+        font-weight: 700 !important;
+        font-family: inherit !important;
+    }
+    #reportPaper table.v83-custom-cols-table tbody td.rep-id-red {
+        color: #dc2626 !important;
+        font-size: 14.5px !important;
+        font-weight: 900 !important;
+        font-family: 'JetBrains Mono', 'Cairo', monospace !important;
+    }
+    #reportPaper table.v83-custom-cols-table tbody td.rep-name-green {
+        color: #15803d !important;
+        font-size: 14.5px !important;
+        font-weight: 900 !important;
+    }
+
+
+    /* ==================== 45. حزمة الترقية v85: زر تصفير السلف + شارة أقساط التقسيط داخل نافذة السلف ==================== */
+    .v85-reset-adv-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        font-size: 10.5px;
+        font-weight: 900;
+        background: linear-gradient(135deg, #e11d48 0%, #be123c 100%);
+        color: #ffffff !important;
+        border: 1px solid #fda4af;
+        cursor: pointer;
+    }
+    .v85-reset-adv-btn:hover { background: linear-gradient(135deg, #be123c 0%, #881337 100%); }
+    .v85-loan-warn-box {
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1.5px dashed rgba(217, 119, 6, 0.55);
+        font-size: 11px;
+        font-weight: 800;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+    }
+    .v85-archived-log-tag {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 999px;
+        font-size: 9.5px;
+        font-weight: 800;
+        background: rgba(100, 116, 139, 0.18);
+        color: #475569;
+    }
+
+
+    /* ==================== 46. حزمة الترقية v86: ترويسات مجمدة ملونة وصلبة 100% + قوائم فرز منسدلة فقط + زر تقارير موحّد لكل قسم + دمج الإجازة والتقسيط داخل السلفة + التحليل المالي والإحصائي الاحترافي ==================== */
+
+    /* ---- (1) إصلاح تجميد الهيدر العلوي لقوائم الموظفين (ملوّن وصلب وثابت 100% بدون شفافية أو تداخل كتابة) ---- */
+    #view-master .overflow-x-auto,
+    #view-dashboard .overflow-x-auto,
+    #payrollPaper .overflow-x-auto,
+    #view-stats .v86-stats-table-wrap {
+        position: relative !important;
+        overflow: auto !important;
+        padding: 0 !important;
+        border-radius: 12px !important;
+        border: 1.5px solid rgba(2, 132, 199, 0.38) !important;
+        background-color: #ffffff !important;
+    }
+    [data-theme="midnight-azure"] #view-master .overflow-x-auto,
+    [data-theme="midnight-azure"] #view-dashboard .overflow-x-auto,
+    [data-theme="midnight-azure"] #view-stats .v86-stats-table-wrap {
+        background-color: #0b1930 !important;
+    }
+    .v86-tab-hidden { display: none !important; }
+    /* تجميد الأعمدة الثلاثة الأولى (م + ID + الاسم) في لوحة القيادة أيضاً بخلفية صلبة 100% */
+    #view-dashboard table th:nth-child(1), #view-dashboard table td:nth-child(1) { position: sticky; right: 0; min-width: 34px; width: 34px; }
+    #view-dashboard table th:nth-child(2), #view-dashboard table td:nth-child(2) { position: sticky; right: 34px; min-width: 68px; width: 68px; }
+    #view-dashboard table th:nth-child(3), #view-dashboard table td:nth-child(3) { position: sticky; right: 102px; min-width: 185px; box-shadow: -4px 0 8px -3px rgba(15, 23, 42, 0.22); }
+    #view-dashboard thead th:nth-child(1), #view-dashboard thead th:nth-child(2), #view-dashboard thead th:nth-child(3) { z-index: 65 !important; background: #091d38 !important; color: #fde047 !important; opacity: 1 !important; }
+    #view-dashboard tbody td:nth-child(1), #view-dashboard tbody td:nth-child(2), #view-dashboard tbody td:nth-child(3) { z-index: 18 !important; opacity: 1 !important; background-color: #ffffff !important; }
+    #view-dashboard tbody tr:nth-child(even) td:nth-child(1), #view-dashboard tbody tr:nth-child(even) td:nth-child(2), #view-dashboard tbody tr:nth-child(even) td:nth-child(3) { background-color: #f0f9ff !important; }
+    #view-dashboard tbody tr.row-inactive td:nth-child(1), #view-dashboard tbody tr.row-inactive td:nth-child(2), #view-dashboard tbody tr.row-inactive td:nth-child(3) { background-color: #ffe4e6 !important; }
+    #view-dashboard tbody tr.row-under18 td:nth-child(1), #view-dashboard tbody tr.row-under18 td:nth-child(2), #view-dashboard tbody tr.row-under18 td:nth-child(3) { background-color: #fef3c7 !important; }
+    #view-dashboard tbody tr.row-under15 td:nth-child(1), #view-dashboard tbody tr.row-under15 td:nth-child(2), #view-dashboard tbody tr.row-under15 td:nth-child(3) { background-color: #d1fae5 !important; }
+    [data-theme="midnight-azure"] #view-dashboard tbody td:nth-child(1), [data-theme="midnight-azure"] #view-dashboard tbody td:nth-child(2), [data-theme="midnight-azure"] #view-dashboard tbody td:nth-child(3) { background-color: #0e1e38 !important; }
+    [data-theme="midnight-azure"] #view-dashboard tbody tr:nth-child(even) td:nth-child(1), [data-theme="midnight-azure"] #view-dashboard tbody tr:nth-child(even) td:nth-child(2), [data-theme="midnight-azure"] #view-dashboard tbody tr:nth-child(even) td:nth-child(3) { background-color: #132747 !important; }
+    [data-theme="midnight-azure"] #view-dashboard tbody tr.row-inactive td:nth-child(1), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-inactive td:nth-child(2), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-inactive td:nth-child(3) { background-color: #4c1124 !important; }
+    [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under18 td:nth-child(1), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under18 td:nth-child(2), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under18 td:nth-child(3) { background-color: #45280d !important; }
+    [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under15 td:nth-child(1), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under15 td:nth-child(2), [data-theme="midnight-azure"] #view-dashboard tbody tr.row-under15 td:nth-child(3) { background-color: #0c3b2e !important; }
+    /* شريط أدوات السلفة: منع أي تداخل مع الأزرار المخفية */
+    #btnPaySortDeptPrint, #btnRepSortDeptPrint, #btnViewMonthlyArchives { display: none !important; }
+    #view-dashboard .overflow-x-auto {
+        max-height: 60vh !important;
+    }
+    #view-master table,
+    #view-dashboard table,
+    #payrollPaper table,
+    #view-stats table {
+        border-collapse: separate !important;
+        border-spacing: 0 !important;
+    }
+    #view-master thead th,
+    #view-dashboard thead th,
+    #payrollPaper thead th,
+    #view-stats thead th {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 35 !important;
+        background: #0f294a !important;
+        background-color: #0f294a !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
+        border-bottom: 2.5px solid #0284c7 !important;
+        border-left: 1px solid rgba(148, 163, 184, 0.35) !important;
+        box-shadow: 0 3px 8px rgba(15, 41, 74, 0.28) !important;
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+    }
+    #view-master thead th *,
+    #view-dashboard thead th *,
+    #payrollPaper thead th *,
+    #view-stats thead th * {
+        color: #ffffff !important;
+    }
+    #view-master thead th:nth-child(1),
+    #view-master thead th:nth-child(2),
+    #view-master thead th:nth-child(3),
+    #payrollPaper thead th:nth-child(1),
+    #payrollPaper thead th:nth-child(2),
+    #payrollPaper thead th:nth-child(3) {
+        z-index: 60 !important;
+        background: #0b223f !important;
+        background-color: #0b223f !important;
+        color: #fde047 !important;
+        opacity: 1 !important;
+    }
+    #view-master tbody td:nth-child(1),
+    #view-master tbody td:nth-child(2),
+    #view-master tbody td:nth-child(3),
+    #payrollPaper tbody td:nth-child(1),
+    #payrollPaper tbody td:nth-child(2),
+    #payrollPaper tbody td:nth-child(3) {
+        z-index: 18 !important;
+        opacity: 1 !important;
+    }
+    #view-master tbody tr:hover td:nth-child(1),
+    #view-master tbody tr:hover td:nth-child(2),
+    #view-master tbody tr:hover td:nth-child(3),
+    #payrollPaper tbody tr:hover td:nth-child(1),
+    #payrollPaper tbody tr:hover td:nth-child(2),
+    #payrollPaper tbody tr:hover td:nth-child(3) {
+        background-color: #e0f2fe !important;
+    }
+    [data-theme="midnight-azure"] #view-master tbody tr:hover td:nth-child(1),
+    [data-theme="midnight-azure"] #view-master tbody tr:hover td:nth-child(2),
+    [data-theme="midnight-azure"] #view-master tbody tr:hover td:nth-child(3) {
+        background-color: #16365e !important;
+    }
+    @media print {
+        #view-master thead th, #view-dashboard thead th, #payrollPaper thead th, #view-stats thead th {
+            position: static !important;
+            box-shadow: none !important;
+        }
+    }
+
+    /* ---- (2) إزالة أزرار الفرز المنفردة واستبدالها بشريط قوائم منسدلة أنيق ومدمج ---- */
+    .basma-universal-sort-bar .sort-pills-scroll {
+        display: none !important;
+    }
+    .basma-universal-sort-bar {
+        padding: 8px 12px !important;
+        gap: 8px !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        border-radius: 13px !important;
+        background: var(--card-elevated) !important;
+        border: 1.5px solid var(--border-col) !important;
+    }
+    .v86-dropdown-sort-group {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 7px;
+        width: 100%;
+    }
+    .v86-dd-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--card-bg);
+        border: 1px solid var(--border-col);
+        border-radius: 10px;
+        padding: 3px 8px;
+    }
+    .v86-dd-item label {
+        font-size: 11px;
+        font-weight: 900;
+        color: var(--text-sub);
+        white-space: nowrap;
+    }
+    .v86-dd-item select {
+        height: 29px !important;
+        padding: 2px 8px !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
+        border-radius: 8px !important;
+        border: 1px solid rgba(2, 132, 199, 0.35) !important;
+        background: var(--input-bg) !important;
+        color: var(--text-main) !important;
+    }
+
+    /* ---- (3) زر التقارير الموحّد لكل قسم + إخفاء أزرار التقارير والطباعة المبعثرة ---- */
+    #v86GlobalReportsDropdown {
+        position: fixed;
+        z-index: 99999 !important;
+        min-width: 255px;
+        max-width: 310px;
+        padding: 8px;
+        border-radius: 15px;
+        background: var(--card-bg);
+        border: 2px solid #0284c7;
+        box-shadow: 0 20px 44px -10px rgba(2, 16, 40, 0.42);
+        display: none;
+        flex-direction: column;
+        gap: 5px;
+    }
+    #v86GlobalReportsDropdown.open { display: flex; }
+    .v86-rep-dd-title {
+        font-size: 10.5px;
+        font-weight: 900;
+        color: #0369a1;
+        padding: 3px 8px 6px;
+        border-bottom: 1px dashed var(--border-col);
+        margin-bottom: 2px;
+    }
+    [data-theme="midnight-azure"] .v86-rep-dd-title { color: #7dd3fc; }
+    .v86-rep-dd-item {
+        width: 100%;
+        padding: 8px 11px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        font-size: 12px;
+        font-weight: 800;
+        text-align: right;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+    }
+    .v86-rep-dd-item:hover {
+        background: rgba(2, 132, 199, 0.16);
+        border-color: #0284c7;
+    }
+    .v86-hidden-scattered-rep {
+        display: none !important;
+    }
+
+    /* ---- (4) مسير الرواتب: دمج الإجازة والتقسيط داخل زر السلفة ---- */
+    #payrollTableBody button[onclick*="openJustifiedLeaveModal"],
+    #payrollTableBody button.btn-loan-plan-v12 {
+        display: none !important;
+    }
+    .v86-fin-drawer-tabs {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 6px;
+        padding: 5px;
+        border-radius: 13px;
+        background: var(--card-elevated);
+        border: 1.5px solid var(--border-col);
+    }
+    .v86-fin-tab-btn {
+        padding: 8px 6px;
+        border-radius: 9px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-main) !important;
+        font-size: 11.5px;
+        font-weight: 900;
+        text-align: center;
+        cursor: pointer;
+    }
+    .v86-fin-tab-btn.is-active {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border-color: rgba(251, 191, 36, 0.6) !important;
+    }
+    .v86-fin-tab-btn.is-active * { color: #ffffff !important; }
+
+    /* ---- (5) لوحة التحليل المالي والإحصائي الاحترافية v86 ---- */
+    .v86-stats-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 11px;
+    }
+    @media (max-width: 1180px) { .v86-stats-kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 640px)  { .v86-stats-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .v86-kpi-box {
+        background: var(--card-bg);
+        border: 1.5px solid var(--border-col);
+        border-top: 4px solid var(--kpi-clr, #0284c7);
+        border-radius: 15px;
+        padding: 12px 14px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        gap: 4px;
+    }
+    .v86-analytics-2col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+    }
+    @media (max-width: 960px) { .v86-analytics-2col { grid-template-columns: 1fr; } }
+    .v86-bar-track {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(148, 163, 184, 0.22);
+        overflow: hidden;
+    }
+    .v86-bar-fill {
+        height: 100%;
+        border-radius: 999px;
+    }
+    .v86-id-pill-ok {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        background: #dcfce7; color: #166534 !important; border: 1px solid #86efac;
+        font-size: 10.5px; font-weight: 900;
+    }
+    .v86-id-pill-warn {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        background: #fef3c7; color: #92400e !important; border: 1px solid #fcd34d;
+        font-size: 10.5px; font-weight: 900;
+    }
+    .v86-id-pill-miss {
+        display: inline-block; padding: 2px 8px; border-radius: 999px;
+        background: #fee2e2; color: #991b1b !important; border: 1px solid #fca5a5;
+        font-size: 10.5px; font-weight: 900;
+    }
+
+
+    /* ==================== 47. حزمة الترقية الاستراتيجية v87: وحدة المواهب والخدمة الذاتية (ATS + ESS + L&D + Performance & Promotions) ==================== */
+    .v87-subtabs-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 9px;
+    }
+    @media (max-width: 900px) { .v87-subtabs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 520px) { .v87-subtabs-bar { grid-template-columns: 1fr; } }
+    .v87-subtab-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 15px;
+        border: 1.5px solid var(--border-col);
+        background: var(--card-bg);
+        color: var(--text-main) !important;
+        text-align: right;
+        cursor: pointer;
+        transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .v87-subtab-card:hover { border-color: #0284c7; background: var(--card-elevated); }
+    .v87-subtab-card.is-active {
+        background: linear-gradient(135deg, #0b223f 0%, #0369a1 65%, #0284c7 100%) !important;
+        border-color: #fbbf24 !important;
+        box-shadow: 0 10px 22px -8px rgba(2, 132, 199, 0.45) !important;
+    }
+    .v87-subtab-card.is-active * { color: #ffffff !important; }
+    .v87-subtab-card.is-active .v87-sub-muted { color: #bae6fd !important; }
+    .v87-badge-cnt {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 24px;
+        height: 22px;
+        padding: 0 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 900;
+        background: rgba(2, 132, 199, 0.16);
+        color: #0369a1 !important;
+    }
+    .v87-badge-cnt.is-alert { background: #e11d48 !important; color: #ffffff !important; }
+    .v87-subtab-card.is-active .v87-badge-cnt { background: rgba(251, 191, 36, 0.28) !important; color: #fef08a !important; }
+    .v87-stage-pill {
+        display: inline-flex; align-items: center; gap: 4px;
+        padding: 2.5px 9px; border-radius: 999px; font-size: 10.5px; font-weight: 900; white-space: nowrap;
+    }
+    .v87-st-blue   { background: #e0f2fe; color: #0369a1 !important; border: 1px solid #7dd3fc; }
+    .v87-st-amber  { background: #fef3c7; color: #92400e !important; border: 1px solid #fcd34d; }
+    .v87-st-purple { background: #ede9fe; color: #6d28d9 !important; border: 1px solid #c4b5fd; }
+    .v87-st-green  { background: #dcfce7; color: #166534 !important; border: 1px solid #86efac; }
+    .v87-st-red    { background: #fee2e2; color: #991b1b !important; border: 1px solid #fca5a5; }
+    .v87-st-slate  { background: #f1f5f9; color: #334155 !important; border: 1px solid #cbd5e1; }
+
+    /* بوابة الموظف المستقلة (ESS) وصفحة التقديم العامة (ATS Public) */
+    #v87EssPortalScreen,
+    #v87PublicApplyScreen {
+        position: fixed;
+        inset: 0;
+        z-index: 99980 !important;
+        overflow-y: auto;
+        background: linear-gradient(155deg, #e0f2fe 0%, #f0f9ff 52%, #ffffff 100%);
+        color: #0f172a;
+        padding: 18px 14px 40px;
+    }
+    [data-theme="midnight-azure"] #v87EssPortalScreen,
+    [data-theme="midnight-azure"] #v87PublicApplyScreen {
+        background: linear-gradient(155deg, #061020 0%, #0b1b36 55%, #071224 100%);
+        color: #f8fafc;
+    }
+    .v87-ess-hero {
+        background: radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.30), transparent 48%),
+                    radial-gradient(circle at 86% 82%, rgba(251, 191, 36, 0.22), transparent 45%),
+                    linear-gradient(150deg, #061326 0%, #0c274d 58%, #0369a1 100%);
+        border-radius: 20px;
+        padding: 20px 22px;
+        color: #ffffff;
+        border: 1.5px solid rgba(251, 191, 36, 0.55);
+        box-shadow: 0 18px 42px -12px rgba(2, 22, 56, 0.42);
+    }
+    .v87-ess-hero * { color: #f8fafc; }
+    .v87-score-ring-pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 56px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-family: 'JetBrains Mono', monospace !important;
+        font-weight: 900;
+        font-size: 13px;
+    }
+    .v87-sticky-tbl-wrap {
+        position: relative;
+        overflow: auto;
+        max-height: 56vh;
+        border-radius: 12px;
+        border: 1.5px solid rgba(2, 132, 199, 0.35);
+        background: var(--card-bg);
+    }
+    .v87-sticky-tbl-wrap table { border-collapse: separate !important; border-spacing: 0 !important; }
+    .v87-sticky-tbl-wrap thead th {
+        position: sticky !important;
+        top: 0 !important;
+        z-index: 25 !important;
+        background: #0f294a !important;
+        color: #ffffff !important;
+        opacity: 1 !important;
+        border-bottom: 2px solid #0284c7 !important;
+    }
+    .v87-sticky-tbl-wrap thead th * { color: #ffffff !important; }
+    body.is-dept-head-mode #tab-talent,
+    body.is-dept-head-mode #view-talent {
+        display: none !important;
+    }
+
+
+    /* ==================== 48. حزمة الترقية v88: حصر رابط الشاغر + بطاقة معلومات الشاغر وإغلاقه اللطيف + بيانات متقدمين موسّعة + بوابة ESS موسّعة مع تنبيه البصمات الناقصة ==================== */
+    .v88-job-hero-card {
+        background: radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.25), transparent 48%),
+                    radial-gradient(circle at 86% 82%, rgba(251, 191, 36, 0.18), transparent 45%),
+                    linear-gradient(150deg, #061326 0%, #0c274d 60%, #0369a1 100%);
+        color: #ffffff;
+        border-radius: 18px;
+        padding: 18px 20px;
+        border: 1.5px solid rgba(251, 191, 36, 0.55);
+        box-shadow: 0 14px 32px -10px rgba(2, 22, 56, 0.36);
+    }
+    .v88-job-hero-card * { color: #f8fafc; }
+    .v88-job-meta-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+    }
+    @media (max-width: 640px) { .v88-job-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .v88-job-meta-pill {
+        background: rgba(255, 255, 255, 0.11);
+        border: 1px solid rgba(186, 230, 253, 0.28);
+        border-radius: 11px;
+        padding: 7px 10px;
+        font-size: 11px;
+        font-weight: 800;
+    }
+    .v88-closed-job-card {
+        background: linear-gradient(160deg, #ffffff 0%, #f0f9ff 55%, #fffbeb 100%);
+        border: 2px solid #0284c7;
+        border-radius: 22px;
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: 0 22px 50px -14px rgba(2, 24, 58, 0.25);
+    }
+    [data-theme="midnight-azure"] .v88-closed-job-card {
+        background: linear-gradient(160deg, #0b1b34 0%, #102648 65%, #1c1917 100%);
+        border-color: #38bdf8;
+    }
+    .v88-ess-tabs-bar {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        padding: 6px;
+        border-radius: 15px;
+        background: var(--card-bg);
+        border: 1.5px solid var(--border-col);
+    }
+    @media (max-width: 720px) { .v88-ess-tabs-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .v88-ess-tab-btn {
+        padding: 10px 8px;
+        border-radius: 11px;
+        border: 1px solid transparent;
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        font-size: 12px;
+        font-weight: 900;
+        text-align: center;
+        cursor: pointer;
+    }
+    .v88-ess-tab-btn:hover { border-color: #0284c7; }
+    .v88-ess-tab-btn.is-active {
+        background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+        color: #ffffff !important;
+        border-color: rgba(251, 191, 36, 0.65) !important;
+        box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.40);
+    }
+    .v88-ess-tab-btn.is-active * { color: #ffffff !important; }
+    .v88-missing-alert-box {
+        background: linear-gradient(135deg, #fff1f2 0%, #fef3c7 100%);
+        border: 2px solid #e11d48;
+        border-right: 6px solid #be123c;
+        border-radius: 16px;
+        padding: 14px 16px;
+        color: #881337 !important;
+        box-shadow: 0 10px 24px -10px rgba(225, 29, 72, 0.35);
+    }
+    [data-theme="midnight-azure"] .v88-missing-alert-box {
+        background: linear-gradient(135deg, rgba(136, 19, 55, 0.42) 0%, rgba(120, 53, 15, 0.38) 100%);
+        border-color: #fb7185;
+        color: #ffe4e6 !important;
+    }
+    .v88-missing-date-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1.5px solid #fda4af;
+        color: #9f1239 !important;
+        font-size: 11px;
+        font-weight: 900;
+    }
+    [data-theme="midnight-azure"] .v88-missing-date-chip {
+        background: rgba(15, 23, 42, 0.85);
+        color: #fda4af !important;
+    }
+    .v88-ok-att-box {
+        background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 100%);
+        border: 1.5px solid #10b981;
+        border-right: 5px solid #059669;
+        border-radius: 14px;
+        padding: 11px 15px;
+        color: #065f46 !important;
+    }
+    [data-theme="midnight-azure"] .v88-ok-att-box {
+        background: rgba(6, 78, 59, 0.35);
+        color: #a7f3d0 !important;
+    }
+
+    #payslipHiddenStage { position: fixed; left: -9999px; top: 0; z-index: -1; }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    /* ==================== 47. حزمة الترقية v89: إدارة العُهد + نموذج العُهدة بالإضبارة + روابط الأقسام بكلمة مرور فقط ==================== */
+    #v89CustodyDrawer {
+        position: fixed !important;
+        inset: 0 !important;
+        z-index: 9995 !important;
+        display: flex !important;
+        align-items: stretch !important;
+        justify-content: flex-end !important;
+        padding: 0 !important;
+        background: rgba(4, 12, 26, 0.54) !important;
+        backdrop-filter: blur(4px) !important;
+        -webkit-backdrop-filter: blur(4px) !important;
+    }
+    #v89CustodyDrawer > .lux-card {
+        height: 100dvh !important;
+        max-height: 100dvh !important;
+        width: min(740px, 96vw) !important;
+        max-width: min(740px, 96vw) !important;
+        border-radius: 0 22px 22px 0 !important;
+        margin: 0 !important;
+        overflow-y: auto !important;
+        background: var(--v70-drawer-bg, var(--card-bg)) !important;
+        border-top: none !important;
+        border-bottom: none !important;
+        border-left: none !important;
+        border-right: 3px solid #d97706 !important;
+        box-shadow: 18px 0 50px rgba(2, 10, 28, 0.42) !important;
+        animation: v70SlideInLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+    }
+    .v89-custody-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 1.5px 7px;
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 900;
+        background: rgba(245, 158, 11, 0.18);
+        border: 1px solid rgba(217, 119, 6, 0.5);
+        color: #92400e !important;
+        cursor: pointer;
+    }
+    [data-theme="midnight-azure"] .v89-custody-pill {
+        background: rgba(245, 158, 11, 0.24);
+        color: #fde68a !important;
+    }
+    .v89-custody-preset {
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        border: 1px solid var(--border-col);
+        background: var(--card-elevated);
+        color: var(--text-main) !important;
+        cursor: pointer;
+    }
+    .v89-custody-preset:hover {
+        border-color: #d97706;
+        background: rgba(245, 158, 11, 0.14);
+    }
+    .v89-st-held { background: rgba(245, 158, 11, 0.18); color: #92400e !important; border: 1px solid rgba(217, 119, 6, 0.5); }
+    .v89-st-ret  { background: rgba(16, 185, 129, 0.16); color: #047857 !important; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .v89-st-dmg  { background: rgba(225, 29, 72, 0.16); color: #be123c !important; border: 1px solid rgba(225, 29, 72, 0.45); }
+    [data-theme="midnight-azure"] .v89-st-held { color: #fde68a !important; }
+    [data-theme="midnight-azure"] .v89-st-ret  { color: #6ee7b7 !important; }
+    [data-theme="midnight-azure"] .v89-st-dmg  { color: #fda4af !important; }
+    body.is-dept-head-mode #btnGlobalCustodyOverviewV89 { display: none !important; }
