@@ -360,7 +360,19 @@
 
     // 22.2 محرك استخراج البيانات من صورة الهوية الشخصية تلقائياً (Syrian ID Smart OCR Engine via Tesseract.js)
     let tesseractLoadPromise = null;
-/* [v90 cleaned: ensureTesseractLoaded] */
+    function ensureTesseractLoaded() {
+        if (window.Tesseract) return Promise.resolve(window.Tesseract);
+        if (!tesseractLoadPromise) {
+            tesseractLoadPromise = new Promise((resolve, reject) => {
+                const sc = document.createElement("script");
+                sc.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+                sc.onload = () => resolve(window.Tesseract);
+                sc.onerror = () => reject(new Error("تعذر تحميل محرك القراءة الذكية (تحقق من الاتصال بالإنترنت)"));
+                document.head.appendChild(sc);
+            });
+        }
+        return tesseractLoadPromise;
+    }
 
     function normalizeArabicDigits(str) {
         const map = { '٠':'0','١':'1','٢':'2','٣':'3','٤':'4','٥':'5','٦':'6','٧':'7','٨':'8','٩':'9',
@@ -368,13 +380,176 @@
         return String(str || "").replace(/[٠-٩۰-۹]/g, ch => map[ch] || ch);
     }
 
-/* [v90 cleaned: preprocessImageForOcr] */
+    async function preprocessImageForOcr(dataUrl) {
+        return new Promise((resolve) => {
+            const img = new Image();
+            img.onload = () => {
+                const scale = Math.min(2, Math.max(1, 1400 / Math.max(img.width, img.height)));
+                const c = document.createElement("canvas");
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                const ctx = c.getContext("2d", { willReadFrequently: true });
+                ctx.fillStyle = "#ffffff";
+                ctx.fillRect(0, 0, c.width, c.height);
+                ctx.drawImage(img, 0, 0, c.width, c.height);
+                const idata = ctx.getImageData(0, 0, c.width, c.height);
+                const d = idata.data;
+                for (let i = 0; i < d.length; i += 4) {
+                    let g = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+                    g = Math.max(0, Math.min(255, (g - 128) * 1.45 + 135));
+                    d[i] = d[i + 1] = d[i + 2] = g;
+                }
+                ctx.putImageData(idata, 0, 0);
+                resolve(c.toDataURL("image/png"));
+            };
+            img.onerror = () => resolve(dataUrl);
+            img.src = dataUrl;
+        });
+    }
 
-/* [v90 cleaned: parseSyrianIdCardText] */
+    function parseSyrianIdCardText(rawText) {
+        const text = normalizeArabicDigits(rawText || "");
+        const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+        const result = { natId: "", dob: "", name: "", gender: "", blood: "" };
 
-/* [v90 cleaned: setFieldWithGlow] */
+        // 1. استخراج الرقم الوطني (11 رقماً متتالية أو مفصولة بمسافة خفيفة)
+        const digitsOnlyMatches = text.match(/\b\d{11}\b/g);
+        if (digitsOnlyMatches && digitsOnlyMatches.length) {
+            result.natId = digitsOnlyMatches[0];
+        } else {
+            const compact11 = text.replace(/[^\d\n]/g, " ").match(/\d{11}/);
+            if (compact11) result.natId = compact11[0];
+        }
 
-    window.runSmartIdOcrExtraction = async function() { return false; }; /* v90: OCR permanently disabled */
+        // 2. استخراج تاريخ الميلاد (يدعم DD/MM/YYYY أو YYYY/MM/DD أو DD-MM-YYYY)
+        const dateMatches = text.match(/\b(\d{4}[\/\-\.]\d{1,2}[\/\-\.]\d{1,2}|\d{1,2}[\/\-\.]\d{1,2}[\/\-\.]\d{4})\b/g) || [];
+        for (const dm of dateMatches) {
+            const p = dm.split(/[\/\-\.]/).map(s => s.trim());
+            let yyyy, mm, dd;
+            if (p[0].length === 4) { [yyyy, mm, dd] = p; }
+            else { [dd, mm, yyyy] = p; }
+            const yNum = parseInt(yyyy, 10), mNum = parseInt(mm, 10), dNum = parseInt(dd, 10);
+            if (yNum >= 1945 && yNum <= 2015 && mNum >= 1 && mNum <= 12 && dNum >= 1 && dNum <= 31) {
+                result.dob = `${yyyy}-${String(mNum).padStart(2, "0")}-${String(dNum).padStart(2, "0")}`;
+                break;
+            }
+        }
+
+        // 3. استخراج الاسم الكامل (الاسم + الأب + النسبة من البطاقة السورية)
+        const cleanAr = (s) => s.replace(/[^\u0600-\u06FF\s]/g, " ").replace(/\s+/g, " ").trim();
+        let firstName = "", fatherName = "", surName = "";
+        for (const ln of lines) {
+            const c = cleanAr(ln);
+            if (!firstName && /(الاسم|الإسم)\s*[:\-]?\s*/.test(ln)) {
+                firstName = cleanAr(ln.replace(/.*(الاسم|الإسم)\s*[:\-]?\s*/, ""));
+            } else if (!surName && /(النسبة|الكنية|الشهرة)\s*[:\-]?\s*/.test(ln)) {
+                surName = cleanAr(ln.replace(/.*(النسبة|الكنية|الشهرة)\s*[:\-]?\s*/, ""));
+            } else if (!fatherName && /(الأب|الاب|اسم الأب|اسم الاب)\s*[:\-]?\s*/.test(ln)) {
+                fatherName = cleanAr(ln.replace(/.*(اسم\s*)?(الأب|الاب)\s*[:\-]?\s*/, ""));
+            }
+        }
+        const combined = [firstName, fatherName, surName].filter(Boolean).join(" ").trim();
+        if (combined.split(" ").length >= 2) {
+            result.name = combined;
+        } else {
+            // محاولة ذكية لاستخراج سطر اسم عربي نظيف
+            const stopWords = /الجمهورية|العربية|السورية|بطاقة|شخصية|وزارة|الداخلية|الشؤون|المدنية|تاريخ|الميلاد|الولادة|الأمانة|القيد|الرقم|الوطني|العنوان|الموطن|الجنسية|الأم|الام/;
+            const cand = lines.map(cleanAr).find(l => {
+                const words = l.split(" ").filter(w => w.length >= 2);
+                return words.length >= 2 && words.length <= 4 && !stopWords.test(l);
+            });
+            if (cand) result.name = cand;
+        }
+
+        // 4. الجنس
+        if (/أنثى|انثى/.test(text)) result.gender = "أنثى";
+        else if (/ذكر/.test(text)) result.gender = "ذكر";
+
+        // 5. زمرة الدم
+        const bloodMatch = text.match(/\b(AB|A|B|O)\s*[\+\-]\b/i);
+        if (bloodMatch) result.blood = bloodMatch[0].replace(/\s+/g, "").toUpperCase();
+
+        return result;
+    }
+
+    function setFieldWithGlow(elId, val, overwrite = false) {
+        const el = document.getElementById(elId);
+        if (!el || !val) return false;
+        if (!overwrite && el.value && el.value.trim() !== "") return false;
+        el.value = val;
+        el.classList.remove("ocr-filled-glow");
+        void el.offsetWidth;
+        el.classList.add("ocr-filled-glow");
+        return true;
+    }
+
+    window.runSmartIdOcrExtraction = async function(targetDataUrl = null) {
+        const imagesToScan = [];
+        if (targetDataUrl) imagesToScan.push(targetDataUrl);
+        else {
+            if (tempIdFrontData) imagesToScan.push(tempIdFrontData);
+            if (tempIdBackData) imagesToScan.push(tempIdBackData);
+        }
+        if (!imagesToScan.length) {
+            alert("⚠️ يرجى رفع صورة الوجه الأول أو القفا للهوية الشخصية أولاً!");
+            return;
+        }
+
+        const statusLbl = document.getElementById("ocrStatusLabel");
+        const runBtn = document.getElementById("btnManualRunOcr");
+        if (runBtn) runBtn.disabled = true;
+        if (statusLbl) statusLbl.innerText = "⏳ جاري تشغيل محرك الذكاء الاصطناعي لقراءة الهوية...";
+        showToast("🤖 جاري قراءة بيانات الهوية وتفريغها تلقائياً...");
+
+        try {
+            const Tesseract = await ensureTesseractLoaded();
+            let combinedText = "";
+            for (let i = 0; i < imagesToScan.length; i++) {
+                const prepped = await preprocessImageForOcr(imagesToScan[i]);
+                const { data } = await Tesseract.recognize(prepped, "ara+eng", {
+                    logger: m => {
+                        if (m.status === "recognizing text" && statusLbl) {
+                            const pct = Math.round((m.progress || 0) * 100);
+                            statusLbl.innerText = `🤖 جاري قراءة الهوية (${i + 1}/${imagesToScan.length})... ${pct}%`;
+                        }
+                    }
+                });
+                combinedText += "\n" + (data?.text || "");
+            }
+
+            const parsed = parseSyrianIdCardText(combinedText);
+            const filled = [];
+            if (setFieldWithGlow("f_natId", parsed.natId, false)) filled.push("الرقم الوطني");
+            if (setFieldWithGlow("f_dob", parsed.dob, false)) {
+                filled.push("تاريخ الميلاد");
+                const qa = document.getElementById("f_quickAge");
+                if (qa) qa.value = calcAge(parsed.dob);
+            }
+            if (setFieldWithGlow("f_name", parsed.name, false)) filled.push("الاسم");
+            if (parsed.gender && document.getElementById("f_gender")) {
+                document.getElementById("f_gender").value = parsed.gender;
+                filled.push("الجنس");
+            }
+            if (setFieldWithGlow("f_custom", parsed.blood, false)) filled.push("زمرة الدم");
+
+            updateLiveFormPreview();
+            checkEmployeeDuplicateLive();
+            updateEmpCompletenessMeter();
+
+            if (filled.length > 0) {
+                if (statusLbl) statusLbl.innerText = `✅ تم تفريغ البيانات تلقائياً بنجاح: (${filled.join("، ")}) — يرجى مراجعتها`;
+                showToast(`✨ تم استخراج وتفريغ: ${filled.join("، ")}`);
+            } else {
+                if (statusLbl) statusLbl.innerText = `ℹ️ لم يتم رصد حقول فارغة جديدة (أو الصورة بحاجة لإضاءة أوضح) — يمكنك تعديل الحقول يدوياً`;
+                showToast("ℹ️ تمت القراءة — تأكد من وضوح الصورة أو تفريغ الحقول المستهدفة");
+            }
+        } catch (err) {
+            if (statusLbl) statusLbl.innerText = "⚠️ تعذر تشغيل القراءة التلقائية (تأكد من الاتصال بالإنترنت)";
+            showToast("⚠️ تعذر تشغيل OCR — تحقق من الإنترنت");
+        } finally {
+            if (runBtn) runBtn.disabled = false;
+        }
+    };
 
     // تم إلغاء القراءة التلقائية للهوية (OCR) بناءً على طلب v81 — رفع الصور فقط بدون تعديل أو تفريغ الحقول
     const v5HandleMediaUpload = window.handleEmpMediaUpload;
@@ -425,7 +600,7 @@
                             if (appData.companies[cid]) {
                                 appData.companies[cid].deptPasswords = json.companies[cid].deptPasswords || appData.companies[cid].deptPasswords;
                                 appData.companies[cid].deptPermissions = json.companies[cid].deptPermissions || appData.companies[cid].deptPermissions;
-                                /* v90: facilityPass stripped */
+                                appData.companies[cid].facilityPass = json.companies[cid].facilityPass || appData.companies[cid].facilityPass;
                             } else {
                                 appData.companies[cid] = json.companies[cid];
                             }
@@ -584,10 +759,41 @@
     };
 
     const DRAFT_KEY = "basma_emp_form_draft_v6";
-/* [v90 cleaned: saveFormDraftCache] */
-/* [v90 cleaned: checkSavedFormDraft] */
-/* [v90 cleaned: restoreFormDraftCache] */
-function clearFormDraftCache() { const box = document.getElementById("smartDraftRecoveryBox"); if (box) box.classList.add("hidden"); }
+    function saveFormDraftCache() {
+        const nameVal = document.getElementById("f_name")?.value.trim();
+        if (!nameVal) return;
+        const draft = {};
+        ["f_id","f_name","f_natId","f_phone","f_dob","f_hireDate","f_endDate","f_salary","f_custom","f_notes"].forEach(id => {
+            draft[id] = document.getElementById(id)?.value || "";
+        });
+        try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e) {}
+    }
+    function checkSavedFormDraft() {
+        try {
+            const raw = localStorage.getItem(DRAFT_KEY);
+            const box = document.getElementById("smartDraftRecoveryBox");
+            if (raw && box && !document.getElementById("f_name")?.value.trim()) {
+                box.classList.remove("hidden");
+            }
+        } catch (e) {}
+    }
+    window.restoreFormDraftCache = function() {
+        try {
+            const draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}");
+            Object.entries(draft).forEach(([id, val]) => {
+                const el = document.getElementById(id);
+                if (el && val) el.value = val;
+            });
+            document.getElementById("smartDraftRecoveryBox")?.classList.add("hidden");
+            updateLiveFormPreview();
+            updateEmpCompletenessMeter();
+            showToast("💾 تمت استعادة المسودة بنجاح");
+        } catch (e) {}
+    };
+    window.clearFormDraftCache = function() {
+        try { localStorage.removeItem(DRAFT_KEY); } catch (e) {}
+        document.getElementById("smartDraftRecoveryBox")?.classList.add("hidden");
+    };
 
     // ربط حزمة v6 بدورة العرض
     const v5RenderAll = window.renderAllViews;
@@ -796,8 +1002,7 @@ function clearFormDraftCache() { const box = document.getElementById("smartDraft
     window.clearAuditTrailSecure = async function() {
         const pass = prompt("🔒 لتصفير سجل التدقيق السري، أدخل كلمة مرور المدير:");
         if (pass === null) return;
-        const okAuth = typeof window.verifyCurrentAuthPasswordV75 === "function" ? await window.verifyCurrentAuthPasswordV75(pass) : false;
-        if (!okAuth) { alert("❌ كلمة المرور غير صحيحة!"); return; }
+        if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
         curComp().auditLogs = [];
         await persistData();
         renderAuditTrailRows();
@@ -3178,7 +3383,29 @@ function clearFormDraftCache() { const box = document.getElementById("smartDraft
     ensureV12Fields();
 
     // ---------- 28.1 رفع الصور مباشرة إلى سيرفر InfinityFree (uploads/) ودعم عرضها من أي جهاز ----------
-async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return dataUrl || ""; } /* v90: overridden by Supabase Storage in 04 */
+    async function uploadImageToInfinityFreeServer(empId, type, dataUrl) {
+        if (!dataUrl || !dataUrl.startsWith("data:image")) return dataUrl || "";
+        const endpoint = getActiveCloudEndpoint();
+        if (!endpoint || endpoint.includes("script.google.com")) return dataUrl;
+        try {
+            const sep = endpoint.includes("?") ? "&" : "?";
+            const res = await fetch(`${endpoint}${sep}action=upload_image`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    compId: curComp().id,
+                    empId: String(empId || "temp"),
+                    type: type,
+                    dataUrl: dataUrl
+                })
+            });
+            if (res.ok) {
+                const json = await res.json();
+                if (json && json.ok && json.url) return json.url;
+            }
+        } catch (err) {}
+        return dataUrl;
+    }
 
     // تحديث دالة جلب صور الموظف لتدعم روابط السيرفر (uploads/...)
     const _v11ResolveEmpMedia = resolveEmpMedia;
@@ -3670,18 +3897,126 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
     let basmaClientStatusMeta = null;
 
     // توجيه المزامنة تلقائياً إلى مجلد الشركة المعزول (?c=slug)
+    const _v12GetEndpoint = window.getActiveCloudEndpoint;
     window.getActiveCloudEndpoint = function() {
-        return ""; /* v90: Supabase Cloud Only */
+        if (BASMA_CLIENT_SLUG) {
+            return `sync.php?c=${encodeURIComponent(BASMA_CLIENT_SLUG)}`;
+        }
+        return _v12GetEndpoint ? _v12GetEndpoint() : "sync.php";
     };
 
-/* [v90 cleaned: showSubscriptionBlockedOverlay] */
+    function showSubscriptionBlockedOverlay(meta) {
+        const phone = meta.supportPhone || "0997811005";
+        let waDigits = String(phone).replace(/\D/g, "");
+        if (waDigits.startsWith("09") && waDigits.length === 10) waDigits = "963" + waDigits.slice(1);
+        const isNotFound = meta.reason === "not_found";
+        const isSuspended = meta.reason === "suspended";
+        const title = isNotFound
+            ? "⚠️ رابط الشركة غير مسجّل"
+            : (isSuspended ? "⏸️ تم تجميد حساب المنشأة مؤقتاً" : "⌛ انتهت فترة الاشتراك");
+        const desc = isNotFound
+            ? "يرجى التأكد من الرابط المرسل لك من إدارة منصة بصمة HR."
+            : `بيانات منشأتك (${meta.clientName || ''}) محفوظة بالكامل وبأمان تام. لتجديد الاشتراك وتفعيل الرابط فوراً يرجى التواصل مع الدعم الفني.`;
+        const waMsg = `مرحباً، أرغب بتجديد/تفعيل اشتراك (${meta.clientName || BASMA_CLIENT_SLUG}) في منصة بصمة HR.`;
 
-/* [v90 cleaned: showSubscriptionExpiryBanner] */
+        document.getElementById("basmaSubLockOverlay")?.remove();
+        document.body.insertAdjacentHTML("beforeend", `
+            <div id="basmaSubLockOverlay" class="fixed inset-0 z-[99999] bg-slate-950/95 flex items-center justify-center p-4">
+                <div class="lux-card max-w-md w-full p-7 text-center space-y-4 border-2 border-rose-500">
+                    <div class="text-4xl">${isNotFound ? '🔍' : (isSuspended ? '⏸️' : '🔒')}</div>
+                    <h2 class="text-xl font-black">${title}</h2>
+                    <p class="text-xs font-bold opacity-90 leading-relaxed">${desc}</p>
+                    ${meta.expiresAt ? `<div class="p-2.5 rounded-xl border text-xs font-black num-mono" style="background: var(--card-elevated); border-color: var(--border-col);">تاريخ الانتهاء: ${meta.expiresAt}</div>` : ''}
+                    <a href="https://wa.me/${waDigits}?text=${encodeURIComponent(waMsg)}" target="_blank" rel="noopener noreferrer" class="btn-lux btn-emerald-wa w-full !py-3 !text-sm">
+                        <span>💬 تواصل للتجديد عبر واتساب (${phone})</span>
+                    </a>
+                </div>
+            </div>
+        `);
+    }
 
-/* [v90 cleaned: initClientTenantSession] */
+    function showSubscriptionExpiryBanner(meta) {
+        if (!meta || meta.blocked || meta.daysLeft === undefined || meta.daysLeft > 5) return;
+        if (document.getElementById("basmaSubWarnBar")) return;
+        const phone = meta.supportPhone || "0997811005";
+        document.body.insertAdjacentHTML("afterbegin", `
+            <div id="basmaSubWarnBar" class="no-print w-full px-4 py-2 text-center text-xs font-black bg-amber-500 text-slate-950 flex flex-wrap items-center justify-center gap-3 z-[60] relative">
+                <span>⚠️ تنبيه: ينتهي اشتراك منشأتك (${meta.clientName || ''}) خلال <b>${Math.max(0, meta.daysLeft)}</b> أيام (${meta.expiresAt}).</span>
+                <span>للتجديد بدون توقف تواصل معنا: <b class="num-mono" dir="ltr">${phone}</b></span>
+            </div>
+        `);
+    }
+
+    async function initClientTenantSession() {
+        if (!BASMA_CLIENT_SLUG) return;
+        try {
+            const res = await fetch(`sync.php?action=check_status&c=${encodeURIComponent(BASMA_CLIENT_SLUG)}&t=${Date.now()}`, { cache: "no-store" });
+            if (!res.ok) return;
+            const meta = await res.json();
+            basmaClientStatusMeta = meta;
+
+            if (meta.blocked) {
+                showSubscriptionBlockedOverlay(meta);
+                return;
+            }
+
+            showSubscriptionExpiryBanner(meta);
+
+            // تطبيق الهوية المخصصة للشركة (White-Label) + عزل قائمة المنشآت
+            if (meta.clientName) {
+                const dbRes = await fetch(`sync.php?c=${encodeURIComponent(BASMA_CLIENT_SLUG)}&t=${Date.now()}`, { cache: "no-store" });
+                const dbJson = dbRes.ok ? await dbRes.json() : { empty: true };
+                if (dbJson && dbJson.empty) {
+                    // تهيئة أولى نظيفة للشركة الجديدة بدون بيانات تجريبية لشركات أخرى
+                    const cleanCompId = BASMA_CLIENT_SLUG;
+                    appData.activeCompanyId = cleanCompId;
+                    appData.adminPass = meta.adminPass || "2026";
+                    appData.platformConfig = {
+                        ...(appData.platformConfig || {}),
+                        platformName: meta.clientName,
+                        platformSub: "منظومة إدارة الموارد البشرية والرواتب — مدعوم من منصة بصمة HR",
+                        ownerName: meta.managerName || "مدير الموارد البشرية",
+                        ownerRole: "مدير الموارد البشرية (HR)",
+                        ownerPhone: meta.managerPhone || ""
+                    };
+                    appData.companies = {};
+                    appData.companies[cleanCompId] = {
+                        id: cleanCompId,
+                        name: meta.clientName,
+                        cloudUrl: `sync.php?c=${encodeURIComponent(BASMA_CLIENT_SLUG)}`,
+                        autoSync: true,
+                        deptPasswords: { "الإدارة": "admin2026", "التشغيل": "ops2026" },
+                        deptPermissions: {},
+                        hrAlerts: [],
+                        auditLogs: [],
+                        monthlyArchives: [],
+                        departments: {
+                            "الإدارة": ["مدير موارد بشرية", "محاسب", "إداري"],
+                            "التشغيل": ["مشرف", "موظف"]
+                        },
+                        employees: []
+                    };
+                    ensureDataIntegrity();
+                    ensureV7CompanyFields();
+                    ensureV10AttendanceFields();
+                    ensureV12Fields();
+                    safeSaveAppDataToLocalStorage();
+                } else if (meta.adminPass) {
+                    appData.adminPass = meta.adminPass;
+                }
+            }
+
+            // إخفاء محوّل المنشآت عن الزبون ليرى منشأته فقط
+            const swBox = document.getElementById("companySwitcherBox") || document.getElementById("companySelector")?.parentElement;
+            if (swBox) swBox.style.display = "none";
+            if (typeof renderAllViews === "function") renderAllViews();
+        } catch (err) {}
+    }
 
     // تشغيل فحص الاشتراك عند فتح الرابط المخصص لشركة
-    /* v90: tenant isolation managed via Supabase RLS */
+    if (BASMA_CLIENT_SLUG) {
+        initClientTenantSession();
+    }
 
 
     
@@ -3710,9 +4045,64 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
     let basmaLastKnownServerTs = Number(appData.updatedAt) || 0;
 
     // تنظيف الصور الكبيرة (base64) ورفعها لمجلد uploads/ قبل حفظ JSON حتى لا يرفض السيرفر الملف أبداً
-/* [v90 cleaned: offloadBase64ImagesBeforePush] */
+    async function offloadBase64ImagesBeforePush() {
+        const ep = getActiveCloudEndpoint();
+        if (!ep || ep.includes("script.google.com")) return;
+        const comps = Object.values(appData.companies || {});
+        for (const comp of comps) {
+            for (const emp of (comp.employees || [])) {
+                for (const [prop, type] of [["personalImg", "personal"], ["idFrontImg", "front"], ["idBackImg", "back"]]) {
+                    const val = emp[prop];
+                    if (val && typeof val === "string" && val.startsWith("data:image")) {
+                        try {
+                            const sep = ep.includes("?") ? "&" : "?";
+                            const r = await fetch(`${ep}${sep}action=upload_image`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ compId: comp.id, empId: String(emp.id), type, dataUrl: val })
+                            });
+                            if (r.ok) {
+                                const j = await r.json();
+                                if (j && j.ok && j.url) {
+                                    emp[prop] = j.url;
+                                }
+                            }
+                        } catch (e) {}
+                    }
+                }
+            }
+        }
+    }
 
-/* [v90 cleaned: buildLeanCloudPayload] */
+    function buildLeanCloudPayload(forceSave = false) {
+        const cloneCompanies = JSON.parse(JSON.stringify(appData.companies || {}));
+        // ضمان عدم إرسال أي سلسلة base64 ضخمة داخل ملف JSON الرئيسي
+        Object.values(cloneCompanies).forEach(comp => {
+            (comp.employees || []).forEach(emp => {
+                ["personalImg", "idFrontImg", "idBackImg"].forEach(prop => {
+                    if (emp[prop] && typeof emp[prop] === "string" && emp[prop].startsWith("data:image") && emp[prop].length > 8000) {
+                        emp[prop] = "";
+                    }
+                });
+            });
+        });
+        return {
+            updatedAt: Number(appData.updatedAt) || 0,
+            isDefaultSeed: Boolean(appData.isDefaultSeed),
+            forceSave: Boolean(forceSave),
+            theme: appData.theme,
+            adminPass: appData.adminPass,
+            fieldLabels: appData.fieldLabels,
+            platformConfig: appData.platformConfig,
+            customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
+            companies: cloneCompanies,
+            companyId: curComp().id,
+            employees: cloneCompanies[curComp().id]?.employees || [],
+            hrAlerts: cloneCompanies[curComp().id]?.hrAlerts || [],
+            deptPasswords: cloneCompanies[curComp().id]?.deptPasswords || {},
+            deptPermissions: cloneCompanies[curComp().id]?.deptPermissions || {}
+        };
+    }
 
     function setCloudSyncBadgeState(text, isWarn = false) {
         const badge = document.getElementById("excelStatusBadge");
@@ -3720,7 +4110,59 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
         badge.innerHTML = `<span class="basma-live-dot" style="background:${isWarn ? '#f59e0b' : '#10b981'};"></span><span>${text}</span>`;
     }
 
-    window.pushToCloud = async function() { return true; }; /* v90: overridden by Supabase pushToCloud in 04/06 */
+    window.pushToCloud = async function(silent = true, forceSave = false) {
+        const url = getActiveCloudEndpoint();
+        if (!url || curComp().autoSync === false) return true;
+        basmaCloudPushing = true;
+        basmaPendingPush = true;
+        setCloudSyncBadgeState("⏳ جاري الحفظ بالسحابة...", true);
+        try {
+            await offloadBase64ImagesBeforePush();
+            const isAppsScript = url.includes("script.google.com");
+            const payload = buildLeanCloudPayload(forceSave);
+            const res = await fetch(url, {
+                method: "POST",
+                mode: isAppsScript ? "no-cors" : "cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            if (isAppsScript) {
+                basmaPendingPush = false;
+                basmaLastKnownServerTs = payload.updatedAt;
+                setCloudSyncBadgeState("☁️ محفوظ بالسحابة");
+                if (!silent) showToast("☁️ تم حفظ ومزامنة البيانات بنجاح");
+                return true;
+            }
+
+            if (res.ok) {
+                const j = await res.json().catch(() => ({ ok: true }));
+                if (j && j.stale && j.serverUpdatedAt) {
+                    // السيرفر يحتوي نسخة أحدث من جهاز آخر -> ممنوع الكتابة فوقها عشوائياً! نسحب النسخة الأحدث لحماية البيانات
+                    basmaPendingPush = false;
+                    setCloudSyncBadgeState("⚠️ تحديث من السيرفر...", true);
+                    showToast("⚠️ يوجد تعديل أحدث من جهاز آخر — تم جلب أحدث نسخة لحماية البيانات");
+                    setTimeout(() => window.pullFromCloud(false, true), 200);
+                    return false;
+                } else if (j && j.ok !== false) {
+                    basmaPendingPush = false;
+                    basmaLastKnownServerTs = Number(j.updatedAt) || payload.updatedAt;
+                    setCloudSyncBadgeState("☁️ محفوظ بالسحابة");
+                    if (!silent) showToast("☁️ تم حفظ ومزامنة البيانات على السيرفر بنجاح");
+                    return true;
+                }
+            }
+            setCloudSyncBadgeState("⚠️ إعادة محاولة الحفظ...", true);
+            if (!silent) showToast("⚠️ تعذر تأكيد الحفظ على السيرفر — سيتم إعادة المحاولة تلقائياً");
+            return false;
+        } catch (err) {
+            setCloudSyncBadgeState("⚠️ حفظ محلي (بانتظار السيرفر)", true);
+            if (!silent) showToast("⚠️ تعذر الاتصال بالسيرفر — بياناتك محفوظة محلياً وسيُعاد رفعها تلقائياً");
+            return false;
+        } finally {
+            basmaCloudPushing = false;
+        }
+    };
 
     window.pullFromCloud = async function(showFeedback = false) {
         // ممنوع السحب إذا كان هناك حفظ جارٍ أو تعديلات محلية لم تُرفع بعد!
@@ -4999,7 +5441,7 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
         appData.autoSync = true;
         Object.values(appData.companies || {}).forEach(c => {
             c.autoSync = true;
-            /* v90: Supabase Cloud Only — no sync.php */
+            if (!c.cloudUrl) c.cloudUrl = "sync.php";
         });
     }
     forceEnableAutoSyncEverywhere();
@@ -5031,7 +5473,18 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
         await window.pushToCloud(true, false);
     };
 
-    /* [v90: legacy sync.php sendBeacon removed] */
+    // ضمان رفع أي تغيير معلق عند إغلاق التبويب أو تبديله تلقائياً
+    window.addEventListener("beforeunload", () => {
+        if (basmaPendingPush && isLoggedIn && window.basmaCloudHydrated && !appData.isDefaultSeed && navigator.sendBeacon) {
+            try {
+                const url = getActiveCloudEndpoint();
+                if (url && !url.includes("script.google.com")) {
+                    const blob = new Blob([JSON.stringify(buildLeanCloudPayload(false))], { type: "application/json" });
+                    navigator.sendBeacon(url, blob);
+                }
+            } catch (e) {}
+        }
+    });
     document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "hidden" && basmaPendingPush) {
             window.pushToCloud(true, false);
@@ -5733,7 +6186,7 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
         const norm = (str) => String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
         const uNorm = norm(userInp);
         const pCfg = appData.platformConfig || {};
-        const adminPassNorm = ""; /* v90: HR auth via Supabase Auth only */
+        const adminPassNorm = normalizeAuthPassword(appData.adminPass || "2026");
 
         let matchedCompany = null;
         if (uNorm) {
@@ -5791,7 +6244,7 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
                 completeUnifiedLogin(`مرحباً بك، رئيس قسم (${matchedDept}) — ${matchedCompany.name}`);
                 return;
             }
-            const facPassNorm = ""; /* v90: facilityPass removed */
+            const facPassNorm = normalizeAuthPassword(matchedCompany.facilityPass || appData.adminPass || "2026");
             if (passNorm === adminPassNorm || passNorm === facPassNorm) {
                 appData.activeCompanyId = matchedCompany.id;
                 sessionRole = "hr";
@@ -5832,7 +6285,12 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
         enforceDayThemeAlways();
     };
 
-    /* [v90: unified single smart sync interval in 04-supabase-sync-dossier.js] */
+    // مزامنة ذكية خفيفة لا تقطع الإدخال أو التعديل ولا تحرّك التحديد أبداً (v81)
+    setInterval(() => {
+        if (!isLoggedIn) return;
+        if (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()) return;
+        window.pullFromCloud(false, false);
+    }, 8000);
 
     enforceDayThemeAlways();
     rebuildCleanDeptLoginCardIfNeeded();
@@ -5972,7 +6430,7 @@ async function uploadImageToInfinityFreeServer(empId, type, dataUrl) { return da
     };
 
     // سحب أولي فوري من السيرفر عند فتح الصفحة لضمان أحدث البيانات وكلمات المرور دائماً
-    /* [v90: no unauthenticated pre-login pull] */
+    window.pullFromCloud(false, true).catch(() => {});
 
 
     // ==================== 40. حزمة الترقية v27: إصلاح جذري لثغرات الحفظ السحابي (منع الكتابة فوق الأحدث + إرسال isDefaultSeed الحقيقي + حماية sendBeacon) ====================

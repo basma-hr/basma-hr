@@ -382,7 +382,7 @@
                     subscriptionEnd,
                     saasNotes,
                     createdAt: new Date().toISOString().slice(0, 10),
-                    cloudUrl: "",
+                    cloudUrl: "sync.php",
                     autoSync: true,
                     deptPermissions: deptPerms,
                     hrAlerts: [],

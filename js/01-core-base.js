@@ -1,20 +1,3 @@
-// ==================== 0. دوال الأمان وتعقيم المدخلات المبكّرة (v90 Security Core) ====================
-function escapeHtmlV75(str) {
-    return String(str == null ? "" : str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
-}
-function sanitizeUserTextV75(str, maxLen = 400) {
-    return String(str == null ? "" : str)
-        .replace(/[\u0000-\u001F\u007F]/g, " ")
-        .replace(/<[^>]*>/g, "")
-        .trim()
-        .slice(0, maxLen);
-}
-
 // ==================== 01. النواة الأساسية، المتغيرات العامة، والجداول والرواتب الأولية ====================
 const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "");
         const BASMA_STORAGE_KEY = BASMA_CLIENT_SLUG ? ("hr_royal_os_v26_c_" + BASMA_CLIENT_SLUG) : "hr_royal_os_v26";
@@ -150,14 +133,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             updatedAt: 0,
             activeCompanyId: "orontes",
             theme: "mist-sky",
-                        cloudUrl: "",
+            adminPass: "2026",
+            cloudUrl: "sync.php",
             autoSync: true,
             fieldLabels: { ...defaultFieldLabels },
             companies: {
                 "orontes": {
                     id: "orontes",
                     name: "مطعم أورانتس (Orontes Restaurant)",
-                    cloudUrl: "",
+                    cloudUrl: "sync.php",
                     autoSync: true,
                     deptPasswords: {
                         "المطبخ": "kitchen2026",
@@ -184,12 +168,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         try { localStorage.removeItem(BASMA_STORAGE_KEY); } catch(e) {}
         let appData = JSON.parse(JSON.stringify(defaultMultiState));
         if (!appData.fieldLabels) appData.fieldLabels = { ...defaultFieldLabels };
-                        Object.values(appData.companies).forEach(c => {
-                        if (c.autoSync === undefined) c.autoSync = true;
+        if (!appData.adminPass) appData.adminPass = "2026";
+        if (!appData.cloudUrl) appData.cloudUrl = "sync.php";
+        Object.values(appData.companies).forEach(c => {
+            if (!c.cloudUrl) c.cloudUrl = "sync.php";
+            if (c.autoSync === undefined) c.autoSync = true;
             if (!c.deptPasswords) c.deptPasswords = {};
             const defaultDepts = defaultMultiState.companies[c.id]?.deptPasswords || {};
             Object.keys(c.departments).forEach((d, idx) => {
-                /* deptPasswords managed via Supabase secure vault */
+                if (!c.deptPasswords[d]) c.deptPasswords[d] = defaultDepts[d] || `dept${idx + 1}2026`;
             });
             if (!c.hrAlerts) c.hrAlerts = [];
             (c.employees || []).forEach(emp => {
@@ -221,12 +208,81 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         function getActiveCloudEndpoint() {
-            return (curComp().cloudUrl || appData.cloudUrl || "").trim();
+            return (curComp().cloudUrl || appData.cloudUrl || "sync.php").trim();
         }
 
-/* [v90 dedup: pushToCloud] */
+        async function pushToCloud(silent = true) {
+            const url = getActiveCloudEndpoint();
+            if (!url || curComp().autoSync === false) return;
+            try {
+                const isAppsScript = url.includes("script.google.com");
+                await fetch(url, {
+                    method: "POST",
+                    mode: isAppsScript ? "no-cors" : "cors",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        updatedAt: Date.now(),
+                        adminPass: appData.adminPass,
+                        fieldLabels: appData.fieldLabels,
+                        companies: appData.companies,
+                        companyId: curComp().id,
+                        employees: curComp().employees,
+                        hrAlerts: curComp().hrAlerts || [],
+                        deptPasswords: curComp().deptPasswords || {}
+                    })
+                });
+                if (!silent) showToast("☁️ تم حفظ ومزامنة البيانات على السيرفر بنجاح");
+            } catch (err) {
+                if (!silent) showToast("⚠️ تعذر الاتصال بملف المزامنة على السيرفر");
+            }
+        }
 
-/* [v90 dedup: pullFromCloud] */
+        async function pullFromCloud(showFeedback = false) {
+            const url = getActiveCloudEndpoint();
+            if (!url) return;
+            try {
+                const sep = url.includes("?") ? "&" : "?";
+                const res = await fetch(`${url}${sep}t=${Date.now()}`, { method: "GET", cache: "no-store" });
+                if (!res.ok) return;
+                const json = await res.json();
+                if (!json || json.empty) {
+                    await pushToCloud(true);
+                    return;
+                }
+
+                if (json.companies) {
+                    const prevUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
+                    appData.companies = json.companies;
+                    if (json.adminPass) appData.adminPass = json.adminPass;
+                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                    /* cloud-only: no localStorage */
+                    const newUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
+                    if (isLoggedIn) {
+                        const activeEl = document.activeElement;
+                        const isTypingInPayroll = activeEl && activeEl.classList.contains("pay-live-input");
+                        if (!isTypingInPayroll) renderAllViews();
+                        if (sessionRole === "hr" && newUnread > prevUnread) {
+                            playAlertAlarmSound();
+                            const latest = curComp().hrAlerts[0];
+                            if (latest) showToast(`🔔 إنذار جديد: رئيس قسم (${latest.dept}) قام بـ (${latest.action}) العامل (${latest.empName})`);
+                        }
+                    }
+                    if (showFeedback) showToast("☁️ تمت المزامنة الفورية مع السيرفر بنجاح");
+                    return;
+                }
+
+                if (Array.isArray(json.employees) && json.employees.length > 0) {
+                    curComp().employees = json.employees;
+                    if (Array.isArray(json.hrAlerts)) curComp().hrAlerts = json.hrAlerts;
+                    if (json.deptPasswords) curComp().deptPasswords = json.deptPasswords;
+                    /* cloud-only: no localStorage */
+                    if (isLoggedIn) renderAllViews();
+                    if (showFeedback) showToast(`☁️ تمت مزامنة (${curComp().employees.length}) موظف من السحابة`);
+                }
+            } catch (err) {
+                if (showFeedback) showToast("⚠️ تأكد من وجود ملف sync.php بجانب ملف الموقع");
+            }
+        }
 
         function recordDeptHeadAlert(actionType, emp) {
             if (sessionRole !== "dept_head" || !sessionDept) return;
@@ -286,7 +342,11 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("alertsModal").classList.remove("hidden");
             document.getElementById("alertsModal").classList.add("flex");
         }
-/* [v90 dedup: closeAlertsModal] */
+        async function closeAlertsModal() {
+            await markAllAlertsRead();
+            document.getElementById("alertsModal").classList.add("hidden");
+            document.getElementById("alertsModal").classList.remove("flex");
+        }
         async function markAllAlertsRead() {
             (curComp().hrAlerts || []).forEach(a => a.read = true);
             await persistData();
@@ -297,7 +357,31 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             openAlertsModal();
         }
 
-/* [v90 dedup: openDeptHeadsModal] */
+        function openDeptHeadsModal() {
+            const depts = Object.keys(curComp().departments);
+            const baseUrl = window.location.origin + window.location.pathname;
+            document.getElementById("deptHeadsList").innerHTML = depts.map(dept => {
+                const pass = curComp().deptPasswords[dept] || "";
+                const cPrefix = BASMA_CLIENT_SLUG ? `c=${encodeURIComponent(BASMA_CLIENT_SLUG)}&` : "";
+                const shareLink = `${baseUrl}?${cPrefix}comp=${encodeURIComponent(curComp().id)}&dept=${encodeURIComponent(dept)}`;
+                return `
+                <div class="p-4 rounded-xl border space-y-2.5" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <b class="text-sm text-sky-300 font-title">قسم: ${dept}</b>
+                        <div class="flex items-center gap-2">
+                            <span class="text-slate-400">كلمة سر رئيس القسم:</span>
+                            <input type="text" data-dept-pass="${dept}" value="${pass}" placeholder="ضع كلمة سر..." class="lux-input !py-1.5 !px-3 num-mono text-center w-40">
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+                        <input type="text" readonly value="${shareLink}" class="flex-1 lux-input !py-1.5 !px-3 num-mono text-[11px] text-slate-300" dir="ltr">
+                        <button type="button" onclick="copyDeptLink('${shareLink.replace(/'/g, "\\'")}')" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>📋 نسخ رابط القسم</span></button>
+                    </div>
+                </div>`;
+            }).join("");
+            document.getElementById("deptHeadsModal").classList.remove("hidden");
+            document.getElementById("deptHeadsModal").classList.add("flex");
+        }
         function closeDeptHeadsModal() {
             document.getElementById("deptHeadsModal").classList.add("hidden");
             document.getElementById("deptHeadsModal").classList.remove("flex");
@@ -317,7 +401,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         function openCloudModal() {
-            document.getElementById("cloud_scriptUrl").value = curComp().cloudUrl || "";
+            document.getElementById("cloud_scriptUrl").value = curComp().cloudUrl || "sync.php";
             document.getElementById("cloud_autoSync").checked = curComp().autoSync !== false;
             document.getElementById("cloudModal").classList.remove("hidden");
             document.getElementById("cloudModal").classList.add("flex");
@@ -327,7 +411,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("cloudModal").classList.remove("flex");
         }
         async function saveCloudConfig() {
-            const val = document.getElementById("cloud_scriptUrl").value.trim();
+            const val = document.getElementById("cloud_scriptUrl").value.trim() || "sync.php";
             curComp().cloudUrl = val;
             appData.cloudUrl = val;
             curComp().autoSync = document.getElementById("cloud_autoSync").checked;
@@ -336,7 +420,24 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             showToast("☁️ تم حفظ إعدادات السحابة ومزامنة القاعدة");
         }
 
-/* [v90 dedup: applyRolePermissionsToUI] */
+        function applyRolePermissionsToUI() {
+            const isDeptHead = sessionRole === "dept_head" && sessionDept;
+            document.getElementById("headerRoleBadge").innerText = isDeptHead ? `رئيس قسم (${sessionDept})` : "مدير الموارد البشرية (HR)";
+            ["hrHeaderControls", "hrExcelControls", "hrNavTabs", "btnResetFactoryNav", "btnEditLabelsForm", "hrSidebarShortcuts", "deptAddBoxCard"].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.toggle("hidden", isDeptHead);
+            });
+            document.getElementById("deptHeadNavInfo").classList.toggle("hidden", !isDeptHead);
+            if (isDeptHead) {
+                document.getElementById("activeDeptHeadName").innerText = sessionDept;
+                document.getElementById("formSectionTitle").innerText = `إدارة عمال قسم (${sessionDept}) — إضافة وتعديل فقط`;
+                document.getElementById("deptHeadRosterCard").classList.remove("hidden");
+                renderDeptHeadRoster();
+            } else {
+                document.getElementById("formSectionTitle").innerText = "بطاقة بيانات الموظف الذكية";
+                document.getElementById("deptHeadRosterCard").classList.add("hidden");
+            }
+        }
 
         // عرض جدول عمال القسم لرئيس القسم (مع أيقونة واتساب وتلوين أحمر للمتوقف)
         function renderDeptHeadRoster() {
@@ -397,7 +498,42 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         // ==================== 4. محرك حساب الرواتب والساعات (208 ساعات + إضافي 1.5x) ====================
-/* [v90 dedup: calculateEmployeePayroll] */
+        function calculateEmployeePayroll(emp) {
+            const base = Number(emp.salary) || 0;
+            const hourlyRate = base / STANDARD_MONTHLY_HOURS;
+            const overtimeRate = hourlyRate * 1.5;
+            const workedHours = emp.workHours !== undefined && emp.workHours !== "" ? Number(emp.workHours) : STANDARD_MONTHLY_HOURS;
+            const bonus = Number(emp.bonus) || 0;
+            const manualDed = Number(emp.deductions) || 0;
+
+            let overtimeHours = 0;
+            let overtimePay = 0;
+            let shortageHours = 0;
+            let shortageDed = 0;
+
+            if (workedHours > STANDARD_MONTHLY_HOURS) {
+                overtimeHours = workedHours - STANDARD_MONTHLY_HOURS;
+                overtimePay = Math.round(overtimeHours * overtimeRate);
+            } else if (workedHours < STANDARD_MONTHLY_HOURS) {
+                shortageHours = STANDARD_MONTHLY_HOURS - workedHours;
+                shortageDed = Math.round(shortageHours * hourlyRate);
+            }
+
+            const netSalary = Math.max(0, Math.round(base + overtimePay - shortageDed + bonus - manualDed));
+            return {
+                base,
+                hourlyRate: Math.round(hourlyRate),
+                overtimeRate: Math.round(overtimeRate),
+                workedHours,
+                overtimeHours,
+                overtimePay,
+                shortageHours,
+                shortageDed,
+                bonus,
+                manualDed,
+                netSalary
+            };
+        }
 
         function getFilteredPayrollEmployees() {
             const emps = curComp().employees;
@@ -421,7 +557,97 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             });
         }
 
-/* [v90 dedup: renderPayrollView] */
+        function renderPayrollView() {
+            const depts = Object.keys(curComp().departments);
+            const deptSel = document.getElementById("pay_deptFilter");
+            if (deptSel) {
+                const curVal = deptSel.value || "الكل";
+                deptSel.innerHTML = `<option value="الكل">كل الأقسام</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+                if (depts.includes(curVal) || curVal === "الكل") deptSel.value = curVal;
+            }
+
+            document.getElementById("pay_orgHeader").innerText = curComp().name;
+            document.getElementById("pay_periodLabel").innerText = document.getElementById("pay_month")?.value || "2026-11";
+            document.getElementById("pay_issueDate").innerText = new Date().toISOString().slice(0, 10);
+
+            const list = getFilteredPayrollEmployees();
+            let sumBase = 0, sumHours = 0, sumOtHours = 0, sumOtPay = 0, sumShortHours = 0, sumShortDed = 0, sumBonus = 0, sumManualDed = 0, sumNet = 0;
+
+            const tbody = document.getElementById("payrollTableBody");
+            tbody.innerHTML = list.map((e, idx) => {
+                const p = calculateEmployeePayroll(e);
+                const age = calcAge(e.dob);
+                const st = getStatus(e.endDate);
+
+                sumBase += p.base;
+                sumHours += p.workedHours;
+                sumOtHours += p.overtimeHours;
+                sumOtPay += p.overtimePay;
+                sumShortHours += p.shortageHours;
+                sumShortDed += p.shortageDed;
+                sumBonus += p.bonus;
+                sumManualDed += p.manualDed;
+                sumNet += p.netSalary;
+
+                const cleanNum = formatSyrianWhatsAppNumber(e.phone);
+                const slipText = `📄 *كشف راتب شهري — ${curComp().name}*\nالموظف: *${e.name}* (ID: ${e.id})\nالقسم: ${e.mainDept} (${e.subDept})\n━━━━━━━━━━━━━━\n• الراتب الأساسي (208 س): ${p.base.toLocaleString()} ل.س\n• ساعات الدوام الفعلي: ${p.workedHours} ساعة\n• ساعات الإضافي (1.5x): ${p.overtimeHours} ساعة (+${p.overtimePay.toLocaleString()} ل.س)\n• نقص الساعات: ${p.shortageHours} ساعة (-${p.shortageDed.toLocaleString()} ل.س)\n• مكافآت إضافية: +${p.bonus.toLocaleString()} ل.س\n• سلف وحسميات: -${p.manualDed.toLocaleString()} ل.س\n━━━━━━━━━━━━━━\n💰 *صافي الراتب المستحق: ${p.netSalary.toLocaleString()} ل.س*\nاعتماد: ${OWNER_NAME} — ${OWNER_ROLE}`;
+                const slipUrl = cleanNum ? `https://wa.me/${cleanNum}?text=${encodeURIComponent(slipText)}` : "#";
+
+                return `
+                <tr class="${getRowColorClass(age, st)} border-b border-slate-300">
+                    <td class="p-2 border border-slate-300 num-mono font-bold">${idx + 1}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-extrabold text-sky-900">${e.id}</td>
+                    <td class="p-2 border border-slate-300 text-right font-bold">
+                        <div class="flex items-center justify-between gap-1.5">
+                            <span>${e.name}</span>
+                            ${buildWhatsAppBadgeHTML(e)}
+                        </div>
+                    </td>
+                    <td class="p-2 border border-slate-300 font-semibold">${e.mainDept}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-bold">${p.base.toLocaleString()}</td>
+                    <td class="p-2 border border-slate-300 num-mono text-slate-600">${p.hourlyRate.toLocaleString()}</td>
+                    <td class="p-1.5 border border-slate-300 bg-sky-50">
+                        <input type="number" step="0.5" min="0" value="${p.workedHours}"
+                            onchange="updateEmpPayrollField('${e.id}', 'workHours', this.value)"
+                            class="pay-live-input print-input-val w-20 px-2 py-1 rounded-lg border border-sky-400 bg-white text-slate-950 num-mono font-extrabold text-center">
+                    </td>
+                    <td class="p-2 border border-slate-300 num-mono font-bold text-emerald-700 bg-emerald-50/60">${p.overtimeHours > 0 ? '+' + p.overtimeHours : '0'}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-extrabold text-emerald-800 bg-emerald-50/60">${p.overtimePay > 0 ? '+' + p.overtimePay.toLocaleString() : '0'}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-bold text-rose-700 bg-rose-50/60">${p.shortageHours > 0 ? '-' + p.shortageHours : '0'}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-extrabold text-rose-800 bg-rose-50/60">${p.shortageDed > 0 ? '-' + p.shortageDed.toLocaleString() : '0'}</td>
+                    <td class="p-1.5 border border-slate-300">
+                        <input type="number" step="1000" min="0" value="${p.bonus}"
+                            onchange="updateEmpPayrollField('${e.id}', 'bonus', this.value)"
+                            class="pay-live-input print-input-val w-24 px-2 py-1 rounded-lg border border-emerald-400 bg-white text-emerald-900 num-mono font-bold text-center">
+                    </td>
+                    <td class="p-1.5 border border-slate-300">
+                        <input type="number" step="1000" min="0" value="${p.manualDed}"
+                            onchange="updateEmpPayrollField('${e.id}', 'deductions', this.value)"
+                            class="pay-live-input print-input-val w-24 px-2 py-1 rounded-lg border border-rose-400 bg-white text-rose-900 num-mono font-bold text-center">
+                    </td>
+                    <td class="p-2 border border-slate-300 num-mono font-black text-sm bg-amber-100 text-slate-950">${p.netSalary.toLocaleString()}</td>
+                    <td class="p-2 border border-slate-300 no-print">
+                        ${cleanNum ? `<a href="${slipUrl}" target="_blank" class="btn-lux btn-emerald-wa !py-1 !px-2.5 !text-[10px]"><span>📲 إرسال كشف</span></a>` : '—'}
+                    </td>
+                </tr>`;
+            }).join("");
+
+            document.getElementById("pay_kpiCount").innerText = list.length;
+            document.getElementById("pay_kpiBase").innerText = sumBase.toLocaleString() + " ل.س";
+            document.getElementById("pay_kpiOvertime").innerText = "+" + (sumOtPay + sumBonus).toLocaleString() + " ل.س";
+            document.getElementById("pay_kpiDeduct").innerText = "-" + (sumShortDed + sumManualDed).toLocaleString() + " ل.س";
+            document.getElementById("pay_kpiNet").innerText = sumNet.toLocaleString() + " ل.س";
+
+            document.getElementById("pay_footBase").innerText = sumBase.toLocaleString();
+            document.getElementById("pay_footHours").innerText = sumHours;
+            document.getElementById("pay_footOtHours").innerText = "+" + sumOtHours;
+            document.getElementById("pay_footOtPay").innerText = "+" + sumOtPay.toLocaleString();
+            document.getElementById("pay_footShortHours").innerText = "-" + sumShortHours;
+            document.getElementById("pay_footShortDed").innerText = "-" + sumShortDed.toLocaleString();
+            document.getElementById("pay_footBonus").innerText = "+" + sumBonus.toLocaleString();
+            document.getElementById("pay_footManualDed").innerText = "-" + sumManualDed.toLocaleString();
+            document.getElementById("pay_footNet").innerText = sumNet.toLocaleString();
+        }
 
         async function updateEmpPayrollField(empId, fieldName, rawVal) {
             const emp = curComp().employees.find(e => e.id === empId);
@@ -442,7 +668,75 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             showToast("⏱️ تم ضبط 208 ساعات قياسية لكافة الموظفين");
         }
 
-/* [v90 dedup: exportPayrollExcel] */
+        async function exportPayrollExcel() {
+            const workbook = new ExcelJS.Workbook();
+            workbook.creator = `${OWNER_NAME} - ${OWNER_ROLE}`;
+            const ws = workbook.addWorksheet("مسير_الرواتب_208_ساعة", { views: [{ rightToLeft: true, state: "frozen", ySplit: 3 }] });
+
+            ws.columns = [
+                { width: 6 }, { width: 12 }, { width: 25 }, { width: 16 },
+                { width: 16 }, { width: 14 }, { width: 14 }, { width: 14 },
+                { width: 16 }, { width: 14 }, { width: 16 }, { width: 15 },
+                { width: 15 }, { width: 18 }
+            ];
+
+            const period = document.getElementById("pay_month")?.value || "2026-11";
+            const r1 = ws.addRow([`${curComp().name} — مسير الرواتب الشهرية وساعات الدوام والإضافي (${period}) | ${OWNER_ROLE}: ${OWNER_NAME}`]);
+            r1.height = 28; ws.mergeCells("A1:N1");
+            r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
+            r1.getCell(1).font = { name: "Segoe UI", size: 11, bold: true, color: { argb: "FF7DD3FC" } };
+            r1.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+            const list = getFilteredPayrollEmployees();
+            const r2 = ws.addRow([`معيار الدوام الكامل: 208 ساعات شهرياً | الساعات فوق 208 تُحتسب بأجر ساعة ونصف (1.5x) | عدد الموظفين: ${list.length}`]);
+            r2.height = 22; ws.mergeCells("A2:N2");
+            r2.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F2340" } };
+            r2.getCell(1).font = { name: "Segoe UI", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+            r2.getCell(1).alignment = { horizontal: "center", vertical: "middle" };
+
+            const r3 = ws.addRow([
+                "م", "ID", "الاسم الكامل", "القسم", "الراتب الأساسي (208 س)",
+                "أجر الساعة", "ساعات الدوام الفعلي", "ساعات الإضافي (>208)",
+                "مبلغ الإضافي (1.5x)", "ساعات النقص (<208)", "حسم نقص الساعات",
+                "مكافآت إضافية", "سلف وحسميات", "صافي الراتب المستحق"
+            ]);
+            r3.height = 26;
+            r3.eachCell(cell => {
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0284C7" } };
+                cell.font = { name: "Segoe UI", size: 9.5, bold: true, color: { argb: "FFFFFFFF" } };
+                cell.alignment = { horizontal: "center", vertical: "middle", wrapText: true };
+            });
+
+            let totalNet = 0;
+            list.forEach((e, idx) => {
+                const p = calculateEmployeePayroll(e);
+                totalNet += p.netSalary;
+                const row = ws.addRow([
+                    idx + 1, e.id, e.name, e.mainDept, p.base, p.hourlyRate,
+                    p.workedHours, p.overtimeHours, p.overtimePay,
+                    p.shortageHours, p.shortageDed, p.bonus, p.manualDed, p.netSalary
+                ]);
+                row.height = 21;
+                row.eachCell((c, colNum) => {
+                    c.font = { name: "Segoe UI", size: 9.5, bold: [1, 2, 3, 5, 14].includes(colNum) };
+                    c.alignment = { horizontal: colNum === 3 ? "right" : "center", vertical: "middle" };
+                    if ([5, 6, 9, 11, 12, 13, 14].includes(colNum)) c.numFmt = "#,##0";
+                });
+            });
+
+            const footRow = ws.addRow(["", "", "إجمالي صافي الرواتب المستحقة للدفع:", "", "", "", "", "", "", "", "", "", "", totalNet]);
+            footRow.height = 25;
+            footRow.eachCell((c, colNum) => {
+                c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07101E" } };
+                c.font = { name: "Segoe UI", size: 10, bold: true, color: { argb: colNum === 14 ? "FFFDE047" : "FFFFFFFF" } };
+                c.alignment = { horizontal: "center", vertical: "middle" };
+                if (colNum === 14) c.numFmt = "#,##0";
+            });
+
+            const buf = await workbook.xlsx.writeBuffer();
+            triggerBufferDownload(buf, `مسير_رواتب_${curComp().name.replace(/[\\/:*?"<>|]/g, "-")}_${period}.xlsx`);
+            showToast("📥 تم تصدير مسير الرواتب والساعات إلى Excel بنجاح");
+        }
 
         function applyFieldLabelsToUI() {
             Object.keys(defaultFieldLabels).forEach(k => { const el = document.getElementById("lbl_" + k); if (el) el.innerText = L(k); });
@@ -451,9 +745,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("masterTableHeadRow").innerHTML = `<th class="p-2 border border-slate-700/60">م</th><th class="p-2 border border-slate-700/60">${L('id')}</th><th class="p-2 border border-slate-700/60 text-right">${L('name')}</th><th class="p-2 border border-slate-700/60">${L('mainDept')}</th><th class="p-2 border border-slate-700/60">${L('subDept')}</th><th class="p-2 border border-slate-700/60">${L('natId')}</th><th class="p-2 border border-slate-700/60">${L('dob')}</th><th class="p-2 border border-slate-700/60">${L('phone')}</th><th class="p-2 border border-slate-700/60">${L('hireDate')}</th><th class="p-2 border border-slate-700/60">${L('endDate')}</th><th class="p-2 border border-slate-700/60">الحالة</th><th class="p-2 border border-slate-700/60">العمر</th><th class="p-2 border border-slate-700/60">مدة الخدمة</th><th class="p-2 border border-slate-700/60">${L('shift')}</th><th class="p-2 border border-slate-700/60">${L('salary')}</th><th class="p-2 border border-slate-700/60">${L('custom')}</th><th class="p-2 border border-slate-700/60">${L('notes')}</th><th class="p-2 border border-slate-700/60">إجراءات</th>`;
         }
 
-/* [v90 dedup: openFieldLabelsModal] */
+        function openFieldLabelsModal() {
+            document.getElementById("fieldLabelsGrid").innerHTML = Object.keys(defaultFieldLabels).map(k => `<div><label class="block text-slate-400 font-semibold mb-1">الاسم الافتراضي (${defaultFieldLabels[k]}):</label><input type="text" id="fl_input_${k}" value="${L(k)}" class="w-full lux-input"></div>`).join("");
+            document.getElementById("fieldLabelsModal").classList.remove("hidden"); document.getElementById("fieldLabelsModal").classList.add("flex");
+        }
         function closeFieldLabelsModal() { document.getElementById("fieldLabelsModal").classList.add("hidden"); document.getElementById("fieldLabelsModal").classList.remove("flex"); }
-/* [v90 dedup: saveFieldLabelsFromModal] */
+        async function saveFieldLabelsFromModal() {
+            Object.keys(defaultFieldLabels).forEach(k => { const val = document.getElementById("fl_input_" + k)?.value.trim(); if (val) appData.fieldLabels[k] = val; });
+            closeFieldLabelsModal(); await persistData(); showToast("تم اعتماد أسماء البيانات الجديدة");
+        }
         async function resetFieldLabelsToDefault() { appData.fieldLabels = { ...defaultFieldLabels }; closeFieldLabelsModal(); await persistData(); showToast("تمت استعادة المسميات الافتراضية"); }
 
         function openChangePasswordModal() {
@@ -464,15 +764,22 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
         function closeChangePasswordModal() { document.getElementById("changePasswordModal").classList.add("hidden"); document.getElementById("changePasswordModal").classList.remove("flex"); }
         async function saveNewPassword() {
-            const msg = document.getElementById("cp_msg");
-            if (msg) {
-                msg.classList.remove("hidden");
-                msg.innerText = "🔒 تغيير كلمة المرور يتم حصراً عبر نظام المصادقة الآمن (Supabase Auth).";
-                msg.className = "text-xs font-semibold text-sky-400 text-center";
-            }
+            const oldP = document.getElementById("cp_oldPass").value.trim(), newP = document.getElementById("cp_newPass").value.trim(), confP = document.getElementById("cp_confPass").value.trim(), msg = document.getElementById("cp_msg");
+            msg.classList.remove("hidden");
+            if (oldP !== appData.adminPass) { msg.innerText = "❌ كلمة المرور القديمة غير صحيحة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
+            if (!newP || newP.length < 3) { msg.innerText = "⚠️ يرجى إدخال كلمة مرور جديدة صالحة."; msg.className = "text-xs font-semibold text-amber-500 text-center"; return; }
+            if (newP !== confP) { msg.innerText = "❌ كلمة المرور الجديدة غير متطابقة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
+            appData.adminPass = newP;
+            closeChangePasswordModal();
+            await persistData();
+            showToast("✅ تم تغيير ومزامنة كلمة المرور السرية بنجاح");
         }
 
-/* [v90 dedup: changeTheme] */
+        function changeTheme(themeName) {
+            document.documentElement.setAttribute("data-theme", themeName);
+            appData.theme = themeName; document.getElementById("themeSelector").value = themeName;
+            /* cloud-only: no localStorage */
+        }
 
         function autoSlashDate(input) { let v = input.value.replace(/[^\d-]/g, ""); if (/^\d{8}$/.test(v)) input.value = `${v.slice(0,4)}-${v.slice(4,6)}-${v.slice(6,8)}`; }
         function smartFormatDateInput(input) {
@@ -507,7 +814,13 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             return "hover:bg-sky-500/5";
         }
 
-/* [v90 dedup: persistData] */
+        async function persistData() {
+            /* cloud-only: no localStorage */
+            renderAllViews();
+            const activeHandle = excelHandles[appData.activeCompanyId];
+            if (activeHandle) await syncStyledWorkbookToHandle(activeHandle);
+            await pushToCloud(true);
+        }
 
         function renderCompanySelector() {
             const sel = document.getElementById("companySelector");
@@ -524,22 +837,79 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             appData.activeCompanyId = compId; activeMasterFilter = "الكل"; currentSearchedEmpId = curComp().employees[0]?.id || null;
             /* cloud-only: no localStorage */
             clearEmployeeForm(); renderAllViews();
+            await pullFromCloud(false);
             showToast(`تم الانتقال إلى منشأة: ${curComp().name}`);
         }
-/* [v90 dedup: openNewCompanyModal] */
+        function openNewCompanyModal() { document.getElementById("newCompanyModal").classList.remove("hidden"); document.getElementById("newCompanyModal").classList.add("flex"); document.getElementById("modal_compName").value = ""; document.getElementById("modal_compName").focus(); }
         function closeNewCompanyModal() { document.getElementById("newCompanyModal").classList.add("hidden"); document.getElementById("newCompanyModal").classList.remove("flex"); }
         async function createNewCompanyEntity() {
             const name = document.getElementById("modal_compName").value.trim(), deptsRaw = document.getElementById("modal_compDepts").value.trim();
             if (!name) { alert("يرجى إدخال اسم المنشأة الجديدة!"); return; }
             const compId = "comp_" + Date.now(), deptList = deptsRaw.split(/[،,|]/).map(s => s.trim()).filter(Boolean), deptObj = {}, deptPasses = {};
             (deptList.length ? deptList : ["الإدارة العامة", "المحاسبة", "التشغيل"]).forEach((d, idx) => { deptObj[d] = [`موظف رئيسي - ${d}`, `مساعد - ${d}`]; deptPasses[d] = `dept${idx + 1}2026`; });
-            appData.companies[compId] = { id: compId, name: name, cloudUrl: "", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [{ id: "1001", name: OWNER_NAME, mainDept: Object.keys(deptObj)[0], subDept: Object.values(deptObj)[0][0], natId: "07220015406", dob: "1989-03-15", phone: OWNER_PHONE, hireDate: new Date().toISOString().slice(0,10), endDate: "", shift: "دوام كامل", salary: 2500000, workHours: 208, bonus: 0, deductions: 0, custom: "B+", notes: OWNER_ROLE }] };
+            appData.companies[compId] = { id: compId, name: name, cloudUrl: "sync.php", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [{ id: "1001", name: OWNER_NAME, mainDept: Object.keys(deptObj)[0], subDept: Object.values(deptObj)[0][0], natId: "07220015406", dob: "1989-03-15", phone: OWNER_PHONE, hireDate: new Date().toISOString().slice(0,10), endDate: "", shift: "دوام كامل", salary: 2500000, workHours: 208, bonus: 0, deductions: 0, custom: "B+", notes: OWNER_ROLE }] };
             appData.activeCompanyId = compId; activeMasterFilter = "الكل"; closeNewCompanyModal(); await persistData(); showToast(`تم إنشاء منشأة (${name}) بنجاح`);
         }
 
-/* [v90 dedup: attemptLogin] */
+        async function attemptLogin() {
+            const val = document.getElementById("loginPass").value.trim();
+            if (!val) return;
 
-/* [v90 dedup: lockSystem] */
+            await pullFromCloud(false);
+
+            if (urlLockedDept) {
+                const expectedPass = curComp().deptPasswords?.[urlLockedDept] || "dept2026";
+                if (val === expectedPass) {
+                    sessionRole = "dept_head";
+                    sessionDept = urlLockedDept;
+                    isLoggedIn = true;
+                    document.getElementById("loginScreen").classList.add("hidden");
+                    document.getElementById("loginPass").value = "";
+                    document.getElementById("loginError").classList.add("hidden");
+                    renderAllViews();
+                    switchTab("form");
+                    showToast(`مرحباً بك، رئيس قسم (${sessionDept})`);
+                    return;
+                }
+            } else {
+                if (val === appData.adminPass) {
+                    sessionRole = "hr";
+                    sessionDept = null;
+                    isLoggedIn = true;
+                    document.getElementById("loginScreen").classList.add("hidden");
+                    document.getElementById("loginPass").value = "";
+                    document.getElementById("loginError").classList.add("hidden");
+                    renderAllViews();
+                    switchTab("dashboard");
+                    showToast("أهلاً بك، علاء الدين العبود (مدير الموارد البشرية)");
+                    return;
+                }
+                const matchedDept = Object.keys(curComp().departments).find(d => curComp().deptPasswords?.[d] === val);
+                if (matchedDept) {
+                    sessionRole = "dept_head";
+                    sessionDept = matchedDept;
+                    isLoggedIn = true;
+                    document.getElementById("loginScreen").classList.add("hidden");
+                    document.getElementById("loginPass").value = "";
+                    document.getElementById("loginError").classList.add("hidden");
+                    renderAllViews();
+                    switchTab("form");
+                    showToast(`مرحباً بك، رئيس قسم (${sessionDept})`);
+                    return;
+                }
+            }
+
+            document.getElementById("loginError").classList.remove("hidden");
+            document.getElementById("loginPass").value = "";
+            document.getElementById("loginPass").focus();
+        }
+
+        function lockSystem() {
+            isLoggedIn = false;
+            document.getElementById("loginScreen").classList.remove("hidden");
+            document.getElementById("loginPass").value = "";
+            document.getElementById("loginPass").focus();
+        }
 
         function switchTab(tabName) {
             if (sessionRole === "dept_head" && tabName !== "form") tabName = "form";
@@ -646,7 +1016,24 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
 
         function openDeptArchive(deptName) { activeMasterFilter = deptName; switchTab("master"); }
 
-/* [v90 dedup: readFormObject] */
+        function readFormObject() {
+            smartFormatDateInput(document.getElementById("f_dob")); smartFormatDateInput(document.getElementById("f_hireDate")); smartFormatDateInput(document.getElementById("f_endDate"));
+            const forcedDept = (sessionRole === "dept_head" && sessionDept) ? sessionDept : document.getElementById("f_mainDept").value.trim();
+            const existingEmp = curComp().employees.find(e => e.id === document.getElementById("f_id").value.trim());
+            return {
+                id: document.getElementById("f_id").value.trim(), name: document.getElementById("f_name").value.trim(),
+                mainDept: forcedDept, subDept: document.getElementById("f_subDept").value.trim(),
+                natId: document.getElementById("f_natId").value.trim(), dob: document.getElementById("f_dob").value.trim(),
+                phone: document.getElementById("f_phone").value.trim(), shift: document.getElementById("f_shift").value,
+                hireDate: document.getElementById("f_hireDate").value.trim(), endDate: document.getElementById("f_endDate").value.trim(),
+                salary: Number(document.getElementById("f_salary").value) || 0,
+                workHours: existingEmp && existingEmp.workHours !== undefined ? existingEmp.workHours : STANDARD_MONTHLY_HOURS,
+                bonus: existingEmp && existingEmp.bonus !== undefined ? existingEmp.bonus : 0,
+                deductions: existingEmp && existingEmp.deductions !== undefined ? existingEmp.deductions : 0,
+                custom: document.getElementById("f_custom").value.trim(),
+                notes: document.getElementById("f_notes").value.trim()
+            };
+        }
         async function saveNewEmployee() {
             const emp = readFormObject(), emps = curComp().employees;
             if (!emp.id || !emp.name || !emp.mainDept || !emp.subDept) { alert(`يرجى إدخال (${L('id')}، ${L('name')}، ${L('mainDept')}، و${L('subDept')})!`); return; }
@@ -661,15 +1048,35 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             emps.push(emp); recordDeptHeadAlert("إضافة", emp); await persistData(); clearEmployeeForm(); document.getElementById("f_id").focus();
             if (sessionRole === "hr") showToast(`تمت إضافة الموظف (${emp.name}) بنجاح`);
         }
-/* [v90 dedup: updateExistingEmployee] */
-/* [v90 dedup: loadEmployeeToForm] */
-/* [v90 dedup: clearEmployeeForm] */
+        async function updateExistingEmployee() {
+            const emp = readFormObject(), emps = curComp().employees, idx = emps.findIndex(e => e.id === emp.id);
+            if (idx === -1) { await saveNewEmployee(); return; }
+            if (sessionRole === "dept_head" && emps[idx].mainDept !== sessionDept) { alert("لا يمكنك تعديل موظف يتبع لقسم آخر!"); return; }
+            emps[idx] = emp; recordDeptHeadAlert("تعديل", emp); await persistData(); clearEmployeeForm();
+            if (sessionRole === "hr") showToast(`تم حفظ التعديلات للموظف (${emp.name})`);
+        }
+        function loadEmployeeToForm(empId) {
+            const emp = curComp().employees.find(e => e.id === empId); if (!emp) return;
+            if (sessionRole === "dept_head" && emp.mainDept !== sessionDept) { alert("غير مسموح لك بتعديل موظفين خارج قسمك!"); return; }
+            switchTab("form");
+            document.getElementById("f_id").value = emp.id; document.getElementById("f_name").value = emp.name; document.getElementById("f_mainDept").value = emp.mainDept;
+            populateSubDeptDropdown("f_mainDept", "f_subDept", false);
+            document.getElementById("f_subDept").value = emp.subDept; document.getElementById("f_natId").value = emp.natId; document.getElementById("f_dob").value = emp.dob;
+            document.getElementById("f_quickAge").value = calcAge(emp.dob); document.getElementById("f_phone").value = emp.phone; document.getElementById("f_shift").value = emp.shift;
+            document.getElementById("f_hireDate").value = emp.hireDate; document.getElementById("f_endDate").value = emp.endDate; document.getElementById("f_salary").value = emp.salary;
+            document.getElementById("f_custom").value = emp.custom; document.getElementById("f_notes").value = emp.notes;
+            document.getElementById("formModeBadge").innerText = `تعديل بيانات الموظف (ID: ${emp.id})`; updateLiveFormPreview();
+        }
+        function clearEmployeeForm() {
+            ["f_id", "f_name", "f_natId", "f_dob", "f_quickAge", "f_phone", "f_hireDate", "f_endDate", "f_salary", "f_custom", "f_notes"].forEach(id => document.getElementById(id).value = "");
+            document.getElementById("formModeBadge").innerText = "وضع إضافة موظف جديد"; refreshDepartmentDropdowns(); updateLiveFormPreview();
+        }
         async function addNewDepartment() {
             if (sessionRole !== "hr") return;
             const mainD = document.getElementById("new_mainDept").value.trim(), subD = document.getElementById("new_subDept").value.trim();
             if (!mainD) { alert("يرجى كتابة اسم القسم الرئيسي أولاً!"); return; }
             const depts = curComp().departments;
-            if (!depts[mainD]) { depts[mainD] = subD ? [subD] : [`عام - ${mainD}`]; /* v90: dept password managed via Supabase vault */ }
+            if (!depts[mainD]) { depts[mainD] = subD ? [subD] : [`عام - ${mainD}`]; curComp().deptPasswords[mainD] = "dept2026"; }
             else if (subD && !depts[mainD].includes(subD)) depts[mainD].push(subD);
             document.getElementById("new_mainDept").value = ""; document.getElementById("new_subDept").value = "";
             await persistData(); showToast(`تم اعتماد قسم (${mainD}) بنجاح`);
@@ -682,7 +1089,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         function selectEmployeeFromChip(empId) { document.getElementById("smartSearchInput").value = empId; currentSearchedEmpId = empId; runSmartSearch(); }
         function triggerExplicitSearch() { const inputEl = document.getElementById("smartSearchInput"); if (!inputEl.value.trim() && curComp().employees[0]) inputEl.value = curComp().employees[0].id; runSmartSearch(); inputEl.focus(); }
         function clearSmartSearch() { document.getElementById("smartSearchInput").value = ""; currentSearchedEmpId = curComp().employees[0]?.id || null; runSmartSearch(); document.getElementById("smartSearchInput").focus(); }
-/* [v90 dedup: runSmartSearch] */
+        function runSmartSearch() {
+            const emps = curComp().employees, inputEl = document.getElementById("smartSearchInput"), rawInput = inputEl.value.trim().toLowerCase();
+            const q = rawInput || (currentSearchedEmpId ? currentSearchedEmpId.toLowerCase() : (emps[0]?.id || "").toLowerCase()), card = document.getElementById("employeeProfileCard");
+            const emp = emps.find(e => e.id.toLowerCase() === q || e.name.toLowerCase().includes(q) || (e.natId && e.natId.toLowerCase().includes(q)) || (e.phone && e.phone.toLowerCase().includes(q)));
+            if (!emp) { currentSearchedEmpId = null; card.innerHTML = `<p class="text-center text-rose-400 font-semibold text-sm py-4">لا يوجد موظف يطابق عبارة البحث (${rawInput}) في (${curComp().name})</p>`; return; }
+            currentSearchedEmpId = emp.id; const age = calcAge(emp.dob), st = getStatus(emp.endDate), srv = calcService(emp.hireDate, emp.endDate);
+            const p = calculateEmployeePayroll(emp);
+            card.innerHTML = `<div class="flex flex-wrap items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--border-subtle);"><div class="flex items-center gap-3"><span class="px-4 py-1.5 rounded-full num-mono font-bold text-sm bg-sky-500/20 text-sky-400 border border-sky-400/30">ID #${emp.id}</span><div class="flex items-center gap-2"><h3 class="font-title text-lg font-bold">${emp.name}</h3>${buildWhatsAppBadgeHTML(emp)}</div></div><span class="px-4 py-1.5 rounded-full text-xs font-semibold ${st === 'على رأس عمله' ? 'bg-sky-500/15 text-sky-400 border border-sky-400/30' : 'bg-rose-500/15 text-rose-400 border border-rose-400/30'}">${st}</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs"><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('mainDept')}:</span><b class="text-sm font-bold">${emp.mainDept}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('subDept')}:</span><b class="text-sm font-bold">${emp.subDept}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('natId')}:</span><b class="text-sm num-mono font-bold">${emp.natId || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('phone')}:</span><b class="text-sm num-mono font-bold text-sky-400">${emp.phone || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('dob')} والعمر:</span><b class="text-sm num-mono font-bold">${emp.dob || "—"} (${age !== "" ? age + " سنة" : "—"})</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('hireDate')}:</span><b class="text-sm num-mono font-bold">${emp.hireDate || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('endDate')}:</span><b class="text-sm num-mono font-bold">${emp.endDate || "مستمر على رأس عمله"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">مدة الخدمة الفعلية:</span><b class="text-sm font-bold text-cyan-400">${srv}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('shift')}:</span><b class="text-sm font-bold">${emp.shift}</b></div><div class="p-3 rounded-xl border bg-sky-500/10 border-sky-400/30"><span class="text-sky-400 block">الراتب الأساسي | الصافي (${p.workedHours} س):</span><b class="text-sm num-mono font-bold text-sky-300">${p.base.toLocaleString()} | ${p.netSalary.toLocaleString()} ل.س</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('custom')}:</span><b class="text-sm font-bold">${emp.custom || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('notes')}:</span><b class="text-sm font-bold">${emp.notes || "—"}</b></div></div>`;
+        }
         function transferSearchedToEdit() { if (currentSearchedEmpId) loadEmployeeToForm(currentSearchedEmpId); }
         async function deleteSearchedEmployee() {
             if (!currentSearchedEmpId) return;
@@ -745,14 +1160,18 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             generateCustomReport();
         }
 
-/* [v90 dedup: renderStats] */
+        function renderStats() {
+            const emps = curComp().employees, total = emps.length || 1;
+            document.getElementById("statsTableBody").innerHTML = Object.keys(curComp().departments).map(dept => {
+                const list = emps.filter(e => e.mainDept === dept), act = list.filter(e => getStatus(e.endDate) === "على رأس عمله").length, inact = list.length - act, stab = list.length ? Math.round((act / list.length) * 100) : 0, u18 = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a >= 15 && a < 18; }).length, u15 = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a < 15; }).length, sal = list.filter(e => getStatus(e.endDate) === "على رأس عمله").reduce((s, e) => s + calculateEmployeePayroll(e).netSalary, 0), pct = Math.round((list.length / total) * 100);
+                return `<tr class="font-semibold" style="border-color: var(--border-subtle);"><td class="p-2.5 border font-bold" style="border-color: var(--border-subtle);">${dept}</td><td class="p-2.5 border num-mono font-bold" style="border-color: var(--border-subtle);">${list.length}</td><td class="p-2.5 border num-mono text-cyan-400 font-bold" style="border-color: var(--border-subtle);">${act}</td><td class="p-2.5 border num-mono text-rose-400 font-bold" style="border-color: var(--border-subtle);">${inact}</td><td class="p-2.5 border num-mono text-sky-400 font-bold" style="border-color: var(--border-subtle);">${stab}%</td><td class="p-2.5 border num-mono text-amber-400 font-bold" style="border-color: var(--border-subtle);">${u18}</td><td class="p-2.5 border num-mono text-emerald-400 font-bold" style="border-color: var(--border-subtle);">${u15}</td><td class="p-2.5 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${sal.toLocaleString()} ل.س</td><td class="p-2.5 border w-48" style="border-color: var(--border-subtle);"><div class="w-full bg-slate-700/40 rounded-full h-2.5 overflow-hidden"><div class="bg-gradient-to-r from-sky-400 to-blue-600 h-2.5 rounded-full" style="width:${pct}%"></div></div><span class="text-[10px] num-mono text-slate-400">${pct}% من الكادر</span></td></tr>`;
+            }).join("");
+        }
 
         function openFactoryResetModal() { document.getElementById("factoryResetModal").classList.remove("hidden"); document.getElementById("factoryResetModal").classList.add("flex"); document.getElementById("resetPassInput").value = ""; document.getElementById("resetErrorMsg").classList.add("hidden"); document.getElementById("resetPassInput").focus(); }
         function closeFactoryResetModal() { document.getElementById("factoryResetModal").classList.add("hidden"); document.getElementById("factoryResetModal").classList.remove("flex"); }
         async function executeFactoryReset() {
-            const passVal = document.getElementById("resetPassInput").value.trim();
-            const okAuth = typeof window.verifyCurrentAuthPasswordV75 === "function" ? await window.verifyCurrentAuthPasswordV75(passVal) : false;
-            if (!okAuth) { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
+            if (document.getElementById("resetPassInput").value.trim() !== appData.adminPass) { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
             curComp().employees = []; closeFactoryResetModal(); clearEmployeeForm(); await persistData(); showToast("تم تصفير ومزامنة سجلات المنشأة الحالية");
         }
 
@@ -827,9 +1246,30 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         async function syncStyledWorkbookToHandle(handle) {
             try { const buf = await buildStyledExcelBuffer(false), writable = await handle.createWritable(); await writable.write(new Blob([buf], { type: "application/octet-stream" })); await writable.close(); } catch (err) {}
         }
-/* [v90 dedup: importFromExcel] */
+        function importFromExcel(event) {
+            const file = event.target.files[0]; if (!file) return;
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const wb = XLSX.read(new Uint8Array(e.target.result), { type: "array" });
+                const sheetName = wb.SheetNames.includes("السجل_الشامل") ? "السجل_الشامل" : wb.SheetNames[0];
+                const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { header: 1, defval: "" });
+                let headerRowIdx = 0;
+                for (let i = 0; i < Math.min(10, rows.length); i++) if (rows[i].join(" ").includes("الاسم") || rows[i].join(" ").includes("ID")) { headerRowIdx = i; break; }
+                const o = String(rows[headerRowIdx][0]).trim() === "م" ? 1 : 0, imported = [];
+                for (let r = headerRowIdx + 1; r < rows.length; r++) {
+                    const row = rows[r], nameVal = String(row[1 + o] || "").trim();
+                    if (!nameVal || nameVal.includes("الإجمالي") || nameVal.includes("اعتماد")) continue;
+                    const mDept = String(row[2 + o] || Object.keys(curComp().departments)[0]).trim(), sDept = String(row[3 + o] || `عام - ${mDept}`).trim();
+                    if (!curComp().departments[mDept]) curComp().departments[mDept] = [sDept]; else if (!curComp().departments[mDept].includes(sDept)) curComp().departments[mDept].push(sDept);
+                    imported.push({ id: String(row[0 + o] || 1000 + imported.length + 1).trim(), name: nameVal, mainDept: mDept, subDept: sDept, natId: String(row[4 + o] || "").trim(), dob: String(row[5 + o] || "").slice(0, 10).trim(), phone: String(row[6 + o] || "").trim(), hireDate: String(row[7 + o] || "").slice(0, 10).trim(), endDate: String(row[8 + o] || "").slice(0, 10).trim(), shift: String(row[12 + o] || "دوام كامل").trim(), salary: Number(String(row[13 + o]).replace(/,/g, "")) || 0, workHours: 208, bonus: 0, deductions: 0, custom: String(row[14 + o] || "").trim(), notes: String(row[15 + o] || "").trim() });
+                }
+                if (imported.length > 0) { curComp().employees = imported; await persistData(); showToast(`تم استيراد (${imported.length}) موظف بنجاح`); }
+            };
+            reader.readAsArrayBuffer(file);
+        }
 
         window.onload = async () => {
+            await pullFromCloud(false);
             detectUrlDeptParam();
             const kbdFields = Array.from(document.querySelectorAll(".kbd-field"));
             kbdFields.forEach((el, idx) => {
@@ -843,7 +1283,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             });
             window.addEventListener("keydown", (ev) => { if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "s" && !document.getElementById("view-form").classList.contains("hidden")) { ev.preventDefault(); saveNewEmployee(); } });
             renderAllViews();
-            document.getElementById("loginPass")?.focus();
+            document.getElementById("loginPass").focus();
 
             /* unified sync loop handled in v23 */
         };

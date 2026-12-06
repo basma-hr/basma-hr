@@ -266,12 +266,12 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
 
         Object.values(appData.companies || {}).forEach(comp => {
             if (!comp.loginUser) comp.loginUser = comp.name.split("(")[0].trim();
-            /* facilityPass removed in v90 */
+            if (!comp.facilityPass) comp.facilityPass = appData.adminPass || "2026";
             if (!comp.deptPermissions) comp.deptPermissions = {};
             if (!comp.deptPasswords) comp.deptPasswords = {};
             Object.keys(comp.departments || {}).forEach((d, idx) => {
                 if (!comp.deptPermissions[d]) comp.deptPermissions[d] = { ...defaultDeptPerms };
-                /* deptPasswords managed via Supabase secure vault */
+                if (!comp.deptPasswords[d]) comp.deptPasswords[d] = `dept${idx + 1}2026`;
             });
             (comp.employees || []).forEach(emp => {
                 if (!emp.gender) emp.gender = "ذكر";
@@ -477,7 +477,22 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
     }
 
     // ==================== 4. الحفظ الآمن والمزامنة الفورية ====================
-function safeSaveAppDataToLocalStorage() { /* v90: 100% Cloud-Only — localStorage disabled */ }
+    function safeSaveAppDataToLocalStorage() {
+        try {
+            /* cloud-only: no localStorage */
+        } catch (quotaErr) {
+            // إذا امتلأ localStorage بسبب كثرة صور الهويات، نحفظ الصور في IndexedDB ونحفظ نسخة خفيفة في localStorage
+            const lightCopy = JSON.parse(JSON.stringify(appData));
+            Object.values(lightCopy.companies || {}).forEach(c => {
+                (c.employees || []).forEach(e => {
+                    if (e.idFrontImg && e.idFrontImg.length > 2000) e.idFrontImg = "__IDB__";
+                    if (e.idBackImg && e.idBackImg.length > 2000) e.idBackImg = "__IDB__";
+                    if (e.personalImg && e.personalImg.length > 2000) e.personalImg = "__IDB__";
+                });
+            });
+            try { localStorage.setItem(BASMA_STORAGE_KEY, JSON.stringify(lightCopy)); } catch (e) {}
+        }
+    }
 
     const syncChannel = ("BroadcastChannel" in window) ? new BroadcastChannel("basma_hr_live_sync") : null;
     if (syncChannel) {
@@ -489,13 +504,109 @@ function safeSaveAppDataToLocalStorage() { /* v90: 100% Cloud-Only — localStor
         if (e.key === BASMA_STORAGE_KEY) reloadFromLocalStorageIfNewer(true);
     });
 
-function reloadFromLocalStorageIfNewer() { /* v90: 100% Cloud-Only — localStorage disabled */ }
+    function reloadFromLocalStorageIfNewer(checkAlerts = false) {
+        try {
+            const raw = localStorage.getItem(BASMA_STORAGE_KEY);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (!parsed || !parsed.companies) return;
+            const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
+            appData = parsed;
+            ensureDataIntegrity();
+            if (isLoggedIn) {
+                const newUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
+                if (checkAlerts && sessionRole === "hr" && newUnread > prevUnread) {
+                    playAlertAlarmSound();
+                    const latest = curComp().hrAlerts[0];
+                    if (latest) showToast(`🔔 تنبيه فوري: قسم (${latest.dept}) — (${latest.action}) للموظف (${latest.empName})`);
+                }
+                if (Date.now() - lastUserKeystrokeTime > 2500) renderAllViews();
+                else renderAlertsUI();
+            }
+        } catch (err) {}
+    }
 
-/* [v90 dedup: persistData] */
+    window.persistData = async function() {
+        appData.updatedAt = Date.now();
+        safeSaveAppDataToLocalStorage();
+        if (syncChannel) syncChannel.postMessage({ type: "SYNC_UPDATE", updatedAt: appData.updatedAt });
+        renderAllViews();
+        const activeHandle = excelHandles[appData.activeCompanyId];
+        if (activeHandle) syncStyledWorkbookToHandle(activeHandle).catch(() => {});
+        await pushToCloud(true);
+    };
 
-/* [v90 dedup: pushToCloud] */
+    window.pushToCloud = async function(silent = true) {
+        const url = getActiveCloudEndpoint();
+        if (!url || curComp().autoSync === false) return;
+        try {
+            const isAppsScript = url.includes("script.google.com");
+            await fetch(url, {
+                method: "POST",
+                mode: isAppsScript ? "no-cors" : "cors",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    updatedAt: Number(appData.updatedAt) || 0,
+            isDefaultSeed: Boolean(appData.isDefaultSeed),
+                    theme: appData.theme,
+                    adminPass: appData.adminPass,
+                    fieldLabels: appData.fieldLabels,
+                    platformConfig: appData.platformConfig,
+                    customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
+                    companies: appData.companies,
+                    companyId: curComp().id,
+                    employees: curComp().employees,
+                    hrAlerts: curComp().hrAlerts || [],
+                    deptPasswords: curComp().deptPasswords || {},
+                    deptPermissions: curComp().deptPermissions || {}
+                })
+            });
+            if (!silent) showToast("☁️ تمت مزامنة البيانات بنجاح");
+        } catch (err) {
+            if (!silent) showToast("💾 تم الحفظ محلياً");
+        }
+    };
 
-/* [v90 dedup: pullFromCloud] */
+    window.pullFromCloud = async function(showFeedback = false) {
+        reloadFromLocalStorageIfNewer(true);
+        const url = getActiveCloudEndpoint();
+        if (!url) return;
+        try {
+            const sep = url.includes("?") ? "&" : "?";
+            const res = await fetch(`${url}${sep}t=${Date.now()}`, { method: "GET", cache: "no-store" });
+            if (!res.ok) return;
+            const json = await res.json();
+            if (!json || json.empty) { await pushToCloud(true); return; }
+            if (json.companies) {
+                const remoteTime = Number(json.updatedAt) || 0;
+                const localTime = Number(appData.updatedAt) || 0;
+                if (remoteTime >= localTime || showFeedback) {
+                    const prevUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
+                    appData.companies = json.companies;
+                    if (json.theme) appData.theme = json.theme;
+                    if (json.adminPass) appData.adminPass = json.adminPass;
+                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                    if (json.platformConfig) appData.platformConfig = json.platformConfig;
+                    if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
+                    appData.updatedAt = remoteTime || Date.now();
+                    ensureDataIntegrity();
+                    safeSaveAppDataToLocalStorage();
+                    const newUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
+                    if (isLoggedIn) {
+                        if (Date.now() - lastUserKeystrokeTime > 2500 || showFeedback) renderAllViews();
+                        if (sessionRole === "hr" && newUnread > prevUnread) {
+                            playAlertAlarmSound();
+                            const latest = curComp().hrAlerts[0];
+                            if (latest) showToast(`🔔 تنبيه جديد: قسم (${latest.dept}) — (${latest.action}) للموظف (${latest.empName})`);
+                        }
+                    }
+                }
+                if (showFeedback) showToast("☁️ تمت المزامنة الفورية بنجاح");
+            }
+        } catch (err) {
+            if (showFeedback) showToast("💾 تمت المزامنة عبر التخزين المحلي");
+        }
+    };
 
     // ==================== 5. قفل تصفير المنشأة عن الأقسام وإصلاح إغلاق التنبيهات ====================
     const origOpenReset = window.openFactoryResetModal;
@@ -1718,7 +1829,34 @@ function reloadFromLocalStorageIfNewer() { /* v90: 100% Cloud-Only — localStor
     };
     window.triggerTableSort = (k) => applyGlobalTableSort(k, true);
 
-function buildEnhancedSortBarHTML() { return ""; }
+    function buildEnhancedSortBarHTML() {
+        const items = [
+            { k: "id", lbl: "🔢 الرقم (ID)" },
+            { k: "mainDept", lbl: "🏢 القسم الرئيسي" },
+            { k: "subDept", lbl: "📂 القسم الفرعي" },
+            { k: "name", lbl: "🔤 الاسم" },
+            { k: "biometric", lbl: "👆 مسجل بالبصمة" },
+            { k: "age", lbl: "🎂 العمر" },
+            { k: "salary", lbl: "💰 الراتب" },
+            { k: "hireDate", lbl: "📅 التعيين" },
+            { k: "completeness", lbl: "📊 اكتمال البيانات" },
+            { k: "status", lbl: "📌 الحالة" }
+        ];
+        return `
+            <div class="basma-universal-sort-bar no-print">
+                <div class="flex items-center gap-2">
+                    <span class="font-black text-xs">⇅ فرز حسب:</span>
+                    <select onchange="applyGlobalTableSort(this.value, false)" class="lux-input !h-7 !py-0.5 !px-2 !text-xs font-extrabold">
+                        ${items.map(it => `<option value="${it.k}" ${currentSortField === it.k ? 'selected' : ''}>${it.lbl}</option>`).join("")}
+                    </select>
+                    <button type="button" onclick="applyGlobalTableSort('${currentSortField}', true)" class="sort-pill-btn active-sort !py-1 !px-2.5">${currentSortAsc ? 'تصاعدي ↑' : 'تنازلي ↓'}</button>
+                </div>
+                <div class="sort-pills-scroll flex flex-wrap items-center gap-1.5">
+                    ${items.map(b => `<button type="button" onclick="applyGlobalTableSort('${b.k}', true)" class="sort-pill-btn ${currentSortField === b.k ? 'active-sort' : ''}">${b.lbl} ${currentSortField === b.k ? (currentSortAsc ? '↑' : '↓') : ''}</button>`).join("")}
+                </div>
+            </div>
+        `;
+    }
 
     function refreshAllSortBarsAndBadges() {
         const targets = [
@@ -1758,7 +1896,113 @@ function buildEnhancedSortBarHTML() { return ""; }
     }
 
     // ==================== 15. جدول الرواتب الموحد ====================
-/* [v90 dedup: renderPayrollView] */
+    window.renderPayrollView = function() {
+        ensureDataIntegrity();
+        const depts = Object.keys(curComp().departments);
+        const deptSel = document.getElementById("pay_deptFilter");
+        if (deptSel) {
+            const curVal = deptSel.value || "الكل";
+            deptSel.innerHTML = `<option value="الكل">كل الأقسام</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+            if (depts.includes(curVal) || curVal === "الكل") deptSel.value = curVal;
+        }
+        const subDeptSel = document.getElementById("pay_subDeptFilter");
+        if (subDeptSel) {
+            const curSubVal = subDeptSel.value || "الكل";
+            populateSubDeptDropdown("pay_deptFilter", "pay_subDeptFilter", true);
+            if (Array.from(subDeptSel.options).some(o => o.value === curSubVal)) subDeptSel.value = curSubVal;
+        }
+        document.getElementById("pay_orgHeader").innerText = curComp().name;
+        document.getElementById("pay_periodLabel").innerText = document.getElementById("pay_month")?.value || "2026-11";
+        document.getElementById("pay_issueDate").innerText = new Date().toISOString().slice(0, 10);
+
+        const headRow = document.querySelector("#payrollPaper thead tr");
+        if (headRow) {
+            headRow.innerHTML = `
+                <th class="p-2 border">م</th>
+                <th class="p-2 border" onclick="triggerTableSort('id')">ID ⇅</th>
+                <th class="p-2 border text-right" onclick="triggerTableSort('name')">الاسم ⇅</th>
+                <th class="p-2 border" onclick="triggerTableSort('mainDept')">القسم ⇅</th>
+                <th class="p-2 border">النظام</th>
+                <th class="p-2 border" onclick="triggerTableSort('salary')">الراتب الأساسي ⇅</th>
+                <th class="p-2 border">الدوام الفعلي</th>
+                <th class="p-2 border">الإضافي (×1.5)</th>
+                <th class="p-2 border">🌴 إجازات مبررة<br><span class="text-[9.5px]">(15 يوم سنوياً)</span></th>
+                <th class="p-2 border">حسم الغياب<br><span class="text-[9.5px]">وتجاوز الإجازة</span></th>
+                <th class="p-2 border">المكافآت</th>
+                <th class="p-2 border">السلف والخصم</th>
+                <th class="p-2 border">صافي الراتب</th>
+                <th class="p-2 border no-print">إجراءات سريعة</th>
+            `;
+        }
+
+        const list = getFilteredPayrollEmployees();
+        let sumBase = 0, sumOtPay = 0, sumShortDed = 0, sumBonus = 0, sumManualDed = 0, sumNet = 0;
+
+        document.getElementById("payrollTableBody").innerHTML = list.map((e, idx) => {
+            const p = calculateEmployeePayroll(e);
+            const age = calcAge(e.dob), st = getStatus(e.endDate);
+            const workField = p.calcMode === "أيام" ? "workDays" : "workHours";
+            sumBase += p.base; sumOtPay += p.overtimePay; sumShortDed += p.shortageDed;
+            sumBonus += p.bonus; sumManualDed += p.manualDed; sumNet += p.netSalary;
+            return `
+            <tr class="${getRowColorClass(age, st)}">
+                <td class="p-1.5 border num-mono">${idx + 1}</td>
+                <td class="p-1.5 border num-mono font-extrabold">${e.id}</td>
+                <td class="p-1.5 border text-right font-extrabold">${e.name}</td>
+                <td class="p-1.5 border font-bold">${e.mainDept}</td>
+                <td class="p-1.5 border">
+                    <select onchange="changeEmpCalcMode('${e.id}', this.value)" class="pay-live-input text-[11px]">
+                        <option value="ساعات" ${p.calcMode === 'ساعات' ? 'selected' : ''}>208 س</option>
+                        <option value="أيام" ${p.calcMode === 'أيام' ? 'selected' : ''}>30 يوم</option>
+                    </select>
+                </td>
+                <td class="p-1.5 border num-mono font-bold">${p.base.toLocaleString()}</td>
+                <td class="p-1.5 border">
+                    <input type="number" step="0.5" min="0" value="${p.workedUnits}" onchange="updateEmpPayrollField('${e.id}', '${workField}', this.value)" class="pay-live-input w-16 num-mono">
+                    <span class="text-[10px]">${p.unitLabel}</span>
+                </td>
+                <td class="p-1.5 border num-mono font-bold">+${p.overtimePay.toLocaleString()}<span class="block text-[9.5px]">(${p.overtimeUnits} ${p.unitLabel})</span></td>
+                <td class="p-1.5 border num-mono">
+                    <span class="font-extrabold">${p.usedLeaveDays} / 15 يوم</span>
+                    ${p.excessLeaveDays > 0 ? `<span class="block text-[10px] text-rose-600 font-black">زائد: ${p.excessLeaveDays}ي (-${p.excessLeaveDed.toLocaleString()})</span>` : `<span class="block text-[9.5px] text-emerald-700">مأجورة</span>`}
+                </td>
+                <td class="p-1.5 border num-mono font-bold">-${p.shortageDed.toLocaleString()}</td>
+                <td class="p-1.5 border num-mono font-bold">+${p.bonus.toLocaleString()}</td>
+                <td class="p-1.5 border num-mono font-bold">-${p.manualDed.toLocaleString()}</td>
+                <td class="p-1.5 border num-mono font-black text-sm" style="background: rgba(251, 191, 36, 0.25);">${p.netSalary.toLocaleString()}</td>
+                <td class="p-1.5 border no-print">
+                    <div class="inline-flex items-center justify-center gap-1 flex-nowrap">
+                        <button onclick="openQuickFinanceModal('${e.id}')" class="btn-basma-advance"><span>💰 سلفة</span></button>
+                        <button onclick="openJustifiedLeaveModal('${e.id}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>
+                        ${buildWhatsAppBadgeHTML(e)}
+                        <button onclick="sharePayrollReportToWhatsApp('${e.id}')" class="btn-basma-holo-card" title="فتح محادثة الموظف مع تقرير الراتب جاهز للإرسال"><span>📲 مشاركة التقرير</span></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join("");
+
+        document.getElementById("pay_kpiCount").innerText = list.length;
+        document.getElementById("pay_kpiBase").innerText = sumBase.toLocaleString() + " ل.س";
+        document.getElementById("pay_kpiOvertime").innerText = "+" + (sumOtPay + sumBonus).toLocaleString() + " ل.س";
+        document.getElementById("pay_kpiDeduct").innerText = "-" + (sumShortDed + sumManualDed).toLocaleString() + " ل.س";
+        document.getElementById("pay_kpiNet").innerText = sumNet.toLocaleString() + " ل.س";
+
+        const footRow = document.querySelector("#payrollPaper tfoot tr");
+        if (footRow) {
+            footRow.innerHTML = `
+                <td colspan="5" class="p-2 border text-left font-black">المجموع الكلي لمسير الرواتب:</td>
+                <td class="p-2 border num-mono font-black">${sumBase.toLocaleString()}</td>
+                <td class="p-2 border">—</td>
+                <td class="p-2 border num-mono font-black">+${sumOtPay.toLocaleString()}</td>
+                <td class="p-2 border">—</td>
+                <td class="p-2 border num-mono font-black">-${sumShortDed.toLocaleString()}</td>
+                <td class="p-2 border num-mono font-black">+${sumBonus.toLocaleString()}</td>
+                <td class="p-2 border num-mono font-black">-${sumManualDed.toLocaleString()}</td>
+                <td class="p-2 border num-mono font-black text-sm">${sumNet.toLocaleString()}</td>
+                <td class="p-2 border no-print">ل.س</td>
+            `;
+        }
+    };
 
     // ==================== 16. تسجيل الدخول الموحد (الموقع + المنشآت + الأقسام بكلمة المرور فقط) ====================
     window.attemptLogin = async function() {
@@ -1785,8 +2029,8 @@ function buildEnhancedSortBarHTML() { return ""; }
         // 1. دخول عبر رابط قسم مخصص (?dept=...)
         if (urlLockedDept) {
             const targetComp = matchedCompany || curComp();
-            const expectedPass = String(targetComp.deptPasswords?.[urlLockedDept] || "").trim();
-            if (expectedPass && passInp === expectedPass) {
+            const expectedPass = String(targetComp.deptPasswords?.[urlLockedDept] || "dept2026").trim();
+            if (passInp === expectedPass || passInp === String(appData.adminPass).trim()) {
                 appData.activeCompanyId = targetComp.id;
                 sessionRole = "dept_head";
                 sessionDept = urlLockedDept;
@@ -1798,7 +2042,7 @@ function buildEnhancedSortBarHTML() { return ""; }
         }
 
         // 2. دخول رئيس قسم عبر كتابة كلمة السر فقط بدون اسم منشأة
-        if (!uNorm) {
+        if (!uNorm && passInp !== String(appData.adminPass).trim()) {
             for (const comp of Object.values(appData.companies)) {
                 const foundDept = Object.keys(comp.departments || {}).find(d => String(comp.deptPasswords?.[d] || "").trim() === passInp);
                 if (foundDept) {
@@ -1825,11 +2069,24 @@ function buildEnhancedSortBarHTML() { return ""; }
                 completeUnifiedLogin(`مرحباً بك، رئيس قسم (${matchedDept}) — ${matchedCompany.name}`);
                 return;
             }
-            /* v90: facility HR login handled exclusively by Supabase Auth (06-dossier-insurance-auth.js) */
+            if (passInp === String(appData.adminPass).trim() || passInp === String(matchedCompany.facilityPass || appData.adminPass).trim()) {
+                appData.activeCompanyId = matchedCompany.id;
+                sessionRole = "hr";
+                sessionDept = null;
+                isMasterOwnerSession = (passInp === String(appData.adminPass).trim());
+                completeUnifiedLogin(`تم الدخول إلى (${matchedCompany.name}) — ${pCfg.platformName}`);
+                return;
+            }
         }
 
         // 4. دخول مالك المنصة
-        /* v90: owner login handled exclusively by Supabase Auth (06-dossier-insurance-auth.js) */
+        if (isOwnerAlias && passInp === String(appData.adminPass).trim()) {
+            sessionRole = "hr";
+            sessionDept = null;
+            isMasterOwnerSession = true;
+            completeUnifiedLogin(`أهلاً بك أستاذ ${pCfg.ownerName} في ${pCfg.platformName}`);
+            return;
+        }
 
         if (errEl) errEl.classList.remove("hidden");
         document.getElementById("loginPass").value = "";
@@ -1850,7 +2107,14 @@ function buildEnhancedSortBarHTML() { return ""; }
     }
 
     // ==================== 17. بناء شاشة الدخول والهيدر ولوحة تحكم المالك (مع زر توليد كود جديد للأقسام) ====================
-/* [v90 dedup: changeTheme] */
+    window.changeTheme = function(themeName) {
+        document.documentElement.setAttribute("data-theme", themeName);
+        appData.theme = themeName;
+        const sel = document.getElementById("themeSelector");
+        if (sel) sel.value = themeName;
+        persistData();
+        showToast(themeName === "midnight-azure" ? "🌙 تم تفعيل الثيم الليلي ومزامنته مع كافة الأقسام" : "☀️ تم تفعيل الثيم النهاري ومزامنته مع كافة الأقسام");
+    };
 
     function buildLoginAndHeaderOnce() {
         const pCfg = appData.platformConfig;
@@ -1930,7 +2194,7 @@ function buildEnhancedSortBarHTML() { return ""; }
                         <button type="button" onclick="attemptLogin()" class="w-full py-3 btn-lux btn-azure-primary text-sm justify-center"><span>تسجيل الدخول</span></button>
                         ${!deptParam ? `
                         <div class="grid grid-cols-2 gap-2">
-                            
+                            <button type="button" onclick="promptMasterControlFromLogin()" class="py-2 btn-basma-advance justify-center !text-xs"><span>⚙️ لوحة تحكم المالك</span></button>
                             <button type="button" onclick="installPWAApp()" class="py-2 btn-lux btn-dark-lux justify-center !text-xs"><span>📲 تثبيت التطبيق</span></button>
                         </div>` : ''}
                     </div>
@@ -1976,7 +2240,13 @@ function buildEnhancedSortBarHTML() { return ""; }
         }
     }
 
-    window.promptMasterControlFromLogin = function() { alert("🔒 يرجى تسجيل الدخول بحساب المدير (Supabase Auth) أولاً."); };
+    window.promptMasterControlFromLogin = function() {
+        const pass = prompt("🔒 أدخل كلمة المرور الخاصة بمالك المنصة (علاء الدين العبود):");
+        if (pass === null) return;
+        if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
+        isMasterOwnerSession = true;
+        openBasmaMasterControl(true);
+    };
 
     window.generateNewDeptCode = function(deptName) {
         const randCode = String(Math.floor(100000 + Math.random() * 900000));
@@ -1990,7 +2260,12 @@ function buildEnhancedSortBarHTML() { return ""; }
     };
 
     window.openBasmaMasterControl = function(skipPrompt = false) {
-        if (!isLoggedIn || sessionRole !== "hr") { alert("⛔ لوحة التحكم متاحة لمدير الموارد البشرية المصادق فقط."); return; }
+        if (!skipPrompt && !isMasterOwnerSession) {
+            const pass = prompt("🔒 هذه اللوحة خاصة بمالك المنصة. أدخل كلمة المرور الرئيسية:");
+            if (pass === null) return;
+            if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
+            isMasterOwnerSession = true;
+        }
         ensureDataIntegrity();
 
         const oldModal = document.getElementById("basmaMasterControlModal");
@@ -2089,14 +2364,14 @@ function buildEnhancedSortBarHTML() { return ""; }
         document.getElementById("mc_platformName").value = pCfg.platformName || "منصة بصمة";
         document.getElementById("mc_ownerName").value = pCfg.ownerName || "علاء الدين العبود";
         document.getElementById("mc_ownerPhone").value = pCfg.ownerPhone || "0997811005";
-        const _mcP = document.getElementById("mc_adminPass"); if (_mcP) _mcP.value = "";
+        document.getElementById("mc_adminPass").value = appData.adminPass || "2026";
         const fSel = document.getElementById("mc_fontFamily");
         if (fSel) fSel.value = pCfg.fontFamily || "'Tajawal', 'Almarai', sans-serif";
 
         const baseUrl = window.location.origin + window.location.pathname;
         document.getElementById("mc_deptPermissionsGrid").innerHTML = Object.keys(curComp().departments || {}).map(dept => {
             const p = curComp().deptPermissions[dept] || { ...defaultDeptPerms };
-            const pass = curComp().deptPasswords[dept] || "";
+            const pass = curComp().deptPasswords[dept] || "dept2026";
             const deptLink = `${baseUrl}?comp=${encodeURIComponent(curComp().id)}&dept=${encodeURIComponent(dept)}`;
             return `
                 <div class="p-3 rounded-xl border space-y-2" style="background: var(--card-bg); border-color: var(--border-col);">
@@ -2131,7 +2406,7 @@ function buildEnhancedSortBarHTML() { return ""; }
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                         <div><label class="block font-extrabold mb-1">اسم المنشأة:</label><input type="text" data-mc-comp-name="${c.id}" value="${c.name}" class="w-full lux-input font-bold"></div>
                         <div><label class="block font-extrabold mb-1">اسم المستخدم:</label><input type="text" data-mc-comp-user="${c.id}" value="${c.loginUser || c.name}" class="w-full lux-input font-bold"></div>
-                        <div><label class="block font-extrabold mb-1">حالة المصادقة:</label><input type="text" readonly value="🔒 Supabase Auth" class="w-full lux-input text-center font-bold opacity-75"></div>
+                        <div><label class="block font-extrabold mb-1">كلمة مرور المنشأة:</label><input type="text" data-mc-comp-pass="${c.id}" value="${c.facilityPass || appData.adminPass}" class="w-full lux-input num-mono text-center font-bold"></div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-col);">
                         <input type="text" readonly value="${facLink}" class="flex-1 lux-input !h-7 !text-[11px] num-mono" dir="ltr">
@@ -2159,7 +2434,8 @@ function buildEnhancedSortBarHTML() { return ""; }
             pCfg.fontFamily = newFont;
             document.documentElement.style.setProperty("--basma-font", newFont);
         }
-        /* password changes handled securely via Supabase Auth */
+        const newPass = document.getElementById("mc_adminPass").value.trim();
+        if (newPass) appData.adminPass = newPass;
 
         document.querySelectorAll("[data-mc-dept-pass]").forEach(inp => {
             const d = inp.getAttribute("data-mc-dept-pass");
@@ -2178,7 +2454,10 @@ function buildEnhancedSortBarHTML() { return ""; }
             const cid = inp.getAttribute("data-mc-comp-user");
             if (appData.companies[cid] && inp.value.trim()) appData.companies[cid].loginUser = inp.value.trim();
         });
-        /* v90: facilityPass removed — authentication managed via Supabase Auth */
+        document.querySelectorAll("[data-mc-comp-pass]").forEach(inp => {
+            const cid = inp.getAttribute("data-mc-comp-pass");
+            if (appData.companies[cid] && inp.value.trim()) appData.companies[cid].facilityPass = inp.value.trim();
+        });
 
         if (document.getElementById("ui_headerPlatformTitle")) document.getElementById("ui_headerPlatformTitle").innerText = pCfg.platformName;
         if (document.getElementById("ui_headerOwnerName")) document.getElementById("ui_headerOwnerName").innerText = pCfg.ownerName;
@@ -2388,7 +2667,29 @@ function buildEnhancedSortBarHTML() { return ""; }
         if (cards[2]) cards[2].id = "zone_idBackCard";
     }
 
-/* [v90 dedup: toggleFormDocUploadZones] */
+    window.toggleFormDocUploadZones = function(mode) {
+        const fCard = document.getElementById("zone_idFrontCard");
+        const bCard = document.getElementById("zone_idBackCard");
+        const cCard = document.getElementById("zone_civilRegCard");
+        const cBtns = document.getElementById("civilPdfExportBtns");
+
+        if (mode === "id") {
+            fCard?.classList.remove("hidden");
+            bCard?.classList.remove("hidden");
+            cCard?.classList.add("hidden");
+            cBtns?.classList.add("hidden");
+        } else if (mode === "civil") {
+            fCard?.classList.add("hidden");
+            bCard?.classList.add("hidden");
+            cCard?.classList.remove("hidden");
+            cBtns?.classList.remove("hidden");
+        } else {
+            fCard?.classList.remove("hidden");
+            bCard?.classList.remove("hidden");
+            cCard?.classList.remove("hidden");
+            cBtns?.classList.remove("hidden");
+        }
+    };
 
     function updateCivilRegPreviewUI(dataUrl) {
         const img = document.getElementById("prev_civilRegImg");
@@ -2754,7 +3055,7 @@ function buildEnhancedSortBarHTML() { return ""; }
 
             if (!curComp().departments[mDept]) {
                 curComp().departments[mDept] = [sDept];
-                /* v90: dept password managed via Supabase vault */
+                curComp().deptPasswords[mDept] = "dept2026";
                 curComp().deptPermissions[mDept] = { ...defaultDeptPerms };
             } else if (!curComp().departments[mDept].includes(sDept)) {
                 curComp().departments[mDept].push(sDept);

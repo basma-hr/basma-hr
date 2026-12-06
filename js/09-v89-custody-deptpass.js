@@ -74,104 +74,22 @@
         return null;
     }
 
-    // ==================== 89.2.B دوال RPC المباشرة لحفظ وقراءة كلمات سر الأقسام في الخزنة المحمية (v89.1) ====================
-    window.fetchHrDeptPasswordsDirectV89 = async function(compId) {
-        if (IS_VIP_HR_DEMO) return { ok: true, passwords: curComp()?.deptPasswords || {} };
-        try {
-            if (typeof ensureValidAuthTokenV75 === "function") await ensureValidAuthTokenV75();
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_hr_get_dept_passwords`, {
-                method: "POST",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({
-                    p_state_id: SUPABASE_STATE_ID,
-                    p_company_id: compId || curComp()?.id || "orontes"
-                }),
-                cache: "no-store"
-            });
-            if (res.status === 404) return { ok: false, rpcMissing: true };
-            const json = await res.json().catch(() => ({}));
-            if (res.ok && json && json.ok && json.passwords && typeof json.passwords === "object") {
-                return { ok: true, passwords: json.passwords };
-            }
-            return { ok: false, error: json?.error || json?.message || ("HTTP " + res.status) };
-        } catch (e) {
-            return { ok: false, error: "تعذر الاتصال بالسيرفر" };
-        }
-    };
-
-    window.saveHrDeptPasswordsDirectV89 = async function(compId, passMap) {
-        if (IS_VIP_HR_DEMO) return { ok: true, saved_count: Object.keys(passMap || {}).length, passwords: passMap };
-        try {
-            if (typeof ensureValidAuthTokenV75 === "function") await ensureValidAuthTokenV75();
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_hr_save_dept_passwords`, {
-                method: "POST",
-                headers: getSupabaseHeaders(),
-                body: JSON.stringify({
-                    p_state_id: SUPABASE_STATE_ID,
-                    p_company_id: compId || curComp()?.id || "orontes",
-                    p_passwords: passMap || {}
-                }),
-                cache: "no-store"
-            });
-            if (res.status === 404) return { ok: false, rpcMissing: true };
-            const json = await res.json().catch(() => ({}));
-            if (res.ok && json && json.ok) {
-                return { ok: true, saved_count: json.saved_count || Object.keys(passMap || {}).length, passwords: json.passwords || passMap };
-            }
-            return { ok: false, error: json?.error || json?.message || ("HTTP " + res.status) };
-        } catch (e) {
-            return { ok: false, error: "تعذر الاتصال بالسيرفر لحفظ كلمات المرور" };
-        }
-    };
-
-    // ترقية نافذة «👥 رؤساء الأقسام» لدى المدير لضبط كلمة السر ونسخ/مشاركة الرابط بسهولة (تجلب القيم الحقيقية من السيرفر فوراً)
-    window.openDeptHeadsModal = async function() {
+    // ترقية نافذة «👥 رؤساء الأقسام» لدى المدير لضبط كلمة السر ونسخ/مشاركة الرابط بسهولة
+    window.openDeptHeadsModal = function() {
         const comp = curComp();
         if (!comp) return;
         if (!comp.deptPasswords || typeof comp.deptPasswords !== "object") comp.deptPasswords = {};
         const depts = Object.keys(comp.departments || {});
-        const safeOrigin = (window.location.origin && window.location.origin !== "null") ? window.location.origin : "file://";
-        const baseUrl = safeOrigin + window.location.pathname;
+        const baseUrl = window.location.origin + window.location.pathname;
         const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
 
         const host = document.getElementById("deptHeadsList");
-        const modal = document.getElementById("deptHeadsModal");
         if (!host) return;
-
-        if (modal) {
-            modal.classList.remove("hidden");
-            modal.classList.add("flex");
-        }
-        host.innerHTML = `<div class="p-6 text-center text-xs font-extrabold text-sky-700">⏳ جاري جلب كلمات مرور الأقسام المحفوظة من السيرفر...</div>`;
-
-        // جلب الكلمات الحقيقية المحفوظة في خزنة Supabase أولاً
-        const serverRes = await window.fetchHrDeptPasswordsDirectV89(comp.id);
-        let statusBannerHtml = "";
-        if (serverRes.ok && serverRes.passwords) {
-            Object.entries(serverRes.passwords).forEach(([k, v]) => {
-                if (k && String(v || "").trim()) comp.deptPasswords[k] = String(v).trim();
-            });
-            const savedCount = Object.keys(serverRes.passwords).length;
-            statusBannerHtml = `
-                <div class="p-3 rounded-xl border border-emerald-400/60 bg-emerald-50/80 text-[11.5px] font-bold text-emerald-950 mb-2">
-                    ✅ <b>متصل بالخزنة المحمية على السيرفر (${savedCount} قسم محفوظ):</b> عدّل كلمة المرور لأي قسم واضغط <b>«💾 حفظ ومزامنة»</b> — تُحفظ مباشرة في Supabase ولا تعود للافتراضية أبداً.
-                </div>
-            `;
-        } else if (serverRes.rpcMissing) {
-            statusBannerHtml = `
-                <div class="p-3 rounded-xl border-2 border-amber-500 bg-amber-50 text-[11.5px] font-black text-amber-950 mb-2">
-                    ⚠️ <b>خطوة واحدة مطلوبة في Supabase:</b> نفّذ ملف <code>04_basma_v89_direct_dept_passwords_rpc.sql</code> مرة واحدة في <b>Supabase ← SQL Editor ← Run</b> حتى تُحفظ كلمات مرور الأقسام بشكل دائم ولا تعود للافتراضية.
-                </div>
-            `;
-        } else {
-            statusBannerHtml = `
-                <div class="p-3 rounded-xl border border-emerald-400/50 bg-emerald-50/70 text-[11.5px] font-bold text-emerald-950 mb-2">
-                    🔐 <b>روابط رؤساء الأقسام بكلمة مرور فقط:</b> حدّد كلمة مرور لكل قسم واضغط <b>«حفظ ومزامنة»</b>.
-                </div>
-            `;
-        }
-
-        host.innerHTML = statusBannerHtml + depts.map((dept, idx) => {
+        host.innerHTML = `
+            <div class="p-3 rounded-xl border border-emerald-400/50 bg-emerald-50/70 text-[11.5px] font-bold text-emerald-950 mb-2">
+                🔐 <b>روابط رؤساء الأقسام بكلمة مرور فقط:</b> حدّد كلمة مرور لكل قسم واضغط <b>«حفظ ومزامنة»</b> — سيدخل رئيس القسم عبر الرابط بكلمة المرور التي حددتها له فقط دون الحاجة لبريد إلكتروني، وسيكون محصوراً داخل قسمه بالكامل.
+            </div>
+        ` + depts.map((dept, idx) => {
             const pass = comp.deptPasswords[dept] || `dept${idx + 1}2026`;
             comp.deptPasswords[dept] = pass;
             const cPrefix = BASMA_CLIENT_SLUG ? `c=${encodeURIComponent(BASMA_CLIENT_SLUG)}&` : "";
@@ -196,6 +114,12 @@
                 </div>
             `;
         }).join("");
+
+        const modal = document.getElementById("deptHeadsModal");
+        if (modal) {
+            modal.classList.remove("hidden");
+            modal.classList.add("flex");
+        }
     };
 
     window.generateQuickDeptPassV89 = function(idx) {
@@ -224,77 +148,18 @@
         const comp = curComp();
         if (!comp) return;
         if (!comp.deptPasswords || typeof comp.deptPasswords !== "object") comp.deptPasswords = {};
-        const passMap = {};
         document.querySelectorAll("[data-dept-pass]").forEach(inp => {
             const d = inp.getAttribute("data-dept-pass");
             const v = (inp.value || "").trim();
-            if (d && v) {
-                comp.deptPasswords[d] = v;
-                passMap[d] = v;
-            }
+            if (d && v) comp.deptPasswords[d] = v;
         });
-
-        // الحفظ المباشر والمؤكد في خزنة Supabase المحمية
-        const directRes = await window.saveHrDeptPasswordsDirectV89(comp.id, passMap);
-        if (directRes.rpcMissing) {
-            alert("⚠️ لم يتم تشغيل ملف SQL المحدّث بعد!\nيرجى تشغيل ملف (04_basma_v89_direct_dept_passwords_rpc.sql) في Supabase -> SQL Editor -> Run ثم إعادة الضغط على حفظ.");
-            return;
-        }
-        if (!directRes.ok) {
-            alert("❌ تعذر حفظ كلمات مرور الأقسام على السيرفر:\n" + (directRes.error || "خطأ غير معروف"));
-            return;
-        }
-
-        if (directRes.passwords && typeof directRes.passwords === "object") {
-            comp.deptPasswords = { ...comp.deptPasswords, ...directRes.passwords };
-        }
         closeDeptHeadsModal();
         if (typeof recordAuditLog === "function") {
-            recordAuditLog("الأمان والصلاحيات", "تحديث كلمات مرور روابط الأقسام", "رؤساء الأقسام", comp.id, `تم الحفظ المباشر لـ (${directRes.saved_count}) قسم في السيرفر`);
+            recordAuditLog("الأمان والصلاحيات", "تحديث كلمات مرور روابط الأقسام", "رؤساء الأقسام", comp.id, "تم الحفظ والمزامنة مع السحابة");
         }
         await persistData();
-        showToast(`✅ تم حفظ وتأكيد كلمات مرور (${directRes.saved_count}) أقسام على السيرفر بنجاح!`);
+        showToast("✅ تم حفظ ومزامنة كلمات مرور روابط رؤساء الأقسام بنجاح!");
     };
-
-    // ربط «⚙️ إعدادات وصلاحيات بصمة» أيضاً بالخزنة المحمية عند الفتح والحفظ
-    const _v89OrigMasterOpen = window.openBasmaMasterControl;
-    if (typeof _v89OrigMasterOpen === "function") {
-        window.openBasmaMasterControl = function() {
-            const res = _v89OrigMasterOpen.apply(this, arguments);
-            const comp = curComp();
-            if (comp && !IS_VIP_HR_DEMO) {
-                window.fetchHrDeptPasswordsDirectV89(comp.id).then(sv => {
-                    if (sv.ok && sv.passwords) {
-                        Object.entries(sv.passwords).forEach(([k, v]) => {
-                            if (k && String(v || "").trim()) comp.deptPasswords[k] = String(v).trim();
-                        });
-                        document.querySelectorAll("[data-mc-dept-pass]").forEach(inp => {
-                            const d = inp.getAttribute("data-mc-dept-pass");
-                            if (d && comp.deptPasswords[d]) inp.value = comp.deptPasswords[d];
-                        });
-                    }
-                }).catch(() => {});
-            }
-            return res;
-        };
-    }
-
-    const _v89OrigMasterSave = window.saveBasmaMasterControl;
-    if (typeof _v89OrigMasterSave === "function") {
-        window.saveBasmaMasterControl = async function() {
-            const comp = curComp();
-            const passMap = {};
-            document.querySelectorAll("[data-mc-dept-pass]").forEach(inp => {
-                const d = inp.getAttribute("data-mc-dept-pass");
-                const v = (inp.value || "").trim();
-                if (d && v) passMap[d] = v;
-            });
-            if (comp && Object.keys(passMap).length) {
-                await window.saveHrDeptPasswordsDirectV89(comp.id, passMap);
-            }
-            return await _v89OrigMasterSave.apply(this, arguments);
-        };
-    }
 
     // بناء شاشة دخول رئيس القسم (كلمة مرور فقط — بدون بريد إلكتروني)
     window.renderV89DeptPasswordOnlyLogin = function() {
@@ -424,11 +289,39 @@
             }
         } catch (e) {}
 
-        /* [v90: direct anon table fallback removed — server RPC only] */
+        // 2) مسار بديل تلقائي إذا لم يُشغّل المستخدم سكربت SQL v89 بعد وكانت القاعدة مفتوحة القراءة
+        try {
+            const fbRes = await fetch(`${SUPABASE_URL}/rest/v1/basma_state?id=eq.${encodeURIComponent(SUPABASE_STATE_ID)}&select=data,updated_at`, {
+                method: "GET",
+                headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                cache: "no-store"
+            });
+            if (fbRes.ok) {
+                const rows = await fbRes.json();
+                if (Array.isArray(rows) && rows[0]?.data?.companies) {
+                    const remote = rows[0].data;
+                    const cId = (compId && remote.companies[compId]) ? compId : (Object.keys(remote.companies)[0] || "orontes");
+                    const comp = remote.companies[cId];
+                    const dKey = (typeof findMatchingDeptKey === "function" && findMatchingDeptKey(comp, deptName)) || deptName;
+                    const expectedNorm = typeof normalizeAuthPassword === "function"
+                        ? normalizeAuthPassword(comp?.deptPasswords?.[dKey] || "")
+                        : String(comp?.deptPasswords?.[dKey] || "").trim().toLowerCase();
+                    const enteredNorm = typeof normalizeAuthPassword === "function"
+                        ? normalizeAuthPassword(rawPassword)
+                        : String(rawPassword || "").trim().toLowerCase();
+
+                    if (expectedNorm && enteredNorm === expectedNorm) {
+                        window._v89DeptRpcActive = false;
+                        return { ok: true, mode: "table", payload: { data: remote, updated_at: rows[0].updated_at, dept_name: dKey } };
+                    }
+                    return { ok: false, error: `❌ كلمة مرور قسم (${dKey}) غير صحيحة!` };
+                }
+            }
+        } catch (e) {}
 
         return {
             ok: false,
-            error: "⚠️ لتفعيل دخول رؤساء الأقسام بكلمة مرور فقط مع حماية RLS، شغّل ملف (04_basma_v89_direct_dept_passwords_rpc.sql) مرة واحدة في Supabase SQL Editor ثم احفظ كلمات مرور الأقسام من حساب المدير."
+            error: "⚠️ لتفعيل دخول رؤساء الأقسام بكلمة مرور فقط مع حماية RLS، شغّل ملف (02_basma_v89_dept_password_rpc.sql) مرة واحدة في Supabase SQL Editor ثم احفظ كلمات مرور الأقسام من حساب المدير."
         };
     }
 
@@ -556,8 +449,19 @@
                     return false;
                 }
             } else {
-                if (!silent) showToast("⚠️ يجب تفعيل دوال RPC الآمنة على السيرفر");
-                return false;
+                // مسار بديل إذا كانت basma_state مفتوحة بدون RPC
+                try {
+                    const payload = buildBasmaStatePayload();
+                    payload.updatedAt = nowTs;
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
+                        method: "POST",
+                        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+                        body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
+                    });
+                    return res.ok;
+                } catch (e) {
+                    return false;
+                }
             }
         }
         return await _v89OrigPushCloud.apply(this, arguments);
