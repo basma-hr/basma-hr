@@ -424,39 +424,11 @@
             }
         } catch (e) {}
 
-        // 2) مسار بديل تلقائي إذا لم يُشغّل المستخدم سكربت SQL v89 بعد وكانت القاعدة مفتوحة القراءة
-        try {
-            const fbRes = await fetch(`${SUPABASE_URL}/rest/v1/basma_state?id=eq.${encodeURIComponent(SUPABASE_STATE_ID)}&select=data,updated_at`, {
-                method: "GET",
-                headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-                cache: "no-store"
-            });
-            if (fbRes.ok) {
-                const rows = await fbRes.json();
-                if (Array.isArray(rows) && rows[0]?.data?.companies) {
-                    const remote = rows[0].data;
-                    const cId = (compId && remote.companies[compId]) ? compId : (Object.keys(remote.companies)[0] || "orontes");
-                    const comp = remote.companies[cId];
-                    const dKey = (typeof findMatchingDeptKey === "function" && findMatchingDeptKey(comp, deptName)) || deptName;
-                    const expectedNorm = typeof normalizeAuthPassword === "function"
-                        ? normalizeAuthPassword(comp?.deptPasswords?.[dKey] || "")
-                        : String(comp?.deptPasswords?.[dKey] || "").trim().toLowerCase();
-                    const enteredNorm = typeof normalizeAuthPassword === "function"
-                        ? normalizeAuthPassword(rawPassword)
-                        : String(rawPassword || "").trim().toLowerCase();
-
-                    if (expectedNorm && enteredNorm === expectedNorm) {
-                        window._v89DeptRpcActive = false;
-                        return { ok: true, mode: "table", payload: { data: remote, updated_at: rows[0].updated_at, dept_name: dKey } };
-                    }
-                    return { ok: false, error: `❌ كلمة مرور قسم (${dKey}) غير صحيحة!` };
-                }
-            }
-        } catch (e) {}
+        /* [v90: direct anon table fallback removed — server RPC only] */
 
         return {
             ok: false,
-            error: "⚠️ لتفعيل دخول رؤساء الأقسام بكلمة مرور فقط مع حماية RLS، شغّل ملف (02_basma_v89_dept_password_rpc.sql) مرة واحدة في Supabase SQL Editor ثم احفظ كلمات مرور الأقسام من حساب المدير."
+            error: "⚠️ لتفعيل دخول رؤساء الأقسام بكلمة مرور فقط مع حماية RLS، شغّل ملف (04_basma_v89_direct_dept_passwords_rpc.sql) مرة واحدة في Supabase SQL Editor ثم احفظ كلمات مرور الأقسام من حساب المدير."
         };
     }
 
@@ -584,19 +556,8 @@
                     return false;
                 }
             } else {
-                // مسار بديل إذا كانت basma_state مفتوحة بدون RPC
-                try {
-                    const payload = buildBasmaStatePayload();
-                    payload.updatedAt = nowTs;
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
-                        method: "POST",
-                        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
-                        body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
-                    });
-                    return res.ok;
-                } catch (e) {
-                    return false;
-                }
+                if (!silent) showToast("⚠️ يجب تفعيل دوال RPC الآمنة على السيرفر");
+                return false;
             }
         }
         return await _v89OrigPushCloud.apply(this, arguments);

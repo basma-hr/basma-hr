@@ -3217,7 +3217,7 @@
 
                 // إخفاء حقل كلمة مرور المالك النصية القديمة من الإعدادات حتى لا يظن المستخدم أنها فعالة
                 const oldPassInput = document.getElementById("mc_adminPass");
-                if (oldPassInput) {
+                if (oldPassInput) { oldPassInput.value = "";
                     const box = oldPassInput.closest("div");
                     if (box) box.style.display = "none";
                 }

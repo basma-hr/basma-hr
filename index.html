@@ -15,10 +15,10 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
-        <link rel="stylesheet" href="css/01-base-themes.css?v=89">
-    <link rel="stylesheet" href="css/02-platform-ui.css?v=89">
-    <link rel="stylesheet" href="css/03-executive-saas-qr.css?v=89">
-    <link rel="stylesheet" href="css/04-reports-talent-custody.css?v=89">
+        <link rel="stylesheet" href="css/01-base-themes.css?v=90">
+    <link rel="stylesheet" href="css/02-platform-ui.css?v=90">
+    <link rel="stylesheet" href="css/03-executive-saas-qr.css?v=90">
+    <link rel="stylesheet" href="css/04-reports-talent-custody.css?v=90">
     <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@400;600;700;800&family=El+Messiri:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Rubik:wght@400;500;700;800&family=Tajawal:wght@400;500;700;800;900&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
@@ -722,9 +722,9 @@
     <div id="cloudModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
         <div class="lux-card max-w-xl w-full p-6 text-right">
             <h3 class="font-title text-base font-bold text-sky-400 mb-1">☁️ إعداد رابط المزامنة السحابية</h3>
-            <p class="text-xs text-slate-400 mb-4">النظام مضبوط افتراضياً على ملف <code class="text-sky-300">sync.php</code> على استضافتك، أو يمكنك وضع رابط Google Apps Script.</p>
+            <p class="text-xs text-slate-400 mb-4">النظام متصل ومؤمّن تلقائياً عبر <code class="text-sky-300">Supabase Cloud + RLS</code> (v90).</p>
             <div class="space-y-3 text-xs">
-                <div><label class="block font-semibold mb-1 text-sky-300">رابط المزامنة (sync.php أو Web App URL):</label><input type="text" id="cloud_scriptUrl" placeholder="sync.php" class="w-full lux-input num-mono text-left" dir="ltr"></div>
+                <div><label class="block font-semibold mb-1 text-sky-300">رابط مزامنة إضافي اختياري (Web App URL):</label><input type="text" id="cloud_scriptUrl" placeholder="Supabase Cloud (افتراضي)" class="w-full lux-input num-mono text-left" dir="ltr"></div>
                 <div class="flex items-center justify-between p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="font-semibold">مزامنة تلقائية فورية</span><input type="checkbox" id="cloud_autoSync" checked class="w-4 h-4 accent-sky-500"></div>
             </div>
             <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t" style="border-color: var(--border-subtle);">
@@ -798,16 +798,16 @@
 
 
     <!-- ==================== وحدات منصة بصمة HR المعيارية (v89 Modular) ==================== -->
-    <script src="js/01-core-base.js?v=89"></script>
-    <script src="js/02-media-payroll-forms.js?v=89"></script>
-    <script src="js/03-visuals-audit-zk.js?v=89"></script>
-    <script src="js/04-supabase-sync-dossier.js?v=89"></script>
-    <script src="js/05-ui-executive-legal.js?v=89"></script>
-    <script src="js/06-dossier-insurance-auth.js?v=89"></script>
-    <script src="js/07-saas-qr-reports.js?v=89"></script>
-    <script src="js/08-finance-stats-talent.js?v=89"></script>
-    <script src="js/09-v89-custody-deptpass.js?v=89"></script>
-    <script src="js/10-app-boot.js?v=89"></script>
+    <script src="js/01-core-base.js?v=90"></script>
+    <script src="js/02-media-payroll-forms.js?v=90"></script>
+    <script src="js/03-visuals-audit-zk.js?v=90"></script>
+    <script src="js/04-supabase-sync-dossier.js?v=90"></script>
+    <script src="js/05-ui-executive-legal.js?v=90"></script>
+    <script src="js/06-dossier-insurance-auth.js?v=90"></script>
+    <script src="js/07-saas-qr-reports.js?v=90"></script>
+    <script src="js/08-finance-stats-talent.js?v=90"></script>
+    <script src="js/09-v89-custody-deptpass.js?v=90"></script>
+    <script src="js/10-app-boot.js?v=90"></script>
 
 </body>
 </html>

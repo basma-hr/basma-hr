@@ -6,7 +6,7 @@
     let basmaLastAutoBackupTs = 0;
     let basmaSbPushing = false;
 
-    function getSupabaseHeaders(extra = {}) {
+function getSupabaseHeaders(extra = {}) {
         const h = {
             "apikey": SUPABASE_KEY,
             "Content-Type": "application/json",
@@ -29,8 +29,7 @@
             updatedAt: Number(appData.updatedAt) || Date.now(),
             isDefaultSeed: false,
             theme: appData.theme,
-            adminPass: appData.adminPass,
-            fieldLabels: appData.fieldLabels,
+                        fieldLabels: appData.fieldLabels,
             platformConfig: appData.platformConfig,
             customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
             companies: appData.companies,
@@ -150,87 +149,10 @@
     };
 
     // ترحيل البيانات من sync.php القديم إلى Supabase بضغطة زر
-    window.migrateLegacySyncPhpToSupabase = async function(silent = false) {
-        try {
-            const legacyUrl = BASMA_CLIENT_SLUG ? `sync.php?c=${encodeURIComponent(BASMA_CLIENT_SLUG)}&t=${Date.now()}` : `sync.php?t=${Date.now()}`;
-            const res = await fetch(legacyUrl, { method: "GET", cache: "no-store" });
-            if (!res.ok) { if (!silent) showToast("⚠️ لم يتم العثور على بيانات في sync.php"); return false; }
-            const json = await res.json();
-            if (!json || json.empty || !json.companies) {
-                if (!silent) showToast("⚠️ ملف sync.php فارغ");
-                return false;
-            }
-            const legacyCount = countAllEmployeesInObj(json.companies);
-            if (legacyCount === 0) {
-                if (!silent) showToast("⚠️ لا يوجد موظفون في sync.php للترحيل");
-                return false;
-            }
-            appData.companies = json.companies;
-            if (json.adminPass) appData.adminPass = json.adminPass;
-            if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
-            if (json.platformConfig) appData.platformConfig = json.platformConfig;
-            if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
-            appData.isDefaultSeed = false;
-            appData.updatedAt = Date.now();
-            window.basmaCloudLoadedOnce = true;
-            ensureDataIntegrity();
-            await window.pushToCloud(true, true);
-            await window.saveSupabaseBackupSnapshot(false);
-            if (isLoggedIn) renderAllViews();
-            if (!silent) showToast(`🚀 تم ترحيل (${legacyCount}) موظف من sync.php إلى Supabase بنجاح!`);
-            return true;
-        } catch (e) {
-            if (!silent) showToast("⚠️ تعذر القراءة من sync.php");
-            return false;
-        }
-    };
+/* [v90 cleaned: migrateLegacySyncPhpToSupabase] */
 
     // دالة الحفظ الرئيسية إلى Supabase PostgreSQL
-    window.pushToCloud = async function(silent = true, forceSave = false) {
-        if (!isLoggedIn && !forceSave) return false;
-        if (appData.isDefaultSeed && !forceSave) return false;
-        if (!window.basmaCloudLoadedOnce && !forceSave) return false;
-        if (basmaSbPushing) return false;
-
-        basmaSbPushing = true;
-        try {
-            const payload = buildBasmaStatePayload();
-            const nowTs = Date.now();
-            payload.updatedAt = nowTs;
-            appData.updatedAt = nowTs;
-            appData.isDefaultSeed = false;
-
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
-                method: "POST",
-                headers: getSupabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
-                body: JSON.stringify({
-                    id: SUPABASE_STATE_ID,
-                    data: payload,
-                    updated_at: nowTs
-                })
-            });
-
-            if (!res.ok) {
-                setSupabaseBadgeStatus(false, "⚠️ خطأ حفظ Supabase");
-                if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (رمز: " + res.status + ")");
-                return false;
-            }
-
-            setSupabaseBadgeStatus(true, "☁️ Supabase متصل");
-            // نسخة احتياطية تلقائية كل 15 دقيقة في جدول basma_backups
-            if (Date.now() - basmaLastAutoBackupTs > 15 * 60 * 1000) {
-                window.saveSupabaseBackupSnapshot(false);
-            }
-            if (!silent) showToast("☁️ تم الحفظ والمزامنة في قاعدة بيانات Supabase بنجاح");
-            return true;
-        } catch (err) {
-            setSupabaseBadgeStatus(false, "⚠️ انقطاع الاتصال بالسحابة");
-            if (!silent) showToast("⚠️ تعذر الاتصال بسيرفر Supabase");
-            return false;
-        } finally {
-            basmaSbPushing = false;
-        }
-    };
+/* [v90 dedup: pushToCloud] */
 
     // دالة السحب الرئيسية من Supabase PostgreSQL
     window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
@@ -252,8 +174,8 @@
 
             const rows = await res.json();
             if (!Array.isArray(rows) || rows.length === 0 || !rows[0]?.data?.companies) {
-                // Supabase فارغ لأول مرة — نحاول ترحيل البيانات تلقائياً من sync.php إن وجدت
-                const migrated = await window.migrateLegacySyncPhpToSupabase(true);
+                // Supabase فارغ لأول مرة — جاهز للعمل مباشرة
+                const migrated = false;
                 window.basmaCloudLoadedOnce = true;
                 setSupabaseBadgeStatus(true, "☁️ Supabase متصل");
                 if (showFeedback) {
@@ -269,7 +191,7 @@
             if (!window.basmaCloudLoadedOnce || remoteTime > localTime || forceApply || showFeedback) {
                 const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
                 appData.companies = remote.companies;
-                if (remote.adminPass) appData.adminPass = remote.adminPass;
+                /* v90: never hydrate plaintext adminPass from remote */
                 if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
                 if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
                 if (remote.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = remote.customEmployeeFieldDefs;
@@ -322,7 +244,7 @@
                 <div class="flex flex-wrap gap-2">
                     <button type="button" onclick="saveSupabaseBackupSnapshot(true)" class="btn-lux btn-azure-primary !py-1.5 !px-3.5 !text-xs"><span>💾 حفظ نسخة احتياطية الآن</span></button>
                     <button type="button" onclick="openSupabaseBackupsModal()" class="btn-lux btn-ocean-royal !py-1.5 !px-3.5 !text-xs"><span>🕰️ استعادة نسخة احتياطية</span></button>
-                    <button type="button" onclick="migrateLegacySyncPhpToSupabase(false)" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>🚀 ترحيل البيانات من sync.php</span></button>
+                    
                 </div>
             </div>
         `);
@@ -339,7 +261,7 @@
     }
 
     // سحب أولي فوري من Supabase عند فتح الصفحة
-    setTimeout(() => { window.pullFromCloud(false, true); }, 250);
+    /* [v90: initial pull runs strictly after Auth in 06/09] */
 
 
     // ==================== 51. حزمة الترقية v42: محرك الدمج التلقائي الذكي (Smart Merge) لمنع التضارب بين الأقسام ====================
@@ -654,6 +576,7 @@
     if (!window._basmaSmartSyncTimer) {
         window._basmaSmartSyncTimer = setInterval(() => {
             if (!isLoggedIn || basmaSbPushing) return;
+            if (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()) return;
             const activeEl = document.activeElement;
             const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT");
             if (!isTyping) {
@@ -1023,401 +946,22 @@
     // ==================== نافذة معاينة وتعديل بيانات إضبارة العمل والعقد قبل التوليد ====================
     window._basmaPendingDossierEmp = null;
 
-    function ensureDossierPreviewModal() {
-        if (document.getElementById("basmaDossierPreviewModal")) return;
-        document.body.insertAdjacentHTML("beforeend", `
-            <div id="basmaDossierPreviewModal" class="fixed inset-0 bg-slate-950/80 hidden items-center justify-center p-3 backdrop-blur-sm">
-                <div class="lux-card max-w-3xl w-full p-5 text-right space-y-4 max-h-[92vh] overflow-y-auto border-2 border-teal-500">
-                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-col);">
-                        <div>
-                            <h3 class="font-title text-base font-black">📁 معاينة وتعديل بيانات إضبارة العمل وعقد العمل قبل التوليد</h3>
-                            <p class="text-xs font-bold opacity-75 mt-0.5">راجع وعدّل أي حقل تريده هنا، ثم اضغط توليد لإصدار ملف PDF مطابق 100% لنموذج العقد</p>
-                        </div>
-                        <button type="button" onclick="closeDossierPreviewModal()" class="btn-lux btn-dark-lux !py-1 !px-3">✕ إغلاق</button>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                        <div>
-                            <label class="block font-extrabold mb-1">اسم العامل الكامل *:</label>
-                            <input type="text" id="dp_name" class="w-full lux-input font-bold">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">اسم الأم (والدته/):</label>
-                            <input type="text" id="dp_motherName" placeholder="مثال: عائشة" class="w-full lux-input">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">الرقم الوطني:</label>
-                            <input type="text" id="dp_natId" class="w-full lux-input num-mono text-center">
-                        </div>
-
-                        <div>
-                            <label class="block font-extrabold mb-1">مكان الولادة:</label>
-                            <input type="text" id="dp_birthPlace" placeholder="حماة" class="w-full lux-input text-center">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">تاريخ الولادة:</label>
-                            <input type="text" id="dp_dob" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this)" class="w-full lux-input num-mono text-center">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">الصادرة عن أمين السجل المدني في:</label>
-                            <input type="text" id="dp_idRegistry" placeholder="مثال: حماة / محردة / السلمية..." class="w-full lux-input text-center font-bold">
-                        </div>
-
-                        <div>
-                            <label class="block font-extrabold mb-1">الخانة (خــــــــ):</label>
-                            <input type="text" id="dp_khana" placeholder="مثال: الحاضر 12" class="w-full lux-input text-center font-bold">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">تاريخ منح الهوية:</label>
-                            <input type="text" id="dp_idIssueDate" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this)" class="w-full lux-input num-mono text-center">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">عنوانه في معرض تنفيذ هذا العقد:</label>
-                            <input type="text" id="dp_address" placeholder="حماة – ..." class="w-full lux-input">
-                        </div>
-
-                        <div>
-                            <label class="block font-extrabold mb-1">المهنة (في مقدمة العقد):</label>
-                            <input type="text" id="dp_job" placeholder="مثال: طباخ / كاشير / أراكيل" class="w-full lux-input">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">أو بعمل عامل (القسم):</label>
-                            <input type="text" id="dp_workType" placeholder="مثال: مطبخ / صالة" class="w-full lux-input">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">الأجر الشهري بالعقد (ليرة سورية):</label>
-                            <input type="text" id="dp_salary" placeholder="مثال: 1400000" class="w-full lux-input num-mono text-center font-bold">
-                        </div>
-
-                        <div>
-                            <label class="block font-extrabold mb-1">تاريخ بداية العقد (مادة 2):</label>
-                            <input type="text" id="dp_startDate" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this)" class="w-full lux-input num-mono text-center">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">تاريخ نهاية العقد (مادة 2):</label>
-                            <input type="text" id="dp_endDate" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this)" class="w-full lux-input num-mono text-center">
-                        </div>
-                        <div>
-                            <label class="block font-extrabold mb-1">تاريخ تحرير العقد (الأسفل):</label>
-                            <input type="text" id="dp_signDate" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this)" class="w-full lux-input num-mono text-center">
-                        </div>
-                    </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t" style="border-color: var(--border-col);">
-                        <label class="inline-flex items-center gap-2 text-xs font-extrabold cursor-pointer select-none">
-                            <input type="checkbox" id="dp_saveToProfile" checked class="w-4 h-4 accent-teal-600">
-                            <span>حفظ هذه التعديلات في بطاقة الموظف على Supabase أيضاً</span>
-                        </label>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <button type="button" onclick="closeDossierPreviewModal()" class="btn-lux btn-dark-lux">إلغاء</button>
-                            <button type="button" onclick="confirmAndGenerateDossierPdf()" class="btn-lux btn-basma-dossier !px-6 !py-2.5">
-                                <span>📄 اعتماد وتوليد إضبارة العمل (PDF)</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `);
-    }
+/* [v90 cleaned: ensureDossierPreviewModal] */
 
     window.closeDossierPreviewModal = function() {
         const m = document.getElementById("basmaDossierPreviewModal");
         if (m) { m.classList.add("hidden"); m.classList.remove("flex"); }
     };
 
-    window.openDossierPreviewModal = function(empData) {
-        ensureDossierPreviewModal();
-        window._basmaPendingDossierEmp = empData;
+/* [v90 dedup: openDossierPreviewModal] */
 
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const startStr = empData.hireDate || todayStr;
-        const sp = parseDatePartsDMY(startStr);
-        const endStr = sp ? `${sp.y + 1}-${String(sp.m).padStart(2, "0")}-${String(sp.d).padStart(2, "0")}` : "";
-
-        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
-        setV("dp_name", empData.name || "");
-        setV("dp_motherName", empData.motherName || "");
-        setV("dp_natId", empData.natId || "");
-        setV("dp_birthPlace", empData.birthPlace || "حماة");
-        setV("dp_idRegistry", empData.idRegistry || empData.birthPlace || "حماة");
-        setV("dp_dob", empData.dob || "");
-        setV("dp_khana", empData.khana || "");
-        setV("dp_idIssueDate", empData.idIssueDate || "");
-        setV("dp_address", empData.address || "");
-        setV("dp_job", empData.subDept || "");
-        setV("dp_workType", empData.mainDept || "");
-        setV("dp_salary", (Number(empData.salary) || 0) > 0 ? String(empData.salary) : "");
-        setV("dp_startDate", startStr);
-        setV("dp_endDate", endStr);
-        setV("dp_signDate", startStr);
-
-        const m = document.getElementById("basmaDossierPreviewModal");
-        m.classList.remove("hidden");
-        m.classList.add("flex");
-    };
-
-    window.confirmAndGenerateDossierPdf = async function() {
-        const base = window._basmaPendingDossierEmp || {};
-        const edited = {
-            ...base,
-            name: document.getElementById("dp_name")?.value.trim() || base.name || "",
-            motherName: document.getElementById("dp_motherName")?.value.trim() || "",
-            natId: document.getElementById("dp_natId")?.value.trim() || "",
-            birthPlace: document.getElementById("dp_birthPlace")?.value.trim() || "حماة",
-            idRegistry: document.getElementById("dp_idRegistry")?.value.trim() || "",
-            dob: document.getElementById("dp_dob")?.value.trim() || "",
-            khana: document.getElementById("dp_khana")?.value.trim() || "",
-            idIssueDate: document.getElementById("dp_idIssueDate")?.value.trim() || "",
-            address: document.getElementById("dp_address")?.value.trim() || "",
-            contractJob: document.getElementById("dp_job")?.value.trim() || "",
-            contractWorkType: document.getElementById("dp_workType")?.value.trim() || "",
-            contractSalary: document.getElementById("dp_salary")?.value.trim() || "",
-            contractStartDate: document.getElementById("dp_startDate")?.value.trim() || "",
-            contractEndDate: document.getElementById("dp_endDate")?.value.trim() || "",
-            contractSignDate: document.getElementById("dp_signDate")?.value.trim() || ""
-        };
-
-        if (!edited.name) {
-            alert("⚠️ يرجى كتابة اسم العامل الكامل!");
-            return;
-        }
-
-        const shouldSave = document.getElementById("dp_saveToProfile")?.checked;
-        if (shouldSave && edited.id) {
-            const realEmp = (curComp().employees || []).find(e => String(e.id).trim() === String(edited.id).trim());
-            if (realEmp) {
-                realEmp.name = edited.name;
-                realEmp.motherName = edited.motherName;
-                realEmp.natId = edited.natId;
-                realEmp.birthPlace = edited.birthPlace;
-                realEmp.idRegistry = edited.idRegistry;
-                realEmp.dob = edited.dob;
-                realEmp.khana = edited.khana;
-                realEmp.idIssueDate = edited.idIssueDate;
-                realEmp.address = edited.address;
-                if (edited.contractStartDate) realEmp.hireDate = edited.contractStartDate;
-                const numSal = Number(String(edited.contractSalary).replace(/,/g, ""));
-                if (!isNaN(numSal) && numSal > 0) realEmp.salary = numSal;
-                realEmp._empUpdatedAt = Date.now();
-                await persistData();
-            }
-        }
-
-        closeDossierPreviewModal();
-        await generateWorkDossierPdfFromObj(edited);
-    };
+/* [v90 dedup: confirmAndGenerateDossierPdf] */
 
     // الصفحة 1: غلاف إضبارة عمل رسمي (بدون شعار المنصة + بدون أي letter-spacing لمنع تقطع الحروف العربية)
-    function buildDossierCoverHtml(emp, personalDataUrl, hasIdDoc, hasCivilDoc) {
-        const compName = (curComp()?.name || "مطعم أورانتس").split("(")[0].trim();
-        const todayStr = new Date().toISOString().slice(0, 10);
-        const ageVal = calcAge(emp.dob);
-        const jobTitle = emp.contractJob ? `${emp.contractWorkType || emp.mainDept || ''} — ${emp.contractJob}` : (emp.subDept ? `${emp.mainDept || ''} — ${emp.subDept}` : (emp.mainDept || '—'));
-        const hasAnyId = hasIdDoc || hasCivilDoc;
-        return `
-            <div dir="rtl" style="width:794px;height:1123px;padding:38px 44px;background:#ffffff;color:#0f172a;font-family:Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;border:2px solid #1e3a5f;letter-spacing:0;">
-                <div>
-                    <div style="display:flex;justify-content:space-between;align-items:flex-start;border-bottom:3px double #1e3a5f;padding-bottom:14px;">
-                        <div style="text-align:right;line-height:1.7;">
-                            <div style="font-size:15px;font-weight:700;color:#1e3a5f;">الجمهورية العربية السورية</div>
-                            <div style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">منشأة ${escDossierHtml(compName)}</div>
-                            <div style="font-size:13px;font-weight:700;color:#334155;">إدارة الموارد البشرية وشؤون العاملين — حماة – حي الطوافرة</div>
-                        </div>
-                        <div style="text-align:left;font-size:12.5px;font-weight:700;border:1.5px solid #1e3a5f;border-radius:8px;padding:8px 14px;background:#f8fafc;line-height:1.8;">
-                            <div>رقم الإضبارة: <span style="font-size:14px;">#${escDossierHtml(emp.id || '—')}</span></div>
-                            <div>تاريخ التنظيم: <span>${todayStr}</span></div>
-                        </div>
-                    </div>
-
-                    <div style="margin:28px 0 24px;display:flex;align-items:center;justify-content:space-between;gap:18px;">
-                        <div style="flex:1;text-align:center;border:3px solid #1e3a5f;border-radius:12px;padding:20px 16px;background:#f8fafc;">
-                            <div style="font-size:32px;font-weight:700;color:#0f172a;letter-spacing:0;line-height:1.4;">إضبارة عمل موظف</div>
-                            <div style="font-size:14px;font-weight:700;color:#334155;margin-top:6px;letter-spacing:0;">ملف شخصي ووظيفي معتمد وفق أحكام قانون العمل رقم (17) لعام 2010</div>
-                        </div>
-                        <div id="dossierPersonalSlot" style="width:118px;height:142px;border:2px solid #1e3a5f;border-radius:8px;background:#ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;">
-                            ${personalDataUrl
-                                ? ''
-                                : `<span style="font-size:11.5px;font-weight:700;color:#64748b;text-align:center;padding:8px;">صورة شخصية<br>(4×4)</span>`}
-                        </div>
-                    </div>
-
-                    <div style="font-size:15px;font-weight:700;color:#1e3a5f;margin-bottom:8px;border-right:4px solid #1e3a5f;padding-right:10px;">
-                        أولاً: البيانات الشخصية والوظيفية لصاحب الإضبارة
-                    </div>
-                    <table style="width:100%;border-collapse:collapse;border:2px solid #1e3a5f;font-size:13.5px;color:#0f172a;">
-                        <tr>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;width:24%;">الاسم الكامل للعامل:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;font-size:15px;width:36%;">${escDossierHtml(emp.name || '—')}</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;width:18%;">اسم الأم:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;width:22%;">${escDossierHtml(emp.motherName || '—')}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">الرقم الوطني:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;font-size:14px;">${escDossierHtml(emp.natId || '—')}</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">الخانة (خ):</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(emp.khana || '—')}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">مكان وتاريخ الولادة:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(emp.birthPlace || 'حماة')} ${emp.dob ? '— ' + escDossierHtml(emp.dob) : ''} ${ageVal !== '' ? '(' + ageVal + ' سنة)' : ''}</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">الجنس / الحالة:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(emp.gender || 'ذكر')} — ${escDossierHtml(emp.maritalStatus || 'عازب')}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">القسم والعمل المكلف به:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(jobTitle)}</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">تاريخ المباشرة:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(emp.contractStartDate || emp.hireDate || '—')}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">العنوان السكني:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;">${escDossierHtml(emp.address || '—')}</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;background:#f1f5f9;font-weight:700;">رقم الهاتف:</td>
-                            <td style="padding:10px 12px;border:1px solid #64748b;font-weight:700;" dir="ltr">${escDossierHtml(emp.phone || '—')}</td>
-                        </tr>
-                    </table>
-
-                    <div style="font-size:15px;font-weight:700;color:#1e3a5f;margin:26px 0 8px;border-right:4px solid #1e3a5f;padding-right:10px;">
-                        ثانياً: فهرس ومحتويات إضبارة العمل
-                    </div>
-                    <table style="width:100%;border-collapse:collapse;border:1.5px solid #1e3a5f;font-size:13.5px;color:#0f172a;">
-                        <tr style="background:#1e3a5f;color:#ffffff;">
-                            <th style="padding:9px;border:1px solid #1e3a5f;width:10%;text-align:center;">م</th>
-                            <th style="padding:9px 12px;border:1px solid #1e3a5f;text-align:right;">الوثيقة / المستند المطلوب</th>
-                            <th style="padding:9px;border:1px solid #1e3a5f;width:22%;text-align:center;">حالة التوفر</th>
-                        </tr>
-                        <tr>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;">1</td>
-                            <td style="padding:9px 12px;border:1px solid #94a3b8;font-weight:700;">عقد العمل الفردي وفق قانون العمل رقم (17) لعام 2010</td>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;color:#047857;">☑ مرفق</td>
-                        </tr>
-                        <tr style="background:#f8fafc;">
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;">2</td>
-                            <td style="padding:9px 12px;border:1px solid #94a3b8;font-weight:700;">صورة البطاقة الشخصية (الوجهين) أو إخراج قيد مدني</td>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;color:${hasAnyId ? '#047857' : '#64748b'};">${hasAnyId ? '☑ مرفق' : '☐ غير مرفق'}</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;">3</td>
-                            <td style="padding:9px 12px;border:1px solid #94a3b8;font-weight:700;">الصورة الشخصية للموظف</td>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;color:${personalDataUrl ? '#047857' : '#64748b'};">${personalDataUrl ? '☑ مرفق' : '☐ غير مرفق'}</td>
-                        </tr>
-                        <tr style="background:#f8fafc;">
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;">4</td>
-                            <td style="padding:9px 12px;border:1px solid #94a3b8;font-weight:700;">الشهادة الصحية / خلاصة السجل العدلي / وثيقة غير محكوم</td>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;color:#64748b;">☐ .................</td>
-                        </tr>
-                        <tr>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;">5</td>
-                            <td style="padding:9px 12px;border:1px solid #94a3b8;font-weight:700;">استمارة التسجيل في التأمينات الاجتماعية / وثائق إضافية</td>
-                            <td style="padding:9px;border:1px solid #94a3b8;text-align:center;font-weight:700;color:#64748b;">☐ .................</td>
-                        </tr>
-                    </table>
-                </div>
-
-                <div style="border-top:2px solid #1e3a5f;padding-top:16px;display:flex;justify-content:space-between;align-items:flex-end;font-size:13.5px;font-weight:700;">
-                    <div style="text-align:center;width:42%;">
-                        <div>تنظيم وتدقيق</div>
-                        <div style="margin-top:6px;">إدارة الموارد البشرية</div>
-                        <div style="margin-top:26px;color:#64748b;">........................................</div>
-                    </div>
-                    <div style="text-align:center;width:42%;">
-                        <div>اعتماد صاحب المنشأة</div>
-                        <div style="margin-top:6px;">السيد عزام طربين — منشأة أورانتس</div>
-                        <div style="margin-top:26px;color:#64748b;">........................................</div>
-                    </div>
-                </div>
-            </div>
-        `;
-    }
+/* [v90 cleaned: buildDossierCoverHtml] */
 
     // الصفحة 2: عقد العمل الفردي المطابق 100% لملف الوورد (Arial Bold — نفس الهوامش والأحجام والتسطير والمسافات بالحرف)
-    function buildExactWordContractHtml(emp) {
-        const nameTxt = escDossierHtml(emp.name || "..................................");
-        const motherTxt = emp.motherName ? escDossierHtml(emp.motherName) : "....................";
-        const birthPlaceTxt = escDossierHtml(emp.birthPlace || "حماة");
-        const idRegistryTxt = escDossierHtml(emp.idRegistry || emp.birthPlace || "حماة");
-        const dobParts = parseDatePartsDMY(emp.dob);
-        const dobFmt = dobParts ? toArabicDigits(`${dobParts.d}/${dobParts.m}/${dobParts.y}`) : "   /   /      ";
-        const khanaTxt = emp.khana ? toArabicDigits(escDossierHtml(emp.khana)) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-
-        const issueParts = parseDatePartsDMY(emp.idIssueDate);
-        const issueFmt = issueParts
-            ? `&nbsp;&nbsp;${toArabicDigits(issueParts.d)}&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;${toArabicDigits(issueParts.m)}&nbsp;/&nbsp;&nbsp;${toArabicDigits(issueParts.y)}`
-            : `&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;`;
-
-        const natIdTxt = emp.natId ? toArabicDigits(escDossierHtml(emp.natId)) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-        const addrTxt = emp.address ? toArabicDigits(escDossierHtml(emp.address)) : "حماة – ........................................";
-        const jobTxt = emp.contractJob ? toArabicDigits(escDossierHtml(emp.contractJob)) : (emp.subDept ? toArabicDigits(escDossierHtml(emp.subDept)) : "....................................");
-        const deptWorkTxt = emp.contractWorkType ? toArabicDigits(escDossierHtml(emp.contractWorkType)) : (emp.mainDept ? toArabicDigits(escDossierHtml(emp.mainDept)) : "....................................");
-
-        const startParts = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(new Date().toISOString().slice(0, 10));
-        const endParts = parseDatePartsDMY(emp.contractEndDate) || { d: startParts.d, m: startParts.m, y: startParts.y + 1 };
-        const signParts = parseDatePartsDMY(emp.contractSignDate) || startParts;
-
-        const sDAr = toArabicDigits(startParts.d), sMAr = toArabicDigits(startParts.m), sYAr = toArabicDigits(startParts.y);
-        const eDAr = toArabicDigits(endParts.d), eMAr = toArabicDigits(endParts.m), eYAr = toArabicDigits(endParts.y);
-        const gDAr = toArabicDigits(signParts.d), gMAr = toArabicDigits(signParts.m), gYAr = toArabicDigits(signParts.y);
-
-        const salRaw = emp.contractSalary !== undefined && emp.contractSalary !== "" ? emp.contractSalary : ((Number(emp.salary) || 0) > 0 ? String(emp.salary) : "");
-        const salTxt = salRaw ? toArabicDigits(escDossierHtml(salRaw)) : "&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;";
-
-        // مطابق تماماً لإعدادات الوورد:
-        // الصفحة: A4 (210x297mm = 794x1123px) | الهوامش: أعلى 9.5mm (36px) أسفل 8.5mm (32px) يمين/يسار 11.5mm (43px)
-        // الخط: Arial Bold | العنوان 11.5pt (15.3px) | الفرعي 10.5pt (14px) | الأطراف 9.5pt (12.66px) | المواد 8.5pt (11.33px)
-        const pParty = "margin:0 0 1.6px 0;font-size:12.66px;line-height:1.18;font-weight:700;text-align:right;font-family:Arial,sans-serif !important;letter-spacing:0 !important;";
-        const pArt = "margin:0 0 1.4px 0;font-size:11.33px;line-height:1.18;font-weight:700;text-align:right;font-family:Arial,sans-serif !important;letter-spacing:0 !important;";
-
-        return `
-            <div dir="rtl" class="dossier-exact-contract" style="width:794px;height:1123px;padding:36px 43px 32px 43px;background:#ffffff;color:#000000;font-family:Arial,sans-serif !important;font-weight:700;box-sizing:border-box;letter-spacing:0 !important;">
-                <div style="text-align:center;font-size:15.33px;font-weight:700;line-height:1.15;margin:0 0 1px 0;">عقد عمل فردي</div>
-                <div style="text-align:center;font-size:14px;font-weight:700;line-height:1.15;margin:0 0 6px 0;">وفق أحكام قانون العمل رقم (١٧) لعام - ٢٠١٠ -</div>
-
-                <p style="${pParty}"><span style="text-decoration:underline;">الطرف الأول :</span> السيد/ة .عزام طربين &nbsp;&nbsp;&nbsp;&nbsp; صاحب منشأة &nbsp;اورانتس</p>
-                <p style="${pParty}">عنوان المنشأة : .حماة – حي الطوافرة</p>
-                <p style="${pParty}">يمثله السيد/ة .......................................... بموجب سند التوكيل الخاص رقم عام /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ خاص /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ سجل /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</p>
-                <p style="${pParty}">جنسيته عربي سوري يحمل البطاقة الشخصية الصادرة عن أمين السجل المدني في &nbsp;حماة خــــ &nbsp;&nbsp;&nbsp;شرقية ٥٤ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; تاريخ المنح &nbsp;٢٥ &nbsp;&nbsp;/ ٩ &nbsp;/ &nbsp;٢٠٠٥</p>
-                <p style="${pParty}">الرقم الوطني /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;٠٥٠١٠٠٥٧٠١١&nbsp;&nbsp;&nbsp;&nbsp;/ مكان وتاريخ الولادة : حماة /١٠/٨/١٩٥٧</p>
-                <p style="${pParty}">أو يحمل جواز السفر رقم /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ صادر عن ..................................... بتاريخ &nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
-                <p style="${pParty}margin-bottom:5.5px;">عنوانه في معرض تنفيذ هذا العقد : حماة – حي الطوافرة</p>
-
-                <p style="${pParty}"><span style="text-decoration:underline;">الطرف الثاني :</span> السيد/ة .${nameTxt} &nbsp; والدته/ .${motherTxt} مكان وتاريخ الولادة ${birthPlaceTxt} ${dobFmt}</p>
-                <p style="${pParty}">جنسيته عربي سوري يحمل البطاقة الشخصية الصادرة عن أمين السجل المدني في ${idRegistryTxt} &nbsp;خــــــــ &nbsp;${khanaTxt}&nbsp;&nbsp;&nbsp;&nbsp; تاريخ المنح ${issueFmt}</p>
-                <p style="${pParty}">الرقم الوطني /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;${natIdTxt}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ أو يحمل جواز السفر الصادر عن/ .............................. / برقم &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; وتاريخ &nbsp;&nbsp;/&nbsp;&nbsp;/ ٢٠٠</p>
-                <p style="${pParty}margin-bottom:4.5px;">عنوانه في معرض تنفيذ هذا العقد : ${addrTxt}</p>
-
-                <p style="${pParty}margin-bottom:1.5px;"><span style="text-decoration:underline;">مقدمة العقد :</span></p>
-                <p style="${pArt}">لما كان الطرف الأول بصفته المبينة آنفاً ، يرغب بالتعاقد مع الطرف الثاني للعمل في المنشأة المذكورة بمهنة ${jobTxt} أو بعمل عامل ${deptWorkTxt} وكان الطرف الثاني يرغب بذلك وقد اطلع على أنظمة العمل النافذة لديها وقبل الالتزام بها ( مع مراعاة أحكام المادة ( ٤ / ب ) من قانون العمل ) .</p>
-                <p style="${pArt}margin-bottom:2.5px;">فإن الطرفين قد اتفقا على ما يلي :</p>
-
-                <p style="${pArt}">مادة ١ - تعتبر مقدمة هذا العقد جزءاً لا يتجزأ منه .</p>
-                <p style="${pArt}">مادة ٢ - تبدأ مدة العقد بتاريخ &nbsp;&nbsp;&nbsp;&nbsp;${sDAr}&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;${sMAr}&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;${sYAr}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; وتنتهي بتاريخ &nbsp;&nbsp;&nbsp;${eDAr}&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;${eMAr}&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;${eYAr}<br>(أما إذا كان العقد بقصد إنجاز عمل معين ، فإن العقد ينتهي بإنجاز العمل المذكور ) .</p>
-                <p style="${pArt}">مادة ٣ - تعتبر الأشهر الثلاثة الأولى من عمل الطرف الثاني مدة اختبار لا يجوز تكرارها أو زيادتها ولكل من الطرفين إنهاء العقد خلال هذه المدة دون إخطار مسبق أو التزام بتعويض ، ولا يترتب على الطرف الأول أي مسؤولية في حال إنهاء العقد خلال المدة المذكورة .</p>
-                <p style="${pArt}">مادة ٤ - <span style="text-decoration:underline;">أ-</span> اتفق الطرفان على تحديد الأجر الشهري للطرف الثاني بمبلغ قدره /&nbsp;&nbsp;&nbsp;${salTxt}&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ ليرة سورية يؤدى إليه مكان عمله خلال ساعات الدوام الرسمي في موعد لا يتجاوز اليوم السادس من الشهر التالي . يجب أن لا يقل الأجر المتفق عليه عن الحد الأدنى للأجور ( الحد الأدنى لأجر المهنة – الحد الأدنى العام للأجور ) .</p>
-                <p style="${pArt}"><span style="text-decoration:underline;">ب-</span> اتفق الطرفان على منح الطرف الثاني – إضافة للأجر الشهري – المزايا النقدية أو العينية التالية : ........................................................................</p>
-                <p style="${pArt}"><span style="text-decoration:underline;">ج-</span> اتفق الطرفان على منح الطرف الثاني ترفيعة دورية كل سنتين بنسبة ٩% . أما إذا كان صاحب العمل يستخدم أكثر من خمسة عشر عاملاً فيجب ذكر الترفيعة الدورية في النظام الداخلي للمنشأة ( لا تدخل المزايا بنوعيها في مفهوم الأجر ) .</p>
-                <p style="${pArt}">مادة ٥ - <span style="text-decoration:underline;">أ-</span> اتفق الطرفان على تحديد ساعات التشغيل الفعلي للطرف الثاني بـ ( ٨ ) ساعات يومياً ، لا تدخل فيها الفترات المخصصة للطعام والراحة . ( يجب ألا تتجاوز ساعات التشغيل الفعلي المتفق عليها / ٤٨ / ساعة أسبوعياً ، كما يجب على الطرف الأول تنظيم ساعات العمل وفترات الراحة على نحو يحقق عدم وجود العامل في مكان العمل أكثر من عشر ساعات في اليوم الواحد ) . <span style="text-decoration:underline;">ب-</span> يجوز زيادة ساعات العمل اليومي إلى تسع ساعات وفق أحكام المادة / ١٠٧ / من قانون العمل .</p>
-                <p style="${pArt}">مادة ٦ - مع مراعاة أحكام المادة / ٥٢ / من قانون العمل يجوز / لا يجوز للطرف الأول نقل عمل الطرف الثاني من مكان العمل المتفق عليه إلى مكان آخر يعود للطرف الأول .</p>
-                <p style="${pArt}">مادة ٧ - <span style="text-decoration:underline;">أ-</span> يجوز للطرف الأول في العقود المحددة المدة أن ينهي هذا العقد في أي وقت خلال مدة سريانه شريطة أن يدفع للطرف الثاني أجوره عن المدة المتبقية من العقد .</p>
-                <p style="${pArt}"><span style="text-decoration:underline;">ب-</span> يجوز للطرف الثاني في العقد المحدد المدة أن ينهي هذا العقد في أي وقت شريطة إخطار الطرف الأول – خطياً – بذلك قبل شهرين من الموعد الذي حدده للانتهاء تحت طائلة دفع تعويض إلى الطرف الأول يعادل بدل أجر الطرف الثاني عن مدة الإخطار أو الجزء الباقي منها .</p>
-                <p style="${pArt}">مادة ٨ - يحق للطرف الأول إنهاء عقد العمل سواء أكان محدد المدة أو غير محدد المدة أو لإنجاز عمل معين دون إخطار أو مكافأة أو تعويض في حال ثبوت ارتكاب الطرف الثاني مخالفة من المخالفات المحددة في المادة / ٦٤ / من قانون العمل .</p>
-                <p style="${pArt}">مادة ٩ - يجوز للطرف الثاني ترك العمل قبل نهاية العقد وبدون إخطار صاحب العمل في الحالات المحددة في المادة / ٦٦ / من قانون العمل ، وله أن يرفع ضد الطرف الأول دعوى تسريح غير مبرر أمام القضاء ، ويقع عليه عبء إثبات وقوع الحالة التي يستند إليها .</p>
-                <p style="${pArt}">مادة ١٠ - لا يجوز للطرف الأول أن يسرح الطرف الثاني لأي من الأسباب المحددة في المادة / ٦٧ / من قانون العمل ، تحت طائلة اعتبار التسريح غير مبرر .</p>
-                <p style="${pArt}">مادة ١١ - يسأل الطرف الثاني تأديبياً في حال مخالفته واجباته بموجب قانون العمل أو عقد العمل أو النظام الداخلي للعمل ، وذلك وفق لائحة الجزاءات وأحكام الفصل الرابع من الباب السادس من قانون العمل .</p>
-                <p style="${pArt}">مادة ١٢ - <span style="text-decoration:underline;">أ-</span> يستحق الطرف الثاني يوم راحة أسبوعية مأجورة مدتها / ٢٤ / ساعة متواصلة بعد ستة أيام عمل متواصلة . <span style="text-decoration:underline;">ب-</span> إذا دعت الحاجة الطرف الأول إلى تشغيل الطرف الثاني في يوم الراحة الأسبوعية يستحق الطرف الثاني – إضافة لأجره اليومي – مثل الأجر ويوم راحة بديل خلال الأسبوع التالي .</p>
-                <p style="${pArt}">مادة ١٣ - <span style="text-decoration:underline;">أ-</span> يستحق الطرف الثاني الإجازات التالية ، وفق أحكام قانون العمل الناظمة لاستحقاقها : الإجازة السنوية ، إجازة الأعياد والمناسبات الرسمية ، الإجازة المرضية ، الإجازة الدراسية والدورات التدريبية والإجازة بلا أجر ، إجازات الحج والزواج والوفاة . <span style="text-decoration:underline;">ب-</span> إذا اقتضت ظروف العمل تشغيل الطرف الثاني في أيام إجازة الأعياد أو المناسبات الرسمية ، يستحق الطرف الثاني – إضافة لأجره اليومي – مثلي الأجر .</p>
-                <p style="${pArt}">مادة ١٤ - محكمة البداية المدنية في مركز المحافظة التي تقع فيها المنشأة ، هي المختصة في تسوية النزاعات التي تنشأ بين طرفي هذا العقد حول تطبيق شروطه أو تطبيق أحكام قانون العمل .</p>
-                <p style="${pArt}">مادة ١٥ - يجب أن يتضمن العقد حقوق وواجبات الطرفين ، ويرجع في شأن ما تضمنه ، وفيما لم يرد عليه نص فيه ، إلى أحكام قانون العمل رقم (١٧) لعام ٢٠١٠ التي تعتبر دنيا لحقوق العمال المشمولين بأحكامه فلا يجوز التنازل عنها .</p>
-                <p style="${pArt}">مادة ١٦ - نظم هذا العقد على ثلاث نسخ ، نسخة لكل من الطرفين ، ويلتزم الطرف الأول إيداع النسخة الثالثة لدى مديرية التأمينات الاجتماعية في المحافظة التي تقع فيها المنشأة خلال ثلاثة أشهر من تاريخ تحرير العقد ( على صاحب العمل تنظيم نسخة عن عقد العمل باللغة الأجنبية في حال كان العامل المتعاقد غير عربي ) .</p>
-
-                <p style="${pParty}margin-top:4px;margin-bottom:8px;">حرر في &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ ١٤ هـ &nbsp; و &nbsp;&nbsp;&nbsp;${gDAr}&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;${gMAr}&nbsp;&nbsp;&nbsp;/ ${gYAr} م .</p>
-
-                <div style="display:flex;justify-content:space-between;align-items:flex-start;width:100%;margin-top:4px;padding:0;">
-                    <div style="width:50%;text-align:right;font-size:12.66px;font-weight:700;text-decoration:underline;line-height:1.2;">الطرف الثاني</div>
-                    <div style="width:50%;text-align:right;font-size:12.66px;font-weight:700;text-decoration:underline;line-height:1.2;">الطرف الأول</div>
-                </div>
-            </div>
-        `;
-    }
+/* [v90 cleaned: buildExactWordContractHtml] */
 
     // الصفحة 3: صورة الهوية الشخصية (HD) بدون شعار المنصة
     function buildDossierIdPageHtml(emp, hasFront, hasBack) {
@@ -1455,136 +999,7 @@
         `;
     }
 
-    async function generateWorkDossierPdfFromObj(empData) {
-        if (!window.jspdf || !window.jspdf.jsPDF) {
-            alert("⚠️ تعذر تحميل مكتبة توليد PDF، تأكد من الاتصال بالإنترنت!");
-            return;
-        }
-        showToast(`📁 جاري توليد إضبارة عمل (${empData.name || 'الموظف'}) بصيغة PDF...`);
-
-        let stage = document.getElementById("basmaDossierRenderStage");
-        if (!stage) {
-            stage = document.createElement("div");
-            stage.id = "basmaDossierRenderStage";
-            stage.style.cssText = "position:fixed;left:-9999px;top:0;width:794px;height:1123px;background:#ffffff;color:#000000;z-index:-1;";
-            document.body.appendChild(stage);
-        }
-
-        try {
-            // محاولة جلب جميع الصور (الشخصية + الهوية وجه/قفا + إخراج القيد) من بيانات الموظف (السحابة أو IndexedDB أو النموذج)
-            const realEmp = empData.id
-                ? (curComp().employees || []).find(e => String(e.id).trim() === String(empData.id).trim())
-                : null;
-            let rawPersonal = empData.personalImg || (realEmp ? await resolveEmpMedia(realEmp, "personal") : "");
-            let rawFront = empData.idFrontImg || (realEmp ? await resolveEmpMedia(realEmp, "front") : "");
-            let rawBack = empData.idBackImg || (realEmp ? await resolveEmpMedia(realEmp, "back") : "");
-            let rawCivil = empData.civilRegImg || "";
-            if (!rawCivil && realEmp) {
-                const idbC = await getMediaFromDB(curComp().id, realEmp.id, "civil");
-                rawCivil = (realEmp.civilRegImg && (realEmp.civilRegImg.startsWith("http") || realEmp.civilRegImg.startsWith("data:image")))
-                    ? realEmp.civilRegImg
-                    : (idbC || realEmp.civilRegImg || "");
-            }
-
-            const personalSafe = await fetchImageAsSafeDataUrl(rawPersonal);
-            const frontSafe = await fetchImageAsSafeDataUrl(rawFront);
-            const backSafe = await fetchImageAsSafeDataUrl(rawBack);
-            const civilSafe = await fetchImageAsSafeDataUrl(rawCivil);
-
-            const hasIdDoc = Boolean(frontSafe || backSafe);
-            const hasCivilDoc = Boolean(civilSafe);
-
-            const pdf = new window.jspdf.jsPDF({ orientation: "portrait", unit: "mm", format: "a4", compress: true });
-
-            // الصفحة 1: غلاف إضبارة العمل + رسم الصورة الشخصية مباشرة بدقة عالية في إطارها
-            stage.innerHTML = buildDossierCoverHtml(empData, personalSafe, hasIdDoc || hasCivilDoc, hasCivilDoc);
-            const coverStageRect = stage.getBoundingClientRect();
-            const personalSlotEl = document.getElementById("dossierPersonalSlot");
-            const personalSlotRect = personalSlotEl ? personalSlotEl.getBoundingClientRect() : null;
-            const c1 = await html2canvas(stage, { backgroundColor: "#ffffff", scale: 2, useCORS: true });
-            pdf.addImage(c1.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
-
-            if (personalSafe && personalSafe.startsWith("data:image") && personalSlotRect) {
-                try {
-                    const imP = await loadImgAsync(personalSafe);
-                    const pxToMmX = 210 / 794;
-                    const pxToMmY = 297 / 1123;
-                    const boxX = (personalSlotRect.left - coverStageRect.left) * pxToMmX + 1;
-                    const boxY = (personalSlotRect.top - coverStageRect.top) * pxToMmY + 1;
-                    const boxW = personalSlotRect.width * pxToMmX - 2;
-                    const boxH = personalSlotRect.height * pxToMmY - 2;
-                    const ratio = Math.min(boxW / imP.width, boxH / imP.height);
-                    const drawW = imP.width * ratio;
-                    const drawH = imP.height * ratio;
-                    pdf.addImage(personalSafe, "JPEG", boxX + (boxW - drawW) / 2, boxY + (boxH - drawH) / 2, drawW, drawH, undefined, "FAST");
-                } catch (pErr) {
-                    console.warn("Skipped unreadable personal photo on cover:", pErr);
-                }
-            }
-
-            // الصفحة 2: عقد العمل الفردي المطابق للوورد (Arial Bold)
-            pdf.addPage();
-            stage.innerHTML = buildExactWordContractHtml(empData);
-            const c2 = await html2canvas(stage, { backgroundColor: "#ffffff", scale: 2, useCORS: true });
-            pdf.addImage(c2.toDataURL("image/jpeg", 0.95), "JPEG", 0, 0, 210, 297, undefined, "FAST");
-
-            // الصفحة 3: صورة الهوية الشخصية (HD)
-            if (hasIdDoc) {
-                pdf.addPage();
-                stage.innerHTML = buildDossierIdPageHtml(empData, Boolean(frontSafe), Boolean(backSafe));
-                const stageRect = stage.getBoundingClientRect();
-                const frontRect = document.getElementById("dossierFrontSlot").getBoundingClientRect();
-                const backRect = document.getElementById("dossierBackSlot").getBoundingClientRect();
-                const pxToMmX = 210 / 794;
-                const pxToMmY = 297 / 1123;
-
-                const c3 = await html2canvas(stage, { backgroundColor: "#ffffff", scale: 2, useCORS: true });
-                pdf.addImage(c3.toDataURL("image/jpeg", 0.94), "JPEG", 0, 0, 210, 297, undefined, "FAST");
-
-                async function drawHdInSlot(imgSrc, slotRect) {
-                    if (!imgSrc || !imgSrc.startsWith("data:image")) return;
-                    try {
-                        const proc = await smartCropAndOrientIDCard(imgSrc, { autoCrop: true, forceLandscape: true, blackAndWhite: true });
-                        const im = await loadImgAsync(proc);
-                        const boxX = (slotRect.left - stageRect.left) * pxToMmX + 2;
-                        const boxY = (slotRect.top - stageRect.top) * pxToMmY + 2;
-                        const boxW = slotRect.width * pxToMmX - 4;
-                        const boxH = slotRect.height * pxToMmY - 4;
-                        const ratio = Math.min(boxW / im.width, boxH / im.height);
-                        const drawW = im.width * ratio;
-                        const drawH = im.height * ratio;
-                        pdf.addImage(proc, "JPEG", boxX + (boxW - drawW) / 2, boxY + (boxH - drawH) / 2, drawW, drawH, undefined, "FAST");
-                    } catch (imgErr) {
-                        console.warn("Skipped unreadable ID image in dossier:", imgErr);
-                    }
-                }
-                await drawHdInSlot(frontSafe, frontRect);
-                await drawHdInSlot(backSafe, backRect);
-            }
-
-            // صفحة إضافية: إخراج القيد إذا كان مرفقاً
-            if (hasCivilDoc && civilSafe.startsWith("data:image")) {
-                try {
-                    pdf.addPage();
-                    const procCivil = await smartCropAndOrientIDCard(civilSafe, { autoCrop: true, forceLandscape: false, blackAndWhite: false });
-                    const imC = await loadImgAsync(procCivil);
-                    const maxW = 190, maxH = 277;
-                    const ratio = Math.min(maxW / imC.width, maxH / imC.height);
-                    const wMm = imC.width * ratio, hMm = imC.height * ratio;
-                    pdf.addImage(procCivil, "JPEG", (210 - wMm) / 2, (297 - hMm) / 2, wMm, hMm, undefined, "FAST");
-                } catch (civErr) {
-                    console.warn("Skipped unreadable civil image in dossier:", civErr);
-                }
-            }
-
-            const safeName = String(empData.name || "موظف").trim().replace(/[\\/:*?"<>|\s]+/g, "_");
-            pdf.save(`اضبارة_عمل_${safeName}.pdf`);
-            showToast(`✅ تم توليد ملف (اضبارة_عمل_${safeName}.pdf) بنجاح`);
-        } catch (err) {
-            console.error("Dossier PDF error:", err);
-            alert("حدث خطأ أثناء توليد ملف إضبارة العمل PDF: " + (err?.message || err));
-        }
-    }
+/* [v90 cleaned: generateWorkDossierPdfFromObj] */
 
     // فتح نافذة المعاينة والتعديل أولاً عند الضغط على زر الإضبارة من الجدول أو عارض الهوية
     window.generateWorkDossierPdf = async function(empId) {

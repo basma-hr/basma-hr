@@ -1,6 +1,6 @@
 // ==================== 05. شاشة الدخول Split-Screen، مركز القيادة، اتصل بنا، التطوير البصري v70، الإنذارات، براءة الذمة، الورديات ====================
 // ==================== 63. حزمة الترقية v63: تثبيت صفحة الدخول Split-Screen ومنع استبدالها + تحديث حي للمنشأة والأقسام ====================
-    const BASMA_REMEMBER_KEY = "basma_remember_login_v62";
+    /* [v90: plaintext remember-password removed for security] */
     let v62SelectedLoginRole = "hr";
 
     function getSmartArabicGreetingV62() {
@@ -59,11 +59,7 @@
         const isLockedDept = Boolean(deptParam && (depts.includes(deptParam) || deptParam.trim().length > 0));
         v62SelectedLoginRole = isLockedDept ? "dept_head" : "hr";
 
-        let savedRem = null;
-        try { savedRem = JSON.parse(localStorage.getItem(BASMA_REMEMBER_KEY) || "null"); } catch (e) {}
-        if (!isLockedDept && savedRem && savedRem.role === "dept_head") {
-            v62SelectedLoginRole = "dept_head";
-        }
+        const savedRem = null;
 
         const waSupport = `https://wa.me/963997811005?text=${encodeURIComponent("مرحباً أستاذ علاء الدين، أحتاج مساعدة في الدخول إلى منصة بصمة HR.")}`;
         const safeDepts = depts.length ? depts : (isLockedDept ? [deptParam] : ["المطبخ", "الصالة", "المحاسبة"]);
@@ -255,8 +251,8 @@
                     ? normalizeAuthPassword(passVal)
                     : passVal;
                 const adminP = typeof normalizeAuthPassword === "function"
-                    ? normalizeAuthPassword(appData.adminPass || "2026")
-                    : String(appData.adminPass || "2026").trim();
+                    ? normalizeAuthPassword("")
+                    : String("").trim();
 
                 if ((expectedP && enteredP === expectedP) || enteredP === adminP) {
                     sessionRole = "dept_head";
@@ -275,13 +271,7 @@
                 await attemptLogin();
             }
 
-            if (isLoggedIn) {
-                if (remChk) {
-                    try { localStorage.setItem(BASMA_REMEMBER_KEY, JSON.stringify({ remember: true, role: v62SelectedLoginRole, dept: selDept, pass: passVal })); } catch (e) {}
-                } else {
-                    try { localStorage.removeItem(BASMA_REMEMBER_KEY); } catch (e) {}
-                }
-            }
+            /* v90: plaintext password remember-me removed (handled securely via Supabase Auth JWT) */
         } finally {
             if (btn) btn.disabled = false;
             if (txt) txt.innerText = "🚀 تسجيل الدخول إلى المنظومة";
