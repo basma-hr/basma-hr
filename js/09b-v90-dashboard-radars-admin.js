@@ -5,63 +5,131 @@
         return String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
     }
 
-    function getDeptPassCacheKey90(compId) {
-        return "basma_v90_dept_pass_cache_" + String(compId || "orontes");
-    }
-
-    function saveDeptPassLocalCache90(compId, mapObj) {
+    // تنظيف فوري لأي كلمات مرور مخزّنة بنص صريح سابقاً في localStorage (أمان v93)
+    function purgeLegacyDeptPassLocalCacheV93() {
         try {
-            localStorage.setItem(getDeptPassCacheKey90(compId), JSON.stringify({
-                ts: Date.now(),
-                deptPasswords: { ...(mapObj || {}) }
-            }));
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith("basma_v90_dept_pass_cache_")) localStorage.removeItem(k);
+            });
         } catch (e) {}
     }
+    purgeLegacyDeptPassLocalCacheV93();
 
-    function applyDeptPassLocalCache90() {
-        Object.values(appData.companies || {}).forEach(c => {
-            try {
-                const raw = localStorage.getItem(getDeptPassCacheKey90(c.id));
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed && parsed.deptPasswords && Number(parsed.ts || 0) >= Number(appData.updatedAt || 0) - 5000) {
-                    c.deptPasswords = { ...(c.deptPasswords || {}), ...parsed.deptPasswords };
-                }
-            } catch (e) {}
-        });
+    window._v93VaultSyncedDepts = window._v93VaultSyncedDepts || {}; // compId -> Set(normalizedDept)
+
+    function normDeptKeyV93(raw) {
+        return String(raw || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
     }
 
-    // ==================== (1) إصلاح جذري لحفظ كلمات مرور الأقسام على Supabase ومنع ضياعها عند التحديث ====================
-    async function forceSaveDeptPasswordsV90(comp, newMap) {
-        if (!comp) return false;
+    window.fetchDeptPasswordsFromVaultV93 = async function(comp) {
+        if (!comp || IS_VIP_HR_DEMO || sessionRole !== "hr") return { ok: false, sqlMissing: false };
+        try {
+            if (typeof ensureValidAuthTokenV75 === "function") {
+                const okAuth = await ensureValidAuthTokenV75();
+                if (!okAuth) return { ok: false, sqlMissing: false };
+            }
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_dept_passwords`, {
+                method: "POST",
+                headers: getSupabaseHeaders(),
+                body: JSON.stringify({
+                    p_state_id: SUPABASE_STATE_ID,
+                    p_company_id: comp.id
+                }),
+                cache: "no-store"
+            });
+            if (res.status === 404) return { ok: false, sqlMissing: true };
+            if (!res.ok) return { ok: false, sqlMissing: false };
+            const json = await res.json();
+            if (json && json.ok && json.deptPasswords && typeof json.deptPasswords === "object") {
+                if (!comp.deptPasswords || typeof comp.deptPasswords !== "object") comp.deptPasswords = {};
+                // مطابقة مفاتيح السحابة مع أسماء الأقسام الموجودة (حتى مع اختلاف الهمزات)
+                const existingDepts = Object.keys(comp.departments || {});
+                Object.entries(json.deptPasswords).forEach(([k, v]) => {
+                    const cleanV = String(v || "").trim();
+                    if (!cleanV) return;
+                    const matchD = existingDepts.find(d => normDeptKeyV93(d) === normDeptKeyV93(k)) || k;
+                    comp.deptPasswords[matchD] = cleanV;
+                });
+                const syncedSet = new Set((Array.isArray(json.vaultKeys) ? json.vaultKeys : []).map(normDeptKeyV93));
+                window._v93VaultSyncedDepts[comp.id] = syncedSet;
+                return { ok: true, sqlMissing: false };
+            }
+        } catch (e) {}
+        return { ok: false, sqlMissing: false };
+    };
+
+    // ==================== (1) الحفظ الآمن المباشر في خزنة Supabase المحمية بـ RLS (v93) ====================
+    async function forceSaveDeptPasswordsV90(comp, newMap, deleteMissing = false) {
+        if (!comp) return { ok: false, vaultOk: false, sqlMissing: false, error: "" };
         if (!comp.deptPasswords || typeof comp.deptPasswords !== "object") comp.deptPasswords = {};
+        if (deleteMissing) {
+            comp.deptPasswords = {};
+        }
         Object.entries(newMap || {}).forEach(([d, v]) => {
             const clean = String(v || "").trim();
             if (d && clean) comp.deptPasswords[d] = clean;
         });
 
-        saveDeptPassLocalCache90(comp.id, comp.deptPasswords);
         appData.isDefaultSeed = false;
         appData.updatedAt = Date.now();
 
+        let vaultOk = false;
+        let sqlMissing = false;
+        let serverErr = "";
+
+        if (!IS_VIP_HR_DEMO) {
+            try {
+                if (typeof ensureValidAuthTokenV75 === "function") {
+                    const authed = await ensureValidAuthTokenV75();
+                    if (!authed) serverErr = "انتهت جلسة المصادقة — أعد تسجيل الدخول بحساب المدير";
+                }
+                if (!serverErr) {
+                    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_dept_passwords`, {
+                        method: "POST",
+                        headers: getSupabaseHeaders(),
+                        body: JSON.stringify({
+                            p_state_id: SUPABASE_STATE_ID,
+                            p_company_id: comp.id,
+                            p_dept_passwords: comp.deptPasswords,
+                            p_delete_missing: Boolean(deleteMissing)
+                        })
+                    });
+                    if (res.status === 404) {
+                        sqlMissing = true;
+                    } else if (res.ok) {
+                        const json = await res.json().catch(() => ({}));
+                        if (json && json.ok) {
+                            vaultOk = true;
+                            window._v93VaultSyncedDepts[comp.id] = new Set(Object.keys(comp.deptPasswords).map(normDeptKeyV93));
+                        } else {
+                            serverErr = json?.error || "رفض السيرفر حفظ كلمات المرور";
+                        }
+                    } else {
+                        const errJ = await res.json().catch(() => ({}));
+                        serverErr = errJ?.message || ("HTTP " + res.status);
+                    }
+                }
+            } catch (e) {
+                serverErr = "تعذر الاتصال بسيرفر Supabase";
+            }
+        } else {
+            vaultOk = true;
+        }
+
+        // مزامنة الحالة العامة أيضاً (لضمان توافق الأقسام والهيكل مع كل الأجهزة)
         const prevBypass = window._basmaBypassSmartMerge;
         window._basmaBypassSmartMerge = true;
-        let savedOk = false;
+        let pushOk = false;
         try {
             if (typeof window.pushToCloud === "function") {
-                savedOk = await window.pushToCloud(false, true);
-            }
-            if (!savedOk) {
-                await new Promise(r => setTimeout(r, 450));
-                if (typeof window.pushToCloud === "function") {
-                    savedOk = await window.pushToCloud(false, true);
-                }
+                pushOk = await window.pushToCloud(true, true);
             }
         } finally {
             window._basmaBypassSmartMerge = prevBypass;
         }
+
         renderAllViews();
-        return savedOk;
+        return { ok: vaultOk || (!sqlMissing && pushOk && !serverErr), vaultOk, pushOk, sqlMissing, error: serverErr };
     }
 
     window.saveDeptHeadsConfig = async function() {
@@ -73,20 +141,48 @@
             const v = (inp.value || "").trim();
             if (d && v) collected[d] = v;
         });
-        showToast("⏳ جاري حفظ كلمات مرور الأقسام على السيرفر...");
-        const ok = await forceSaveDeptPasswordsV90(comp, collected);
+        showToast("⏳ جاري حفظ كلمات مرور الأقسام في الخزنة السحابية المؤمّنة...");
+        const res = await forceSaveDeptPasswordsV90(comp, collected, false);
         if (typeof recordAuditLog === "function") {
-            recordAuditLog("الأمان والصلاحيات", "تحديث كلمات مرور روابط الأقسام", "رؤساء الأقسام", comp.id, "تم الحفظ الدائم (v90)");
+            recordAuditLog("الأمان والصلاحيات", "تحديث كلمات مرور روابط الأقسام", "رؤساء الأقسام", comp.id, res.vaultOk ? "تم الحفظ في الخزنة السحابية (v93)" : (res.error || "حفظ عام"));
         }
-        if (typeof closeDeptHeadsModal === "function") closeDeptHeadsModal();
-        showToast(ok ? "✅ تم حفظ ومزامنة كلمات مرور الأقسام بنجاح ولن تضيع عند التحديث!" : "⚠️ تم الحفظ محلياً — تأكد من الاتصال بـ Supabase");
+        if (res.vaultOk) {
+            if (typeof closeDeptHeadsModal === "function") closeDeptHeadsModal();
+            showToast("✅ تم حفظ ومزامنة كلمات مرور الأقسام في الخزنة السحابية بنجاح — تعمل فوراً من كل الأجهزة!");
+        } else if (res.sqlMissing) {
+            alert("⚠️ لتفعيل الخزنة الدائمة لكلمات مرور الأقسام، يرجى تنفيذ ملف:
+02_basma_v93_dept_password_vault_rpc.sql
+مرة واحدة في Supabase -> SQL Editor -> Run ثم اضغط حفظ مجدداً.");
+        } else {
+            showToast("⚠️ " + (res.error || "تعذر الحفظ في الخزنة السحابية — تحقق من الاتصال بـ Supabase"));
+        }
     };
+
+    // جلب أحدث كلمات المرور الحقيقية من الخزنة فور فتح نافذة «👥 رؤساء الأقسام»
+    const _v93OrigOpenDeptHeadsModal = window.openDeptHeadsModal;
+    if (typeof _v93OrigOpenDeptHeadsModal === "function") {
+        window.openDeptHeadsModal = function() {
+            _v93OrigOpenDeptHeadsModal.apply(this, arguments);
+            const comp = curComp();
+            if (comp && sessionRole === "hr") {
+                window.fetchDeptPasswordsFromVaultV93(comp).then(r => {
+                    const modal = document.getElementById("deptHeadsModal");
+                    if (r.ok && modal && !modal.classList.contains("hidden")) {
+                        _v93OrigOpenDeptHeadsModal.apply(this, arguments);
+                    }
+                });
+            }
+        };
+    }
 
     const _v90OrigPull = window.pullFromCloud;
     if (typeof _v90OrigPull === "function") {
         window.pullFromCloud = async function() {
             const res = await _v90OrigPull.apply(this, arguments);
-            applyDeptPassLocalCache90();
+            const comp = curComp();
+            if (res && comp && sessionRole === "hr" && !IS_VIP_HR_DEMO) {
+                await window.fetchDeptPasswordsFromVaultV93(comp);
+            }
             return res;
         };
     }
@@ -573,6 +669,14 @@
             b.classList.toggle("is-active", b.getAttribute("data-v90-atab") === tabKey);
         });
         renderV90AdminTabBody();
+        if (tabKey === "dept_heads" && sessionRole === "hr" && typeof window.fetchDeptPasswordsFromVaultV93 === "function") {
+            const comp = curComp();
+            window.fetchDeptPasswordsFromVaultV93(comp).then(r => {
+                if (r.ok && v90AdminActiveTab === "dept_heads" && document.getElementById("v90AdminControlModal")?.classList.contains("open")) {
+                    renderV90AdminTabBody();
+                }
+            });
+        }
     };
 
     function renderV90AdminTabBody() {
@@ -592,12 +696,16 @@
                 <div class="space-y-2.5">
                     ${depts.map((dept, idx) => {
                         const pass = comp.deptPasswords?.[dept] || `dept${idx + 1}2026`;
+                        const isVaultSaved = Boolean(window._v93VaultSyncedDepts?.[comp.id]?.has(normDeptKeyV93(dept)));
+                        const syncPill = isVaultSaved
+                            ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-black">🔐 محفوظة بالخزنة</span>`
+                            : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[10px] font-black">⏳ اضغط حفظ لتفعيلها</span>`;
                         const shareLink = `${baseUrl}?${cPrefix}comp=${encodeURIComponent(comp.id)}&dept=${encodeURIComponent(dept)}`;
                         const safeJs = dept.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
                         return `
                         <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--card-elevated);border-color:var(--border-col);">
                             <div class="flex flex-wrap items-center justify-between gap-2">
-                                <b class="text-sm font-black text-sky-700">قسم: ${esc90(dept)}</b>
+                                <div class="flex items-center gap-2"><b class="text-sm font-black text-sky-700">قسم: ${esc90(dept)}</b>${syncPill}</div>
                                 <div class="flex flex-wrap items-center gap-2">
                                     <span class="font-bold">كلمة المرور:</span>
                                     <input type="text" id="v90_apass_${idx}" data-v90-dept-pass="${esc90(dept)}" value="${esc90(pass)}" class="lux-input !h-8 !w-40 num-mono text-center font-black">
@@ -720,9 +828,16 @@
             const v = (inp.value || "").trim();
             if (d && v) map[d] = v;
         });
-        showToast("⏳ جاري حفظ كلمات مرور الأقسام على السيرفر...");
-        const ok = await forceSaveDeptPasswordsV90(comp, map);
-        showToast(ok ? "✅ تم حفظ ومزامنة كلمات المرور بنجاح!" : "⚠️ تم الحفظ محلياً — تحقق من الاتصال");
+        showToast("⏳ جاري حفظ كلمات مرور الأقسام في الخزنة السحابية...");
+        const res = await forceSaveDeptPasswordsV90(comp, map, false);
+        if (res.vaultOk) {
+            renderV90AdminTabBody();
+            showToast("✅ تم حفظ ومزامنة كلمات المرور في الخزنة السحابية بنجاح!");
+        } else if (res.sqlMissing) {
+            alert("⚠️ يرجى تنفيذ ملف (02_basma_v93_dept_password_vault_rpc.sql) مرة واحدة في Supabase SQL Editor ثم الضغط على حفظ.");
+        } else {
+            showToast("⚠️ " + (res.error || "تعذر الحفظ — تحقق من الاتصال بـ Supabase"));
+        }
     };
 
     window.addDeptFromV90Admin = async function() {
@@ -747,9 +862,9 @@
         const comp = curComp();
         delete comp.departments[deptName];
         if (comp.deptPasswords) delete comp.deptPasswords[deptName];
-        await forceSaveDeptPasswordsV90(comp, comp.deptPasswords);
+        await forceSaveDeptPasswordsV90(comp, comp.deptPasswords, true);
         renderV90AdminTabBody();
-        showToast(`🗑️ تم حذف القسم (${deptName})`);
+        showToast(`🗑️ تم حذف القسم (${deptName}) وتنظيف كلمة مروره من الخزنة`);
     };
 
     window.saveV90AdminBranding = async function() {

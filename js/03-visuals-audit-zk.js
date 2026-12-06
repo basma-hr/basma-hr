@@ -5473,23 +5473,7 @@
         await window.pushToCloud(true, false);
     };
 
-    // ضمان رفع أي تغيير معلق عند إغلاق التبويب أو تبديله تلقائياً
-    window.addEventListener("beforeunload", () => {
-        if (basmaPendingPush && isLoggedIn && window.basmaCloudHydrated && !appData.isDefaultSeed && navigator.sendBeacon) {
-            try {
-                const url = getActiveCloudEndpoint();
-                if (url && !url.includes("script.google.com")) {
-                    const blob = new Blob([JSON.stringify(buildLeanCloudPayload(false))], { type: "application/json" });
-                    navigator.sendBeacon(url, blob);
-                }
-            } catch (e) {}
-        }
-    });
-    document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "hidden" && basmaPendingPush) {
-            window.pushToCloud(true, false);
-        }
-    });
+    // (v93) تم نقل إدارة الإغلاق والحفظ التلقائي إلى محرك المزامنة الموحد في js/09d-v93-sync-security-vault.js
 
 
     // ==================== 34. حزمة الترقية v20: استعادة استمارة الموظف الأصلية + مكان الولادة والعنوان + تمرير الرواتب السريع + ألوان خطوط الحركات + زر البيانات + باب الخروج ====================
@@ -6285,12 +6269,7 @@
         enforceDayThemeAlways();
     };
 
-    // مزامنة ذكية خفيفة لا تقطع الإدخال أو التعديل ولا تحرّك التحديد أبداً (v81)
-    setInterval(() => {
-        if (!isLoggedIn) return;
-        if (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()) return;
-        window.pullFromCloud(false, false);
-    }, 8000);
+    // (v93) تم توحيد حلقة المزامنة الخلفية في مؤقت ذكي واحد مانع للتعارض داخل js/09d-v93-sync-security-vault.js
 
     enforceDayThemeAlways();
     rebuildCleanDeptLoginCardIfNeeded();
@@ -6429,8 +6408,7 @@
         return ok;
     };
 
-    // سحب أولي فوري من السيرفر عند فتح الصفحة لضمان أحدث البيانات وكلمات المرور دائماً
-    window.pullFromCloud(false, true).catch(() => {});
+    // (v93) تم تعطيل السحب المبكر لـ sync.php قبل تحميل محرك المصادقة السحابية Supabase Auth
 
 
     // ==================== 40. حزمة الترقية v27: إصلاح جذري لثغرات الحفظ السحابي (منع الكتابة فوق الأحدث + إرسال isDefaultSeed الحقيقي + حماية sendBeacon) ====================

@@ -2290,12 +2290,13 @@
     if (!IS_VIP_HR_DEMO) {
         window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
             if (!forceApply && !showFeedback && (document.getElementById("zkImportPreviewModal") || (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()))) return false;
-            if (basmaSbPushing && !forceApply) return false;
+            if ((basmaSbPushing || window._basmaPullInFlight) && !forceApply) return false;
 
             // ممنوع تماماً جلب أي بيانات قبل المصادقة الحقيقية مع Supabase Auth!
             const hasAuth = await ensureValidAuthTokenV75();
             if (!hasAuth) return false;
 
+            window._basmaPullInFlight = true;
             try {
                 // المحاولة الأولى: الدالة المحمية بالسيرفر basma_get_state (عزل كامل حسب الدور والمنشأة والقسم)
                 const rpcRes = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_state`, {
@@ -2321,7 +2322,13 @@
                     if (remote && remote.companies) {
                         const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
                         if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
-                            appData.companies = remote.companies;
+                            // حماية v93: إذا كانت هناك تعديلات محلية معلّقة لم تُرفع بعد، ندمجها ذكياً ولا نمسحها أبداً!
+                            if (basmaPendingPush && window.basmaCloudLoadedOnce && !forceApply && typeof smartMergeAllCompanies === "function") {
+                                appData.companies = smartMergeAllCompanies(appData.companies, remote.companies);
+                                if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93(true);
+                            } else {
+                                appData.companies = remote.companies;
+                            }
                             if (remote.theme) appData.theme = remote.theme;
                             if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
                             if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
@@ -2389,6 +2396,8 @@
             } catch (e) {
                 setSupabaseBadgeStatus(false, "⚠️ انقطاع اتصال Supabase");
                 return false;
+            } finally {
+                window._basmaPullInFlight = false;
             }
         };
 
@@ -2451,12 +2460,24 @@
                 }
 
                 if (!res.ok) {
-                    setSupabaseBadgeStatus(false, "⚠️ خطأ حفظ Supabase (" + res.status + ")");
-                    if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (" + res.status + ")");
+                    basmaPendingPush = true;
+                    setSupabaseBadgeStatus(false, "⚠️ تعذر الحفظ (" + res.status + ") — إعادة تلقائية...");
+                    if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (" + res.status + ") — ستتم إعادة المحاولة تلقائياً");
+                    if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
                     return false;
                 }
 
+                if (!window._v77QueuedPush) {
+                    basmaPendingPush = false;
+                    if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
+                }
+                window.basmaCloudLoadedOnce = true;
                 if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
+                try {
+                    if (typeof syncChannel !== "undefined" && syncChannel) {
+                        syncChannel.postMessage({ type: "SUPABASE_PUSHED", updatedAt: nowTs });
+                    }
+                } catch (e) {}
                 setSupabaseBadgeStatus(true, basmaServerRpcActiveV75 ? "🔐 Supabase مؤمّن (RLS)" : "☁️ Supabase متصل");
                 if (isMasterOwnerSession && sessionRole === "hr" && Date.now() - basmaLastAutoBackupTs > 15 * 60 * 1000) {
                     window.saveSupabaseBackupSnapshot(false);
@@ -2464,8 +2485,10 @@
                 if (!silent) showToast("🔐 تم الحفظ والمزامنة المؤمّنة في Supabase بنجاح");
                 return true;
             } catch (e) {
-                setSupabaseBadgeStatus(false, "⚠️ انقطاع الاتصال بالسحابة");
-                if (!silent) showToast("⚠️ تعذر الاتصال بسيرفر Supabase");
+                basmaPendingPush = true;
+                setSupabaseBadgeStatus(false, "⏳ بانتظار عودة الاتصال للحفظ...");
+                if (!silent) showToast("⚠️ انقطاع مؤقت — سيتم الحفظ تلقائياً فور عودة الاتصال");
+                if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
                 return false;
             } finally {
                 basmaSbPushing = false;
@@ -2895,13 +2918,21 @@
             }).catch(() => {});
         }
 
-        // تفريغ بيانات الموظفين من ذاكرة المتصفح فوراً حتى لا تبقى في الـ RAM بعد القفل
+        // تفريغ بيانات الموظفين وكلمات مرور الأقسام من ذاكرة المتصفح فوراً بعد القفل
         Object.values(appData.companies || {}).forEach(c => {
             c.employees = [];
             c.hrAlerts = [];
             c.auditLogs = [];
             c.monthlyArchives = [];
+            c.deptPasswords = {};
         });
+        basmaPendingPush = false;
+        if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
+        try {
+            Object.keys(localStorage).forEach(k => {
+                if (k.startsWith("basma_v90_dept_pass_cache_")) localStorage.removeItem(k);
+            });
+        } catch (e) {}
         window.basmaCloudLoadedOnce = false;
 
         const ls = document.getElementById("loginScreen");

@@ -131,7 +131,11 @@
     };
 
     window.shareDeptLinkWhatsAppV89 = function(deptName, linkUrl, idx) {
-        const passVal = (document.getElementById("v89_dpass_" + idx)?.value || curComp()?.deptPasswords?.[deptName] || "").trim();
+        const adminOpen = document.getElementById("v90AdminControlModal")?.classList.contains("open");
+        const activeInpVal = adminOpen
+            ? (document.getElementById("v90_apass_" + idx)?.value || document.getElementById("v89_dpass_" + idx)?.value)
+            : (document.getElementById("v89_dpass_" + idx)?.value || document.getElementById("v90_apass_" + idx)?.value);
+        const passVal = (activeInpVal || curComp()?.deptPasswords?.[deptName] || "").trim();
         const compName = curComp()?.name || "منصة بصمة";
         const msg =
             `🔐 *بوابة رئيس قسم (${deptName}) — ${compName}*\n` +
@@ -384,23 +388,28 @@
         return await _v89OrigAttemptLogin.apply(this, arguments);
     };
 
-    // دعم السحب والحفظ السحابي لجلسة رئيس القسم بكلمة المرور فقط (بدون مساس بأقسام أخرى!)
+    // دعم السحب والحفظ السحابي لجلسة رئيس القسم بكلمة المرور فقط (مع عزل تام ومنع تعارض المزامنة v93)
     const _v89OrigPullCloud = window.pullFromCloud;
     window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
         if (window._v89DeptSession && !IS_VIP_HR_DEMO) {
-            if (!forceApply && !showFeedback && typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()) return false;
-            const s = window._v89DeptSession;
-            const res = await fetchDeptStateByPasswordV89(s.companyId, s.deptName, s.password);
-            if (res.ok) {
-                const remoteTs = Number(res.payload?.updated_at || res.payload?.data?.updatedAt) || 0;
-                if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
-                    applyDeptRpcPayloadV89(res.payload, s.companyId, s.deptName);
-                    if (isLoggedIn) renderAllViews();
+            if (!forceApply && !showFeedback && (basmaPendingPush || basmaSbPushing || window._basmaPullInFlight || (typeof window.shouldSkipAutoCloudPullV81 === "function" && window.shouldSkipAutoCloudPullV81()))) return false;
+            window._basmaPullInFlight = true;
+            try {
+                const s = window._v89DeptSession;
+                const res = await fetchDeptStateByPasswordV89(s.companyId, s.deptName, s.password);
+                if (res.ok) {
+                    const remoteTs = Number(res.payload?.updated_at || res.payload?.data?.updatedAt) || 0;
+                    if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
+                        applyDeptRpcPayloadV89(res.payload, s.companyId, s.deptName);
+                        if (isLoggedIn) renderAllViews();
+                    }
+                    if (showFeedback) showToast("☁️ تم تحديث بيانات قسمك من السيرفر بنجاح");
+                    return true;
                 }
-                if (showFeedback) showToast("☁️ تم تحديث بيانات قسمك من السيرفر بنجاح");
-                return true;
+                return false;
+            } finally {
+                window._basmaPullInFlight = false;
             }
-            return false;
         }
         return await _v89OrigPullCloud.apply(this, arguments);
     };
@@ -409,58 +418,102 @@
     window.pushToCloud = async function(silent = true, forceSave = false) {
         if (window._v89DeptSession && !IS_VIP_HR_DEMO) {
             if (!isLoggedIn && !forceSave) return false;
-            const s = window._v89DeptSession;
-            if (typeof stampLocallyChangedEmployees === "function") stampLocallyChangedEmployees();
-            const nowTs = Date.now();
-            appData.updatedAt = nowTs;
-            const comp = curComp();
-            const deptEmployees = (comp?.employees || []).filter(e => e.mainDept === sessionDept);
-            const deptAlerts = (comp?.hrAlerts || []).slice(0, 60);
-            const deptDeleted = comp?.deletedEmpIds || {};
+            if (basmaSbPushing) {
+                window._v77QueuedPush = true;
+                return false;
+            }
+            basmaSbPushing = true;
+            try {
+                const s = window._v89DeptSession;
+                if (typeof stampLocallyChangedEmployees === "function") stampLocallyChangedEmployees();
+                const nowTs = Date.now();
+                appData.updatedAt = nowTs;
+                const comp = curComp();
+                const normFn = typeof normalizeDeptName === "function"
+                    ? normalizeDeptName
+                    : (x => String(x || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase());
+                const targetNormDept = normFn(sessionDept);
+                const deptEmployees = (comp?.employees || []).filter(e => normFn(e.mainDept) === targetNormDept);
+                const deptAlerts = (comp?.hrAlerts || []).slice(0, 60);
+                const deptDeleted = comp?.deletedEmpIds || {};
 
-            if (window._v89DeptRpcActive) {
-                try {
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_dept_save_state`, {
-                        method: "POST",
-                        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            p_state_id: s.stateId || SUPABASE_STATE_ID,
-                            p_company_id: s.companyId || comp.id,
-                            p_dept_name: sessionDept,
-                            p_password: s.password,
-                            p_dept_employees: deptEmployees,
-                            p_hr_alerts: deptAlerts,
-                            p_deleted_ids: deptDeleted,
-                            p_updated_at: nowTs
-                        })
-                    });
-                    if (res.ok) {
-                        const j = await res.json().catch(() => ({ ok: true }));
-                        if (j && j.ok !== false) {
-                            if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
-                            if (!silent) showToast("☁️ تم حفظ تعديلات قسمك على السيرفر بنجاح");
+                if (window._v89DeptRpcActive) {
+                    try {
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_dept_save_state`, {
+                            method: "POST",
+                            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                p_state_id: s.stateId || SUPABASE_STATE_ID,
+                                p_company_id: s.companyId || comp.id,
+                                p_dept_name: sessionDept,
+                                p_password: s.password,
+                                p_dept_employees: deptEmployees,
+                                p_hr_alerts: deptAlerts,
+                                p_deleted_ids: deptDeleted,
+                                p_updated_at: nowTs
+                            })
+                        });
+                        if (res.ok) {
+                            const j = await res.json().catch(() => ({ ok: true }));
+                            if (j && j.ok !== false) {
+                                if (j.updated_at) appData.updatedAt = Number(j.updated_at) || nowTs;
+                                if (!window._v77QueuedPush) {
+                                    basmaPendingPush = false;
+                                    if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
+                                }
+                                if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
+                                try {
+                                    if (typeof syncChannel !== "undefined" && syncChannel) {
+                                        syncChannel.postMessage({ type: "SUPABASE_PUSHED", updatedAt: appData.updatedAt });
+                                    }
+                                } catch (e) {}
+                                setSupabaseBadgeStatus(true, "🔐 قسم متزامن (RLS)");
+                                if (!silent) showToast("☁️ تم حفظ تعديلات قسمك على السيرفر بنجاح");
+                                return true;
+                            }
+                        }
+                        basmaPendingPush = true;
+                        setSupabaseBadgeStatus(false, "⏳ تعذر الحفظ — إعادة تلقائية...");
+                        if (!silent) showToast("⚠️ تعذر حفظ التعديلات على السيرفر — ستتم إعادة المحاولة تلقائياً");
+                        if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
+                        return false;
+                    } catch (e) {
+                        basmaPendingPush = true;
+                        setSupabaseBadgeStatus(false, "⏳ بانتظار عودة الاتصال للحفظ...");
+                        if (!silent) showToast("⚠️ انقطاع الاتصال — سيتم الحفظ تلقائياً فور عودة الإنترنت");
+                        if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
+                        return false;
+                    }
+                } else {
+                    try {
+                        const payload = buildBasmaStatePayload();
+                        payload.updatedAt = nowTs;
+                        const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
+                            method: "POST",
+                            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
+                            body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
+                        });
+                        if (res.ok) {
+                            if (!window._v77QueuedPush) {
+                                basmaPendingPush = false;
+                                if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
+                            }
                             return true;
                         }
+                        basmaPendingPush = true;
+                        if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
+                        return false;
+                    } catch (e) {
+                        basmaPendingPush = true;
+                        if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
+                        return false;
                     }
-                    if (!silent) showToast("⚠️ تعذر حفظ التعديلات على السيرفر");
-                    return false;
-                } catch (e) {
-                    if (!silent) showToast("⚠️ انقطاع الاتصال بالسيرفر");
-                    return false;
                 }
-            } else {
-                // مسار بديل إذا كانت basma_state مفتوحة بدون RPC
-                try {
-                    const payload = buildBasmaStatePayload();
-                    payload.updatedAt = nowTs;
-                    const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
-                        method: "POST",
-                        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json", "Prefer": "resolution=merge-duplicates,return=minimal" },
-                        body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
-                    });
-                    return res.ok;
-                } catch (e) {
-                    return false;
+            } finally {
+                basmaSbPushing = false;
+                if (window._v77QueuedPush) {
+                    window._v77QueuedPush = false;
+                    setTimeout(() => window.pushToCloud(true, false), 200);
                 }
             }
         }
