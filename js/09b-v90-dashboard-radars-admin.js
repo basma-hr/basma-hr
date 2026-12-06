@@ -150,9 +150,7 @@
             if (typeof closeDeptHeadsModal === "function") closeDeptHeadsModal();
             showToast("✅ تم حفظ ومزامنة كلمات مرور الأقسام في الخزنة السحابية بنجاح — تعمل فوراً من كل الأجهزة!");
         } else if (res.sqlMissing) {
-            alert("⚠️ لتفعيل الخزنة الدائمة لكلمات مرور الأقسام، يرجى تنفيذ ملف:
-02_basma_v93_dept_password_vault_rpc.sql
-مرة واحدة في Supabase -> SQL Editor -> Run ثم اضغط حفظ مجدداً.");
+            alert("⚠️ لتفعيل الخزنة الدائمة لكلمات مرور الأقسام، يرجى تنفيذ ملف:\n02_basma_v93_dept_password_vault_rpc.sql\nمرة واحدة في Supabase -> SQL Editor -> Run ثم اضغط حفظ مجدداً.");
         } else {
             showToast("⚠️ " + (res.error || "تعذر الحفظ في الخزنة السحابية — تحقق من الاتصال بـ Supabase"));
         }
@@ -163,12 +161,14 @@
     if (typeof _v93OrigOpenDeptHeadsModal === "function") {
         window.openDeptHeadsModal = function() {
             _v93OrigOpenDeptHeadsModal.apply(this, arguments);
+            if (typeof window.renderDeptHeadsVaultBadgesV93 === "function") window.renderDeptHeadsVaultBadgesV93();
             const comp = curComp();
             if (comp && sessionRole === "hr") {
                 window.fetchDeptPasswordsFromVaultV93(comp).then(r => {
                     const modal = document.getElementById("deptHeadsModal");
                     if (r.ok && modal && !modal.classList.contains("hidden")) {
                         _v93OrigOpenDeptHeadsModal.apply(this, arguments);
+                        if (typeof window.renderDeptHeadsVaultBadgesV93 === "function") window.renderDeptHeadsVaultBadgesV93();
                     }
                 });
             }
@@ -918,7 +918,6 @@
 
     const _v90OrigRenderAll = window.renderAllViews;
     window.renderAllViews = function() {
-        applyDeptPassLocalCache90();
         ensureRadarsTabAndViewV90();
         const res = _v90OrigRenderAll.apply(this, arguments);
         if (sessionRole === "hr") {
@@ -936,7 +935,6 @@
 
     setTimeout(() => {
         ensureRadarsTabAndViewV90();
-        applyDeptPassLocalCache90();
         if (sessionRole === "hr") {
             window.renderSmartIndexDashboardV90();
             ensureUniversalBackBarsV91();

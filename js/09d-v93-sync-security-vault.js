@@ -152,27 +152,23 @@
     });
 
     // 5) تحسين عرض شارة حالة المزامنة لكل قسم في نافذة «👥 رؤساء الأقسام» أيضاً
-    const _v93OrigOpenDeptModalForBadge = window.openDeptHeadsModal;
-    if (typeof _v93OrigOpenDeptModalForBadge === "function") {
-        window.openDeptHeadsModal = function() {
-            const res = _v93OrigOpenDeptModalForBadge.apply(this, arguments);
-            try {
-                const comp = curComp();
-                const syncedSet = window._v93VaultSyncedDepts?.[comp?.id];
-                const norm = (s) => String(s || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
-                document.querySelectorAll("#deptHeadsList [data-dept-pass]").forEach(inp => {
-                    const d = inp.getAttribute("data-dept-pass") || "";
-                    const card = inp.closest(".rounded-xl");
-                    const titleEl = card?.querySelector("b.font-title");
-                    if (!titleEl || titleEl.querySelector(".v93-vault-pill")) return;
-                    const ok = Boolean(syncedSet && syncedSet.has(norm(d)));
-                    titleEl.insertAdjacentHTML("beforeend", ok
-                        ? ` <span class="v93-vault-pill px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-black mr-1">🔐 محفوظة بالخزنة</span>`
-                        : ` <span class="v93-vault-pill px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[10px] font-black mr-1">⏳ اضغط حفظ</span>`
-                    );
-                });
-            } catch (e) {}
-            return res;
-        };
-    }
+    window.renderDeptHeadsVaultBadgesV93 = function() {
+        try {
+            const comp = curComp();
+            const syncedSet = window._v93VaultSyncedDepts?.[comp?.id];
+            const norm = (s) => String(s || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
+            document.querySelectorAll("#deptHeadsList [data-dept-pass]").forEach(inp => {
+                const d = inp.getAttribute("data-dept-pass") || "";
+                const card = inp.closest(".rounded-xl");
+                const titleEl = card?.querySelector("b.font-title");
+                if (!titleEl) return;
+                titleEl.querySelectorAll(".v93-vault-pill").forEach(el => el.remove());
+                const ok = Boolean(syncedSet && syncedSet.has(norm(d)));
+                titleEl.insertAdjacentHTML("beforeend", ok
+                    ? ` <span class="v93-vault-pill px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10px] font-black mr-1">🔐 محفوظة بالخزنة</span>`
+                    : ` <span class="v93-vault-pill px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 text-[10px] font-black mr-1">⏳ اضغط حفظ</span>`
+                );
+            });
+        } catch (e) {}
+    };
 })();
