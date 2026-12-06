@@ -1,4 +1,4 @@
-/* ==================== حزمة الترقية v90: الفهرس الذكي للوحة القيادة + صفحة الرادارات المستقلة + لوحة الإدارة الموسّعة ==================== */
+/* ==================== حزمة الترقية v90/v91: الفهرس الذكي الإبداعي + شعار البصمة المتحرك الكبير + شارة BASMA PLATFORM + سهم الرجوع في كل الصفحات ==================== */
 
 /* 1. عزل لوحة القيادة الجديدة (الفهرس الذكي النظيف) وإخفاء العناصر المزدحمة القديمة منها */
 body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
@@ -6,34 +6,215 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
 }
 
 #v90SmartIndexRoot {
-    max-width: 1320px;
+    max-width: 1340px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
     gap: 18px;
 }
 
+/* ==================== الهيرو الإبداعي الفاخر للوحة القيادة (v91) ==================== */
+@keyframes v91HeroBorderFlow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+@keyframes v91FpOrbitSpin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+@keyframes v91FpRadarWave {
+    0% { transform: scale(0.92); opacity: 0.72; }
+    100% { transform: scale(1.36); opacity: 0; }
+}
+@keyframes v91FpLaserBeam {
+    0%, 100% { top: 10%; opacity: 0.45; }
+    50% { top: 84%; opacity: 1; }
+}
+@keyframes v91FpFloat {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+}
+
 .v90-hero-banner {
-    background: radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 48%),
-                radial-gradient(circle at 86% 84%, rgba(251, 191, 36, 0.18) 0%, transparent 48%),
-                linear-gradient(145deg, #061428 0%, #0d274d 58%, #071c38 100%);
-    border-radius: 22px;
-    padding: 22px 26px;
-    border: 1.5px solid rgba(125, 211, 252, 0.35);
-    box-shadow: 0 18px 42px -14px rgba(2, 16, 40, 0.42);
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.34) 0%, transparent 46%),
+        radial-gradient(circle at 86% 80%, rgba(251, 191, 36, 0.24) 0%, transparent 46%),
+        radial-gradient(circle at 52% 0%, rgba(14, 165, 233, 0.20) 0%, transparent 55%),
+        linear-gradient(140deg, #040e1f 0%, #0a2244 48%, #071933 100%);
+    border-radius: 26px;
+    padding: 26px 30px;
+    border: 1.5px solid rgba(125, 211, 252, 0.42);
+    box-shadow: 0 24px 55px -16px rgba(2, 16, 40, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.16);
     color: #ffffff;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 22px;
+}
+.v90-hero-banner::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(125, 211, 252, 0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 211, 252, 0.05) 1px, transparent 1px);
+    background-size: 32px 32px;
+    pointer-events: none;
+    z-index: 0;
+}
+.v90-hero-banner::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3.5px;
+    background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #fef08a, #38bdf8, #0284c7);
+    background-size: 220% 100%;
+    animation: v91HeroBorderFlow 6s linear infinite;
+    pointer-events: none;
+    z-index: 2;
+}
+.v90-hero-banner > * {
+    position: relative;
+    z-index: 1;
 }
 .v90-hero-banner * { color: #f8fafc; }
 
+/* شعار البصمة الكبير المتحرك في لوحة القيادة */
+.v91-hero-brand-cluster {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    flex: 1;
+    min-width: 280px;
+}
+.v91-hero-fp-stage {
+    position: relative;
+    width: 112px;
+    height: 138px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+    animation: v91FpFloat 4.2s ease-in-out infinite;
+}
+.v91-hero-fp-radar {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50% / 46%;
+    border: 2px solid rgba(56, 189, 248, 0.55);
+    animation: v91FpRadarWave 2.6s ease-out infinite;
+    pointer-events: none;
+}
+.v91-hero-fp-radar.r2 {
+    animation-delay: 1.3s;
+    border-color: rgba(251, 191, 36, 0.45);
+}
+.v91-hero-fp-orbit {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50% / 46%;
+    border: 1.5px dashed rgba(251, 191, 36, 0.65);
+    animation: v91FpOrbitSpin 18s linear infinite;
+    pointer-events: none;
+}
+.v91-hero-fp-medallion {
+    position: relative;
+    width: 102px;
+    height: 128px;
+    border-radius: 50% / 46%;
+    background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.42) 0%, rgba(12, 35, 68, 0.94) 68%, #041024 100%);
+    border: 2.5px solid #fbbf24;
+    box-shadow: 0 0 34px rgba(56, 189, 248, 0.48), 0 0 18px rgba(251, 191, 36, 0.30), inset 0 0 22px rgba(56, 189, 248, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.v91-hero-fp-stage:hover .v91-hero-fp-medallion {
+    transform: scale(1.06);
+    box-shadow: 0 0 44px rgba(56, 189, 248, 0.72), 0 0 24px rgba(251, 191, 36, 0.50);
+}
+.v91-hero-fp-medallion svg {
+    width: 72px !important;
+    height: 92px !important;
+}
+.v91-hero-fp-laser {
+    position: absolute;
+    left: 10%;
+    right: 10%;
+    height: 3px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, transparent, #38bdf8, #fef08a, #38bdf8, transparent);
+    box-shadow: 0 0 12px #fbbf24, 0 0 18px #38bdf8;
+    animation: v91FpLaserBeam 2.4s ease-in-out infinite;
+    pointer-events: none;
+}
+
+/* شارة اسم المنصة بالإنجليزي المتحركة (مطابقة للهيدر بحجم فخم للوحة القيادة) */
+.v91-en-hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 16px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(8, 25, 50, 0.94) 0%, rgba(2, 132, 199, 0.72) 100%);
+    border: 1.5px solid #fbbf24;
+    box-shadow: 0 6px 20px rgba(2, 132, 199, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    cursor: pointer;
+}
+.v91-en-hero-text {
+    font-family: 'JetBrains Mono', 'Readex Pro', sans-serif !important;
+    font-size: 13.5px !important;
+    font-weight: 900 !important;
+    letter-spacing: 1.8px !important;
+    background-image: linear-gradient(110deg, #ffffff 0%, #7dd3fc 26%, #fbbf24 50%, #fef08a 58%, #38bdf8 78%, #ffffff 100%) !important;
+    background-size: 240% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    animation: basmaEnShimmer 3s linear infinite !important;
+}
+.v91-hero-clock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(125, 211, 252, 0.30);
+    font-size: 11.5px;
+    font-weight: 800;
+    color: #e0f2fe !important;
+}
+.v91-hero-actions-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+@media (max-width: 760px) {
+    .v90-hero-banner { padding: 20px 16px; }
+    .v91-hero-brand-cluster { flex-direction: column; text-align: center; gap: 14px; }
+    .v91-hero-actions-col { width: 100%; align-items: center; }
+    .v91-hero-fp-stage { width: 96px; height: 118px; }
+    .v91-hero-fp-medallion { width: 88px; height: 110px; }
+    .v91-hero-fp-medallion svg { width: 60px !important; height: 78px !important; }
+}
+
+/* ==================== بطاقات المؤشرات السريعة KPI ==================== */
 .v90-kpi-row {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: 13px;
 }
 @media (max-width: 900px) {
     .v90-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -41,47 +222,53 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
 .v90-kpi-pill {
     background: var(--card-bg);
     border: 1.5px solid var(--border-col);
-    border-right: 4px solid var(--kpi-accent, #0284c7);
-    border-radius: 16px;
-    padding: 13px 16px;
+    border-right: 4.5px solid var(--kpi-accent, #0284c7);
+    border-radius: 18px;
+    padding: 15px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
     cursor: pointer;
-    transition: border-color 0.18s ease, background-color 0.18s ease;
+    box-shadow: 0 8px 22px -12px rgba(2, 42, 92, 0.16);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 .v90-kpi-pill:hover {
+    transform: translateY(-3px);
     border-color: var(--kpi-accent, #0284c7);
     background: var(--card-elevated);
+    box-shadow: 0 14px 28px -12px rgba(2, 132, 199, 0.28);
 }
 
+/* ==================== شريط البحث السريع بالفهرس ==================== */
 .v90-index-search-wrap {
     background: var(--card-bg);
     border: 1.5px solid var(--border-col);
-    border-radius: 16px;
+    border-radius: 18px;
     padding: 12px 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
+    box-shadow: 0 6px 18px -10px rgba(2, 42, 92, 0.14);
 }
 
+/* ==================== بطاقات الفهرس الذكي ==================== */
 .v90-cat-block {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 11px;
 }
 .v90-cat-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-bottom: 6px;
+    padding-bottom: 7px;
     border-bottom: 1.5px dashed var(--border-col);
 }
 .v90-cat-title {
-    font-size: 13.5px;
+    font-size: 14px;
     font-weight: 900;
     color: var(--text-main);
     display: inline-flex;
@@ -91,7 +278,7 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
 .v90-cards-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 13px;
+    gap: 14px;
 }
 @media (max-width: 1120px) {
     .v90-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -103,17 +290,18 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
 .v90-hub-card {
     background: var(--card-bg);
     border: 1.5px solid var(--border-col);
-    border-radius: 18px;
-    padding: 16px 17px;
+    border-radius: 20px;
+    padding: 17px 18px;
     text-align: right;
     cursor: pointer;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    gap: 12px;
+    gap: 13px;
     position: relative;
     overflow: hidden;
-    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+    box-shadow: 0 8px 22px -12px rgba(2, 42, 92, 0.14);
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 .v90-hub-card::before {
     content: '';
@@ -121,30 +309,32 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
     top: 0;
     right: 0;
     left: 0;
-    height: 3.5px;
+    height: 4px;
     background: var(--card-accent, linear-gradient(90deg, #0ea5e9, #0284c7));
 }
 .v90-hub-card:hover {
+    transform: translateY(-4px);
     border-color: #0284c7;
     background: var(--card-elevated);
-    box-shadow: 0 12px 26px -10px rgba(2, 132, 199, 0.24);
+    box-shadow: 0 18px 34px -12px rgba(2, 132, 199, 0.28);
 }
 .v90-hub-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 13px;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 21px;
+    font-size: 22px;
     background: var(--card-elevated);
     border: 1.5px solid var(--border-col);
     flex-shrink: 0;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 .v90-hub-badge {
     display: inline-flex;
     align-items: center;
-    padding: 2px 9px;
+    padding: 3px 10px;
     border-radius: 999px;
     font-size: 10.5px;
     font-weight: 900;
@@ -152,12 +342,106 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
     color: #0369a1;
     border: 1px solid rgba(2, 132, 199, 0.35);
 }
+.v91-hub-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border-col);
+    font-size: 11px;
+    font-weight: 800;
+    color: #0284c7;
+}
+.v91-hub-arrow {
+    display: inline-block;
+    transition: transform 0.2s ease;
+}
+.v90-hub-card:hover .v91-hub-arrow {
+    transform: translateX(-4px);
+}
 [data-theme="midnight-azure"] .v90-hub-badge {
     background: rgba(56, 189, 248, 0.2);
     color: #7dd3fc;
 }
+[data-theme="midnight-azure"] .v91-hub-card-foot {
+    color: #7dd3fc;
+}
 
-/* 2. صفحة الرادارات والتنبيهات المستقلة (#view-radars) */
+/* ==================== شريط سهم الرجوع الموحد في كل الصفحات (v91) ==================== */
+.v91-page-back-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 14px;
+    margin-bottom: 4px;
+    border-radius: 16px;
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-col);
+    border-right: 4px solid #0284c7;
+    box-shadow: 0 6px 18px -10px rgba(2, 42, 92, 0.18);
+}
+.v91-back-btn-main {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 16px;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 65%, #0369a1 100%);
+    border: 1.5px solid rgba(251, 191, 36, 0.6);
+    color: #ffffff !important;
+    font-size: 12px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 5px 14px -4px rgba(2, 132, 199, 0.42);
+    transition: filter 0.16s ease, box-shadow 0.16s ease;
+}
+.v91-back-btn-main * { color: #ffffff !important; }
+.v91-back-btn-main:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 8px 18px -4px rgba(2, 132, 199, 0.55);
+}
+.v91-home-btn-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 13px;
+    border-radius: 9999px;
+    background: var(--card-elevated);
+    border: 1.5px solid var(--border-col);
+    color: var(--text-main) !important;
+    font-size: 11.5px;
+    font-weight: 800;
+    cursor: pointer;
+}
+.v91-home-btn-mini:hover {
+    border-color: #0284c7;
+    background: rgba(2, 132, 199, 0.12);
+}
+.v91-breadcrumb-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-sub);
+}
+.v91-breadcrumb-pill b {
+    color: var(--text-main);
+    font-weight: 900;
+}
+
+body.is-dept-head-mode .v91-page-back-bar,
+body.basma-clean-entry-mode .v91-page-back-bar {
+    display: none !important;
+}
+@media print {
+    .v91-page-back-bar { display: none !important; }
+}
+
+/* ==================== 2. صفحة الرادارات والتنبيهات المستقلة (#view-radars) ==================== */
 #view-radars {
     max-width: 1320px;
     margin: 0 auto;
@@ -199,7 +483,7 @@ body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
     font-size: 11.5px;
 }
 
-/* 3. لوحة الإدارة والتحكم الشامل الموسّعة (#v90AdminControlModal) */
+/* ==================== 3. لوحة الإدارة والتحكم الشامل الموسّعة (#v90AdminControlModal) ==================== */
 #v90AdminControlModal {
     position: fixed;
     inset: 0;

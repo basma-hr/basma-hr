@@ -1,4 +1,4 @@
-// ==================== حزمة الترقية v90: إصلاح حفظ كلمات مرور الأقسام + الفهرس الذكي للوحة القيادة + صفحة الرادارات والتنبيهات المستقلة + لوحة الإدارة الموسّعة ====================
+// ==================== حزمة الترقية v90/v91: حفظ كلمات مرور الأقسام + الفهرس الذكي الإبداعي بشعار البصمة الكبير المتحرك وشارة BASMA PLATFORM + سهم الرجوع بكل الصفحات + صفحة الرادارات + لوحة الإدارة الموسّعة ====================
 (function initBasmaV90Upgrade() {
     function esc90(s) {
         if (typeof window.escapeHtmlV75 === "function") return window.escapeHtmlV75(s);
@@ -40,12 +40,10 @@
             if (d && clean) comp.deptPasswords[d] = clean;
         });
 
-        // 1. حفظ فوري في الكاش المحلي بطابع زمني أحدث لحماية البيانات من أي سحب متزامن
         saveDeptPassLocalCache90(comp.id, comp.deptPasswords);
         appData.isDefaultSeed = false;
         appData.updatedAt = Date.now();
 
-        // 2. رفع مباشر إلى Supabase مع تجاوز smartMerge لمنع إرجاع القيم القديمة من السيرفر
         const prevBypass = window._basmaBypassSmartMerge;
         window._basmaBypassSmartMerge = true;
         let savedOk = false;
@@ -53,7 +51,6 @@
             if (typeof window.pushToCloud === "function") {
                 savedOk = await window.pushToCloud(false, true);
             }
-            // إذا كان هناك دفع جارٍ مسبقاً، ننتظر قليلاً ثم نعيد الدفع لضمان الوصول للسيرفر
             if (!savedOk) {
                 await new Promise(r => setTimeout(r, 450));
                 if (typeof window.pushToCloud === "function") {
@@ -85,7 +82,6 @@
         showToast(ok ? "✅ تم حفظ ومزامنة كلمات مرور الأقسام بنجاح ولن تضيع عند التحديث!" : "⚠️ تم الحفظ محلياً — تأكد من الاتصال بـ Supabase");
     };
 
-    // حماية كلمات المرور المحفوظة عند كل pullFromCloud
     const _v90OrigPull = window.pullFromCloud;
     if (typeof _v90OrigPull === "function") {
         window.pullFromCloud = async function() {
@@ -95,7 +91,70 @@
         };
     }
 
-    // ==================== (2) إضافة تبويب وصفحة «📡 الرادارات والتنبيهات» المستقلة ====================
+    // ==================== (2) نظام سهم الرجوع الذكي الموحد في كل الصفحات (v91) ====================
+    window._v91CurrentTab = "dashboard";
+    window._v91TabHistory = [];
+
+    const V91_PAGE_TITLES = {
+        form: "➕ إضافة وتعديل موظف",
+        payroll: "💰 مسير الرواتب والساعات (208 س)",
+        search: "🔍 الاستعلام والبطاقة الذكية 360°",
+        reports: "📑 التقارير الرسمية والطباعة",
+        master: "🗂️ السجل الشامل والأقسام",
+        stats: "📊 التحليل الإحصائي والمالي",
+        talent: "🌟 المواهب والخدمة الذاتية (ESS/ATS)",
+        radars: "📡 الرادارات والتنبيهات الذكية"
+    };
+
+    window.v91GoBack = function() {
+        if (sessionRole !== "hr") return;
+        const prev = window._v91TabHistory.length ? window._v91TabHistory.pop() : "dashboard";
+        window._v91NavigatingBack = true;
+        try {
+            window.switchTab(prev || "dashboard");
+        } finally {
+            window._v91NavigatingBack = false;
+        }
+    };
+
+    function ensureUniversalBackBarsV91() {
+        if (sessionRole !== "hr") return;
+        Object.entries(V91_PAGE_TITLES).forEach(([tabKey, title]) => {
+            const sec = document.getElementById("view-" + tabKey);
+            if (!sec) return;
+            let bar = sec.querySelector(":scope > .v91-page-back-bar");
+            const prevTab = window._v91TabHistory.length ? window._v91TabHistory[window._v91TabHistory.length - 1] : "dashboard";
+            const prevLabel = prevTab === "dashboard" ? "لوحة القيادة" : (V91_PAGE_TITLES[prevTab] || "السابق").replace(/^[^\u0600-\u06FF]+/, "").trim();
+
+            if (!bar) {
+                sec.insertAdjacentHTML("afterbegin", `
+                    <div class="v91-page-back-bar no-print" data-v91-back-for="${tabKey}">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="v91GoBack()" class="v91-back-btn-main" title="الرجوع للصفحة السابقة">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                                <span>رجوع</span>
+                            </button>
+                            <button type="button" onclick="switchTab('dashboard')" class="v91-home-btn-mini" title="العودة مباشرة إلى الفهرس الذكي">
+                                <span>🏠 الفهرس الذكي</span>
+                            </button>
+                        </div>
+                        <div class="v91-breadcrumb-pill">
+                            <span class="cursor-pointer hover:underline" onclick="switchTab('dashboard')">لوحة القيادة</span>
+                            <span class="opacity-50">‹</span>
+                            <b>${esc90(title)}</b>
+                        </div>
+                    </div>
+                `);
+                bar = sec.querySelector(":scope > .v91-page-back-bar");
+            }
+            const btnSpan = bar?.querySelector(".v91-back-btn-main span");
+            if (btnSpan) {
+                btnSpan.innerText = prevTab && prevTab !== tabKey ? `رجوع إلى ${prevLabel}` : "رجوع للوحة القيادة";
+            }
+        });
+    }
+
+    // ==================== (3) إضافة تبويب وصفحة «📡 الرادارات والتنبيهات» المستقلة ====================
     function ensureRadarsTabAndViewV90() {
         const navTabs = document.getElementById("hrNavTabs");
         if (navTabs && !document.getElementById("tab-radars")) {
@@ -164,11 +223,9 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button" onclick="playAlertAlarmSound()" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>🔊 تجربة صوت الإنذار</span></button>
                     <button type="button" onclick="markAllAlertsRead().then(()=>renderRadarsPageV90())" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs"><span>✓ تحديد التنبيهات كمقروءة</span></button>
-                    <button type="button" onclick="switchTab('dashboard')" class="btn-lux btn-azure-primary !py-1.5 !px-4 !text-xs"><span>🏠 العودة للفهرس الذكي</span></button>
                 </div>
             </div>
 
-            <!-- تنبيهات رؤساء الأقسام -->
             <div class="lux-card p-5 space-y-3 border-r-4 border-r-rose-500">
                 <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b" style="border-color:var(--border-col);">
                     <div class="flex items-center gap-2">
@@ -190,7 +247,6 @@
                 </div>
             </div>
 
-            <!-- شبكة الرادارات الـ 6 -->
             <div class="v90-radars-grid">
                 <div class="v90-radar-card" style="--radar-color:#f59e0b;">
                     <div class="flex items-center justify-between">
@@ -283,34 +339,17 @@
                 </div>
             </div>
         `;
+        ensureUniversalBackBarsV91();
     };
 
-    // ==================== (3) تحويل لوحة القيادة إلى «فهرس ذكي احترافي» خالٍ من العجقة والأقسام ====================
-    window.renderSmartIndexDashboardV90 = function() {
-        if (sessionRole !== "hr") return;
-        document.body.classList.add("v90-smart-dash-active");
-        const dash = document.getElementById("view-dashboard");
-        if (!dash) return;
-
-        let root = document.getElementById("v90SmartIndexRoot");
-        if (!root) {
-            dash.insertAdjacentHTML("afterbegin", `<div id="v90SmartIndexRoot"></div>`);
-            root = document.getElementById("v90SmartIndexRoot");
-        }
-
-        const d = computeRadarsDataV90();
-        const payrollSum = d.activeEmps.reduce((s, e) => s + (typeof calculateEmployeePayroll === "function" ? calculateEmployeePayroll(e).netSalary : (Number(e.salary) || 0)), 0);
-        const now = new Date();
-        const hr = now.getHours();
-        const greet = hr < 12 ? "☀️ صباح الخير" : (hr < 18 ? "🌤️ مساء الخير" : "🌙 مساء النور");
-        const pCfg = appData.platformConfig || {};
-        const q = (document.getElementById("v90IndexSearchInput")?.value || "").trim().toLowerCase();
-
+    // ==================== (4) لوحة القيادة الإبداعية v91: شعار البصمة الكبير المتحرك + شارة BASMA PLATFORM + الفهرس الذكي ====================
+    function buildSmartIndexCategoriesHtmlV91(d, queryStr) {
+        const q = String(queryStr || "").trim().toLowerCase();
         const categories = [
             {
                 title: "👥 شؤون الموظفين والملفات",
                 cards: [
-                    { icon: "➕", title: "إضافة وتعديل موظف", desc: "بطاقة الإدخال الذكية، صور الهوية، والعهد", badge: "إدخال سريع", accent: "linear-gradient(90deg,#38bdf8,#0284c7)", action: "switchTab('form')" },
+                    { icon: "➕", title: "إضافة وتعديل موظف", desc: "بطاقة الإدخال الذكية، صور الهوية، والعُهد", badge: "إدخال سريع", accent: "linear-gradient(90deg,#38bdf8,#0284c7)", action: "switchTab('form')" },
                     { icon: "🗂️", title: "السجل الشامل والأقسام", desc: "استعراض كافة الموظفين وفرزهم حسب الأقسام", badge: `${d.emps.length} موظف`, accent: "linear-gradient(90deg,#0ea5e9,#1d4ed8)", action: "switchTab('master')" },
                     { icon: "🔍", title: "الاستعلام والبطاقة 360°", desc: "بحث فوري بملف الموظف، وثائقه، وعُهده", badge: "ملف 360°", accent: "linear-gradient(90deg,#0284c7,#0369a1)", action: "switchTab('search')" },
                     { icon: "📅", title: "جدول الورديات الأسبوعي", desc: "توزيع الورديات والعطل الأسبوعية للفرق", badge: "جدولة", accent: "linear-gradient(90deg,#0d9488,#0f766e)", action: "if(typeof openWeeklyRosterModalV71==='function') openWeeklyRosterModalV71(); else switchTab('master');" }
@@ -336,7 +375,7 @@
             }
         ];
 
-        const filteredCatsHtml = categories.map(cat => {
+        const html = categories.map(cat => {
             const visibleCards = cat.cards.filter(c => !q || (c.title + " " + c.desc + " " + c.badge).toLowerCase().includes(q));
             if (!visibleCards.length) return "";
             return `
@@ -356,6 +395,10 @@
                                     <h3 class="font-title text-sm font-black">${c.title}</h3>
                                     <p class="text-[11.5px] font-semibold opacity-75 mt-1 leading-relaxed">${c.desc}</p>
                                 </div>
+                                <div class="v91-hub-card-foot">
+                                    <span>فتح الوحدة</span>
+                                    <span class="v91-hub-arrow">←</span>
+                                </div>
                             </div>
                         `).join("")}
                     </div>
@@ -363,16 +406,88 @@
             `;
         }).join("");
 
+        return html || `<div class="lux-card p-8 text-center text-sm font-bold opacity-70">لا توجد وحدة مطابقة للبحث.</div>`;
+    }
+
+    window.filterV91SmartIndexCards = function() {
+        const host = document.getElementById("v91CardsHost");
+        if (!host) return;
+        const q = document.getElementById("v90IndexSearchInput")?.value || "";
+        const d = computeRadarsDataV90();
+        host.innerHTML = buildSmartIndexCategoriesHtmlV91(d, q);
+    };
+
+    window.renderSmartIndexDashboardV90 = function() {
+        if (sessionRole !== "hr") return;
+        document.body.classList.add("v90-smart-dash-active");
+        const dash = document.getElementById("view-dashboard");
+        if (!dash) return;
+
+        let root = document.getElementById("v90SmartIndexRoot");
+        if (!root) {
+            dash.insertAdjacentHTML("afterbegin", `<div id="v90SmartIndexRoot"></div>`);
+            root = document.getElementById("v90SmartIndexRoot");
+        }
+
+        const prevQ = document.getElementById("v90IndexSearchInput")?.value || "";
+        const d = computeRadarsDataV90();
+        const payrollSum = d.activeEmps.reduce((s, e) => s + (typeof calculateEmployeePayroll === "function" ? calculateEmployeePayroll(e).netSalary : (Number(e.salary) || 0)), 0);
+        const now = new Date();
+        const hr = now.getHours();
+        const greet = hr < 12 ? "☀️ صباح الخير" : (hr < 18 ? "🌤️ مساء الخير" : "🌙 مساء النور");
+        const dateLabel = now.toLocaleDateString("ar-SY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        const pCfg = appData.platformConfig || {};
+        const fpSvg = (typeof BASMA_OVAL_FP_SVG !== "undefined") ? BASMA_OVAL_FP_SVG : "👆";
+
         root.innerHTML = `
             <div class="v90-hero-banner">
-                <div class="space-y-1">
-                    <div class="text-xs font-extrabold" style="color:#fde68a;">${greet} — ${esc90(pCfg.ownerName || OWNER_NAME)}</div>
-                    <h1 class="font-title text-xl md:text-2xl font-black">${esc90(pCfg.platformName || "منصة بصمة HR")} — الفهرس التنفيذي الذكي</h1>
-                    <p class="text-xs font-bold opacity-85" style="color:#bae6fd;">المنشأة النشطة: ${esc90(d.comp.name || "")} • واجهة قيادة نظيفة للوصول الفوري لكل أدوات المنصة</p>
+                <div class="v91-hero-brand-cluster">
+                    <!-- شعار البصمة الكبير والمتحرك -->
+                    <div class="v91-hero-fp-stage" onclick="if(typeof openFounderDigitalCard==='function') openFounderDigitalCard();" title="منصة بصمة HR — اضغط لعرض البطاقة الرقمية">
+                        <div class="v91-hero-fp-radar"></div>
+                        <div class="v91-hero-fp-radar r2"></div>
+                        <div class="v91-hero-fp-orbit"></div>
+                        <div class="v91-hero-fp-medallion">
+                            ${fpSvg}
+                            <div class="v91-hero-fp-laser"></div>
+                        </div>
+                    </div>
+
+                    <!-- هوية المنصة + شارة BASMA PLATFORM الإنجليزية المتحركة -->
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="v91-en-hero-badge" onclick="if(typeof openFounderDigitalCard==='function') openFounderDigitalCard();">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="v91-en-hero-text">BASMA PLATFORM</span>
+                            </span>
+                            <span class="v91-hero-clock-pill">
+                                <span>📅</span>
+                                <span>${esc90(dateLabel)}</span>
+                            </span>
+                        </div>
+
+                        <h1 class="font-title text-2xl md:text-3xl font-black" style="color:#ffffff;">
+                            <span class="basma-gold-title" style="-webkit-text-fill-color:transparent;">${esc90(pCfg.platformName || "منصة بصمة")}</span>
+                            <span class="text-base md:text-lg font-extrabold opacity-90 mr-1" style="color:#bae6fd;">— الفهرس التنفيذي الذكي</span>
+                        </h1>
+
+                        <p class="text-xs md:text-sm font-bold" style="color:#e0f2fe;">
+                            <span style="color:#fde68a;">${greet}، ${esc90(pCfg.ownerName || OWNER_NAME)}</span>
+                            <span class="mx-1.5 opacity-50">•</span>
+                            <span>المنشأة النشطة: <b>${esc90(d.comp.name || "")}</b></span>
+                        </p>
+                    </div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="openV90AdminControlCenter('dept_heads')" class="btn-lux btn-basma-advance !py-2 !px-4"><span>🛠️ لوحة الإدارة الشاملة</span></button>
-                    <button type="button" onclick="switchTab('radars')" class="btn-lux btn-crimson-lux !py-2 !px-4"><span>📡 الرادارات والتنبيهات (${d.unreadAlerts.length})</span></button>
+
+                <div class="v91-hero-actions-col">
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="openV90AdminControlCenter('dept_heads')" class="btn-lux btn-basma-advance !py-2.5 !px-4"><span>🛠️ لوحة الإدارة الشاملة</span></button>
+                        <button type="button" onclick="switchTab('radars')" class="btn-lux btn-crimson-lux !py-2.5 !px-4"><span>📡 الرادارات (${d.unreadAlerts.length})</span></button>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold opacity-85">
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-sky-300/30">☁️ متزامن مع Supabase</span>
+                        <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-amber-300/30">✨ الإصدار v91</span>
+                    </div>
                 </div>
             </div>
 
@@ -398,7 +513,7 @@
             <div class="v90-index-search-wrap">
                 <div class="flex items-center gap-2 flex-1 min-w-[240px]">
                     <span class="text-base">🔎</span>
-                    <input type="text" id="v90IndexSearchInput" value="${esc90(q)}" oninput="renderSmartIndexDashboardV90()" placeholder="ابحث في فهرس المنصة (رواتب، تقارير، عهد، رادارات، أقسام، أمان...)" class="flex-1 lux-input !h-9">
+                    <input type="text" id="v90IndexSearchInput" value="${esc90(prevQ)}" oninput="filterV91SmartIndexCards()" placeholder="ابحث في فهرس المنصة (رواتب، تقارير، عهد، رادارات، أقسام، أمان...)" class="flex-1 lux-input !h-9">
                 </div>
                 <div class="flex flex-wrap items-center gap-2 text-xs">
                     <button type="button" onclick="switchTab('form')" class="btn-lux btn-azure-primary !py-1.5 !px-3.5"><span>+ موظف جديد</span></button>
@@ -406,11 +521,13 @@
                 </div>
             </div>
 
-            ${filteredCatsHtml || `<div class="lux-card p-8 text-center text-sm font-bold opacity-70">لا توجد وحدة مطابقة للبحث.</div>`}
+            <div id="v91CardsHost" class="space-y-5">
+                ${buildSmartIndexCategoriesHtmlV91(d, prevQ)}
+            </div>
         `;
     };
 
-    // ==================== (4) لوحة الإدارة والتحكم الشامل الموسّعة (5 تبويبات للتحكم بكل شيء) ====================
+    // ==================== (5) لوحة الإدارة والتحكم الشامل الموسّعة (5 تبويبات للتحكم بكل شيء) ====================
     let v90AdminActiveTab = "dept_heads";
 
     function ensureV90AdminModalDOM() {
@@ -644,29 +761,42 @@
         showToast("✅ تم حفظ هوية المنصة ومزامنتها");
     };
 
-    // ربط زر «⚙️ إعدادات وصلاحيات بصمة» لفتح لوحة الإدارة الشاملة v90
     window._v90LegacyMasterControl = window.openBasmaMasterControl;
     window.openBasmaMasterControl = function() {
         window.openV90AdminControlCenter("dept_heads");
     };
 
-    // ==================== (5) ربط switchTab و renderAllViews بدورة v90 ====================
+    // ==================== (6) ربط switchTab و renderAllViews بدورة v91 مع تتبّع تاريخ الصفحات للرجوع ====================
     const _v90OrigSwitchTab = window.switchTab;
     window.switchTab = function(tabName) {
         ensureRadarsTabAndViewV90();
+        if (sessionRole === "hr" && !window._v91NavigatingBack && window._v91CurrentTab && window._v91CurrentTab !== tabName) {
+            window._v91TabHistory.push(window._v91CurrentTab);
+            if (window._v91TabHistory.length > 25) window._v91TabHistory.shift();
+        }
+        window._v91CurrentTab = tabName;
+        if (tabName === "dashboard") window._v91TabHistory = [];
+
         if (tabName === "radars" && sessionRole === "hr") {
             ["dashboard", "form", "payroll", "search", "reports", "master", "stats", "talent", "radars"].forEach(t => {
                 document.getElementById("view-" + t)?.classList.toggle("hidden", t !== "radars");
                 document.getElementById("tab-" + t)?.classList.toggle("active", t === "radars");
             });
             window.renderRadarsPageV90();
+            ensureUniversalBackBarsV91();
+            window.scrollTo({ top: 0, behavior: "smooth" });
             return;
         }
         document.getElementById("view-radars")?.classList.add("hidden");
         document.getElementById("tab-radars")?.classList.remove("active");
         const res = _v90OrigSwitchTab.apply(this, arguments);
-        if (tabName === "dashboard" && sessionRole === "hr") {
-            window.renderSmartIndexDashboardV90();
+        if (sessionRole === "hr") {
+            if (tabName === "dashboard") {
+                window.renderSmartIndexDashboardV90();
+            } else {
+                ensureUniversalBackBarsV91();
+            }
+            window.scrollTo({ top: 0, behavior: "smooth" });
         }
         return res;
     };
@@ -684,6 +814,7 @@
             } else {
                 computeRadarsDataV90();
             }
+            ensureUniversalBackBarsV91();
         }
         return res;
     };
@@ -691,6 +822,9 @@
     setTimeout(() => {
         ensureRadarsTabAndViewV90();
         applyDeptPassLocalCache90();
-        if (sessionRole === "hr") window.renderSmartIndexDashboardV90();
+        if (sessionRole === "hr") {
+            window.renderSmartIndexDashboardV90();
+            ensureUniversalBackBarsV91();
+        }
     }, 200);
 })();
