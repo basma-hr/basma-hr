@@ -1,0 +1,278 @@
+/* ==================== حزمة الترقية v90: الفهرس الذكي للوحة القيادة + صفحة الرادارات المستقلة + لوحة الإدارة الموسّعة ==================== */
+
+/* 1. عزل لوحة القيادة الجديدة (الفهرس الذكي النظيف) وإخفاء العناصر المزدحمة القديمة منها */
+body.v90-smart-dash-active #view-dashboard > :not(#v90SmartIndexRoot) {
+    display: none !important;
+}
+
+#v90SmartIndexRoot {
+    max-width: 1320px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.v90-hero-banner {
+    background: radial-gradient(circle at 14% 18%, rgba(56, 189, 248, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 86% 84%, rgba(251, 191, 36, 0.18) 0%, transparent 48%),
+                linear-gradient(145deg, #061428 0%, #0d274d 58%, #071c38 100%);
+    border-radius: 22px;
+    padding: 22px 26px;
+    border: 1.5px solid rgba(125, 211, 252, 0.35);
+    box-shadow: 0 18px 42px -14px rgba(2, 16, 40, 0.42);
+    color: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+.v90-hero-banner * { color: #f8fafc; }
+
+.v90-kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+@media (max-width: 900px) {
+    .v90-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.v90-kpi-pill {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-col);
+    border-right: 4px solid var(--kpi-accent, #0284c7);
+    border-radius: 16px;
+    padding: 13px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+.v90-kpi-pill:hover {
+    border-color: var(--kpi-accent, #0284c7);
+    background: var(--card-elevated);
+}
+
+.v90-index-search-wrap {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-col);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.v90-cat-block {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.v90-cat-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1.5px dashed var(--border-col);
+}
+.v90-cat-title {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.v90-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+}
+@media (max-width: 1120px) {
+    .v90-cards-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .v90-cards-grid { grid-template-columns: 1fr; }
+}
+
+.v90-hub-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-col);
+    border-radius: 18px;
+    padding: 16px 17px;
+    text-align: right;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, background-color 0.18s ease;
+}
+.v90-hub-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    height: 3.5px;
+    background: var(--card-accent, linear-gradient(90deg, #0ea5e9, #0284c7));
+}
+.v90-hub-card:hover {
+    border-color: #0284c7;
+    background: var(--card-elevated);
+    box-shadow: 0 12px 26px -10px rgba(2, 132, 199, 0.24);
+}
+.v90-hub-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+    background: var(--card-elevated);
+    border: 1.5px solid var(--border-col);
+    flex-shrink: 0;
+}
+.v90-hub-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 10.5px;
+    font-weight: 900;
+    background: rgba(2, 132, 199, 0.13);
+    color: #0369a1;
+    border: 1px solid rgba(2, 132, 199, 0.35);
+}
+[data-theme="midnight-azure"] .v90-hub-badge {
+    background: rgba(56, 189, 248, 0.2);
+    color: #7dd3fc;
+}
+
+/* 2. صفحة الرادارات والتنبيهات المستقلة (#view-radars) */
+#view-radars {
+    max-width: 1320px;
+    margin: 0 auto;
+}
+.v90-radars-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+@media (max-width: 980px) {
+    .v90-radars-grid { grid-template-columns: 1fr; }
+}
+.v90-radar-card {
+    background: var(--card-bg);
+    border: 1.5px solid var(--border-col);
+    border-top: 4px solid var(--radar-color, #0284c7);
+    border-radius: 16px;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.v90-radar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 280px;
+    overflow-y: auto;
+}
+.v90-radar-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--card-elevated);
+    border: 1px solid var(--border-col);
+    font-size: 11.5px;
+}
+
+/* 3. لوحة الإدارة والتحكم الشامل الموسّعة (#v90AdminControlModal) */
+#v90AdminControlModal {
+    position: fixed;
+    inset: 0;
+    z-index: 9995 !important;
+    background: rgba(4, 12, 26, 0.78);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+}
+#v90AdminControlModal.open { display: flex; }
+
+.v90-admin-shell {
+    width: 100%;
+    max-width: 1120px;
+    max-height: 93vh;
+    display: flex;
+    flex-direction: column;
+    border-radius: 22px;
+    overflow: hidden;
+    background: var(--card-bg);
+    border: 2px solid #0284c7;
+    box-shadow: 0 30px 70px -15px rgba(2, 16, 40, 0.55);
+}
+.v90-admin-hdr {
+    background: linear-gradient(150deg, #061326 0%, #0d274d 60%, #071c38 100%);
+    padding: 16px 22px;
+    border-bottom: 3px solid #fbbf24;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    color: #ffffff;
+}
+.v90-admin-hdr * { color: #f8fafc; }
+
+.v90-admin-tabs {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 10px 18px;
+    background: var(--card-elevated);
+    border-bottom: 1.5px solid var(--border-col);
+}
+.v90-admin-tab-btn {
+    padding: 8px 15px;
+    border-radius: 999px;
+    border: 1.5px solid var(--border-col);
+    background: var(--card-bg);
+    color: var(--text-main) !important;
+    font-size: 12px;
+    font-weight: 800;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.v90-admin-tab-btn.is-active {
+    background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%) !important;
+    border-color: #fbbf24 !important;
+    color: #ffffff !important;
+}
+.v90-admin-tab-btn.is-active * { color: #ffffff !important; }
+
+.v90-admin-body {
+    padding: 18px 22px;
+    overflow-y: auto;
+    flex: 1;
+}
+body.is-dept-head-mode #tab-radars,
+body.is-dept-head-mode #view-radars,
+body.is-dept-head-mode #v90AdminControlModal {
+    display: none !important;
+}
