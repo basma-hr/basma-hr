@@ -38426,5 +38426,268 @@
     document.body.classList.add("basma-ready");
 })();
 </script>
+<!-- ==================== طبقة عزل بوابة رؤساء الأقسام وصلاحيات (إضافة + تعديل + تقييم فقط) ==================== -->
+<style id="deptHeadStrictIsolationCSS">
+    /* 1. تخصيص شاشة الدخول عند فتح رابط القسم (?dept=...) لتحتوي على كلمة السر فقط */
+    body.is-dept-login-screen #loginScreen .basma-split-showcase-pane,
+    body.is-dept-login-screen #loginScreen .basma-role-switch,
+    body.is-dept-login-screen #loginScreen .basma-login-footer-bar,
+    body.is-dept-login-screen #loginScreen .executive-founder-pill,
+    body.is-dept-login-screen #loginScreen .smart-phone-chip-wrap,
+    body.is-dept-login-screen #loginScreen button[onclick*="installPWAApp"],
+    body.is-dept-login-screen #loginScreen p[dir="ltr"] {
+        display: none !important;
+    }
+    body.is-dept-login-screen #loginScreen > .lux-card {
+        max-width: 410px !important;
+        padding: 28px 24px !important;
+        border-radius: 20px !important;
+    }
+    body.is-dept-login-screen #loginScreen .basma-split-grid {
+        display: block !important;
+        min-height: auto !important;
+    }
+
+    /* 2. عزل واجهة العمل بعد تسجيل دخول رئيس القسم: إخفاء كل ما عدا (الإضافة / التعديل / التقييم) */
+    body.is-dept-head-mode #hrHeaderControls,
+    body.is-dept-head-mode #hrExcelControls,
+    body.is-dept-head-mode #hrNavTabs,
+    body.is-dept-head-mode #btnResetFactoryNav,
+    body.is-dept-head-mode #btnEditLabelsForm,
+    body.is-dept-head-mode #deptAddBoxCard,
+    body.is-dept-head-mode #hrSidebarShortcuts,
+    body.is-dept-head-mode #basmaDataMenuWrap,
+    body.is-dept-head-mode #basma3dAiMascot,
+    body.is-dept-head-mode #basmaBgWatermark,
+    body.is-dept-head-mode #basmaOfficialFooter,
+    body.is-dept-head-mode #view-dashboard,
+    body.is-dept-head-mode #view-payroll,
+    body.is-dept-head-mode #view-search,
+    body.is-dept-head-mode #view-reports,
+    body.is-dept-head-mode #view-master,
+    body.is-dept-head-mode #view-stats,
+    body.is-dept-head-mode button[onclick*="deleteEmployee"],
+    body.is-dept-head-mode button[onclick*="openDeptActiveFinance"],
+    body.is-dept-head-mode button[onclick*="openJustifiedLeave"],
+    body.is-dept-head-mode button[onclick*="openEmployeeAttendance"],
+    body.is-dept-head-mode button[onclick*="generateWorkDossierPdf"],
+    body.is-dept-head-mode button[onclick*="openEmployeeIdCardViewer"] {
+        display: none !important;
+        visibility: hidden !important;
+    }
+</style>
+
+<!-- نافذة تقييم الموظف المخصصة لرئيس القسم -->
+<div id="deptHeadEvalModal" class="fixed inset-0 z-[9999] bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+    <div class="lux-card max-w-md w-full p-6 text-right space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b" style="border-color: var(--border-subtle);">
+            <div>
+                <h3 class="font-title text-base font-bold text-amber-500">⭐ تقييم أداء الموظف</h3>
+                <p id="dhEvalEmpTitle" class="text-xs font-bold text-slate-400 mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeDeptHeadEvalModal()" class="btn-lux btn-dark-lux !py-1 !px-3"><span>إغلاق</span></button>
+        </div>
+
+        <input type="hidden" id="dhEvalEmpId">
+
+        <div class="text-center py-2">
+            <label class="block text-xs font-bold mb-2">التقييم العام بالنجوم (من 1 إلى 5):</label>
+            <div id="dhStarsRow" class="flex items-center justify-center gap-2" dir="ltr">
+                <button type="button" onclick="selectDhStar(1)" class="star-picker-btn" data-star="1">⭐</button>
+                <button type="button" onclick="selectDhStar(2)" class="star-picker-btn" data-star="2">⭐</button>
+                <button type="button" onclick="selectDhStar(3)" class="star-picker-btn" data-star="3">⭐</button>
+                <button type="button" onclick="selectDhStar(4)" class="star-picker-btn" data-star="4">⭐</button>
+                <button type="button" onclick="selectDhStar(5)" class="star-picker-btn" data-star="5">⭐</button>
+            </div>
+            <p id="dhStarLabel" class="text-xs font-extrabold text-amber-500 mt-1.5">5 / 5 — ممتاز</p>
+        </div>
+
+        <div>
+            <label class="block text-xs font-bold mb-1.5">ملاحظات رئيس القسم حول التقييم:</label>
+            <textarea id="dhEvalNote" rows="3" placeholder="اكتب ملاحظاتك حول التزام الموظف وأدائه..." class="w-full lux-input"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+            <button type="button" onclick="closeDeptHeadEvalModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+            <button type="button" onclick="saveDeptHeadEvaluation()" class="btn-lux btn-azure-primary"><span>💾 حفظ وإرسال التقييم للإدارة</span></button>
+        </div>
+    </div>
+</div>
+
+<script>
+(function initStrictDeptHeadPortal() {
+    let selectedDhRating = 5;
+
+    // 1. اكتشاف رابط القسم المعزول فور تحميل الصفحة وقبل تسجيل الدخول
+    const origDetectUrlDeptParam = window.detectUrlDeptParam;
+    window.detectUrlDeptParam = function() {
+        if (typeof origDetectUrlDeptParam === "function") origDetectUrlDeptParam();
+        const params = new URLSearchParams(window.location.search);
+        const deptParam = (params.get("dept") || "").trim();
+
+        if (deptParam && curComp().departments && curComp().departments[deptParam]) {
+            urlLockedDept = deptParam;
+            document.body.classList.add("is-dept-login-screen");
+
+            // تبسيط شاشة الدخول لتحتوي على اسم القسم وحقل كلمة السر فقط
+            const pill = document.getElementById("loginRolePill");
+            const title = document.getElementById("loginMainTitle");
+            const sub = document.getElementById("loginSubTitle");
+            const lbl = document.getElementById("loginPassLabel");
+            const passInp = document.getElementById("loginPass");
+
+            if (pill) pill.innerText = `بوابة رئيس قسم: ${deptParam}`;
+            if (title) title.innerText = `قسم ${deptParam}`;
+            if (sub) sub.innerText = `${curComp().name}`;
+            if (lbl) lbl.innerText = `🔒 أدخل كلمة سر قسم (${deptParam}):`;
+            if (passInp) passInp.placeholder = "كلمة السر...";
+        }
+    };
+
+    // 2. التحقق الصارم عند تسجيل الدخول (كلمة سر القسم المحددة من المدير فقط)
+    const origAttemptLogin = window.attemptLogin;
+    window.attemptLogin = async function() {
+        if (!urlLockedDept) {
+            // منع الدخول من الرابط الرئيسي بكلمة سر قسم (عزل الروابط تماماً)
+            const val = document.getElementById("loginPass").value.trim();
+            if (val !== appData.adminPass) {
+                document.getElementById("loginError").innerText = "❌ هذا الرابط مخصص للإدارة فقط! يرجى الدخول من رابط القسم المخصص لك.";
+                document.getElementById("loginError").classList.remove("hidden");
+                return;
+            }
+            return origAttemptLogin.apply(this, arguments);
+        }
+
+        const val = document.getElementById("loginPass").value.trim();
+        if (!val) return;
+
+        await pullFromCloud(false); // جلب أحدث كلمة سر حددها المدير من السيرفر
+        const expectedPass = (curComp().deptPasswords && curComp().deptPasswords[urlLockedDept]) || "";
+
+        if (expectedPass && val === expectedPass) {
+            sessionRole = "dept_head";
+            sessionDept = urlLockedDept;
+            isLoggedIn = true;
+            document.body.classList.add("is-dept-head-mode");
+            document.getElementById("loginScreen").classList.add("hidden");
+            document.getElementById("loginPass").value = "";
+            document.getElementById("loginError").classList.add("hidden");
+            renderAllViews();
+            switchTab("form");
+            showToast(`أهلاً بك في بوابة قسم (${sessionDept})`);
+        } else {
+            document.getElementById("loginError").innerText = "❌ كلمة سر القسم غير صحيحة!";
+            document.getElementById("loginError").classList.remove("hidden");
+            document.getElementById("loginPass").value = "";
+            document.getElementById("loginPass").focus();
+        }
+    };
+
+    // 3. إعادة بناء جدول عمال القسم بصلاحيات (تعديل + تقييم فقط) بدون حذف
+    window.renderDeptHeadRoster = function() {
+        if (sessionRole !== "dept_head" || !sessionDept) return;
+        const list = (curComp().employees || []).filter(e => e.mainDept === sessionDept);
+        const countBadge = document.getElementById("deptHeadCountBadge");
+        const tbody = document.getElementById("deptHeadRosterBody");
+        if (countBadge) countBadge.innerText = list.length;
+        if (!tbody) return;
+
+        tbody.innerHTML = list.map(e => {
+            const age = calcAge(e.dob);
+            const st = getStatus(e.endDate);
+            const ratingBadge = e.rating
+                ? `<span class="star-rating-badge" onclick="openDeptHeadEvalModal('${e.id}')">⭐ ${e.rating}/5</span>`
+                : `<span class="text-slate-400 text-[11px]">بدون تقييم</span>`;
+
+            return `
+            <tr class="${getRowColorClass(age, st)}">
+                <td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td>
+                <td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);">
+                    <div class="flex items-center justify-between gap-2">
+                        <span>${e.name}</span>
+                        ${ratingBadge}
+                    </div>
+                </td>
+                <td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept || '—'}</td>
+                <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.phone || '—'}</td>
+                <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || '—'}</td>
+                <td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${e.endDate || '—'}</td>
+                <td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td>
+                <td class="p-2 border" style="border-color: var(--border-subtle);">
+                    <div class="flex items-center justify-center gap-1.5">
+                        <button type="button" onclick="loadEmployeeToForm('${e.id}')" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>✏️ تعديل</span></button>
+                        <button type="button" onclick="openDeptHeadEvalModal('${e.id}')" class="btn-lux btn-basma-star !py-1 !px-3 !text-[11px]"><span>⭐ تقييم</span></button>
+                    </div>
+                </td>
+            </tr>`;
+        }).join("");
+    };
+
+    // 4. دوال نافذة التقييم وحفظها سحابياً مع إرسال تنبيه للمدير
+    window.openDeptHeadEvalModal = function(empId) {
+        const emp = curComp().employees.find(e => String(e.id) === String(empId));
+        if (!emp) return;
+        if (sessionRole === "dept_head" && emp.mainDept !== sessionDept) return;
+
+        document.getElementById("dhEvalEmpId").value = emp.id;
+        document.getElementById("dhEvalEmpTitle").innerText = `${emp.name} (ID: ${emp.id}) — ${emp.subDept || ''}`;
+        document.getElementById("dhEvalNote").value = emp.evalNote || "";
+        selectDhStar(Number(emp.rating) || 5);
+
+        const modal = document.getElementById("deptHeadEvalModal");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+    };
+
+    window.closeDeptHeadEvalModal = function() {
+        const modal = document.getElementById("deptHeadEvalModal");
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    };
+
+    window.selectDhStar = function(stars) {
+        selectedDhRating = stars;
+        const labels = { 1: "1 / 5 — ضعيف", 2: "2 / 5 — مقبول", 3: "3 / 5 — جيد", 4: "4 / 5 — جيد جداً", 5: "5 / 5 — ممتاز" };
+        document.getElementById("dhStarLabel").innerText = labels[stars] || "";
+        document.querySelectorAll("#dhStarsRow .star-picker-btn").forEach(btn => {
+            const val = Number(btn.getAttribute("data-star"));
+            btn.classList.toggle("star-active", val <= stars);
+        });
+    };
+
+    window.saveDeptHeadEvaluation = async function() {
+        const empId = document.getElementById("dhEvalEmpId").value;
+        const emp = curComp().employees.find(e => String(e.id) === String(empId));
+        if (!emp) return;
+
+        emp.rating = selectedDhRating;
+        emp.evalNote = document.getElementById("dhEvalNote").value.trim();
+        emp.evalDate = new Date().toISOString().slice(0, 10);
+        emp.evalBy = `رئيس قسم (${sessionDept || 'الإدارة'})`;
+
+        recordDeptHeadAlert(`تقييم (${selectedDhRating}/5)`, emp);
+        closeDeptHeadEvalModal();
+        await persistData();
+        showToast(`⭐ تم حفظ تقييم الموظف (${emp.name}) بنجاح`);
+    };
+
+    // منع الحذف نهائياً في وضع رئيس القسم حتى لو استُدعي برمجياً
+    const origDeleteEmp = window.deleteEmployeeById;
+    window.deleteEmployeeById = async function(empId) {
+        if (sessionRole === "dept_head") {
+            alert("⛔ صلاحيات رئيس القسم محصورة بـ (الإضافة، التعديل، والتقييم) فقط.");
+            return;
+        }
+        return origDeleteEmp.apply(this, arguments);
+    };
+
+    // تطبيق العزل فوراً عند تحميل الصفحة
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => window.detectUrlDeptParam());
+    } else {
+        window.detectUrlDeptParam();
+    }
+})();
+</script>
 </body>
 </html>
