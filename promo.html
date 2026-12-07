@@ -1,0 +1,2823 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>منصة بصمة HR — منظومة الموارد البشرية والرواتب السحابية الذكية</title>
+    <meta name="description" content="منصة بصمة HR السحابية لإدارة الموظفين، البصمة، دوام QR، الرواتب، التأمينات الاجتماعية، الإضبارة القانونية، العُهد، ورؤساء الأقسام بذكاء وأمان كامل." />
+    <meta property="og:title" content="منصة بصمة HR — منظومة الموارد البشرية والرواتب السحابية" />
+    <meta property="og:description" content="أدر منشأتك بدقة 100%: بصمة ZKTeco و QR، رواتب وسُلف، تأمينات 24.1%، عقود وعُهد، رادارات ذكية، وبوابات مستقلة لرؤساء الأقسام." />
+    <meta property="og:type" content="website" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        :root, [data-theme="dark"] {
+            --bg-main: #050b16;
+            --bg-grad: radial-gradient(circle at 12% 10%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
+                       radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.11) 0%, transparent 38%),
+                       radial-gradient(circle at 50% 85%, rgba(37, 99, 235, 0.14) 0%, transparent 46%),
+                       linear-gradient(160deg, #040914 0%, #091529 52%, #050c19 100%);
+            --glass: rgba(13, 25, 46, 0.72);
+            --glass-strong: rgba(16, 32, 58, 0.88);
+            --glass-nav: rgba(6, 13, 27, 0.84);
+            --border: rgba(125, 211, 252, 0.18);
+            --border-gold: rgba(251, 191, 36, 0.45);
+            --text-1: #f0f7ff;
+            --text-2: #9fb7d6;
+            --text-3: #6c86a8;
+            --card-shadow: 0 24px 50px -16px rgba(2, 6, 18, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            --input-bg: rgba(7, 16, 32, 0.85);
+            --pill-bg: rgba(255, 255, 255, 0.06);
+        }
+        [data-theme="light"] {
+            --bg-main: #eef5fc;
+            --bg-grad: radial-gradient(circle at 14% 12%, rgba(14, 165, 233, 0.13) 0%, transparent 44%),
+                       radial-gradient(circle at 86% 16%, rgba(245, 158, 11, 0.10) 0%, transparent 40%),
+                       linear-gradient(160deg, #f7fbff 0%, #e7f1fb 55%, #f2f7fd 100%);
+            --glass: rgba(255, 255, 255, 0.84);
+            --glass-strong: rgba(255, 255, 255, 0.96);
+            --glass-nav: rgba(255, 255, 255, 0.88);
+            --border: rgba(2, 132, 199, 0.18);
+            --border-gold: rgba(217, 119, 6, 0.45);
+            --text-1: #0f2340;
+            --text-2: #415c7e;
+            --text-3: #647f9f;
+            --card-shadow: 0 20px 42px -14px rgba(15, 35, 64, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+            --input-bg: #ffffff;
+            --pill-bg: rgba(2, 132, 199, 0.07);
+        }
+
+        * { box-sizing: border-box; font-family: 'IBM Plex Sans Arabic', 'Cairo', sans-serif; }
+        html { scroll-behavior: smooth; }
+        body {
+            margin: 0;
+            background-color: var(--bg-main);
+            background-image: var(--bg-grad);
+            background-attachment: fixed;
+            color: var(--text-1);
+            overflow-x: hidden;
+        }
+        h1, h2, h3, h4, .font-display { font-family: 'Cairo', 'IBM Plex Sans Arabic', sans-serif; }
+        .num-mono { font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace; font-variant-numeric: tabular-nums; }
+
+        /* Shimmer & Animated Fingerprint */
+        .gold-shimmer {
+            background: linear-gradient(110deg, #fde68a 0%, #fbbf24 22%, #ffffff 48%, #38bdf8 74%, #fde68a 100%);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: shimmerFlow 5s linear infinite;
+        }
+        [data-theme="light"] .gold-shimmer {
+            background: linear-gradient(110deg, #0369a1 0%, #d97706 32%, #0284c7 62%, #b45309 100%);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        @keyframes shimmerFlow {
+            0% { background-position: 0% center; }
+            100% { background-position: 240% center; }
+        }
+
+        .oval-fp-base {
+            stroke: rgba(186, 230, 253, 0.25);
+            stroke-width: 2.3;
+            stroke-linecap: round;
+        }
+        [data-theme="light"] .oval-fp-base {
+            stroke: rgba(2, 132, 199, 0.25);
+        }
+        .oval-fp-glow {
+            stroke: url(#ovalFpSilverGradient);
+            stroke-width: 2.6;
+            stroke-linecap: round;
+            stroke-dasharray: 28 120;
+            animation: fpPulse 3.2s ease-in-out infinite;
+        }
+        .oval-fp-glow.d1 { animation-delay: 0.45s; }
+        .oval-fp-glow.d2 { animation-delay: 0.9s; }
+        .oval-fp-glow.d3 { animation-delay: 1.35s; }
+        @keyframes fpPulse {
+            0% { stroke-dashoffset: 148; opacity: 0.35; }
+            50% { opacity: 1; }
+            100% { stroke-dashoffset: 0; opacity: 0.35; }
+        }
+
+        /* 3D Glass Cards */
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid var(--border);
+            box-shadow: var(--card-shadow);
+            transition: transform 0.28s cubic-bezier(.22,.61,.36,1), border-color 0.28s ease, box-shadow 0.28s ease;
+        }
+        .glass-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(56, 189, 248, 0.42);
+        }
+        .glass-card-featured {
+            background: var(--glass-strong);
+            border: 1.5px solid var(--border-gold);
+            box-shadow: 0 28px 60px -15px rgba(251, 191, 36, 0.22), var(--card-shadow);
+            position: relative;
+        }
+        .glass-card-featured:hover {
+            transform: translateY(-6px);
+            border-color: rgba(251, 191, 36, 0.82);
+        }
+
+        /* Luxury Buttons */
+        .btn-gold {
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 50%, #d97706 100%);
+            color: #0b1324;
+            font-weight: 800;
+            box-shadow: 0 12px 28px -8px rgba(245, 158, 11, 0.55), inset 0 1px 0 rgba(255,255,255,0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-gold:hover { transform: translateY(-2px); filter: brightness(1.06); box-shadow: 0 16px 34px -8px rgba(245, 158, 11, 0.72); }
+
+        .btn-azure {
+            background: linear-gradient(135deg, #0284c7 0%, #38bdf8 55%, #0369a1 100%);
+            color: #ffffff;
+            font-weight: 800;
+            box-shadow: 0 12px 28px -8px rgba(14, 165, 233, 0.52), inset 0 1px 0 rgba(255,255,255,0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+        .btn-azure:hover { transform: translateY(-2px); filter: brightness(1.08); }
+
+        .btn-ghost {
+            background: var(--pill-bg);
+            color: var(--text-1);
+            border: 1px solid var(--border);
+            font-weight: 700;
+            transition: all 0.2s ease;
+        }
+        .btn-ghost:hover { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.14); }
+
+        .lux-input {
+            background: var(--input-bg);
+            color: var(--text-1);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .lux-input:focus {
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+        }
+
+        .bg-grid-pattern {
+            background-image: linear-gradient(rgba(125, 211, 252, 0.05) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(125, 211, 252, 0.05) 1px, transparent 1px);
+            background-size: 46px 46px;
+        }
+
+        .feat-tab {
+            background: var(--pill-bg);
+            border: 1px solid var(--border);
+            color: var(--text-2);
+            transition: all 0.2s ease;
+        }
+        .feat-tab.active {
+            background: linear-gradient(135deg, rgba(14, 165, 233, 0.24), rgba(251, 191, 36, 0.18));
+            border-color: rgba(56, 189, 248, 0.65);
+            color: var(--text-1);
+            box-shadow: 0 10px 24px -10px rgba(56, 189, 248, 0.45);
+        }
+
+        .hero-3d-frame {
+            transform: perspective(1200px) rotateY(4deg) rotateX(2deg);
+            transition: transform 0.5s ease;
+        }
+        .hero-3d-frame:hover {
+            transform: perspective(1200px) rotateY(0deg) rotateX(0deg);
+        }
+
+        #promoToast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.3s cubic-bezier(.22,.61,.36,1);
+            z-index: 9999;
+        }
+        #promoToast.show {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        input[type="range"] { accent-color: #38bdf8; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(125, 211, 252, 0.28); border-radius: 99px; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-grid-pattern">
+
+    <!-- ==================== 1. شريط العروض والعدّاد التنازلي المتحكم به ==================== -->
+    <div id="flashOfferBanner" class="hidden relative z-40 text-white text-xs md:text-sm py-2.5 px-4 border-b border-amber-300/30" style="background: linear-gradient(95deg, #0b1e3d 0%, #163766 45%, #78350f 100%);">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-center gap-3 text-center">
+            <span id="bannerBadge" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black text-[11px] shadow">عرض حصري</span>
+            <span id="bannerTitle" class="font-bold text-amber-50"></span>
+            <div id="bannerCountdownWrap" class="hidden inline-flex items-center gap-1.5 bg-slate-950/55 border border-amber-300/35 px-2.5 py-1 rounded-full num-mono text-[11px] text-amber-200 font-bold" dir="ltr">
+                <span>⏳</span>
+                <span id="bannerCountdown">00d : 00h : 00m : 00s</span>
+            </div>
+            <a href="#pricing" id="bannerCtaBtn" class="px-3 py-1 rounded-full bg-white text-slate-950 font-extrabold text-[11px] hover:bg-amber-200 transition no-underline">احجز العرض</a>
+        </div>
+    </div>
+
+    <!-- ==================== 2. شريط التنقل الزجاجي ==================== -->
+    <header class="sticky top-0 z-30 border-b" style="background: var(--glass-nav); backdrop-filter: blur(22px); border-color: var(--border);">
+        <div class="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between gap-3">
+            <a href="#top" class="flex items-center gap-3 no-underline">
+                <div class="w-11 h-12 rounded-2xl flex items-center justify-center border" style="background: rgba(56, 189, 248, 0.1); border-color: var(--border-gold);">
+                    <svg viewBox="0 0 56 72" class="w-8 h-10" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="ovalFpSilverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fbbf24"/>
+                                <stop offset="50%" stop-color="#ffffff"/>
+                                <stop offset="100%" stop-color="#38bdf8"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="oval-fp-base" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
+                        <path class="oval-fp-base" d="M14 54 C11.5 48, 10 41, 10 34"/>
+                        <path class="oval-fp-base" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
+                        <path class="oval-fp-base" d="M19 59 C16 52, 15 44, 15 35"/>
+                        <path class="oval-fp-base" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
+                        <path class="oval-fp-base" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
+                        <path class="oval-fp-base" d="M28 36 V49"/>
+                        <path class="oval-fp-glow" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
+                        <path class="oval-fp-glow d1" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
+                        <path class="oval-fp-glow d2" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
+                        <path class="oval-fp-glow d3" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
+                    </svg>
+                </div>
+                <div>
+                    <div id="navBrandName" class="font-display font-black text-lg md:text-xl leading-tight gold-shimmer">منصة بصمة HR</div>
+                    <div class="text-[10.5px] font-semibold" style="color: var(--text-2);">BASMA CLOUD HR ERP</div>
+                </div>
+            </a>
+
+            <nav class="hidden lg:flex items-center gap-6 text-sm font-bold" style="color: var(--text-2);">
+                <a href="#promo-video" class="hover:text-amber-400 transition no-underline">🎬 الفيديو الترويجي</a>
+                <a href="#features" class="hover:text-sky-400 transition no-underline">الميزات الشاملة</a>
+                <a href="#roi" class="hover:text-sky-400 transition no-underline">احسب توفيرك</a>
+                <a href="#pricing" class="hover:text-amber-400 transition no-underline">الباقات والعروض</a>
+                <a href="#compare" class="hover:text-sky-400 transition no-underline">لماذا بصمة؟</a>
+                <a href="#faq" class="hover:text-sky-400 transition no-underline">الأسئلة الشائعة</a>
+            </nav>
+
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="togglePromoTheme()" id="themeToggleBtn" class="btn-ghost px-3 py-2 rounded-xl text-xs" title="تبديل الوضع الليلي / النهاري">☀️</button>
+                <a id="navDemoBtn" href="index.html?demo=vip" target="_blank" rel="noopener noreferrer" class="hidden sm:inline-flex items-center gap-1.5 btn-ghost px-3.5 py-2 rounded-xl text-xs no-underline">
+                    <span>🎬</span><span>جرّب الديمو</span>
+                </a>
+                <a href="#pricing" class="btn-gold px-4 py-2 rounded-xl text-xs md:text-sm no-underline">اطلب نسختك</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 3. القسم الافتتاحي (Hero Section) ==================== -->
+    <section id="top" class="relative pt-12 pb-16 md:pt-20 md:pb-24 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto grid lg:grid-cols-12 gap-10 items-center">
+            <div class="lg:col-span-6 space-y-6 text-right">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-extrabold border" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8;">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span>الجيل الجديد لإدارة الموارد البشرية والرواتب في المنشآت العربية</span>
+                </div>
+
+                <h1 class="font-display font-black text-3xl sm:text-4xl md:text-5xl leading-[1.22]">
+                    أدر موظفيك، البصمة، والرواتب
+                    <span class="gold-shimmer block mt-1">بدقة 100% ومن أي جهاز</span>
+                </h1>
+
+                <p class="text-sm md:text-base leading-relaxed max-w-xl" style="color: var(--text-2);">
+                    وداعاً لصداع جداول Excel المتفرقة وأخطاء الرواتب ومفاجآت التفتيش. <strong style="color: var(--text-1);">منصة بصمة HR</strong> تجمع البصمة (ZKTeco أو QR بالكاميرا)، مسيّر الرواتب (208 ساعات)، السُلف، التأمينات الاجتماعية 24.1%، العقود والعُهد، وبوابات رؤساء الأقسام في نظام سحابي فائق الأمان.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-3 pt-1">
+                    <a href="#pricing" class="btn-gold px-6 py-3.5 rounded-2xl text-sm md:text-base inline-flex items-center gap-2 no-underline">
+                        <span>🚀</span><span>استعرض الباقات والعروض</span>
+                    </a>
+                    <a href="#promo-video" onclick="setTimeout(()=>basmaVideoPlayFromHero(), 350)" class="btn-azure px-5 py-3.5 rounded-2xl text-sm md:text-base inline-flex items-center gap-2 no-underline">
+                        <span>▶️</span><span>شاهد الفيديو الترويجي</span>
+                    </a>
+                    <a id="heroDemoBtn" href="index.html?demo=vip" target="_blank" rel="noopener noreferrer" class="btn-ghost px-5 py-3.5 rounded-2xl text-sm inline-flex items-center gap-2 no-underline">
+                        <span>✨</span><span>جرّب الديمو الحي</span>
+                    </a>
+                    <button type="button" onclick="openWhatsAppQuickConsult()" class="btn-ghost px-5 py-3.5 rounded-2xl text-sm inline-flex items-center gap-2">
+                        <span>💬</span><span>استشارة واتساب</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+                    <div class="glass-card rounded-2xl p-3 text-center">
+                        <div class="font-display font-black text-lg text-sky-400 num-mono">208h</div>
+                        <div class="text-[11px] font-semibold" style="color: var(--text-2);">محرك رواتب آلي</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 text-center">
+                        <div class="font-display font-black text-lg text-amber-400 num-mono">24.1%</div>
+                        <div class="text-[11px] font-semibold" style="color: var(--text-2);">تأمينات وإضبارة</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 text-center">
+                        <div class="font-display font-black text-lg text-emerald-400">RLS 🔐</div>
+                        <div class="text-[11px] font-semibold" style="color: var(--text-2);">تشفير وعزل سحابي</div>
+                    </div>
+                    <div class="glass-card rounded-2xl p-3 text-center">
+                        <div class="font-display font-black text-lg text-purple-400">QR + ZK</div>
+                        <div class="text-[11px] font-semibold" style="color: var(--text-2);">بصمة وماسح دوام</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-6">
+                <div class="hero-3d-frame glass-card rounded-3xl p-4 sm:p-6 border relative overflow-hidden">
+                    <div class="absolute -top-20 -left-20 w-56 h-56 rounded-full bg-sky-500/20 blur-3xl pointer-events-none"></div>
+                    <div class="absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-amber-500/15 blur-3xl pointer-events-none"></div>
+
+                    <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border);">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-rose-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-amber-400"></span>
+                            <span class="w-3 h-3 rounded-full bg-emerald-400"></span>
+                            <span class="text-[11px] font-bold mr-2" style="color: var(--text-2);">لوحة القيادة التنفيذية — BASMA HR</span>
+                        </div>
+                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-400/30 text-[10px] font-bold">● محفوظ سحابياً</span>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2.5 mb-4">
+                        <div class="p-3 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                            <div class="text-[10.5px]" style="color: var(--text-2);">نسبة الالتزام بالدوام</div>
+                            <div class="font-display font-black text-xl text-emerald-400 num-mono mt-0.5">96.8%</div>
+                            <div class="h-1.5 rounded-full bg-slate-700/40 mt-2 overflow-hidden"><div class="h-full bg-emerald-400 rounded-full" style="width:96%;"></div></div>
+                        </div>
+                        <div class="p-3 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                            <div class="text-[10.5px]" style="color: var(--text-2);">إغلاق مسيّر الرواتب</div>
+                            <div class="font-display font-black text-xl text-sky-400 num-mono mt-0.5">3 دقائق</div>
+                            <div class="text-[10px] text-sky-300 mt-1">بدلاً من يومين عمل</div>
+                        </div>
+                        <div class="p-3 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                            <div class="text-[10.5px]" style="color: var(--text-2);">رادارات الامتثال</div>
+                            <div class="font-display font-black text-xl text-amber-400 num-mono mt-0.5">100%</div>
+                            <div class="text-[10px] text-amber-300 mt-1">عقود • بطاقات • عُهد</div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between p-3 rounded-2xl border" style="background: rgba(14, 165, 233, 0.08); border-color: rgba(56, 189, 248, 0.25);">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-sky-500/20 flex items-center justify-center text-lg">💰</span>
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">مسيّر الرواتب + استيراد البصمة ZKTeco / QR</div>
+                                    <div class="text-[11px]" style="color: var(--text-2);">حساب تلقائي للإضافي، التأخير، السُلف، وإرسال قسيمة واتساب</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">آلي</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-2xl border" style="background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.25);">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-amber-500/20 flex items-center justify-center text-lg">👥</span>
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">روابط مستقلة لرؤساء الأقسام (خزنة RLS)</div>
+                                    <div class="text-[11px]" style="color: var(--text-2);">كل رئيس قسم يرى موظفيه فقط بكلمة مرور مستقلة وتنبيه فوري</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 text-[10px] font-bold">معزول</span>
+                        </div>
+                        <div class="flex items-center justify-between p-3 rounded-2xl border" style="background: rgba(168, 85, 247, 0.08); border-color: rgba(168, 85, 247, 0.25);">
+                            <div class="flex items-center gap-3">
+                                <span class="w-9 h-9 rounded-xl bg-purple-500/20 flex items-center justify-center text-lg">📄</span>
+                                <div>
+                                    <div class="font-bold text-xs sm:text-sm">الإضبارة القانونية + العُهد + براءة الذمة PDF</div>
+                                    <div class="text-[11px]" style="color: var(--text-2);">عقود عمل، سندات عُهد، إنذارات، وتأمينات جاهزة للطباعة A4</div>
+                                </div>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold">A4 PDF</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 3.5 الفيديو الترويجي السينمائي المدمج ==================== -->
+    <section id="promo-video" class="py-12 md:py-16 px-4 md:px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-8 space-y-2.5">
+                <span id="vidSectionBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold border" style="background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.38); color: #38bdf8;">🎬 شاهد المنصة في 42 ثانية</span>
+                <h2 id="vidSectionTitle" class="font-display font-black text-2xl sm:text-3xl md:text-4xl">جولة سريعة داخل قوة منصة بصمة HR</h2>
+                <p id="vidSectionSubtitle" class="text-xs sm:text-sm md:text-base" style="color: var(--text-2);">فيديو ترويجي تفاعلي يلخّص كيف تحوّل بصمة إدارة منشأتك من الفوضى اليدوية إلى دقة سحابية متكاملة.</p>
+            </div>
+
+            <div id="vidPlayerShell" class="glass-card-featured rounded-3xl p-2.5 sm:p-4 overflow-hidden">
+                <!-- حاوية الفيديو المدمج (Canvas HD 16:9) -->
+                <div id="motionVideoWrapper" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-sky-400/25 select-none">
+                    <canvas id="basmaPromoCanvas" width="1280" height="720" class="w-full h-full block"></canvas>
+
+                    <!-- زر التشغيل الكبير فوق الغلاف -->
+                    <div id="vidBigOverlay" onclick="basmaVideoTogglePlay()" class="absolute inset-0 flex flex-col items-center justify-center gap-3 cursor-pointer transition-opacity duration-300" style="background: radial-gradient(circle at center, rgba(5,11,22,0.18) 0%, rgba(5,11,22,0.58) 100%);">
+                        <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center shadow-2xl transition-transform duration-300 hover:scale-110 border-2 border-amber-300/80" style="background: linear-gradient(135deg, rgba(245,158,11,0.95), rgba(56,189,248,0.92)); box-shadow: 0 0 45px rgba(251,191,36,0.55);">
+                            <svg viewBox="0 0 24 24" class="w-10 h-10 sm:w-11 sm:h-11 text-slate-950 translate-x-0.5" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                        </div>
+                        <span class="px-4 py-1.5 rounded-full text-xs sm:text-sm font-black text-white border border-white/20 backdrop-blur-md" style="background: rgba(6,13,27,0.75);">▶️ اضغط لتشغيل الفيديو الترويجي مع الموسيقى (0:42)</span>
+                    </div>
+
+                    <!-- مؤشر التصدير الحي -->
+                    <div id="vidExportOverlay" class="hidden absolute inset-0 z-20 flex flex-col items-center justify-center gap-3 bg-slate-950/85 backdrop-blur-md text-white p-4 text-center">
+                        <div class="text-3xl animate-pulse">🎥</div>
+                        <div class="font-display font-black text-base sm:text-lg text-amber-300">جاري تجهيز وتسجيل الفيديو الترويجي بجودة HD...</div>
+                        <div class="w-64 max-w-full h-2.5 rounded-full bg-white/15 overflow-hidden">
+                            <div id="vidExportBar" class="h-full rounded-full transition-all duration-150" style="width:0%; background: linear-gradient(90deg, #38bdf8, #fbbf24);"></div>
+                        </div>
+                        <div id="vidExportPct" class="text-xs num-mono text-sky-300 font-bold">0% — لا تغلق الصفحة حتى يكتمل التحميل</div>
+                    </div>
+
+                    <!-- شريط التحكم السفلي للفيديو -->
+                    <div class="absolute bottom-0 inset-x-0 p-2.5 sm:p-3.5 bg-gradient-to-t from-slate-950/95 via-slate-950/75 to-transparent text-white">
+                        <!-- شريط التقدم التفاعلي -->
+                        <div id="vidProgressTrack" onclick="basmaVideoSeekClick(event)" class="w-full h-2 rounded-full bg-white/20 cursor-pointer mb-2.5 overflow-hidden relative group" dir="ltr">
+                            <div id="vidProgressFill" class="h-full rounded-full" style="width: 0%; background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 100%);"></div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                <button type="button" id="vidPlayBtn" onclick="basmaVideoTogglePlay()" class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-black hover:bg-amber-300 transition">▶️ تشغيل</button>
+                                <button type="button" onclick="basmaVideoRestart()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="إعادة من البداية">↺</button>
+                                <button type="button" id="vidMuteBtn" onclick="basmaVideoToggleMute()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="كتم / تشغيل الصوت">🔊</button>
+                                <span id="vidTimeDisplay" class="num-mono text-[11px] text-sky-200 font-bold px-1.5" dir="ltr">00:00 / 00:42</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="basmaVideoDownloadWebM()" class="px-3 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-400/40 text-sky-100 font-extrabold text-[11px]" title="حفظ الفيديو كملف للنشر على فيسبوك وواتساب">⬇️ تحميل الفيديو</button>
+                                <button type="button" onclick="basmaVideoFullscreen()" class="px-2.5 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 font-bold" title="ملء الشاشة">⛶</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- حاوية الفيديو الخارجي (YouTube أو MP4 عند اختياره من لوحة التحكم) -->
+                <div id="externalVideoWrapper" class="hidden relative w-full aspect-video rounded-2xl overflow-hidden bg-slate-950 border border-sky-400/25"></div>
+
+                <!-- شريط الفصول السريع للفيديو المدمج -->
+                <div id="vidChaptersBar" class="mt-3 flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+                    <button type="button" onclick="basmaVideoJumpTo(0)" data-ch="0" class="vid-ch-btn feat-tab active px-3 py-1.5 rounded-xl font-bold">1. المقدمة</button>
+                    <button type="button" onclick="basmaVideoJumpTo(6.5)" data-ch="1" class="vid-ch-btn feat-tab px-3 py-1.5 rounded-xl font-bold">2. الحل الذكي</button>
+                    <button type="button" onclick="basmaVideoJumpTo(13)" data-ch="2" class="vid-ch-btn feat-tab px-3 py-1.5 rounded-xl font-bold">3. الرواتب و QR</button>
+                    <button type="button" onclick="basmaVideoJumpTo(20.5)" data-ch="3" class="vid-ch-btn feat-tab px-3 py-1.5 rounded-xl font-bold">4. الإضبارة والعُهد</button>
+                    <button type="button" onclick="basmaVideoJumpTo(28)" data-ch="4" class="vid-ch-btn feat-tab px-3 py-1.5 rounded-xl font-bold">5. الأقسام والأمان</button>
+                    <button type="button" onclick="basmaVideoJumpTo(35)" data-ch="5" class="vid-ch-btn feat-tab px-3 py-1.5 rounded-xl font-bold">6. العرض والانطلاق</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 4. عرض جميع ميزات المنصة بتبويبات تفاعلية ==================== -->
+    <section id="features" class="py-16 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-10 space-y-3">
+                <span class="px-3.5 py-1 rounded-full text-xs font-extrabold border" style="background: rgba(251, 191, 36, 0.12); border-color: var(--border-gold); color: #fbbf24;">كل ما تحتاجه منشأتك في نظام واحد</span>
+                <h2 class="font-display font-black text-2xl sm:text-3xl md:text-4xl">ميزات عملية صُممت من قلب واقع المنشآت</h2>
+                <p class="text-sm md:text-base" style="color: var(--text-2);">تصفّح المحاور الأربعة لاكتشاف القوة الحقيقية التي تمنحها منصة بصمة HR لإدارتك اليومية.</p>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5 mb-8">
+                <button type="button" class="feat-tab active px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold" onclick="switchFeatureTab('payroll', this)">💰 الرواتب والبصمة و QR</button>
+                <button type="button" class="feat-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold" onclick="switchFeatureTab('legal', this)">⚖️ الإضبارة والتأمينات والعُهد</button>
+                <button type="button" class="feat-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold" onclick="switchFeatureTab('smart', this)">📡 الرادارات والأقسام والمواهب</button>
+                <button type="button" class="feat-tab px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold" onclick="switchFeatureTab('security', this)">🔐 الأمان السحابي والتقارير</button>
+            </div>
+
+            <div id="featuresGrid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 5. حاسبة التوفير الذكية (ROI Calculator) ==================== -->
+    <section id="roi" class="py-14 px-4 md:px-6">
+        <div class="max-w-5xl mx-auto glass-card rounded-3xl p-6 sm:p-8 border">
+            <div class="grid md:grid-cols-12 gap-8 items-center">
+                <div class="md:col-span-6 space-y-4">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-extrabold bg-sky-500/15 text-sky-400 border border-sky-400/30">🧮 حاسبة التوفير والباقة الأنسب</span>
+                    <h2 class="font-display font-black text-2xl sm:text-3xl">كم ساعة عمل توفّر منشأتك شهرياً؟</h2>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-2);">حرّك المؤشر حسب عدد موظفي منشأتك لتكتشف الوقت المهدور شهرياً في الحسابات اليدوية والباقة الأنسب لك.</p>
+
+                    <div class="pt-2">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold" style="color: var(--text-2);">عدد موظفي المنشأة:</span>
+                            <span id="roiEmpVal" class="px-3 py-1 rounded-xl bg-sky-500/20 text-sky-300 font-black num-mono text-base">45 موظف</span>
+                        </div>
+                        <input type="range" id="roiSlider" min="5" max="250" step="5" value="45" oninput="updateRoiCalc()" class="w-full cursor-pointer" />
+                        <div class="flex justify-between text-[10px] num-mono mt-1" style="color: var(--text-3);">
+                            <span>5</span><span>50</span><span>100</span><span>175</span><span>250+</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="md:col-span-6 grid grid-cols-2 gap-3">
+                    <div class="p-4 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                        <div class="text-xs" style="color: var(--text-2);">ساعات إدارة موفّرة شهرياً</div>
+                        <div id="roiHours" class="font-display font-black text-2xl sm:text-3xl text-emerald-400 num-mono mt-1">27 ساعة</div>
+                        <div class="text-[11px] mt-1" style="color: var(--text-3);">في الرواتب والبصمة والعقود</div>
+                    </div>
+                    <div class="p-4 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                        <div class="text-xs" style="color: var(--text-2);">دقة مطابقة الرواتب والسُلف</div>
+                        <div class="font-display font-black text-2xl sm:text-3xl text-sky-400 num-mono mt-1">100%</div>
+                        <div class="text-[11px] mt-1" style="color: var(--text-3);">صفر أخطاء خصم أو تكرار</div>
+                    </div>
+                    <div class="col-span-2 p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3" style="background: rgba(251, 191, 36, 0.10); border-color: var(--border-gold);">
+                        <div>
+                            <div class="text-[11px] font-bold text-amber-400">الباقة المقترحة لحجم منشأتك:</div>
+                            <div id="roiRecommendedPlan" class="font-display font-black text-lg mt-0.5">باقة الأعمال الاحترافية</div>
+                        </div>
+                        <a href="#pricing" class="btn-gold px-4 py-2 rounded-xl text-xs no-underline">عرض السعر</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 6. قسم الباقات والأسعار وأكواد الخصم (100% ديناميكي) ==================== -->
+    <section id="pricing" class="py-16 px-4 md:px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-8 space-y-3">
+                <span class="px-3.5 py-1 rounded-full text-xs font-extrabold border" style="background: rgba(56, 189, 248, 0.12); border-color: rgba(56, 189, 248, 0.35); color: #38bdf8;">باقات مرنة وشفافة</span>
+                <h2 class="font-display font-black text-2xl sm:text-3xl md:text-4xl">اختر الباقة المناسبة لمنشأتك</h2>
+                <p id="pricingSetupNote" class="text-xs sm:text-sm" style="color: var(--text-2);">يشمل التدريب المجاني وتهيئة المنشأة ونقل بيانات الموظفين</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-4 mb-10 flex flex-wrap items-center justify-between gap-4">
+                <div class="flex flex-wrap items-center gap-1.5 p-1 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                    <button type="button" data-cycle="monthly" onclick="setBillingCycle('monthly')" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition">شهري</button>
+                    <button type="button" data-cycle="quarterly" onclick="setBillingCycle('quarterly')" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition">ربع سنوي <span id="qBadge" class="text-emerald-400"></span></button>
+                    <button type="button" data-cycle="annual" onclick="setBillingCycle('annual')" class="cycle-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition">سنوي <span id="aBadge" class="text-amber-400"></span></button>
+                </div>
+
+                <div class="flex items-center gap-1.5 p-1 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                    <button type="button" data-curr="USD" onclick="setCurrency('USD')" class="curr-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition">💵 دولار ($)</button>
+                    <button type="button" data-curr="SYP" onclick="setCurrency('SYP')" class="curr-btn px-3.5 py-2 rounded-xl text-xs font-extrabold transition">🇸🇾 ليرة سورية (ل.س)</button>
+                </div>
+
+                <div class="flex items-center gap-2 flex-1 min-w-[230px] max-w-sm">
+                    <input type="text" id="couponInput" placeholder="لديك كود خصم؟ مثلاً BASMA20" class="lux-input flex-1 text-xs uppercase" onkeydown="if(event.key==='Enter') applyPromoCoupon()" />
+                    <button type="button" onclick="applyPromoCoupon()" class="btn-azure px-4 py-2.5 rounded-xl text-xs whitespace-nowrap">تطبيق</button>
+                </div>
+            </div>
+
+            <div id="activeCouponBar" class="hidden max-w-2xl mx-auto mb-8 p-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex items-center gap-2 font-bold text-emerald-300">
+                    <span>🎟️</span>
+                    <span id="activeCouponText"></span>
+                </div>
+                <button type="button" onclick="clearPromoCoupon()" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold">إزالة الكود</button>
+            </div>
+
+            <div id="pricingGrid" class="grid md:grid-cols-3 gap-6 items-stretch"></div>
+
+            <div class="mt-8 text-center text-xs font-semibold" style="color: var(--text-2);">
+                <span>💳 طرق الاشتراك والدفع المتاحة: </span>
+                <span id="paymentMethodsDisplay" class="font-bold" style="color: var(--text-1);"></span>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 7. مقارنة: الإدارة التقليدية مقابل منصة بصمة ==================== -->
+    <section id="compare" class="py-14 px-4 md:px-6">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-8 space-y-2">
+                <h2 class="font-display font-black text-2xl sm:text-3xl">الفرق الحقيقي بين العمل التقليدي ومنصة بصمة HR</h2>
+                <p class="text-xs sm:text-sm" style="color: var(--text-2);">لماذا تنتقل المنشآت الحديثة من الملفات المبعثرة إلى نظام سحابي متكامل؟</p>
+            </div>
+            <div class="glass-card rounded-3xl overflow-hidden border">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-xs sm:text-sm">
+                        <thead>
+                            <tr style="background: rgba(14, 165, 233, 0.14);">
+                                <th class="p-4 font-extrabold">المهمة الإدارية</th>
+                                <th class="p-4 font-extrabold text-rose-400">❌ الطريقة التقليدية (ورق و Excel)</th>
+                                <th class="p-4 font-extrabold text-emerald-400">✅ مع منصة بصمة HR</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y" style="border-color: var(--border);">
+                            <tr>
+                                <td class="p-4 font-bold">إعداد مسيّر الرواتب الشهري</td>
+                                <td class="p-4" style="color: var(--text-2);">يستغرق أياماً مع احتمالية عالية لأخطاء الصيغ والسُلف</td>
+                                <td class="p-4 font-semibold text-emerald-400">جاهز خلال دقائق مع استيراد البصمة وتصفير السُلف آلياً</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold">تواصل رؤساء الأقسام مع HR</td>
+                                <td class="p-4" style="color: var(--text-2);">رسائل متفرقة، فوضى، ومخاطر كشف بيانات الأقسام الأخرى</td>
+                                <td class="p-4 font-semibold text-emerald-400">رابط وكلمة مرور لكل قسم في خزنة RLS مع عزل تام وتنبيه فوري</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold">التفتيش والعقود والتأمينات</td>
+                                <td class="p-4" style="color: var(--text-2);">نسيان تجديد العقود والبطاقات الصحية وتشتت الأوراق</td>
+                                <td class="p-4 font-semibold text-emerald-400">رادارات إنذار مبكر + عقود وبراءة ذمة وسند عهدة PDF بضغطة زر</td>
+                            </tr>
+                            <tr>
+                                <td class="p-4 font-bold">حفظ البيانات والأمان</td>
+                                <td class="p-4" style="color: var(--text-2);">خطر ضياع الملف عند تلف الحاسوب أو الفلاشة</td>
+                                <td class="p-4 font-semibold text-emerald-400">حفظ سحابي تلقائي ومشفّر + نسخة احتياطية فورية من أي جهاز</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 8. كيف تبدأ خلال 10 دقائق ==================== -->
+    <section class="py-12 px-4 md:px-6">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-center mb-8">ابدأ تشغيل منشأتك في 3 خطوات بسيطة</h2>
+            <div class="grid md:grid-cols-3 gap-5">
+                <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-sky-500/20 text-sky-400 font-black text-xl flex items-center justify-center num-mono">1</div>
+                    <h3 class="font-display font-extrabold text-lg">اختر باقتك وتواصل معنا</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-2);">حدد الباقة المناسبة واضغط طلب ليصلنا تفصيلك مباشرة عبر واتساب مع تفعيل أي كود خصم.</p>
+                </div>
+                <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/20 text-amber-400 font-black text-xl flex items-center justify-center num-mono">2</div>
+                    <h3 class="font-display font-extrabold text-lg">تهيئة منشأتك واستيراد الكادر</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-2);">نجهز حسابك السحابي المعزول، نرفع شعار منشأتك، ونستورد قائمة موظفيك من Excel خلال دقائق.</p>
+                </div>
+                <div class="glass-card rounded-3xl p-6 text-center space-y-3">
+                    <div class="w-12 h-12 mx-auto rounded-2xl bg-emerald-500/20 text-emerald-400 font-black text-xl flex items-center justify-center num-mono">3</div>
+                    <h3 class="font-display font-extrabold text-lg">انطلق بإدارة احترافية</h3>
+                    <p class="text-xs sm:text-sm leading-relaxed" style="color: var(--text-2);">استلم روابط رؤساء الأقسام، ثبّت المنصة كتطبيق على جوالك وحاسوبك، وتمتع براحة بال دائمة.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==================== 9. الأسئلة الشائعة (FAQ) ==================== -->
+    <section id="faq" class="py-14 px-4 md:px-6">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="font-display font-black text-2xl sm:text-3xl text-center mb-8">الأسئلة الشائعة</h2>
+            <div id="faqList" class="space-y-3"></div>
+        </div>
+    </section>
+
+    <!-- ==================== 10. دعوة ختامية + تذييل + بوابة المدير ==================== -->
+    <section class="py-12 px-4 md:px-6">
+        <div class="max-w-5xl mx-auto glass-card-featured rounded-3xl p-8 text-center space-y-4">
+            <h2 class="font-display font-black text-2xl sm:text-3xl">جاهز لنقل إدارة منشأتك إلى المستوى التنفيذي؟</h2>
+            <p class="text-xs sm:text-sm max-w-2xl mx-auto" style="color: var(--text-2);">احجز نسختك الآن أو اطلب جولة تجريبية حية خلال دقائق عبر واتساب.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+                <a href="#pricing" class="btn-gold px-6 py-3 rounded-2xl text-sm no-underline">🚀 اختر باقتك الآن</a>
+                <button type="button" onclick="openWhatsAppQuickConsult()" class="btn-azure px-6 py-3 rounded-2xl text-sm">💬 تواصل مباشر عبر واتساب</button>
+            </div>
+        </div>
+    </section>
+
+    <footer class="mt-auto border-t py-8 px-4 md:px-6" style="border-color: var(--border); background: var(--glass-nav);">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4 text-xs" style="color: var(--text-2);">
+            <div class="space-y-1">
+                <div class="font-display font-extrabold text-sm" style="color: var(--text-1);">
+                    <span id="footerBrandName">منصة بصمة HR</span> — <span id="footerOwnerName">علاء الدين العبود</span>
+                </div>
+                <div>جميع الحقوق محفوظة © <span id="footerYear">2026</span> • هاتف وواتساب: <span id="footerPhone" class="num-mono font-bold" dir="ltr">0997811005</span></div>
+            </div>
+            <div class="flex flex-wrap items-center gap-3">
+                <a id="footerLoginLink" href="index.html" class="hover:text-sky-400 transition no-underline font-bold">دخول المشتركين</a>
+                <span class="opacity-30">|</span>
+                <a id="footerDemoLink" href="index.html?demo=vip" target="_blank" rel="noopener noreferrer" class="hover:text-sky-400 transition no-underline font-bold">الديمو التفاعلي</a>
+                <span class="opacity-30">|</span>
+                <button type="button" onclick="openAdminPanel()" class="px-3 py-1.5 rounded-xl border text-[11px] font-bold hover:border-amber-400/60 hover:text-amber-400 transition" style="border-color: var(--border); background: var(--pill-bg);">
+                    ⚙️ إدارة الأسعار والعروض
+                </button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== نافذة طلب الاشتراك (تفتح واتساب منسّق) ==================== -->
+    <div id="orderModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-card rounded-3xl w-full max-w-lg p-6 border relative">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border);">
+                <div>
+                    <h3 class="font-display font-black text-lg">إتمام طلب الاشتراك</h3>
+                    <p id="orderPlanSummary" class="text-xs font-bold text-amber-400 mt-0.5"></p>
+                </div>
+                <button type="button" onclick="closeOrderModal()" class="w-8 h-8 rounded-xl btn-ghost text-sm">✕</button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">الاسم الكامل *</label>
+                    <input type="text" id="ord_name" class="lux-input w-full" placeholder="مثال: أحمد المحمد" />
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">اسم المنشأة / الشركة *</label>
+                        <input type="text" id="ord_company" class="lux-input w-full" placeholder="مثال: مطعم / شركة..." />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">عدد الموظفين التقريبي</label>
+                        <input type="number" id="ord_emps" class="lux-input w-full num-mono" placeholder="30" min="1" />
+                    </div>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold mb-1">رقم الهاتف / واتساب</label>
+                        <input type="text" id="ord_phone" class="lux-input w-full num-mono" dir="ltr" placeholder="09xxxxxxxx" />
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold mb-1">طريقة الدفع المفضلة</label>
+                        <select id="ord_pay" class="lux-input w-full">
+                            <option value="شام كاش (Cham Cash)">شام كاش (Cham Cash)</option>
+                            <option value="دفع نقدي (كاش)">دفع نقدي (كاش)</option>
+                            <option value="حوالة مالية / بنكية">حوالة مالية / بنكية</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">ملاحظات إضافية (اختياري)</label>
+                    <input type="text" id="ord_note" class="lux-input w-full" placeholder="هل يوجد جهاز بصمة ZKTeco أم ترغب بنظام QR؟" />
+                </div>
+            </div>
+
+            <div class="mt-5 flex flex-wrap gap-2.5">
+                <button type="button" onclick="submitWhatsAppOrder()" class="btn-gold flex-1 py-3 rounded-2xl text-sm">💬 إرسال الطلب فوراً عبر واتساب</button>
+                <button type="button" onclick="closeOrderModal()" class="btn-ghost px-5 py-3 rounded-2xl text-sm">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== لوحة تحكم المدير بالأسعار والعروض والأكواد ==================== -->
+    <div id="adminModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-3 sm:p-5">
+        <div class="glass-card rounded-3xl w-full max-w-4xl max-h-[92vh] flex flex-col border overflow-hidden">
+            <div class="p-4 sm:p-5 border-b flex flex-wrap items-center justify-between gap-3" style="border-color: var(--border); background: rgba(14, 165, 233, 0.08);">
+                <div>
+                    <h3 class="font-display font-black text-lg text-amber-400">⚙️ لوحة تحكم المالك — الأسعار والعروض والأكواد</h3>
+                    <p class="text-[11px]" style="color: var(--text-2);">عدّل الأسعار، أطلق عروضاً بوقت محدد، وأنشئ أكواد خصم، ثم انشرها سحابياً أو صدّر صفحة جاهزة.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="adminCloudStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10">وضع المعاينة</span>
+                    <button type="button" onclick="closeAdminPanel()" class="w-8 h-8 rounded-xl btn-ghost text-sm">✕</button>
+                </div>
+            </div>
+
+            <div class="px-4 pt-3 pb-2 border-b flex flex-wrap gap-2" style="border-color: var(--border);">
+                <button type="button" class="adm-tab feat-tab active px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('offer', this)">🔥 العرض والبانر</button>
+                <button type="button" class="adm-tab feat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('plans', this)">💎 الباقات والأسعار</button>
+                <button type="button" class="adm-tab feat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('coupons', this)">🎟️ أكواد الخصم</button>
+                <button type="button" class="adm-tab feat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('settings', this)">💱 العملة والتواصل</button>
+                <button type="button" class="adm-tab feat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('video', this)">🎬 الفيديو الترويجي</button>
+                <button type="button" class="adm-tab feat-tab px-3.5 py-2 rounded-xl text-xs font-extrabold" onclick="switchAdminTab('publish', this)">☁️ النشر والتصدير</button>
+            </div>
+
+            <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4 text-xs">
+                <div id="adm-pane-offer" class="adm-pane space-y-4">
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer" style="background: var(--pill-bg); border-color: var(--border);">
+                        <div>
+                            <div class="font-extrabold text-sm">تفعيل شريط العرض الترويجي أعلى الصفحة</div>
+                            <div class="text-[11px]" style="color: var(--text-2);">يظهر شريط مميز مع عدّاد تنازلي حي لرفع نسبة التحويل والمبيعات</div>
+                        </div>
+                        <input type="checkbox" id="adm_banner_enabled" class="w-5 h-5 accent-amber-400" />
+                    </label>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold mb-1">شارة العرض القصيرة</label>
+                            <input type="text" id="adm_banner_badge" class="lux-input w-full" placeholder="عرض الإطلاق" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">نص زر الدعوة في الشريط</label>
+                            <input type="text" id="adm_banner_cta" class="lux-input w-full" placeholder="احجز العرض الآن" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">نص العرض الرئيسي</label>
+                            <input type="text" id="adm_banner_title" class="lux-input w-full" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">تاريخ ووقت انتهاء العدّاد التنازلي (اتركه فارغاً لإخفاء العدّاد)</label>
+                            <input type="datetime-local" id="adm_banner_ends" class="lux-input w-full num-mono" dir="ltr" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">خصم موسمي إضافي تلقائي على كل الباقات (%)</label>
+                            <input type="number" id="adm_banner_discount" class="lux-input w-full num-mono" min="0" max="80" value="0" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adm-pane-plans" class="adm-pane hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="font-extrabold text-sm">تحكم كامل بجميع الباقات والأسعار والميزات</div>
+                        <button type="button" onclick="adminAddPlan()" class="btn-azure px-3.5 py-2 rounded-xl text-xs">+ إضافة باقة جديدة</button>
+                    </div>
+                    <div id="adminPlansEditor" class="space-y-4"></div>
+                </div>
+
+                <div id="adm-pane-coupons" class="adm-pane hidden space-y-4">
+                    <div class="flex items-center justify-between">
+                        <div class="font-extrabold text-sm">أكواد الخصم الترويجية (للحملات الإعلانية والمؤثرين)</div>
+                        <button type="button" onclick="adminAddCoupon()" class="btn-azure px-3.5 py-2 rounded-xl text-xs">+ كود خصم جديد</button>
+                    </div>
+                    <div id="adminCouponsEditor" class="space-y-3"></div>
+                </div>
+
+                <div id="adm-pane-settings" class="adm-pane hidden space-y-3">
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold mb-1">سعر صرف الدولار (ل.س لكل 1$)</label>
+                            <input type="number" id="adm_fx_rate" class="lux-input w-full num-mono" min="1" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">العملة الافتراضية عند فتح الصفحة</label>
+                            <select id="adm_default_curr" class="lux-input w-full">
+                                <option value="USD">دولار أمريكي ($)</option>
+                                <option value="SYP">ليرة سورية (ل.س)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">نسبة خصم الاشتراك الربع سنوي (%)</label>
+                            <input type="number" id="adm_q_disc" class="lux-input w-full num-mono" min="0" max="70" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">نسبة خصم الاشتراك السنوي (%)</label>
+                            <input type="number" id="adm_a_disc" class="lux-input w-full num-mono" min="0" max="80" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">رقم واتساب استلام الطلبات (بدون + وبصيغة دولية)</label>
+                            <input type="text" id="adm_wa" class="lux-input w-full num-mono" dir="ltr" placeholder="963997811005" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">رقم الهاتف المعروض للزوار</label>
+                            <input type="text" id="adm_phone_disp" class="lux-input w-full num-mono" dir="ltr" placeholder="0997811005" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">رابط الديمو التفاعلي</label>
+                            <input type="text" id="adm_demo_url" class="lux-input w-full num-mono" dir="ltr" />
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">اسم المالك / المطور</label>
+                            <input type="text" id="adm_owner_name" class="lux-input w-full" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">ملاحظة التأسيس والتدريب تحت عنوان الباقات</label>
+                            <input type="text" id="adm_setup_note" class="lux-input w-full" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">طرق الدفع المعروضة</label>
+                            <input type="text" id="adm_pay_methods" class="lux-input w-full" />
+                        </div>
+                    </div>
+                </div>
+
+                <div id="adm-pane-video" class="adm-pane hidden space-y-4">
+                    <label class="flex items-center justify-between p-3.5 rounded-2xl border cursor-pointer" style="background: var(--pill-bg); border-color: var(--border);">
+                        <div>
+                            <div class="font-extrabold text-sm">إظهار قسم الفيديو الترويجي في الصفحة</div>
+                            <div class="text-[11px]" style="color: var(--text-2);">يعرض الفيديو المدمج أو أي رابط YouTube / MP4 مباشر فوق قسم الميزات</div>
+                        </div>
+                        <input type="checkbox" id="adm_vid_enabled" class="w-5 h-5 accent-sky-400" />
+                    </label>
+
+                    <div class="grid sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold mb-1">مصدر الفيديو</label>
+                            <select id="adm_vid_mode" class="lux-input w-full" onchange="toggleAdminExtVideoField()">
+                                <option value="motion">🎬 الفيديو المدمج الاحترافي (موشن جرافيك HD + موسيقى)</option>
+                                <option value="external">🔗 رابط فيديو خارجي (YouTube أو ملف MP4)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">شارة قسم الفيديو</label>
+                            <input type="text" id="adm_vid_badge" class="lux-input w-full" placeholder="🎬 شاهد المنصة في 42 ثانية" />
+                        </div>
+                        <div class="sm:col-span-2" id="adm_vid_ext_wrap">
+                            <label class="block font-bold mb-1">رابط YouTube أو رابط ملف MP4 مباشر (عند اختيار فيديو خارجي)</label>
+                            <input type="text" id="adm_vid_url" class="lux-input w-full num-mono" dir="ltr" placeholder="https://www.youtube.com/watch?v=... أو promo.mp4" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">عنوان قسم الفيديو</label>
+                            <input type="text" id="adm_vid_title" class="lux-input w-full" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">وصف قسم الفيديو</label>
+                            <input type="text" id="adm_vid_sub" class="lux-input w-full" />
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block font-bold mb-1">الجملة الختامية داخل المشهد الأخير للفيديو المدمج</label>
+                            <input type="text" id="adm_vid_tagline" class="lux-input w-full" />
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border space-y-2.5" style="background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.35);">
+                        <div class="font-extrabold text-sm text-sky-300">🎥 تحميل الفيديو الترويجي لنشره على فيسبوك وإنستغرام وواتساب</div>
+                        <div class="text-[11px]" style="color: var(--text-2);">سيتم تسجيل الفيديو المدمج بأسعارك وعروضك الحالية مع الموسيقى وتنزيله كملف فيديو عالي الجودة (.webm) جاهز للنشر.</div>
+                        <button type="button" onclick="closeAdminPanel(); setTimeout(()=>basmaVideoDownloadWebM(), 250);" class="btn-gold px-5 py-2.5 rounded-xl text-xs">⬇️ تسجيل وتحميل الفيديو الآن (HD + موسيقى)</button>
+                    </div>
+                </div>
+
+                <div id="adm-pane-publish" class="adm-pane hidden space-y-4">
+                    <div class="p-4 rounded-2xl border space-y-3" style="background: rgba(14, 165, 233, 0.08); border-color: rgba(56, 189, 248, 0.35);">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <div class="font-extrabold text-sm text-sky-300">☁️ الخيار الأول (الأقوى): النشر السحابي المباشر عبر Supabase</div>
+                                <div class="text-[11px]" style="color: var(--text-2);">تُحدّث الأسعار والعروض فوراً لجميع الزوار دون الحاجة لإعادة رفع الملف! (يتطلب تنفيذ ملف SQL مرة واحدة)</div>
+                            </div>
+                            <span id="sbAuthStateBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10">غير مسجل</span>
+                        </div>
+
+                        <div id="sbLoginBox" class="grid sm:grid-cols-3 gap-2.5 pt-1">
+                            <input type="email" id="sb_email" class="lux-input" dir="ltr" placeholder="إيميل حسابك في بصمة HR" />
+                            <input type="password" id="sb_pass" class="lux-input" dir="ltr" placeholder="كلمة المرور" />
+                            <button type="button" onclick="adminSupabaseLogin()" class="btn-azure py-2.5 rounded-xl text-xs">🔐 تسجيل دخول المدير</button>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" onclick="adminPublishToSupabase()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">🚀 نشر الأسعار والعروض سحابياً الآن</button>
+                            <button type="button" onclick="adminSupabaseLogout()" id="sbLogoutBtn" class="hidden btn-ghost px-3.5 py-2.5 rounded-xl text-xs">تسجيل خروج</button>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border space-y-3" style="background: rgba(251, 191, 36, 0.08); border-color: var(--border-gold);">
+                        <div class="font-extrabold text-sm text-amber-300">⬇️ الخيار الثاني (بدون SQL): تصدير ملف promo.html محدّث</div>
+                        <div class="text-[11px]" style="color: var(--text-2);">ينزّل نسخة جديدة من صفحة الترويج وبداخلها أسعارك وعروضك الجديدة مدمجة تلقائياً، جاهزة للرفع مباشرة على استضافتك.</div>
+                        <div class="flex flex-wrap gap-2.5">
+                            <button type="button" onclick="adminExportUpdatedHtml()" class="btn-gold px-5 py-2.5 rounded-xl text-xs">⬇️ تحميل promo.html محدّث</button>
+                            <button type="button" onclick="adminResetDefaults()" class="btn-ghost px-4 py-2.5 rounded-xl text-xs text-rose-400">↺ استعادة القيم الافتراضية</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t flex flex-wrap items-center justify-between gap-2" style="border-color: var(--border); background: var(--glass-nav);">
+                <div class="text-[11px]" style="color: var(--text-2);">💡 اضغط «معاينة وتطبيق على الصفحة» لرؤية التعديلات فوراً، ثم انشرها من تبويب «☁️ النشر والتصدير».</div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="adminApplyPreview()" class="btn-azure px-5 py-2.5 rounded-xl text-xs">✅ معاينة وتطبيق على الصفحة</button>
+                    <button type="button" onclick="closeAdminPanel()" class="btn-ghost px-4 py-2.5 rounded-xl text-xs">إغلاق</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="promoToast" class="px-5 py-3 rounded-2xl bg-slate-900/95 text-white border border-sky-400/40 shadow-2xl text-xs sm:text-sm font-bold"></div>
+
+    <script>
+        // ==================== إعدادات Supabase (مطابقة لمنصة بصمة HR) ====================
+        const SUPABASE_URL = "https://xzddmkthttuyumdwggjg.supabase.co";
+        const SUPABASE_KEY = "sb_publishable_6xn9h42Dirm_2GhY6PhXVA_ksQ2i45U";
+        const PROMO_CONFIG_ID = "main";
+        const LOCAL_DRAFT_KEY = "basma_promo_admin_draft_v1";
+        const SB_ADMIN_TOKEN_KEY = "basma_promo_sb_session_v1";
+
+        // ==================== الإعدادات المدمجة (تُحدّث تلقائياً عند التصدير) ====================
+        /*BASMA_CONFIG_START*/
+        const EMBEDDED_DEFAULT_CONFIG = {
+  "brand": {
+    "name": "منصة بصمة HR",
+    "tagline": "منظومة الموارد البشرية والرواتب السحابية الذكية",
+    "ownerName": "علاء الدين العبود",
+    "ownerTitle": "مؤسس ومطوّر منصة بصمة HR",
+    "whatsapp": "963997811005",
+    "phoneDisplay": "0997811005",
+    "demoUrl": "index.html?demo=vip",
+    "loginUrl": "index.html",
+    "paymentMethods": "شام كاش (Cham Cash) • نقداً • حوالة بنكية / مالية"
+  },
+  "pricingMeta": {
+    "defaultCurrency": "USD",
+    "exchangeRate": 11500,
+    "quarterlyDiscountPct": 10,
+    "annualDiscountPct": 20,
+    "setupFeeNote": "يشمل التدريب المجاني وتهيئة المنشأة ونقل بيانات الموظفين"
+  },
+  "offerBanner": {
+    "enabled": true,
+    "badge": "عرض الإطلاق الحصري",
+    "title": "خصم فوري على جميع الباقات + تهيئة وتدريب مجاني لمنشأتك!",
+    "ctaText": "احجز العرض الآن",
+    "extraDiscountPct": 0,
+    "endsAt": "2026-12-31T23:59"
+  },
+  "coupons": [
+    {
+      "code": "BASMA20",
+      "type": "percent",
+      "value": 20,
+      "label": "خصم 20% بمناسبة الإطلاق",
+      "active": true
+    },
+    {
+      "code": "VIP15",
+      "type": "percent",
+      "value": 15,
+      "label": "خصم 15% للعملاء المميزين",
+      "active": true
+    },
+    {
+      "code": "WELCOME10",
+      "type": "fixed",
+      "value": 10,
+      "label": "خصم فوري 10$ من الفاتورة",
+      "active": true
+    }
+  ],
+  "plans": [
+    {
+      "id": "starter",
+      "name": "باقة الانطلاقة",
+      "subtitle": "مثالية للمطاعم والمحلات والعيادات والشركات الناشئة",
+      "badge": "اقتصادية",
+      "featured": false,
+      "active": true,
+      "maxEmployees": "حتى 25 موظف",
+      "monthlyPrice": 29,
+      "oldMonthlyPrice": 39,
+      "ctaText": "ابدأ بباقة الانطلاقة",
+      "features": [
+        "إدارة شاملة لملفات الموظفين والأقسام والوثائق",
+        "محرك الرواتب الآلي (معيار 208 ساعة + إضافي وحسميات)",
+        "إدارة السُلف والإجازات وقسائم الرواتب عبر واتساب",
+        "بطاقة وماسح دوام QR بالكاميرا (بدون جهاز بصمة)",
+        "تصدير واستيراد Excel وطباعة التقارير الرسمية A4",
+        "حماية سحابية مشفّرة (Supabase RLS) + نسخ احتياطي فوري"
+      ]
+    },
+    {
+      "id": "business",
+      "name": "باقة الأعمال الاحترافية",
+      "subtitle": "الخيار الأقوى للمنشآت والمطاعم الكبرى والشركات المتوسطة",
+      "badge": "الأكثر طلباً",
+      "featured": true,
+      "active": true,
+      "maxEmployees": "حتى 100 موظف",
+      "monthlyPrice": 59,
+      "oldMonthlyPrice": 79,
+      "ctaText": "اشترك بالأكثر طلباً",
+      "features": [
+        "كل ميزات باقة الانطلاقة بالكامل",
+        "ربط مباشر مع أجهزة البصمة ZKTeco / ZKBio Time.Net",
+        "بوابات مستقلة لرؤساء الأقسام بكلمات مرور محمية بالخزنة",
+        "مولّد العقود والإضبارة القانونية + حاسبة التأمينات 24.1%",
+        "نظام العُهد والأصول + سند الاستلام وبراءة الذمة PDF",
+        "رادارات الإنذار المبكر (العقود، التجربة 90 يوم، البطاقة الصحية)",
+        "سجل الإنذارات وكتب الشكر + التحليل الإحصائي والمالي",
+        "دعم فني مباشر وتدريب كامل لفريق الإدارة"
+      ]
+    },
+    {
+      "id": "enterprise",
+      "name": "الباقة التنفيذية VIP",
+      "subtitle": "للمجموعات التجارية، المعامل، والمنشآت متعددة الفروع",
+      "badge": "شاملة متعددة الفروع",
+      "featured": false,
+      "active": true,
+      "maxEmployees": "موظفون غير محدودين + عدة فروع",
+      "monthlyPrice": 119,
+      "oldMonthlyPrice": 159,
+      "ctaText": "اطلب الباقة التنفيذية",
+      "features": [
+        "كل ميزات باقة الأعمال الاحترافية بالكامل",
+        "إدارة عدة فروع ومنشآت من لوحة قيادة تنفيذية واحدة",
+        "وحدة التوظيف (ATS) + الخدمة الذاتية (ESS) + التدريب (L&D)",
+        "المساعد الذكي التفاعلي وتخصيص الهوية البصرية والشعار",
+        "سجل التدقيق الرقابي الشامل وصلاحيات مخصصة للمحاسبين",
+        "تخصيص حقول وتقارير خاصة حسب طبيعة عمل المنشأة",
+        "أولوية قصوى في الدعم الفني وتحديثات مجانية مدى الاشتراك"
+      ]
+    }
+  ],
+  "video": {
+    "enabled": true,
+    "mode": "motion",
+    "sectionBadge": "🎬 شاهد المنصة في 42 ثانية",
+    "sectionTitle": "جولة سريعة داخل قوة منصة بصمة HR",
+    "sectionSubtitle": "فيديو ترويجي تفاعلي يلخّص كيف تحوّل بصمة إدارة منشأتك من الفوضى اليدوية إلى دقة سحابية متكاملة.",
+    "externalUrl": "",
+    "finalTagline": "تهيئة فورية • تدريب مجاني • دعم فني مباشر",
+    "musicEnabledByDefault": true
+  }
+};
+        /*BASMA_CONFIG_END*/
+
+        let promoConfig = JSON.parse(JSON.stringify(EMBEDDED_DEFAULT_CONFIG));
+        let billingCycle = "monthly"; // monthly | quarterly | annual
+        let currentCurrency = promoConfig.pricingMeta.defaultCurrency || "USD";
+        let appliedCoupon = null;
+        let selectedOrderPlanId = null;
+        let countdownInterval = null;
+        let sbSession = null;
+
+        // ==================== بيانات الميزات الشاملة الحقيقية لمنصة بصمة ====================
+        const FEATURES_DATA = {
+            payroll: [
+                { icon: "💰", title: "محرك الرواتب الآلي (208 س)", desc: "حساب تلقائي لساعات العمل، الإضافي، التأخيرات، المكافآت، والحسميات مع صافي الراتب بدقة محاسبية." },
+                { icon: "⏱️", title: "ربط أجهزة البصمة ZKTeco", desc: "استيراد مباشر لملفات الحضور من ZKBio Time.Net وتحويلها إلى ساعات عمل فعلية داخل مسيّر الراتب." },
+                { icon: "📷", title: "بطاقة وماسح دوام QR", desc: "حل ذكي للمنشآت بدون جهاز بصمة: لكل موظف بطاقة QR تُمسح بكاميرا أي هاتف لتسجيل الدخول والخروج." },
+                { icon: "🧾", title: "السُلف وخطط التقسيط", desc: "تسجيل السُلف وتقسيمها لأقساط شهرية مع تصفير آلي، وإرسال قسيمة الراتب للموظف بضغطة واتساب." }
+            ],
+            legal: [
+                { icon: "📑", title: "مولّد الإضبارة والعقود A4", desc: "إنشاء عقود العمل الرسمية وإضبارة الموظف الانتقائية جاهزة للطباعة فوراً بتنسيق قانوني احترافي." },
+                { icon: "🏛️", title: "حاسبة التأمينات الاجتماعية", desc: "حساب حصص التأمينات الاجتماعية (24.1%) بدقة لكل موظف مع تقارير اشتراكات جاهزة للمراجعة والتفتيش." },
+                { icon: "📦", title: "نظام العُهد وسند الاستلام PDF", desc: "توثيق كل ما يستلمه الموظف (معدات، مبالغ، أجهزة) وتوليد سند استلام وإرجاع عُهد رسمي للطباعة." },
+                { icon: "⚖️", title: "الإنذارات وبراءة الذمة", desc: "سجل الإنذارات وكتب الشكر، ومصفّي نهاية الخدمة، وشهادة الخبرة وبراءة الذمة PDF بضغطة زر." }
+            ],
+            smart: [
+                { icon: "👥", title: "بوابات رؤساء الأقسام المعزولة", desc: "رابط مستقل وكلمة مرور خاصة لكل قسم محفوظة بخزنة RLS؛ يتابع رئيس القسم فريقه فقط ويرسل تنبيهات للـ HR." },
+                { icon: "📡", title: "رادارات الإنذار المبكر", desc: "تنبيهات تلقائية قبل انتهاء العقود، انتهاء فترة التجربة (90 يوم)، البطاقات الصحية، والوثائق الناقصة." },
+                { icon: "🎯", title: "التوظيف والخدمة الذاتية", desc: "وحدة متابعة المتقدمين (ATS) + بوابة الخدمة الذاتية للموظفين (ESS) + التدريب والتطوير (L&D)." },
+                { icon: "🤖", title: "المساعد الذكي والورديات", desc: "مساعد ذكي تفاعلي داخل المنصة + تنظيم الورديات وتقييم الأداء الشهري وتهاني المناسبات." }
+            ],
+            security: [
+                { icon: "🔐", title: "حماية سحابية مشفّرة (RLS)", desc: "مصادقة حقيقية عبر Supabase Auth مع عزل كامل لبيانات كل منشأة وتشفير صور الهويات بروابط مؤقتة." },
+                { icon: "💾", title: "مزامنة حية ونسخ احتياطي", desc: "حفظ تلقائي مع مؤشر حالة حي في الواجهة + تحميل نسخة احتياطية فورية JSON واستعادتها بضغطة زر." },
+                { icon: "📊", title: "تحليلات وتقارير Excel / PDF", desc: "لوحة إحصاءات مالية وإدارية شاملة مع تصدير واستيراد جداول Excel منسّقة وتقارير تنفيذية للطباعة." },
+                { icon: "📱", title: "تطبيق ويب (PWA) لكل الأجهزة", desc: "تعمل المنصة بسلاسة على الكمبيوتر والهاتف والتابلت مع إمكانية تثبيتها كتطبيق بواجهة ليلية ونهارية." }
+            ]
+        };
+
+        const FAQ_ITEMS = [
+            { q: "هل أحتاج لجهاز بصمة لتشغيل منصة بصمة HR؟", a: "لا أبداً! المنصة تدعم أجهزة البصمة ZKTeco / ZKBio Time.Net بشكل كامل، كما تتضمن نظام بطاقة وماسح دوام QR مدمج يعمل بكاميرا أي هاتف مجاناً للمنشآت التي لا تملك جهاز بصمة." },
+            { q: "هل بيانات منشأتي وصور هويات الموظفين آمنة؟", a: "نعم، كل منشأة معزولة تماماً بقواعد أمان Row Level Security (RLS) على خوادم Supabase السحابية، وصور الهويات والوثائق محمية في تخزين خاص لا يُفتح إلا لصاحب الصلاحية، مع إمكانية أخذ نسخة احتياطية كاملة على جهازك في أي لحظة." },
+            { q: "هل يمكن لرئيس كل قسم الدخول لمتابعة موظفيه فقط؟", a: "بالتأكيد! يمكنك إنشاء رابط مستقل وكلمة مرور خاصة لكل قسم من داخل المنصة، فلا يرى رئيس القسم إلا موظفي قسمه فقط، وتصلك تنبيهات فورية بأي سلفة أو إجازة أو ملاحظة يرفعها." },
+            { q: "هل تعمل المنصة على الجوال واللابتوب؟", a: "نعم، الواجهة متجاوبة بالكامل وتدعم التثبيت كتطبيق (PWA) على أندرويد وآيفون والكمبيوتر بضغطة زر، مع مزامنة فورية بين جميع أجهزتك." },
+            { q: "هل السعر يشمل التدريب ونقل بيانات الموظفين الحاليين؟", a: "نعم، نساعدك في تهيئة المنشأة واستيراد بيانات موظفيك من ملفات Excel الموجودة لديك وتدريبك على كافة ميزات المنصة حتى تبدأ العمل بسلاسة تامة." }
+        ];
+
+        // ==================== أدوات مساعدة ====================
+        function showPromoToast(msg) {
+            const el = document.getElementById("promoToast");
+            el.textContent = msg;
+            el.classList.add("show");
+            clearTimeout(window._promoToastTimer);
+            window._promoToastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+        }
+
+        function escHtml(s) {
+            return String(s ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        function togglePromoTheme() {
+            const html = document.documentElement;
+            const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+            html.setAttribute("data-theme", next);
+            localStorage.setItem("basma_promo_theme", next);
+            document.getElementById("themeToggleBtn").textContent = next === "dark" ? "☀️" : "🌙";
+        }
+
+        function initPromoTheme() {
+            const saved = localStorage.getItem("basma_promo_theme") || "dark";
+            document.documentElement.setAttribute("data-theme", saved);
+            document.getElementById("themeToggleBtn").textContent = saved === "dark" ? "☀️" : "🌙";
+        }
+
+        // ==================== عرض الميزات والأسئلة الشائعة ====================
+        function switchFeatureTab(tabKey, btnEl) {
+            document.querySelectorAll("#features .feat-tab").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            const items = FEATURES_DATA[tabKey] || FEATURES_DATA.payroll;
+            const grid = document.getElementById("featuresGrid");
+            grid.innerHTML = items.map(it => `
+                <div class="glass-card rounded-3xl p-5 flex flex-col gap-3">
+                    <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border" style="background: rgba(56, 189, 248, 0.12); border-color: var(--border);">${it.icon}</div>
+                    <h3 class="font-display font-extrabold text-base">${escHtml(it.title)}</h3>
+                    <p class="text-xs leading-relaxed" style="color: var(--text-2);">${escHtml(it.desc)}</p>
+                </div>
+            `).join("");
+        }
+
+        function renderFaq() {
+            const box = document.getElementById("faqList");
+            box.innerHTML = FAQ_ITEMS.map((item, idx) => `
+                <div class="glass-card rounded-2xl overflow-hidden border">
+                    <button type="button" onclick="toggleFaq(${idx})" class="w-full p-4 text-right flex items-center justify-between gap-3 font-bold text-xs sm:text-sm">
+                        <span>${escHtml(item.q)}</span>
+                        <span id="faq-ic-${idx}" class="text-sky-400 text-lg transition-transform">+</span>
+                    </button>
+                    <div id="faq-ans-${idx}" class="hidden px-4 pb-4 text-xs sm:text-sm leading-relaxed" style="color: var(--text-2);">
+                        ${escHtml(item.a)}
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function toggleFaq(idx) {
+            const ans = document.getElementById("faq-ans-" + idx);
+            const ic = document.getElementById("faq-ic-" + idx);
+            const isOpen = !ans.classList.contains("hidden");
+            ans.classList.toggle("hidden", isOpen);
+            ic.textContent = isOpen ? "+" : "−";
+        }
+
+        // ==================== حاسبة التوفير ====================
+        function updateRoiCalc() {
+            const emps = Number(document.getElementById("roiSlider").value) || 45;
+            document.getElementById("roiEmpVal").textContent = `${emps} موظف`;
+            const hoursSaved = Math.max(8, Math.round(emps * 0.6));
+            document.getElementById("roiHours").textContent = `${hoursSaved} ساعة`;
+
+            const activePlans = (promoConfig.plans || []).filter(p => p.active !== false);
+            let rec = activePlans[0]?.name || "باقة الانطلاقة";
+            if (emps > 100 && activePlans[2]) rec = activePlans[2].name;
+            else if (emps > 25 && activePlans[1]) rec = activePlans[1].name;
+            document.getElementById("roiRecommendedPlan").textContent = rec;
+        }
+
+        // ==================== محرك التسعير والعروض والأكواد ====================
+        function getCycleInfo() {
+            const meta = promoConfig.pricingMeta || {};
+            if (billingCycle === "quarterly") {
+                return { months: 3, discPct: Number(meta.quarterlyDiscountPct) || 0, label: "ربع سنوي (3 أشهر)", perLabel: "/ 3 أشهر" };
+            }
+            if (billingCycle === "annual") {
+                return { months: 12, discPct: Number(meta.annualDiscountPct) || 0, label: "سنوي (12 شهراً)", perLabel: "/ سنوياً" };
+            }
+            return { months: 1, discPct: 0, label: "شهري", perLabel: "/ شهرياً" };
+        }
+
+        function calcPlanPriceUsd(plan) {
+            const cycle = getCycleInfo();
+            const baseMonthly = Math.max(0, Number(plan.monthlyPrice) || 0);
+            const oldMonthly = Math.max(0, Number(plan.oldMonthlyPrice) || 0);
+
+            let total = baseMonthly * cycle.months;
+            const beforeTotal = (oldMonthly > baseMonthly ? oldMonthly : baseMonthly) * cycle.months;
+
+            if (cycle.discPct > 0) {
+                total = total * (1 - cycle.discPct / 100);
+            }
+            const bannerDisc = promoConfig.offerBanner?.enabled ? (Number(promoConfig.offerBanner.extraDiscountPct) || 0) : 0;
+            if (bannerDisc > 0) {
+                total = total * (1 - bannerDisc / 100);
+            }
+            if (appliedCoupon && appliedCoupon.active !== false) {
+                if (appliedCoupon.type === "percent") {
+                    total = total * (1 - (Number(appliedCoupon.value) || 0) / 100);
+                } else {
+                    total = Math.max(0, total - (Number(appliedCoupon.value) || 0));
+                }
+            }
+
+            const finalUsd = Math.round(total * 100) / 100;
+            const finalClean = Number.isInteger(finalUsd) ? finalUsd : Math.round(finalUsd);
+            const oldClean = Math.round(beforeTotal);
+            const monthlyEq = Math.round(finalClean / cycle.months);
+            return { finalUsd: finalClean, oldUsd: oldClean, monthlyEq, hasDiscount: oldClean > finalClean };
+        }
+
+        function formatMoney(usdAmount) {
+            if (currentCurrency === "SYP") {
+                const rate = Number(promoConfig.pricingMeta?.exchangeRate) || 11500;
+                const syp = Math.round(usdAmount * rate);
+                return syp.toLocaleString("en-US") + " ل.س";
+            }
+            return "$" + Number(usdAmount).toLocaleString("en-US");
+        }
+
+        function setBillingCycle(cycle) {
+            billingCycle = cycle;
+            renderPricingSection();
+        }
+
+        function setCurrency(curr) {
+            currentCurrency = curr;
+            renderPricingSection();
+        }
+
+        function applyPromoCoupon() {
+            const raw = (document.getElementById("couponInput").value || "").trim().toUpperCase();
+            if (!raw) { showPromoToast("⚠️ أدخل كود الخصم أولاً"); return; }
+            const found = (promoConfig.coupons || []).find(c => c.active !== false && String(c.code || "").trim().toUpperCase() === raw);
+            if (!found) {
+                showPromoToast("❌ كود الخصم غير صالح أو منتهي الصلاحية");
+                return;
+            }
+            appliedCoupon = found;
+            document.getElementById("activeCouponBar").classList.remove("hidden");
+            const desc = found.type === "percent" ? `خصم ${found.value}%` : `خصم فوري ${formatMoney(found.value)}`;
+            document.getElementById("activeCouponText").textContent = `تم تفعيل الكود (${found.code}) بنجاح — ${found.label || desc}`;
+            renderPricingSection();
+            showPromoToast(`🎉 تم تطبيق كود الخصم ${found.code} على جميع الباقات!`);
+        }
+
+        function clearPromoCoupon() {
+            appliedCoupon = null;
+            document.getElementById("couponInput").value = "";
+            document.getElementById("activeCouponBar").classList.add("hidden");
+            renderPricingSection();
+            showPromoToast("تمت إزالة كود الخصم");
+        }
+
+        function renderOfferBanner() {
+            const b = promoConfig.offerBanner || {};
+            const el = document.getElementById("flashOfferBanner");
+            if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+
+            if (!b.enabled) {
+                el.classList.add("hidden");
+                return;
+            }
+            el.classList.remove("hidden");
+            document.getElementById("bannerBadge").textContent = b.badge || "عرض خاص";
+            document.getElementById("bannerTitle").textContent = b.title || "";
+            document.getElementById("bannerCtaBtn").textContent = b.ctaText || "احجز الآن";
+
+            const cdWrap = document.getElementById("bannerCountdownWrap");
+            const cdEl = document.getElementById("bannerCountdown");
+            if (b.endsAt) {
+                const targetTs = new Date(b.endsAt).getTime();
+                if (!isNaN(targetTs) && targetTs > Date.now()) {
+                    cdWrap.classList.remove("hidden");
+                    const tick = () => {
+                        const diff = targetTs - Date.now();
+                        if (diff <= 0) {
+                            cdEl.textContent = "انتهى العرض";
+                            clearInterval(countdownInterval);
+                            return;
+                        }
+                        const d = Math.floor(diff / 86400000);
+                        const h = Math.floor((diff % 86400000) / 3600000);
+                        const m = Math.floor((diff % 3600000) / 60000);
+                        const s = Math.floor((diff % 60000) / 1000);
+                        const pad = n => String(n).padStart(2, "0");
+                        cdEl.textContent = `${d}d : ${pad(h)}h : ${pad(m)}m : ${pad(s)}s`;
+                    };
+                    tick();
+                    countdownInterval = setInterval(tick, 1000);
+                } else {
+                    cdWrap.classList.add("hidden");
+                }
+            } else {
+                cdWrap.classList.add("hidden");
+            }
+        }
+
+        function renderBrandAndLinks() {
+            const br = promoConfig.brand || {};
+            document.getElementById("navBrandName").textContent = br.name || "منصة بصمة HR";
+            document.getElementById("footerBrandName").textContent = br.name || "منصة بصمة HR";
+            document.getElementById("footerOwnerName").textContent = br.ownerName || "علاء الدين العبود";
+            document.getElementById("footerPhone").textContent = br.phoneDisplay || "0997811005";
+            document.getElementById("paymentMethodsDisplay").textContent = br.paymentMethods || "";
+            document.getElementById("pricingSetupNote").textContent = promoConfig.pricingMeta?.setupFeeNote || "";
+            document.getElementById("footerYear").textContent = String(new Date().getFullYear());
+
+            const demoUrl = br.demoUrl || "index.html?demo=vip";
+            const loginUrl = br.loginUrl || "index.html";
+            ["navDemoBtn", "heroDemoBtn", "footerDemoLink"].forEach(id => {
+                const a = document.getElementById(id);
+                if (a) a.href = demoUrl;
+            });
+            const fl = document.getElementById("footerLoginLink");
+            if (fl) fl.href = loginUrl;
+        }
+
+        function renderPricingSection() {
+            const meta = promoConfig.pricingMeta || {};
+            document.getElementById("qBadge").textContent = meta.quarterlyDiscountPct ? `(-${meta.quarterlyDiscountPct}%)` : "";
+            document.getElementById("aBadge").textContent = meta.annualDiscountPct ? `(-${meta.annualDiscountPct}%)` : "";
+
+            document.querySelectorAll(".cycle-btn").forEach(btn => {
+                const active = btn.dataset.cycle === billingCycle;
+                btn.style.background = active ? "linear-gradient(135deg, #0284c7, #38bdf8)" : "transparent";
+                btn.style.color = active ? "#ffffff" : "var(--text-2)";
+            });
+            document.querySelectorAll(".curr-btn").forEach(btn => {
+                const active = btn.dataset.curr === currentCurrency;
+                btn.style.background = active ? "linear-gradient(135deg, #f59e0b, #fbbf24)" : "transparent";
+                btn.style.color = active ? "#0b1324" : "var(--text-2)";
+            });
+
+            const cycle = getCycleInfo();
+            const plans = (promoConfig.plans || []).filter(p => p.active !== false);
+            const grid = document.getElementById("pricingGrid");
+            grid.className = plans.length <= 2 ? "grid md:grid-cols-2 gap-6 max-w-4xl mx-auto items-stretch" : "grid md:grid-cols-3 gap-6 items-stretch";
+
+            grid.innerHTML = plans.map(plan => {
+                const pr = calcPlanPriceUsd(plan);
+                const savePct = pr.hasDiscount && pr.oldUsd > 0 ? Math.round(((pr.oldUsd - pr.finalUsd) / pr.oldUsd) * 100) : 0;
+                const cardCls = plan.featured ? "glass-card-featured rounded-3xl p-6 flex flex-col justify-between" : "glass-card rounded-3xl p-6 flex flex-col justify-between";
+                const btnCls = plan.featured ? "btn-gold w-full py-3.5 rounded-2xl text-sm" : "btn-azure w-full py-3.5 rounded-2xl text-sm";
+
+                return `
+                    <div class="${cardCls}">
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-3">
+                                <span class="px-3 py-1 rounded-full text-[11px] font-black ${plan.featured ? 'bg-amber-400 text-slate-950' : 'bg-sky-500/15 text-sky-400 border border-sky-400/30'}">
+                                    ${escHtml(plan.badge || "باقة")}
+                                </span>
+                                ${savePct > 0 ? `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-400/30 text-[11px] font-extrabold">وفّر ${savePct}%</span>` : ""}
+                            </div>
+
+                            <h3 class="font-display font-black text-xl">${escHtml(plan.name)}</h3>
+                            <p class="text-xs mt-1 min-h-[34px]" style="color: var(--text-2);">${escHtml(plan.subtitle || "")}</p>
+
+                            <div class="mt-4 mb-2 p-4 rounded-2xl border" style="background: var(--pill-bg); border-color: var(--border);">
+                                ${pr.hasDiscount ? `<div class="text-xs line-through opacity-60 num-mono">${formatMoney(pr.oldUsd)}</div>` : ""}
+                                <div class="flex items-baseline gap-2 flex-wrap">
+                                    <span class="font-display font-black text-3xl sm:text-4xl num-mono ${plan.featured ? 'text-amber-400' : 'text-sky-400'}">${formatMoney(pr.finalUsd)}</span>
+                                    <span class="text-xs font-bold" style="color: var(--text-2);">${cycle.perLabel}</span>
+                                </div>
+                                ${cycle.months > 1 ? `<div class="text-[11px] text-emerald-400 font-bold mt-1">يعادل ${formatMoney(pr.monthlyEq)} شهرياً فقط</div>` : ""}
+                                <div class="mt-2.5 pt-2.5 border-t text-xs font-extrabold flex items-center gap-1.5" style="border-color: var(--border);">
+                                    <span>👥</span><span>${escHtml(plan.maxEmployees || "")}</span>
+                                </div>
+                            </div>
+
+                            <ul class="space-y-2.5 my-5 text-xs">
+                                ${(plan.features || []).map(f => `
+                                    <li class="flex items-start gap-2 leading-relaxed">
+                                        <span class="text-emerald-400 font-black mt-0.5">✓</span>
+                                        <span>${escHtml(f)}</span>
+                                    </li>
+                                `).join("")}
+                            </ul>
+                        </div>
+
+                        <button type="button" onclick="openOrderModal('${escHtml(plan.id)}')" class="${btnCls}">
+                            ${escHtml(plan.ctaText || "اشترك الآن")}
+                        </button>
+                    </div>
+                `;
+            }).join("");
+
+            updateRoiCalc();
+        }
+
+        function renderAll() {
+            renderBrandAndLinks();
+            renderOfferBanner();
+            renderPricingSection();
+            renderPromoVideoSection();
+        }
+
+        // ==================== طلب الاشتراك عبر واتساب ====================
+        function openOrderModal(planId) {
+            const plan = (promoConfig.plans || []).find(p => p.id === planId);
+            if (!plan) return;
+            selectedOrderPlanId = planId;
+            const pr = calcPlanPriceUsd(plan);
+            const cycle = getCycleInfo();
+            const cpnText = appliedCoupon ? ` • كود الخصم: ${appliedCoupon.code}` : "";
+            document.getElementById("orderPlanSummary").textContent = `${plan.name} (${cycle.label}) — ${formatMoney(pr.finalUsd)}${cpnText}`;
+            const m = document.getElementById("orderModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeOrderModal() {
+            const m = document.getElementById("orderModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function submitWhatsAppOrder() {
+            const name = (document.getElementById("ord_name").value || "").trim();
+            const company = (document.getElementById("ord_company").value || "").trim();
+            const emps = (document.getElementById("ord_emps").value || "").trim() || "غير محدد";
+            const phone = (document.getElementById("ord_phone").value || "").trim() || "نفس رقم الواتساب";
+            const pay = document.getElementById("ord_pay").value;
+            const note = (document.getElementById("ord_note").value || "").trim();
+
+            if (!name || !company) {
+                showPromoToast("⚠️ يرجى إدخال الاسم واسم المنشأة أولاً");
+                return;
+            }
+            const plan = (promoConfig.plans || []).find(p => p.id === selectedOrderPlanId);
+            const pr = plan ? calcPlanPriceUsd(plan) : { finalUsd: 0 };
+            const cycle = getCycleInfo();
+            const waNum = String(promoConfig.brand?.whatsapp || "963997811005").replace(/[^\d]/g, "");
+
+            const lines = [
+                `السلام عليكم أستاذ ${promoConfig.brand?.ownerName || "علاء الدين"}،`,
+                `أرغب بالاشتراك في *${promoConfig.brand?.name || "منصة بصمة HR"}*:`,
+                "━━━━━━━━━━━━━━━━",
+                `• الباقة المختارة: *${plan ? plan.name : "مخصصة"}*`,
+                `• دورة الاشتراك: ${cycle.label}`,
+                `• السعر النهائي: *${formatMoney(pr.finalUsd)}* (${currentCurrency === "SYP" ? "تقريباً $" + pr.finalUsd : "دولار أمريكي"})`,
+                appliedCoupon ? `• كود الخصم المفعّل: *${appliedCoupon.code}*` : null,
+                "━━━━━━━━━━━━━━━━",
+                `• الاسم: ${name}`,
+                `• المنشأة: ${company}`,
+                `• عدد الموظفين: ${emps}`,
+                `• الهاتف: ${phone}`,
+                `• طريقة الدفع المفضلة: ${pay}`,
+                note ? `• ملاحظات: ${note}` : null
+            ].filter(Boolean).join("\n");
+
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(lines)}`, "_blank", "noopener,noreferrer");
+            closeOrderModal();
+            showPromoToast("✅ تم تجهيز رسالة الطلب وفتح واتساب!");
+        }
+
+        function openWhatsAppQuickConsult() {
+            const waNum = String(promoConfig.brand?.whatsapp || "963997811005").replace(/[^\d]/g, "");
+            const msg = `السلام عليكم أستاذ ${promoConfig.brand?.ownerName || "علاء الدين"}،\nأرغب بالاستفسار عن *${promoConfig.brand?.name || "منصة بصمة HR"}* وتجربة نسخة مناسبة لمنشأتنا.`;
+            window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+        }
+
+        // ==================== لوحة تحكم المدير (تعديل + سحابة Supabase + تصدير HTML) ====================
+        function openAdminPanel() {
+            populateAdminFields();
+            updateSbAuthUi();
+            const m = document.getElementById("adminModal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+        }
+
+        function closeAdminPanel() {
+            const m = document.getElementById("adminModal");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+        }
+
+        function switchAdminTab(key, btnEl) {
+            document.querySelectorAll(".adm-tab").forEach(b => b.classList.remove("active"));
+            if (btnEl) btnEl.classList.add("active");
+            document.querySelectorAll(".adm-pane").forEach(p => p.classList.add("hidden"));
+            const pane = document.getElementById("adm-pane-" + key);
+            if (pane) pane.classList.remove("hidden");
+        }
+
+        function populateAdminFields() {
+            const b = promoConfig.offerBanner || {};
+            document.getElementById("adm_banner_enabled").checked = Boolean(b.enabled);
+            document.getElementById("adm_banner_badge").value = b.badge || "";
+            document.getElementById("adm_banner_cta").value = b.ctaText || "";
+            document.getElementById("adm_banner_title").value = b.title || "";
+            document.getElementById("adm_banner_ends").value = b.endsAt || "";
+            document.getElementById("adm_banner_discount").value = Number(b.extraDiscountPct) || 0;
+
+            const m = promoConfig.pricingMeta || {};
+            document.getElementById("adm_fx_rate").value = Number(m.exchangeRate) || 11500;
+            document.getElementById("adm_default_curr").value = m.defaultCurrency || "USD";
+            document.getElementById("adm_q_disc").value = Number(m.quarterlyDiscountPct) || 0;
+            document.getElementById("adm_a_disc").value = Number(m.annualDiscountPct) || 0;
+            document.getElementById("adm_setup_note").value = m.setupFeeNote || "";
+
+            const br = promoConfig.brand || {};
+            document.getElementById("adm_wa").value = br.whatsapp || "";
+            document.getElementById("adm_phone_disp").value = br.phoneDisplay || "";
+            document.getElementById("adm_demo_url").value = br.demoUrl || "";
+            document.getElementById("adm_owner_name").value = br.ownerName || "";
+            document.getElementById("adm_pay_methods").value = br.paymentMethods || "";
+
+            const vd = promoConfig.video || {};
+            document.getElementById("adm_vid_enabled").checked = vd.enabled !== false;
+            document.getElementById("adm_vid_mode").value = vd.mode || "motion";
+            document.getElementById("adm_vid_badge").value = vd.sectionBadge || "";
+            document.getElementById("adm_vid_url").value = vd.externalUrl || "";
+            document.getElementById("adm_vid_title").value = vd.sectionTitle || "";
+            document.getElementById("adm_vid_sub").value = vd.sectionSubtitle || "";
+            document.getElementById("adm_vid_tagline").value = vd.finalTagline || "";
+            toggleAdminExtVideoField();
+
+            renderAdminPlansEditor();
+            renderAdminCouponsEditor();
+        }
+
+        function renderAdminPlansEditor() {
+            const box = document.getElementById("adminPlansEditor");
+            box.innerHTML = (promoConfig.plans || []).map((p, idx) => `
+                <div class="p-4 rounded-2xl border space-y-3" style="background: var(--pill-bg); border-color: var(--border);" data-plan-idx="${idx}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="font-extrabold text-sm text-sky-300">الباقة #${idx + 1}: ${escHtml(p.name)}</div>
+                        <div class="flex items-center gap-3">
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="ap-featured accent-amber-400" ${p.featured ? "checked" : ""}><span>الأكثر طلباً</span></label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input type="checkbox" class="ap-active accent-emerald-400" ${p.active !== false ? "checked" : ""}><span>مفعّلة</span></label>
+                            <button type="button" onclick="adminRemovePlan(${idx})" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 hover:bg-rose-500/35 font-bold">حذف</button>
+                        </div>
+                    </div>
+                    <div class="grid sm:grid-cols-3 gap-2.5">
+                        <div><label class="block mb-1 opacity-75">اسم الباقة</label><input type="text" class="lux-input w-full ap-name" value="${escHtml(p.name)}"></div>
+                        <div><label class="block mb-1 opacity-75">الشارة (مثال: الأكثر طلباً)</label><input type="text" class="lux-input w-full ap-badge" value="${escHtml(p.badge || "")}"></div>
+                        <div><label class="block mb-1 opacity-75">حد الموظفين</label><input type="text" class="lux-input w-full ap-emps" value="${escHtml(p.maxEmployees || "")}"></div>
+                        <div><label class="block mb-1 opacity-75">السعر الشهري الحالي ($)</label><input type="number" class="lux-input w-full num-mono ap-price" value="${Number(p.monthlyPrice) || 0}" min="0"></div>
+                        <div><label class="block mb-1 opacity-75">السعر قبل العرض مشطوب ($)</label><input type="number" class="lux-input w-full num-mono ap-oldprice" value="${Number(p.oldMonthlyPrice) || 0}" min="0"></div>
+                        <div><label class="block mb-1 opacity-75">نص زر الاشتراك</label><input type="text" class="lux-input w-full ap-cta" value="${escHtml(p.ctaText || "اشترك الآن")}"></div>
+                        <div class="sm:col-span-3"><label class="block mb-1 opacity-75">الوصف المختصر</label><input type="text" class="lux-input w-full ap-sub" value="${escHtml(p.subtitle || "")}"></div>
+                        <div class="sm:col-span-3"><label class="block mb-1 opacity-75">الميزات (كل ميزة في سطر مستقل)</label><textarea rows="4" class="lux-input w-full ap-feats">${escHtml((p.features || []).join("\n"))}</textarea></div>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function renderAdminCouponsEditor() {
+            const box = document.getElementById("adminCouponsEditor");
+            const list = promoConfig.coupons || [];
+            if (list.length === 0) {
+                box.innerHTML = `<div class="p-4 rounded-2xl border text-center opacity-70" style="border-color: var(--border);">لا توجد أكواد خصم حالياً — اضغط «+ كود خصم جديد» لإضافة كود.</div>`;
+                return;
+            }
+            box.innerHTML = list.map((c, idx) => `
+                <div class="p-3.5 rounded-2xl border grid sm:grid-cols-12 gap-2.5 items-end" style="background: var(--pill-bg); border-color: var(--border);" data-cpn-idx="${idx}">
+                    <div class="sm:col-span-3"><label class="block mb-1 opacity-75">الكود</label><input type="text" class="lux-input w-full num-mono uppercase ac-code" dir="ltr" value="${escHtml(c.code || "")}"></div>
+                    <div class="sm:col-span-2">
+                        <label class="block mb-1 opacity-75">النوع</label>
+                        <select class="lux-input w-full ac-type">
+                            <option value="percent" ${c.type === "percent" ? "selected" : ""}>نسبة (%)</option>
+                            <option value="fixed" ${c.type === "fixed" ? "selected" : ""}>مبلغ ($)</option>
+                        </select>
+                    </div>
+                    <div class="sm:col-span-2"><label class="block mb-1 opacity-75">القيمة</label><input type="number" class="lux-input w-full num-mono ac-val" value="${Number(c.value) || 0}" min="0"></div>
+                    <div class="sm:col-span-3"><label class="block mb-1 opacity-75">وصف يظهر للعميل</label><input type="text" class="lux-input w-full ac-label" value="${escHtml(c.label || "")}"></div>
+                    <div class="sm:col-span-2 flex items-center justify-between gap-2 pb-1">
+                        <label class="inline-flex items-center gap-1 cursor-pointer"><input type="checkbox" class="ac-active accent-emerald-400" ${c.active !== false ? "checked" : ""}><span>فعّال</span></label>
+                        <button type="button" onclick="adminRemoveCoupon(${idx})" class="px-2.5 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">✕</button>
+                    </div>
+                </div>
+            `).join("");
+        }
+
+        function collectAdminConfigFromDOM() {
+            const next = JSON.parse(JSON.stringify(promoConfig));
+
+            next.offerBanner = {
+                enabled: document.getElementById("adm_banner_enabled").checked,
+                badge: document.getElementById("adm_banner_badge").value.trim(),
+                ctaText: document.getElementById("adm_banner_cta").value.trim(),
+                title: document.getElementById("adm_banner_title").value.trim(),
+                endsAt: document.getElementById("adm_banner_ends").value,
+                extraDiscountPct: Math.max(0, Math.min(80, Number(document.getElementById("adm_banner_discount").value) || 0))
+            };
+
+            next.pricingMeta = {
+                exchangeRate: Math.max(1, Number(document.getElementById("adm_fx_rate").value) || 11500),
+                defaultCurrency: document.getElementById("adm_default_curr").value || "USD",
+                quarterlyDiscountPct: Math.max(0, Math.min(70, Number(document.getElementById("adm_q_disc").value) || 0)),
+                annualDiscountPct: Math.max(0, Math.min(80, Number(document.getElementById("adm_a_disc").value) || 0)),
+                setupFeeNote: document.getElementById("adm_setup_note").value.trim()
+            };
+
+            next.brand.whatsapp = document.getElementById("adm_wa").value.trim() || "963997811005";
+            next.brand.phoneDisplay = document.getElementById("adm_phone_disp").value.trim() || "0997811005";
+            next.brand.demoUrl = document.getElementById("adm_demo_url").value.trim() || "index.html?demo=vip";
+            next.brand.ownerName = document.getElementById("adm_owner_name").value.trim() || "علاء الدين العبود";
+            next.brand.paymentMethods = document.getElementById("adm_pay_methods").value.trim();
+
+            const planCards = document.querySelectorAll("#adminPlansEditor [data-plan-idx]");
+            if (planCards.length > 0) {
+                next.plans = Array.from(planCards).map((card, i) => {
+                    const prev = promoConfig.plans[i] || {};
+                    const feats = (card.querySelector(".ap-feats").value || "")
+                        .split("\n").map(x => x.trim()).filter(Boolean);
+                    return {
+                        id: prev.id || ("plan_" + Date.now() + "_" + i),
+                        name: card.querySelector(".ap-name").value.trim() || "باقة جديدة",
+                        badge: card.querySelector(".ap-badge").value.trim(),
+                        maxEmployees: card.querySelector(".ap-emps").value.trim(),
+                        monthlyPrice: Math.max(0, Number(card.querySelector(".ap-price").value) || 0),
+                        oldMonthlyPrice: Math.max(0, Number(card.querySelector(".ap-oldprice").value) || 0),
+                        ctaText: card.querySelector(".ap-cta").value.trim() || "اشترك الآن",
+                        subtitle: card.querySelector(".ap-sub").value.trim(),
+                        featured: card.querySelector(".ap-featured").checked,
+                        active: card.querySelector(".ap-active").checked,
+                        features: feats
+                    };
+                });
+            }
+
+            const cpnCards = document.querySelectorAll("#adminCouponsEditor [data-cpn-idx]");
+            next.coupons = Array.from(cpnCards).map(card => ({
+                code: (card.querySelector(".ac-code").value || "").trim().toUpperCase(),
+                type: card.querySelector(".ac-type").value || "percent",
+                value: Math.max(0, Number(card.querySelector(".ac-val").value) || 0),
+                label: card.querySelector(".ac-label").value.trim(),
+                active: card.querySelector(".ac-active").checked
+            })).filter(c => c.code);
+
+            next.video = {
+                enabled: document.getElementById("adm_vid_enabled").checked,
+                mode: document.getElementById("adm_vid_mode").value || "motion",
+                sectionBadge: document.getElementById("adm_vid_badge").value.trim(),
+                externalUrl: document.getElementById("adm_vid_url").value.trim(),
+                sectionTitle: document.getElementById("adm_vid_title").value.trim(),
+                sectionSubtitle: document.getElementById("adm_vid_sub").value.trim(),
+                finalTagline: document.getElementById("adm_vid_tagline").value.trim(),
+                musicEnabledByDefault: true
+            };
+
+            return next;
+        }
+
+        function adminAddPlan() {
+            promoConfig = collectAdminConfigFromDOM();
+            promoConfig.plans.push({
+                id: "plan_" + Date.now(),
+                name: "باقة جديدة مخصصة",
+                subtitle: "وصف مختصر للباقة الجديدة",
+                badge: "جديد",
+                featured: false,
+                active: true,
+                maxEmployees: "حتى 50 موظف",
+                monthlyPrice: 45,
+                oldMonthlyPrice: 55,
+                ctaText: "اشترك الآن",
+                features: ["إدارة الموظفين والرواتب", "بصمة QR والسُلف", "دعم فني مباشر"]
+            });
+            renderAdminPlansEditor();
+        }
+
+        function adminRemovePlan(idx) {
+            if (!confirm("هل تريد حذف هذه الباقة؟")) return;
+            promoConfig = collectAdminConfigFromDOM();
+            promoConfig.plans.splice(idx, 1);
+            renderAdminPlansEditor();
+        }
+
+        function adminAddCoupon() {
+            promoConfig = collectAdminConfigFromDOM();
+            promoConfig.coupons.push({
+                code: "OFFER15",
+                type: "percent",
+                value: 15,
+                label: "خصم ترويجي 15%",
+                active: true
+            });
+            renderAdminCouponsEditor();
+        }
+
+        function adminRemoveCoupon(idx) {
+            promoConfig = collectAdminConfigFromDOM();
+            promoConfig.coupons.splice(idx, 1);
+            renderAdminCouponsEditor();
+        }
+
+        function adminApplyPreview() {
+            promoConfig = collectAdminConfigFromDOM();
+            currentCurrency = promoConfig.pricingMeta.defaultCurrency || currentCurrency;
+            try { localStorage.setItem(LOCAL_DRAFT_KEY, JSON.stringify(promoConfig)); } catch (e) {}
+            renderAll();
+            showPromoToast("✅ تم تطبيق التعديلات على الصفحة للمعاينة! انشرها من تبويب «☁️ النشر والتصدير»");
+        }
+
+        function adminResetDefaults() {
+            if (!confirm("استعادة جميع الأسعار والعروض إلى القيم الافتراضية؟")) return;
+            localStorage.removeItem(LOCAL_DRAFT_KEY);
+            promoConfig = JSON.parse(JSON.stringify(EMBEDDED_DEFAULT_CONFIG));
+            populateAdminFields();
+            renderAll();
+            showPromoToast("↺ تمت استعادة القيم الافتراضية");
+        }
+
+        // ==================== الربط السحابي مع Supabase (قراءة للزوار + نشر للمدير) ====================
+        function getSbHeaders(token) {
+            const h = { "apikey": SUPABASE_KEY, "Content-Type": "application/json" };
+            if (token) h["Authorization"] = "Bearer " + token;
+            else if (SUPABASE_KEY && !SUPABASE_KEY.startsWith("sb_publishable_")) h["Authorization"] = "Bearer " + SUPABASE_KEY;
+            return h;
+        }
+
+        async function loadCloudPromoConfig() {
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_promo_config`, {
+                    method: "POST",
+                    headers: getSbHeaders(null),
+                    body: JSON.stringify({ p_config_id: PROMO_CONFIG_ID }),
+                    cache: "no-store"
+                });
+                if (!res.ok) return false;
+                const j = await res.json();
+                if (j && j.ok && !j.empty && j.config && Array.isArray(j.config.plans)) {
+                    promoConfig = j.config;
+                    currentCurrency = promoConfig.pricingMeta?.defaultCurrency || "USD";
+                    const pill = document.getElementById("adminCloudStatusPill");
+                    if (pill) pill.textContent = "☁️ متزامن مع السحابة";
+                    renderAll();
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        function updateSbAuthUi() {
+            const badge = document.getElementById("sbAuthStateBadge");
+            const loginBox = document.getElementById("sbLoginBox");
+            const logoutBtn = document.getElementById("sbLogoutBtn");
+            if (sbSession && sbSession.access_token) {
+                badge.textContent = "✅ متصل: " + (sbSession.user?.email || "المدير");
+                badge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300";
+                loginBox.classList.add("hidden");
+                logoutBtn.classList.remove("hidden");
+            } else {
+                badge.textContent = "غير مسجل";
+                badge.className = "px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10";
+                loginBox.classList.remove("hidden");
+                logoutBtn.classList.add("hidden");
+            }
+        }
+
+        async function adminSupabaseLogin() {
+            const email = (document.getElementById("sb_email").value || "").trim();
+            const password = document.getElementById("sb_pass").value || "";
+            if (!email || !password) { showPromoToast("⚠️ أدخل الإيميل وكلمة المرور"); return; }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: getSbHeaders(null),
+                    body: JSON.stringify({ email, password })
+                });
+                const data = await res.json();
+                if (!res.ok || !data.access_token) {
+                    showPromoToast("❌ " + (data.error_description || data.msg || "بيانات الدخول غير صحيحة"));
+                    return;
+                }
+                sbSession = data;
+                try { sessionStorage.setItem(SB_ADMIN_TOKEN_KEY, JSON.stringify(data)); } catch (e) {}
+                updateSbAuthUi();
+                showPromoToast("✅ تم تسجيل دخول المدير بنجاح — يمكنك النشر السحابي الآن");
+            } catch (e) {
+                showPromoToast("⚠️ تعذر الاتصال بسيرفر المصادقة");
+            }
+        }
+
+        function adminSupabaseLogout() {
+            sbSession = null;
+            try { sessionStorage.removeItem(SB_ADMIN_TOKEN_KEY); } catch (e) {}
+            updateSbAuthUi();
+            showPromoToast("تم تسجيل الخروج");
+        }
+
+        async function adminPublishToSupabase() {
+            promoConfig = collectAdminConfigFromDOM();
+            renderAll();
+            if (!sbSession || !sbSession.access_token) {
+                showPromoToast("⚠️ سجّل دخول المدير أولاً في الخانة أعلاه للنشر السحابي");
+                return;
+            }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_promo_config`, {
+                    method: "POST",
+                    headers: getSbHeaders(sbSession.access_token),
+                    body: JSON.stringify({ p_config_id: PROMO_CONFIG_ID, p_config: promoConfig })
+                });
+                if (res.status === 404) {
+                    alert("⚠️ لتفعيل النشر السحابي المباشر، نفّذ ملف:\n04_basma_promo_pricing_control.sql\nمرة واحدة في Supabase -> SQL Editor -> Run ثم اضغط نشر مجدداً.\n\nأو استخدم زر «⬇️ تحميل promo.html محدّث» أدناه فوراً بدون SQL.");
+                    return;
+                }
+                const j = await res.json();
+                if (res.ok && j && j.ok) {
+                    localStorage.removeItem(LOCAL_DRAFT_KEY);
+                    const pill = document.getElementById("adminCloudStatusPill");
+                    if (pill) pill.textContent = "☁️ منشور سحابياً الآن";
+                    showPromoToast("🚀 تم نشر الأسعار والعروض الجديدة سحابياً — يراها جميع الزوار فوراً!");
+                } else {
+                    showPromoToast("❌ " + (j?.error || j?.message || "تعذر النشر — تأكد من صلاحية حساب المدير"));
+                }
+            } catch (e) {
+                showPromoToast("⚠️ خطأ اتصال بالسحابة — يمكنك استخدام التصدير الفوري أدناه");
+            }
+        }
+
+        // ==================== التصدير الفوري كملف promo.html مستقل ومحدّث ====================
+        function adminExportUpdatedHtml() {
+            promoConfig = collectAdminConfigFromDOM();
+            renderAll();
+            try {
+                const rawDoc = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+                const startMarker = "/*BASMA_CONFIG_START*/";
+                const endMarker = "/*BASMA_CONFIG_END*/";
+                const i1 = rawDoc.indexOf(startMarker);
+                const i2 = rawDoc.indexOf(endMarker);
+                if (i1 === -1 || i2 === -1) {
+                    showPromoToast("⚠️ تعذر تحديد كتلة الإعدادات للتصدير");
+                    return;
+                }
+                const cfgBlock = `${startMarker}\n        const EMBEDDED_DEFAULT_CONFIG = ${JSON.stringify(promoConfig, null, 2)};\n        ${endMarker}`;
+                let outHtml = rawDoc.slice(0, i1) + cfgBlock + rawDoc.slice(i2 + endMarker.length);
+                outHtml = outHtml.replace('id="adminModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex', 'id="adminModal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden');
+
+                const blob = new Blob([outHtml], { type: "text/html;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "promo.html";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 300);
+                showPromoToast("⬇️ تم تحميل promo.html محدّث بأسعارك وعروضك الجديدة — جاهز للرفع!");
+            } catch (e) {
+                showPromoToast("⚠️ تعذر تصدير الملف: " + (e.message || e));
+            }
+        }
+
+
+        // ==================== محرك الفيديو الترويجي السينمائي (60fps HD + موسيقى Web Audio + تصدير WebM) ====================
+        const VID_DURATION = 42.0;
+        const vidState = {
+            playing: false,
+            muted: false,
+            time: 0,
+            lastPerf: 0,
+            rafId: null,
+            audioCtx: null,
+            masterGain: null,
+            mediaDest: null,
+            musicTimer: null,
+            stepIndex: 0,
+            lastSceneIdx: -1,
+            exporting: false,
+            particles: Array.from({ length: 48 }, (_, i) => ({
+                x: (i * 97) % 1280,
+                y: (i * 53) % 720,
+                r: 1.2 + (i % 4) * 0.9,
+                vx: ((i % 5) - 2) * 8,
+                vy: -10 - (i % 6) * 5,
+                gold: i % 3 === 0
+            }))
+        };
+
+        function toggleAdminExtVideoField() {
+            const mode = document.getElementById("adm_vid_mode")?.value || "motion";
+            const wrap = document.getElementById("adm_vid_ext_wrap");
+            if (wrap) wrap.style.opacity = mode === "external" ? "1" : "0.45";
+        }
+
+        function parseYouTubeEmbedUrl(raw) {
+            const s = String(raw || "").trim();
+            if (!s) return null;
+            let id = null;
+            const m1 = s.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/|youtube\.com\/shorts\/)([A-Za-z0-9_-]{11})/);
+            if (m1) id = m1[1];
+            return id ? `https://www.youtube.com/embed/${id}?rel=0&modestbranding=1` : null;
+        }
+
+        function renderPromoVideoSection() {
+            const vd = promoConfig.video || { enabled: true, mode: "motion" };
+            const sec = document.getElementById("promo-video");
+            if (!sec) return;
+            if (vd.enabled === false) {
+                sec.classList.add("hidden");
+                basmaVideoPause();
+                return;
+            }
+            sec.classList.remove("hidden");
+            document.getElementById("vidSectionBadge").textContent = vd.sectionBadge || "🎬 شاهد المنصة في 42 ثانية";
+            document.getElementById("vidSectionTitle").textContent = vd.sectionTitle || "جولة سريعة داخل قوة منصة بصمة HR";
+            document.getElementById("vidSectionSubtitle").textContent = vd.sectionSubtitle || "";
+
+            const motionWrap = document.getElementById("motionVideoWrapper");
+            const extWrap = document.getElementById("externalVideoWrapper");
+            const chBar = document.getElementById("vidChaptersBar");
+
+            if (vd.mode === "external" && vd.externalUrl && vd.externalUrl.trim()) {
+                basmaVideoPause();
+                motionWrap.classList.add("hidden");
+                chBar.classList.add("hidden");
+                extWrap.classList.remove("hidden");
+                const ytUrl = parseYouTubeEmbedUrl(vd.externalUrl);
+                if (ytUrl) {
+                    extWrap.innerHTML = `<iframe src="${escHtml(ytUrl)}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else {
+                    extWrap.innerHTML = `<video src="${escHtml(vd.externalUrl.trim())}" controls playsinline class="w-full h-full object-contain bg-black"></video>`;
+                }
+            } else {
+                extWrap.classList.add("hidden");
+                extWrap.innerHTML = "";
+                motionWrap.classList.remove("hidden");
+                chBar.classList.remove("hidden");
+                drawBasmaVideoFrame(vidState.time);
+            }
+        }
+
+        // ==================== موسيقى خلفية عصرية مولّدة حياً عبر Web Audio API ====================
+        function ensureVideoAudioEngine() {
+            if (vidState.audioCtx) return vidState.audioCtx;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            const ctx = new AudioCtx();
+            const master = ctx.createGain();
+            master.gain.value = vidState.muted ? 0 : 0.28;
+            master.connect(ctx.destination);
+            try {
+                vidState.mediaDest = ctx.createMediaStreamDestination();
+                master.connect(vidState.mediaDest);
+            } catch (e) {}
+            vidState.audioCtx = ctx;
+            vidState.masterGain = master;
+            return ctx;
+        }
+
+        function playSynthNote(freq, startTime, duration, type, peakGain, filterFreq) {
+            const ctx = vidState.audioCtx;
+            if (!ctx || !vidState.masterGain) return;
+            const osc = ctx.createOscillator();
+            const flt = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            osc.type = type || "triangle";
+            osc.frequency.setValueAtTime(freq, startTime);
+            flt.type = "lowpass";
+            flt.frequency.setValueAtTime(filterFreq || 1400, startTime);
+            g.gain.setValueAtTime(0.0001, startTime);
+            g.gain.linearRampToValueAtTime(peakGain, startTime + Math.min(0.08, duration * 0.25));
+            g.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+            osc.connect(flt);
+            flt.connect(g);
+            g.connect(vidState.masterGain);
+            osc.start(startTime);
+            osc.stop(startTime + duration + 0.05);
+        }
+
+        function playSceneChime() {
+            const ctx = vidState.audioCtx;
+            if (!ctx || !vidState.masterGain || vidState.muted) return;
+            const now = ctx.currentTime;
+            playSynthNote(587.33, now, 0.35, "sine", 0.14, 2400);
+            playSynthNote(880.0, now + 0.09, 0.45, "sine", 0.12, 2600);
+        }
+
+        function startCorporateMusicLoop() {
+            const ctx = ensureVideoAudioEngine();
+            if (!ctx) return;
+            if (ctx.state === "suspended") ctx.resume().catch(() => {});
+            if (vidState.musicTimer) return;
+
+            const chords = [
+                { bass: 73.42, pad: [293.66, 349.23, 440.0, 523.25], arp: [587.33, 659.25, 880.0, 659.25] },
+                { bass: 58.27, pad: [233.08, 293.66, 349.23, 440.0], arp: [466.16, 587.33, 698.46, 587.33] },
+                { bass: 87.31, pad: [261.63, 329.63, 349.23, 440.0], arp: [523.25, 659.25, 698.46, 880.0] },
+                { bass: 65.41, pad: [261.63, 349.23, 392.0, 523.25], arp: [523.25, 587.33, 783.99, 659.25] }
+            ];
+
+            const tickStep = () => {
+                if (!vidState.playing || !vidState.audioCtx) return;
+                const now = vidState.audioCtx.currentTime;
+                const step = vidState.stepIndex % 16;
+                const bar = Math.floor(vidState.stepIndex / 16) % chords.length;
+                const ch = chords[bar];
+
+                if (step === 0) {
+                    ch.pad.forEach(f => playSynthNote(f, now, 3.8, "triangle", 0.075, 1100));
+                }
+                if (step === 0 || step === 6 || step === 8 || step === 14) {
+                    playSynthNote(ch.bass, now, 0.42, "sine", 0.24, 340);
+                }
+                if (step % 2 === 0) {
+                    const arpNote = ch.arp[(step / 2) % ch.arp.length];
+                    playSynthNote(arpNote, now, 0.36, "sine", 0.055, 2200);
+                }
+                if (step % 4 === 0) {
+                    const osc = vidState.audioCtx.createOscillator();
+                    const g = vidState.audioCtx.createGain();
+                    osc.type = "sine";
+                    osc.frequency.setValueAtTime(118, now);
+                    osc.frequency.exponentialRampToValueAtTime(42, now + 0.14);
+                    g.gain.setValueAtTime(0.22, now);
+                    g.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+                    osc.connect(g);
+                    g.connect(vidState.masterGain);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                }
+                vidState.stepIndex++;
+            };
+
+            tickStep();
+            vidState.musicTimer = setInterval(tickStep, 240);
+        }
+
+        function stopCorporateMusicLoop() {
+            if (vidState.musicTimer) {
+                clearInterval(vidState.musicTimer);
+                vidState.musicTimer = null;
+            }
+        }
+
+        // ==================== أدوات الرسم الاحترافي على Canvas ====================
+        function clamp01(v) { return Math.max(0, Math.min(1, v)); }
+        function easeOutCubic(x) { const t = clamp01(x); return 1 - Math.pow(1 - t, 3); }
+        function easeOutBack(x) {
+            const t = clamp01(x);
+            const c1 = 1.70158, c3 = c1 + 1;
+            return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+        }
+
+        function drawRoundRect(ctx, x, y, w, h, r) {
+            const rad = Math.min(r, w / 2, h / 2);
+            ctx.beginPath();
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+        }
+
+        function drawGlassPanel(ctx, x, y, w, h, r, strokeColor, fillColor) {
+            ctx.save();
+            drawRoundRect(ctx, x, y, w, h, r || 22);
+            ctx.fillStyle = fillColor || "rgba(13, 27, 50, 0.78)";
+            ctx.fill();
+            ctx.lineWidth = 1.6;
+            ctx.strokeStyle = strokeColor || "rgba(125, 211, 252, 0.28)";
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        function drawArabicText(ctx, text, x, y, font, color, align) {
+            ctx.save();
+            ctx.direction = "rtl";
+            ctx.font = font;
+            ctx.fillStyle = color;
+            ctx.textAlign = align || "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(String(text || ""), x, y);
+            ctx.restore();
+        }
+
+        function drawGlowingFingerprint(ctx, cx, cy, scale, progress, t) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.scale(scale, scale);
+
+            const halo = ctx.createRadialGradient(0, 0, 8, 0, 0, 95);
+            halo.addColorStop(0, "rgba(251, 191, 36, 0.28)");
+            halo.addColorStop(0.55, "rgba(56, 189, 248, 0.16)");
+            halo.addColorStop(1, "rgba(56, 189, 248, 0)");
+            ctx.fillStyle = halo;
+            ctx.beginPath();
+            ctx.arc(0, 0, 95, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let k = 0; k < 2; k++) {
+                const p = ((t * 0.55 + k * 0.5) % 1);
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 58 + p * 44, 74 + p * 54, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - p) * 0.32})`;
+                ctx.lineWidth = 1.8;
+                ctx.stroke();
+            }
+
+            ctx.beginPath();
+            ctx.ellipse(0, 0, 56, 72, 0, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(9, 21, 41, 0.85)";
+            ctx.fill();
+            const rimGrad = ctx.createLinearGradient(-56, -72, 56, 72);
+            rimGrad.addColorStop(0, "#fbbf24");
+            rimGrad.addColorStop(0.5, "#ffffff");
+            rimGrad.addColorStop(1, "#38bdf8");
+            ctx.strokeStyle = rimGrad;
+            ctx.lineWidth = 2.6;
+            ctx.stroke();
+
+            const arcs = [
+                { rx: 36, ry: 48, a0: -Math.PI * 0.85, a1: Math.PI * 0.35 },
+                { rx: 28, ry: 38, a0: -Math.PI * 0.9, a1: Math.PI * 0.42 },
+                { rx: 20, ry: 28, a0: -Math.PI * 0.95, a1: Math.PI * 0.48 },
+                { rx: 12, ry: 18, a0: -Math.PI, a1: Math.PI * 0.55 }
+            ];
+            arcs.forEach((a, idx) => {
+                const segP = clamp01((progress - idx * 0.12) / 0.55);
+                const endA = a.a0 + (a.a1 - a.a0) * easeOutCubic(segP);
+                ctx.beginPath();
+                ctx.ellipse(0, 2, a.rx, a.ry, 0, a.a0, endA);
+                ctx.strokeStyle = idx % 2 === 0 ? "#fbbf24" : "#38bdf8";
+                ctx.lineWidth = 4.2;
+                ctx.lineCap = "round";
+                ctx.shadowColor = idx % 2 === 0 ? "rgba(251,191,36,0.75)" : "rgba(56,189,248,0.75)";
+                ctx.shadowBlur = 12;
+                ctx.stroke();
+            });
+            if (progress > 0.45) {
+                const lp = easeOutCubic((progress - 0.45) / 0.4);
+                ctx.beginPath();
+                ctx.moveTo(0, -6);
+                ctx.lineTo(0, -6 + 24 * lp);
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 4;
+                ctx.stroke();
+            }
+            ctx.restore();
+        }
+
+        function drawVideoBackdrop(ctx, t) {
+            const W = 1280, H = 720;
+            const bg = ctx.createLinearGradient(0, 0, W, H);
+            bg.addColorStop(0, "#040a16");
+            bg.addColorStop(0.5, "#0a1932");
+            bg.addColorStop(1, "#050d1e");
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, W, H);
+
+            const orb1x = 240 + Math.sin(t * 0.45) * 90;
+            const orb1y = 170 + Math.cos(t * 0.35) * 50;
+            const g1 = ctx.createRadialGradient(orb1x, orb1y, 10, orb1x, orb1y, 380);
+            g1.addColorStop(0, "rgba(56, 189, 248, 0.20)");
+            g1.addColorStop(1, "rgba(56, 189, 248, 0)");
+            ctx.fillStyle = g1;
+            ctx.fillRect(0, 0, W, H);
+
+            const orb2x = 1040 + Math.cos(t * 0.4) * 85;
+            const orb2y = 540 + Math.sin(t * 0.5) * 45;
+            const g2 = ctx.createRadialGradient(orb2x, orb2y, 10, orb2x, orb2y, 360);
+            g2.addColorStop(0, "rgba(251, 191, 36, 0.14)");
+            g2.addColorStop(1, "rgba(251, 191, 36, 0)");
+            ctx.fillStyle = g2;
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.save();
+            ctx.strokeStyle = "rgba(125, 211, 252, 0.055)";
+            ctx.lineWidth = 1;
+            const shift = (t * 14) % 56;
+            for (let x = shift; x < W; x += 56) {
+                ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+            }
+            for (let y = shift; y < H; y += 56) {
+                ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+            }
+            ctx.restore();
+
+            vidState.particles.forEach(p => {
+                const px = (p.x + p.vx * t + W * 10) % W;
+                const py = (p.y + p.vy * t + H * 10) % H;
+                ctx.beginPath();
+                ctx.arc(px, py, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.gold ? "rgba(251, 191, 36, 0.42)" : "rgba(125, 211, 252, 0.36)";
+                ctx.fill();
+            });
+
+            drawArabicText(ctx, "BASMA CLOUD HR", 1160, 42, "700 16px 'JetBrains Mono', sans-serif", "rgba(186, 230, 253, 0.45)", "center");
+        }
+
+        function getSceneIndexFromTime(t) {
+            if (t < 6.5) return 0;
+            if (t < 13.0) return 1;
+            if (t < 20.5) return 2;
+            if (t < 28.0) return 3;
+            if (t < 35.0) return 4;
+            return 5;
+        }
+
+        function drawBasmaVideoFrame(t) {
+            const canvas = document.getElementById("basmaPromoCanvas");
+            if (!canvas) return;
+            const ctx = canvas.getContext("2d");
+            const W = 1280, H = 720;
+
+            drawVideoBackdrop(ctx, t);
+
+            const sceneIdx = getSceneIndexFromTime(t);
+            const br = promoConfig.brand || {};
+            const vd = promoConfig.video || {};
+
+            // ==================== المشهد 1: الافتتاحية السينمائية (0 - 6.5s) ====================
+            if (sceneIdx === 0) {
+                const lt = t;
+                const fadeOut = lt > 5.8 ? clamp01(1 - (lt - 5.8) / 0.7) : 1;
+                ctx.save();
+                ctx.globalAlpha = fadeOut;
+
+                drawGlowingFingerprint(ctx, W / 2, 225, 1.15 * easeOutBack(lt / 0.9), clamp01(lt / 2.2), t);
+
+                const p1 = easeOutCubic((lt - 0.5) / 0.9);
+                ctx.save();
+                ctx.globalAlpha = fadeOut * p1;
+                const tg = ctx.createLinearGradient(340, 360, 940, 420);
+                tg.addColorStop(0, "#fde68a");
+                tg.addColorStop(0.48, "#ffffff");
+                tg.addColorStop(1, "#38bdf8");
+                drawArabicText(ctx, br.name || "منصة بصمة HR", W / 2, 395 + (1 - p1) * 35, "900 74px 'Cairo', sans-serif", tg, "center");
+                ctx.restore();
+
+                const p2 = easeOutCubic((lt - 1.2) / 0.9);
+                ctx.save();
+                ctx.globalAlpha = fadeOut * p2;
+                drawArabicText(ctx, "منظومة الموارد البشرية والرواتب السحابية الذكية", W / 2, 472 + (1 - p2) * 28, "700 32px 'Cairo', sans-serif", "#bae6fd", "center");
+                ctx.restore();
+
+                const p3 = easeOutCubic((lt - 2.0) / 0.9);
+                ctx.save();
+                ctx.globalAlpha = fadeOut * p3;
+                const pills = ["⚡ دقة محاسبية 100%", "🔐 حماية Supabase RLS", "📱 تعمل من أي جهاز"];
+                pills.forEach((txt, i) => {
+                    const px = 260 + i * 380;
+                    drawGlassPanel(ctx, px - 145, 535, 290, 56, 28, "rgba(251, 191, 36, 0.45)", "rgba(14, 30, 56, 0.85)");
+                    drawArabicText(ctx, txt, px, 563, "700 22px 'Cairo', sans-serif", "#fde68a", "center");
+                });
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // ==================== المشهد 2: من الفوضى إلى الدقة التنفيذية (6.5 - 13s) ====================
+            else if (sceneIdx === 1) {
+                const lt = t - 6.5;
+                const fadeOut = lt > 5.8 ? clamp01(1 - (lt - 5.8) / 0.7) : 1;
+                ctx.save();
+                ctx.globalAlpha = fadeOut;
+
+                const isSolved = lt >= 2.7;
+                const headP = easeOutCubic(lt / 0.7);
+                drawArabicText(
+                    ctx,
+                    isSolved ? "مع بصمة HR.. كل شيء تحت سيطرتك بدقة 100%" : "وداعاً لصداع الإدارة اليدوية وأخطاء Excel",
+                    W / 2, 108 + (1 - headP) * 24,
+                    "900 44px 'Cairo', sans-serif",
+                    isSolved ? "#34d399" : "#fda4af",
+                    "center"
+                );
+
+                const pairs = [
+                    { bad: "❌ أيام ضائعة في حساب الرواتب يدوياً", good: "✅ إغلاق مسيّر الرواتب في 3 دقائق آلياً" },
+                    { bad: "❌ نسيان خصم السُلف وتعارض الأقساط", good: "✅ تصفير آلي للسُلف وقسائم واتساب فورية" },
+                    { bad: "❌ مفاجآت التفتيش وانتهاء العقود", good: "✅ رادارات إنذار مبكر + إضبارة وتأمينات A4" },
+                    { bad: "❌ فوضى التواصل مع رؤساء الأقسام", good: "✅ بوابات معزولة لكل قسم بكلمة مرور محمية" }
+                ];
+
+                pairs.forEach((row, i) => {
+                    const y = 195 + i * 114;
+                    const cardP = easeOutCubic((lt - i * 0.18) / 0.6);
+                    const flipP = isSolved ? easeOutCubic((lt - 2.7 - i * 0.14) / 0.55) : 0;
+                    const xOff = (1 - cardP) * 80;
+
+                    drawGlassPanel(
+                        ctx, 180 + xOff, y, 920, 90, 22,
+                        flipP > 0.5 ? "rgba(52, 211, 153, 0.55)" : "rgba(251, 113, 133, 0.45)",
+                        flipP > 0.5 ? "rgba(6, 78, 59, 0.35)" : "rgba(136, 19, 55, 0.25)"
+                    );
+                    drawArabicText(
+                        ctx,
+                        flipP > 0.5 ? row.good : row.bad,
+                        W / 2 + xOff, y + 45,
+                        "800 30px 'Cairo', sans-serif",
+                        flipP > 0.5 ? "#ecfdf5" : "#ffe4e6",
+                        "center"
+                    );
+                });
+
+                if (lt >= 2.4 && lt <= 3.5) {
+                    const scanX = W - ((lt - 2.4) / 1.1) * W;
+                    const sg = ctx.createLinearGradient(scanX - 90, 0, scanX + 90, 0);
+                    sg.addColorStop(0, "rgba(251,191,36,0)");
+                    sg.addColorStop(0.5, "rgba(251,191,36,0.75)");
+                    sg.addColorStop(1, "rgba(251,191,36,0)");
+                    ctx.fillStyle = sg;
+                    ctx.fillRect(scanX - 90, 140, 180, 520);
+                }
+                ctx.restore();
+            }
+
+            // ==================== المشهد 3: الرواتب (208 س) + البصمة ZKTeco وماسح QR (13 - 20.5s) ====================
+            else if (sceneIdx === 2) {
+                const lt = t - 13.0;
+                const fadeOut = lt > 6.8 ? clamp01(1 - (lt - 6.8) / 0.7) : 1;
+                ctx.save();
+                ctx.globalAlpha = fadeOut;
+
+                drawArabicText(ctx, "محرك الرواتب الذكي (208 س) + البصمة وماسح QR", W / 2, 78, "900 42px 'Cairo', sans-serif", "#ffffff", "center");
+                drawArabicText(ctx, "يعمل مع أجهزة ZKTeco أو بدون جهاز بصمة عبر كاميرا أي هاتف", W / 2, 128, "600 24px 'Cairo', sans-serif", "#7dd3fc", "center");
+
+                const pR = easeOutCubic(lt / 0.8);
+                ctx.save();
+                ctx.translate((1 - pR) * 80, 0);
+                drawGlassPanel(ctx, 640, 180, 560, 440, 28, "rgba(56, 189, 248, 0.45)", "rgba(10, 24, 48, 0.86)");
+                drawArabicText(ctx, "💰 مسيّر الرواتب والسُلف الآلي", 920, 228, "800 28px 'Cairo', sans-serif", "#fde68a", "center");
+
+                const metrics = [
+                    { k: "معيار ساعات الدوام الشهري", v: "208 ساعة", col: "#38bdf8" },
+                    { k: "حساب الإضافي والتأخير", v: "آلي 100%", col: "#34d399" },
+                    { k: "تصفير السُلف والأقساط", v: "تلقائي", col: "#fbbf24" },
+                    { k: "إرسال قسيمة الراتب", v: "واتساب مباشر", col: "#a7f3d0" }
+                ];
+                metrics.forEach((m, idx) => {
+                    const my = 285 + idx * 78;
+                    const mp = easeOutCubic((lt - 0.5 - idx * 0.25) / 0.5);
+                    ctx.save();
+                    ctx.globalAlpha = fadeOut * mp;
+                    drawGlassPanel(ctx, 675, my, 490, 62, 16, "rgba(255,255,255,0.12)", "rgba(255,255,255,0.05)");
+                    drawArabicText(ctx, m.k, 1140, my + 31, "700 22px 'Cairo', sans-serif", "#e2e8f0", "right");
+                    drawArabicText(ctx, m.v, 700, my + 31, "800 22px 'Cairo', sans-serif", m.col, "left");
+                    ctx.restore();
+                });
+                ctx.restore();
+
+                const pL = easeOutCubic((lt - 0.2) / 0.8);
+                ctx.save();
+                ctx.translate(-(1 - pL) * 80, 0);
+                drawGlassPanel(ctx, 80, 180, 520, 440, 28, "rgba(251, 191, 36, 0.45)", "rgba(10, 24, 48, 0.86)");
+                drawArabicText(ctx, "📷 بطاقة وماسح دوام QR الذكي", 340, 228, "800 28px 'Cairo', sans-serif", "#38bdf8", "center");
+
+                const qx = 240, qy = 268, qs = 200;
+                drawRoundRect(ctx, qx - 14, qy - 14, qs + 28, qs + 28, 20);
+                ctx.fillStyle = "#ffffff";
+                ctx.fill();
+                ctx.fillStyle = "#0f172a";
+                const drawFinder = (fx, fy) => {
+                    ctx.fillRect(fx, fy, 48, 48);
+                    ctx.fillStyle = "#ffffff"; ctx.fillRect(fx + 8, fy + 8, 32, 32);
+                    ctx.fillStyle = "#0f172a"; ctx.fillRect(fx + 16, fy + 16, 16, 16);
+                };
+                drawFinder(qx + 8, qy + 8);
+                drawFinder(qx + qs - 56, qy + 8);
+                drawFinder(qx + 8, qy + qs - 56);
+                for (let r = 0; r < 7; r++) {
+                    for (let c = 0; c < 7; c++) {
+                        if ((r < 3 && c < 3) || (r < 3 && c > 3) || (r > 3 && c < 3)) continue;
+                        if ((r * 7 + c * 3) % 2 === 0) {
+                            ctx.fillRect(qx + 22 + c * 22, qy + 22 + r * 22, 15, 15);
+                        }
+                    }
+                }
+                const laserY = qy + ((Math.sin(lt * 3.2) + 1) / 2) * qs;
+                ctx.strokeStyle = "#10b981";
+                ctx.lineWidth = 4;
+                ctx.shadowColor = "#10b981";
+                ctx.shadowBlur = 16;
+                ctx.beginPath();
+                ctx.moveTo(qx - 18, laserY);
+                ctx.lineTo(qx + qs + 18, laserY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                const okPulse = 0.8 + 0.2 * Math.sin(lt * 5);
+                drawGlassPanel(ctx, 130, 512, 420, 76, 18, `rgba(16, 185, 129, ${okPulse})`, "rgba(6, 78, 59, 0.45)");
+                drawArabicText(ctx, "✅ تم تسجيل الحضور • 08:00 ص", 340, 540, "800 22px 'Cairo', sans-serif", "#6ee7b7", "center");
+                drawArabicText(ctx, "متوافق أيضاً مع استيراد ZKTeco / ZKBio Time", 340, 570, "600 17px 'Cairo', sans-serif", "#cbd5e1", "center");
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // ==================== المشهد 4: الإضبارة القانونية + التأمينات 24.1% + العُهد + الرادارات (20.5 - 28s) ====================
+            else if (sceneIdx === 3) {
+                const lt = t - 20.5;
+                const fadeOut = lt > 6.8 ? clamp01(1 - (lt - 6.8) / 0.7) : 1;
+                ctx.save();
+                ctx.globalAlpha = fadeOut;
+
+                drawArabicText(ctx, "حماية قانونية ومالية كاملة لمنشأتك", W / 2, 78, "900 44px 'Cairo', sans-serif", "#fde68a", "center");
+                drawArabicText(ctx, "كل ما يطلبه التفتيش والإدارة القانونية جاهز للطباعة بضغطة زر", W / 2, 128, "600 24px 'Cairo', sans-serif", "#bae6fd", "center");
+
+                const cards = [
+                    { icon: "📑", title: "الإضبارة وعقود العمل A4", sub: "توليد تلقائي لعقد العمل\nوالاستمارة القانونية PDF", col: "#38bdf8" },
+                    { icon: "🏛️", title: "التأمينات الاجتماعية 24.1%", sub: "حساب دقيق لحصة العامل\nوحصة المنشأة شهرياً", col: "#fbbf24" },
+                    { icon: "📦", title: "العُهد وبراءة الذمة PDF", sub: "سند استلام عُهد رسمي\nوشهادة خبرة ومخالصة", col: "#c084fc" }
+                ];
+
+                cards.forEach((c, i) => {
+                    const cp = easeOutBack((lt - i * 0.32) / 0.75);
+                    const cx = 920 - i * 390;
+                    const cw = 350, ch = 290;
+                    ctx.save();
+                    ctx.translate(cx, 325 + (1 - cp) * 45);
+                    ctx.scale(0.88 + 0.12 * clamp01(cp), 0.88 + 0.12 * clamp01(cp));
+                    drawGlassPanel(ctx, -cw / 2, -ch / 2, cw, ch, 26, c.col, "rgba(12, 26, 50, 0.88)");
+                    drawArabicText(ctx, c.icon, 0, -82, "700 54px 'Cairo', sans-serif", "#ffffff", "center");
+                    drawArabicText(ctx, c.title, 0, -8, "800 25px 'Cairo', sans-serif", c.col, "center");
+                    const lines = c.sub.split("\n");
+                    drawArabicText(ctx, lines[0], 0, 44, "600 21px 'Cairo', sans-serif", "#e2e8f0", "center");
+                    drawArabicText(ctx, lines[1], 0, 78, "600 21px 'Cairo', sans-serif", "#cbd5e1", "center");
+                    ctx.restore();
+                });
+
+                const rp = easeOutCubic((lt - 1.3) / 0.7);
+                ctx.save();
+                ctx.globalAlpha = fadeOut * rp;
+                drawGlassPanel(ctx, 110, 520, 1060, 108, 24, "rgba(251, 191, 36, 0.55)", "rgba(120, 53, 15, 0.25)");
+                drawArabicText(ctx, "📡 رادارات الإنذار المبكر تعمل تلقائياً 24/7", W / 2, 555, "800 27px 'Cairo', sans-serif", "#fde68a", "center");
+                drawArabicText(ctx, "تنبيه انتهاء العقود  •  فترة التجربة (90 يوم)  •  البطاقات الصحية  •  سجل الإنذارات وكتب الشكر", W / 2, 595, "600 21px 'Cairo', sans-serif", "#f8fafc", "center");
+                ctx.restore();
+
+                ctx.restore();
+            }
+
+            // ==================== المشهد 5: بوابات رؤساء الأقسام والأمان السحابي (28 - 35s) ====================
+            else if (sceneIdx === 4) {
+                const lt = t - 28.0;
+                const fadeOut = lt > 6.3 ? clamp01(1 - (lt - 6.3) / 0.7) : 1;
+                ctx.save();
+                ctx.globalAlpha = fadeOut;
+
+                drawArabicText(ctx, "بوابات معزولة لرؤساء الأقسام + تشفير سحابي RLS", W / 2, 78, "900 42px 'Cairo', sans-serif", "#ffffff", "center");
+                drawArabicText(ctx, "كل رئيس قسم يدخل برابط وكلمة مرور مستقلة لمتابعة فريقه فقط", W / 2, 128, "600 24px 'Cairo', sans-serif", "#6ee7b7", "center");
+
+                const cx = W / 2, cy = 375;
+                const sp = easeOutBack(lt / 0.8);
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.scale(sp, sp);
+                const shGlow = ctx.createRadialGradient(0, 0, 10, 0, 0, 130);
+                shGlow.addColorStop(0, "rgba(16, 185, 129, 0.35)");
+                shGlow.addColorStop(1, "rgba(16, 185, 129, 0)");
+                ctx.fillStyle = shGlow;
+                ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.fill();
+
+                drawGlassPanel(ctx, -140, -90, 280, 180, 30, "rgba(16, 185, 129, 0.75)", "rgba(6, 48, 42, 0.92)");
+                drawArabicText(ctx, "🔐", 0, -34, "700 48px 'Cairo', sans-serif", "#ffffff", "center");
+                drawArabicText(ctx, "خزنة Supabase RLS", 0, 22, "800 24px 'Cairo', sans-serif", "#6ee7b7", "center");
+                drawArabicText(ctx, "مزامنة فورية + نسخ JSON", 0, 56, "600 18px 'Cairo', sans-serif", "#d1fae5", "center");
+                ctx.restore();
+
+                const depts = [
+                    { x: 245, y: 265, label: "🔒 رئيس قسم المبيعات", sub: "يرى موظفي قسمه فقط" },
+                    { x: 1035, y: 265, label: "🔒 رئيس قسم الإنتاج", sub: "يرفع الإجازات والسُلف" },
+                    { x: 245, y: 495, label: "🔒 رئيس قسم الصالة", sub: "تنبيهات فورية للـ HR" },
+                    { x: 1035, y: 495, label: "📱 تطبيق PWA للجوال", sub: "إدارة كاملة من هاتفك" }
+                ];
+                depts.forEach((d, idx) => {
+                    const dp = easeOutCubic((lt - 0.5 - idx * 0.22) / 0.6);
+                    ctx.save();
+                    ctx.globalAlpha = fadeOut * dp;
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(d.x, d.y);
+                    ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+                    ctx.lineWidth = 2.4;
+                    ctx.setLineDash([8, 8]);
+                    ctx.lineDashOffset = -lt * 35;
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    drawGlassPanel(ctx, d.x - 165, d.y - 52, 330, 104, 22, "rgba(56, 189, 248, 0.45)", "rgba(13, 27, 50, 0.90)");
+                    drawArabicText(ctx, d.label, d.x, d.y - 14, "800 23px 'Cairo', sans-serif", "#e0f2fe", "center");
+                    drawArabicText(ctx, d.sub, d.x, d.y + 22, "600 18px 'Cairo', sans-serif", "#94a3b8", "center");
+                    ctx.restore();
+                });
+
+                ctx.restore();
+            }
+
+            // ==================== المشهد 6: الخاتمة والدعوة للاشتراك مع الأسعار الحية (35 - 42s) ====================
+            else {
+                const lt = t - 35.0;
+                const p1 = easeOutBack(lt / 0.8);
+                drawGlowingFingerprint(ctx, W / 2, 165, 0.82 * clamp01(p1), 1, t);
+
+                const activePlans = (promoConfig.plans || []).filter(p => p.active !== false);
+                let lowestPriceTxt = "$29";
+                if (activePlans.length > 0) {
+                    const minUsd = Math.min(...activePlans.map(p => calcPlanPriceUsd(p).finalUsd));
+                    lowestPriceTxt = formatMoney(minUsd);
+                }
+
+                const tg = ctx.createLinearGradient(340, 260, 940, 320);
+                tg.addColorStop(0, "#fde68a");
+                tg.addColorStop(0.5, "#ffffff");
+                tg.addColorStop(1, "#38bdf8");
+                drawArabicText(ctx, "ابدأ التحوّل الرقمي في منشأتك اليوم", W / 2, 295, "900 50px 'Cairo', sans-serif", tg, "center");
+
+                const p2 = easeOutCubic((lt - 0.45) / 0.7);
+                ctx.save();
+                ctx.globalAlpha = p2;
+                drawGlassPanel(ctx, 250, 355, 780, 128, 28, "rgba(251, 191, 36, 0.72)", "rgba(16, 32, 58, 0.92)");
+                drawArabicText(ctx, `باقات مرنة تبدأ من ${lowestPriceTxt} فقط`, W / 2, 398, "900 36px 'Cairo', sans-serif", "#fbbf24", "center");
+                drawArabicText(ctx, vd.finalTagline || "تهيئة فورية • تدريب مجاني • دعم فني مباشر", W / 2, 446, "700 22px 'Cairo', sans-serif", "#bae6fd", "center");
+                ctx.restore();
+
+                const p3 = easeOutCubic((lt - 1.0) / 0.7);
+                ctx.save();
+                ctx.globalAlpha = p3;
+                drawRoundRect(ctx, W / 2 - 255, 518, 510, 74, 37);
+                const btnG = ctx.createLinearGradient(W / 2 - 255, 518, W / 2 + 255, 592);
+                btnG.addColorStop(0, "#f59e0b");
+                btnG.addColorStop(0.5, "#fbbf24");
+                btnG.addColorStop(1, "#d97706");
+                ctx.fillStyle = btnG;
+                ctx.fill();
+                drawArabicText(ctx, `💬 تواصل واحجز نسختك: ${br.phoneDisplay || "0997811005"}`, W / 2, 555, "900 28px 'Cairo', sans-serif", "#0b1324", "center");
+                ctx.restore();
+            }
+
+            const pct = clamp01(t / VID_DURATION) * 100;
+            const fill = document.getElementById("vidProgressFill");
+            if (fill) fill.style.width = pct.toFixed(2) + "%";
+            const fmt = (s) => {
+                const sec = Math.max(0, Math.floor(s));
+                return `00:${String(sec).padStart(2, "0")}`;
+            };
+            const td = document.getElementById("vidTimeDisplay");
+            if (td) td.textContent = `${fmt(t)} / ${fmt(VID_DURATION)}`;
+
+            if (sceneIdx !== vidState.lastSceneIdx) {
+                if (vidState.playing && vidState.lastSceneIdx !== -1) playSceneChime();
+                vidState.lastSceneIdx = sceneIdx;
+                document.querySelectorAll(".vid-ch-btn").forEach(b => {
+                    b.classList.toggle("active", Number(b.dataset.ch) === sceneIdx);
+                });
+            }
+        }
+
+        function basmaVideoLoop(now) {
+            if (!vidState.playing) return;
+            const dt = Math.min(0.1, (now - vidState.lastPerf) / 1000);
+            vidState.lastPerf = now;
+            vidState.time += dt;
+            if (vidState.time >= VID_DURATION) {
+                vidState.time = VID_DURATION;
+                drawBasmaVideoFrame(vidState.time);
+                basmaVideoPause();
+                document.getElementById("vidBigOverlay")?.classList.remove("hidden");
+                return;
+            }
+            drawBasmaVideoFrame(vidState.time);
+            vidState.rafId = requestAnimationFrame(basmaVideoLoop);
+        }
+
+        function basmaVideoPlay() {
+            if (vidState.time >= VID_DURATION - 0.15) vidState.time = 0;
+            vidState.playing = true;
+            vidState.lastPerf = performance.now();
+            document.getElementById("vidBigOverlay")?.classList.add("hidden");
+            const btn = document.getElementById("vidPlayBtn");
+            if (btn) btn.textContent = "⏸️ إيقاف";
+            startCorporateMusicLoop();
+            cancelAnimationFrame(vidState.rafId);
+            vidState.rafId = requestAnimationFrame(basmaVideoLoop);
+        }
+
+        function basmaVideoPause() {
+            vidState.playing = false;
+            cancelAnimationFrame(vidState.rafId);
+            stopCorporateMusicLoop();
+            const btn = document.getElementById("vidPlayBtn");
+            if (btn) btn.textContent = "▶️ تشغيل";
+        }
+
+        function basmaVideoTogglePlay() {
+            if (vidState.playing) basmaVideoPause();
+            else basmaVideoPlay();
+        }
+
+        function basmaVideoPlayFromHero() {
+            const vd = promoConfig.video || {};
+            if (vd.mode !== "external" && !vidState.playing) {
+                basmaVideoPlay();
+            }
+        }
+
+        function basmaVideoRestart() {
+            vidState.time = 0;
+            vidState.lastSceneIdx = -1;
+            basmaVideoPlay();
+        }
+
+        function basmaVideoJumpTo(sec) {
+            vidState.time = Math.max(0, Math.min(VID_DURATION - 0.1, Number(sec) || 0));
+            drawBasmaVideoFrame(vidState.time);
+            if (!vidState.playing) basmaVideoPlay();
+        }
+
+        function basmaVideoSeekClick(ev) {
+            const track = document.getElementById("vidProgressTrack");
+            if (!track) return;
+            const rect = track.getBoundingClientRect();
+            const ratio = clamp01((ev.clientX - rect.left) / rect.width);
+            vidState.time = ratio * VID_DURATION;
+            drawBasmaVideoFrame(vidState.time);
+        }
+
+        function basmaVideoToggleMute() {
+            vidState.muted = !vidState.muted;
+            if (vidState.masterGain && vidState.audioCtx) {
+                vidState.masterGain.gain.setValueAtTime(vidState.muted ? 0 : 0.28, vidState.audioCtx.currentTime);
+            }
+            const btn = document.getElementById("vidMuteBtn");
+            if (btn) btn.textContent = vidState.muted ? "🔇" : "🔊";
+        }
+
+        function basmaVideoFullscreen() {
+            const wrap = document.getElementById("motionVideoWrapper");
+            if (!wrap) return;
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            } else if (wrap.requestFullscreen) {
+                wrap.requestFullscreen().catch(() => {});
+            }
+        }
+
+        // ==================== تصدير الفيديو الترويجي كملف WebM مع الصوت للنشر على فيسبوك وواتساب ====================
+        async function basmaVideoDownloadWebM() {
+            if (vidState.exporting) return;
+            const canvas = document.getElementById("basmaPromoCanvas");
+            if (!canvas || typeof MediaRecorder === "undefined" || !canvas.captureStream) {
+                alert("⚠️ متصفحك الحالي لا يدعم تصدير الفيديو المباشر — افتح الصفحة في Google Chrome أو Microsoft Edge واضغط تحميل الفيديو.");
+                return;
+            }
+            vidState.exporting = true;
+            basmaVideoPause();
+
+            const overlay = document.getElementById("vidExportOverlay");
+            const bar = document.getElementById("vidExportBar");
+            const pctEl = document.getElementById("vidExportPct");
+            document.getElementById("vidBigOverlay")?.classList.add("hidden");
+            overlay.classList.remove("hidden");
+
+            try {
+                const videoStream = canvas.captureStream(30);
+                ensureVideoAudioEngine();
+                const tracks = [...videoStream.getVideoTracks()];
+                if (vidState.mediaDest && vidState.mediaDest.stream) {
+                    tracks.push(...vidState.mediaDest.stream.getAudioTracks());
+                }
+                const combinedStream = new MediaStream(tracks);
+                const mimeCandidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+                const chosenMime = mimeCandidates.find(m => MediaRecorder.isTypeSupported(m)) || "video/webm";
+                const recorder = new MediaRecorder(combinedStream, { mimeType: chosenMime, videoBitsPerSecond: 4500000 });
+                const chunks = [];
+                recorder.ondataavailable = (e) => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+
+                const donePromise = new Promise(resolve => {
+                    recorder.onstop = () => resolve(new Blob(chunks, { type: chosenMime }));
+                });
+
+                vidState.time = 0;
+                vidState.lastSceneIdx = -1;
+                vidState.playing = true;
+                vidState.lastPerf = performance.now();
+                startCorporateMusicLoop();
+                recorder.start(250);
+
+                await new Promise(resolve => {
+                    const stepExport = (now) => {
+                        const dt = Math.min(0.08, (now - vidState.lastPerf) / 1000);
+                        vidState.lastPerf = now;
+                        vidState.time += dt;
+                        const p = clamp01(vidState.time / VID_DURATION);
+                        drawBasmaVideoFrame(Math.min(vidState.time, VID_DURATION));
+                        bar.style.width = Math.round(p * 100) + "%";
+                        pctEl.textContent = `${Math.round(p * 100)}% — لا تغلق الصفحة حتى يكتمل التحميل`;
+                        if (vidState.time >= VID_DURATION) {
+                            resolve();
+                            return;
+                        }
+                        requestAnimationFrame(stepExport);
+                    };
+                    requestAnimationFrame(stepExport);
+                });
+
+                basmaVideoPause();
+                recorder.stop();
+                const blob = await donePromise;
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "Basma_HR_Promo_Video_HD.webm";
+                document.body.appendChild(a);
+                a.click();
+                setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 500);
+                showPromoToast("🎉 تم تحميل الفيديو الترويجي بنجاح (HD + موسيقى)!");
+            } catch (e) {
+                showPromoToast("⚠️ تعذر تسجيل الفيديو: " + (e.message || e));
+            } finally {
+                vidState.exporting = false;
+                overlay.classList.add("hidden");
+                basmaVideoPause();
+                vidState.time = 0;
+                drawBasmaVideoFrame(0);
+                document.getElementById("vidBigOverlay")?.classList.remove("hidden");
+            }
+        }
+
+        // ==================== التشغيل الأولي ====================
+        (async function bootPromoPage() {
+            initPromoTheme();
+            switchFeatureTab("payroll", document.querySelector("#features .feat-tab"));
+            renderFaq();
+
+            try {
+                const savedSb = sessionStorage.getItem(SB_ADMIN_TOKEN_KEY);
+                if (savedSb) sbSession = JSON.parse(savedSb);
+            } catch (e) {}
+
+            const params = new URLSearchParams(window.location.search);
+            const isAdminQuery = params.get("admin") === "1";
+            if (isAdminQuery) {
+                try {
+                    const draft = localStorage.getItem(LOCAL_DRAFT_KEY);
+                    if (draft) promoConfig = JSON.parse(draft);
+                } catch (e) {}
+            }
+
+            renderAll();
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => drawBasmaVideoFrame(vidState.time)).catch(() => {});
+            }
+
+            await loadCloudPromoConfig();
+
+            const urlCode = params.get("code") || params.get("coupon");
+            if (urlCode) {
+                document.getElementById("couponInput").value = urlCode.toUpperCase();
+                applyPromoCoupon();
+            }
+
+            if (isAdminQuery) {
+                openAdminPanel();
+            }
+
+            window.addEventListener("keydown", (e) => {
+                if (e.ctrlKey && e.shiftKey && (e.key === "A" || e.key === "a")) {
+                    e.preventDefault();
+                    openAdminPanel();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
