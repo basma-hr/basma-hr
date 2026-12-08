@@ -817,6 +817,10 @@
     <script src="js/09d-v93-sync-security-vault.js?v=96"></script>
     <script src="js/09e-v95-safe-sync-ui-backup.js?v=96"></script>
     <script src="js/10-app-boot.js?v=96"></script>
-
+<script>
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(function () {});
+  }
+</script>
 </body>
 </html>
