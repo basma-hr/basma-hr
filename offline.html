@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#07101e">
+    <title>بصمة HR — غير متصل بالإنترنت</title>
+    <style>
+        * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; }
+        body {
+            margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: radial-gradient(circle at top, #0d2142 0%, #07101e 65%); color: #e8f1fc; padding: 24px; text-align: center;
+        }
+        .card {
+            max-width: 420px; width: 100%; background: rgba(14, 28, 50, 0.85);
+            border: 1px solid rgba(125, 211, 252, 0.25); border-radius: 24px; padding: 32px 24px;
+            box-shadow: 0 24px 48px rgba(0,0,0,0.6);
+        }
+        img { width: 84px; height: 84px; border-radius: 20px; margin-bottom: 16px; }
+        h1 { font-size: 20px; margin: 0 0 10px; color: #fde68a; }
+        p { font-size: 14px; line-height: 1.7; color: #9fb7d6; margin: 0 0 22px; }
+        button {
+            background: linear-gradient(135deg, #0284c7, #38bdf8); color: #fff; border: 0;
+            padding: 12px 28px; border-radius: 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <img src="icons/icon-192.png" alt="بصمة HR">
+        <h1>لا يوجد اتصال بالإنترنت حالياً</h1>
+        <p>تطبيق <strong>بصمة HR</strong> يحتاج إلى اتصال بالإنترنت للمزامنة الآمنة مع قاعدة البيانات السحابية. تحقق من الشبكة ثم أعد المحاولة.</p>
+        <button onclick="window.location.reload()">🔄 إعادة المحاولة</button>
+    </div>
+</body>
+</html>

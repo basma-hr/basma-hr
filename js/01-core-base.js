@@ -56,35 +56,18 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             `;
         }
 
-        // ==================== 3. تفعيل تثبيت الموقع كتطبيق (PWA) ====================
+        // ==================== 3. تفعيل تثبيت الموقع كتطبيق أندرويد و PWA (v96: ملفات ثابتة حقيقية) ====================
         let deferredPwaPrompt = null;
         (function initPWA() {
-            const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#07101e"/><circle cx="256" cy="256" r="200" fill="none" stroke="#38bdf8" stroke-width="16"/><text x="50%" y="56%" dominant-baseline="middle" text-anchor="middle" fill="#38bdf8" font-family="sans-serif" font-weight="900" font-size="175">HR</text></svg>`;
-            const iconUrl = "data:image/svg+xml;utf8," + encodeURIComponent(svgIcon);
-            const manifestObj = {
-                name: "منظومة علاء الدين العبود — الموارد البشرية (HR)",
-                short_name: "منظومة HR",
-                start_url: window.location.href,
-                display: "standalone",
-                background_color: "#07101e",
-                theme_color: "#07101e",
-                orientation: "any",
-                icons: [
-                    { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
-                    { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
-                ]
-            };
-            const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-            document.getElementById("pwaManifestLink").setAttribute("href", URL.createObjectURL(manifestBlob));
+            const mLink = document.getElementById("pwaManifestLink");
+            if (mLink && !mLink.getAttribute("href")) {
+                mLink.setAttribute("href", "manifest.json");
+            }
 
             if ("serviceWorker" in navigator && window.location.protocol.startsWith("http")) {
-                const swCode = `
-                    self.addEventListener('install', e => self.skipWaiting());
-                    self.addEventListener('activate', e => e.waitUntil(clients.claim()));
-                    self.addEventListener('fetch', e => {});
-                `;
-                const swBlob = new Blob([swCode], { type: "application/javascript" });
-                navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+                window.addEventListener("load", () => {
+                    navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+                });
             }
 
             window.addEventListener("beforeinstallprompt", (e) => {

@@ -1,0 +1,80 @@
+{
+  "id": "./index.html",
+  "name": "منصة بصمة HR — منظومة الموارد البشرية السحابية",
+  "short_name": "بصمة HR",
+  "description": "منظومة سحابية متكاملة لإدارة الموارد البشرية، البصمة وماسح دوام QR، الرواتب، التأمينات الاجتماعية، الإضبارة القانونية، العُهد، وبوابات رؤساء الأقسام.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
+  "background_color": "#07101e",
+  "theme_color": "#07101e",
+  "categories": [
+    "business",
+    "productivity",
+    "finance"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "icons/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "لوحة القيادة التنفيذية لمنصة بصمة HR"
+    },
+    {
+      "src": "icons/screenshot-mobile.png",
+      "sizes": "540x960",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "تطبيق بصمة HR للأندرويد والهواتف الذكية"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "فتح منصة بصمة HR",
+      "short_name": "بصمة HR",
+      "description": "الدخول السريع إلى منظومة الموارد البشرية",
+      "url": "./index.html",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ]
+}
