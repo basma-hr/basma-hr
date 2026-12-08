@@ -1,0 +1,618 @@
+/* ==================== 06. واجهة تطبيق الهاتف والأندرويد الاحترافية (v97 Mobile Native App UI) ==================== */
+/* تعمل تلقائياً على شاشات الهواتف (<= 900px) أو داخل تطبيق الأندرويد المثبت، دون أي تغيير على نسخة الحاسوب */
+
+/* إخفاء عناصر الهاتف على الحاسوب */
+#basmaMobileTopBar,
+#basmaMobileBottomNav,
+#basmaMobileSheetBackdrop,
+#basmaMobileBottomSheet,
+.v97-mobile-cards-wrap,
+.v97-mobile-view-bar,
+.v97-swipe-hint {
+    display: none;
+}
+
+@media screen and (max-width: 900px) {
+    html.basma-mobile-mode,
+    html.basma-mobile-mode body {
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-x: hidden !important;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* منع تكبير المتصفح التلقائي عند لمس حقول الإدخال */
+    html.basma-mobile-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+    html.basma-mobile-mode select,
+    html.basma-mobile-mode textarea {
+        font-size: 16px !important;
+    }
+
+    /* 1) إخفاء الهيدر وشريط التبويبات العريضين على الهاتف واستبدالهما بشريط تطبيق أنيق */
+    html.basma-mobile-mode.basma-authenticated header,
+    html.basma-mobile-mode.basma-authenticated nav {
+        display: none !important;
+    }
+
+    /* الشريط العلوي المدمج لتطبيق الهاتف */
+    html.basma-mobile-mode.basma-authenticated #basmaMobileTopBar {
+        display: flex !important;
+        position: sticky;
+        top: 0;
+        z-index: 45;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        padding-top: max(10px, env(safe-area-inset-top));
+        background: var(--glass-header);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border-bottom: 1px solid rgba(56, 189, 248, 0.22);
+        color: #ffffff;
+        box-shadow: 0 8px 24px -8px rgba(2, 8, 20, 0.65);
+    }
+
+    .v97-m-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .v97-m-logo-badge {
+        width: 36px;
+        height: 36px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(56, 189, 248, 0.24));
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 900;
+        font-size: 15px;
+        color: #fde68a;
+        flex-shrink: 0;
+    }
+
+    .v97-m-comp-select {
+        background: rgba(15, 23, 42, 0.85);
+        color: #e0f2fe;
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        border-radius: 10px;
+        padding: 3px 8px;
+        font-size: 12.5px !important;
+        font-weight: 800;
+        max-width: 175px;
+        text-overflow: ellipsis;
+    }
+
+    .v97-m-top-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .v97-m-sync-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        background: rgba(16, 185, 129, 0.16);
+        border: 1px solid rgba(16, 185, 129, 0.45);
+        color: #a7f3d0;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    .v97-m-tools-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 7px 11px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 800;
+        border: 0;
+        cursor: pointer;
+        box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.55);
+    }
+
+    /* 2) شريط التنقل السفلي الثابت (Android Bottom Navigation Bar) */
+    html.basma-mobile-mode.basma-authenticated.v97-role-hr #basmaMobileBottomNav {
+        display: grid !important;
+        grid-template-columns: repeat(5, 1fr);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 46;
+        background: var(--glass-header);
+        backdrop-filter: blur(24px);
+        -webkit-backdrop-filter: blur(24px);
+        border-top: 1px solid rgba(56, 189, 248, 0.25);
+        padding: 6px 4px;
+        padding-bottom: max(8px, env(safe-area-inset-bottom));
+        box-shadow: 0 -10px 28px -8px rgba(2, 8, 20, 0.72);
+    }
+
+    .v97-bnav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        padding: 5px 2px;
+        border-radius: 12px;
+        background: transparent;
+        border: 0;
+        color: #94a3b8;
+        font-size: 10.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+    }
+
+    .v97-bnav-item .v97-bnav-ic {
+        font-size: 18px;
+        line-height: 1.1;
+    }
+
+    .v97-bnav-item.active {
+        color: #38bdf8;
+        background: rgba(56, 189, 248, 0.15);
+        font-weight: 900;
+    }
+
+    .v97-bnav-item.active .v97-bnav-ic {
+        transform: scale(1.12);
+    }
+
+    /* مساحة سفلية كافية حتى لا يغطي الشريط السفلي آخر بطاقة */
+    html.basma-mobile-mode.basma-authenticated main,
+    html.basma-mobile-mode.basma-authenticated .app-scroll {
+        padding: 10px 10px 92px 10px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+    }
+
+    /* رفع زر المساعد الذكي وأزرار الزوايا فوق شريط التنقل السفلي */
+    html.basma-mobile-mode #basma3dAiMascot,
+    html.basma-mobile-mode #basmaBackToTop,
+    html.basma-mobile-mode #deptHeadSupportFab {
+        bottom: 78px !important;
+    }
+
+    /* 3) القائمة السفلية المنزلقة (Android Bottom Sheet) */
+    #basmaMobileSheetBackdrop.open {
+        display: block !important;
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(2, 6, 18, 0.72);
+        backdrop-filter: blur(4px);
+    }
+
+    #basmaMobileBottomSheet.open {
+        display: flex !important;
+        flex-direction: column;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 85;
+        max-height: 84vh;
+        border-top-left-radius: 24px;
+        border-top-right-radius: 24px;
+        background: var(--glass-surface);
+        backdrop-filter: blur(26px);
+        -webkit-backdrop-filter: blur(26px);
+        border-top: 1.5px solid rgba(56, 189, 248, 0.35);
+        box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.75);
+        padding: 12px 16px max(20px, env(safe-area-inset-bottom));
+        color: var(--text-primary);
+        animation: v97SheetUp 0.22s ease-out;
+    }
+
+    @keyframes v97SheetUp {
+        from { transform: translateY(100%); }
+        to { transform: translateY(0); }
+    }
+
+    .v97-sheet-handle {
+        width: 42px;
+        height: 4px;
+        border-radius: 99px;
+        background: rgba(148, 163, 184, 0.45);
+        margin: 0 auto 10px;
+    }
+
+    .v97-sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        overflow-y: auto;
+        padding-bottom: 6px;
+    }
+
+    .v97-sheet-btn {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 12px;
+        border-radius: 14px;
+        background: var(--glass-elevated);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-primary);
+        font-size: 12px;
+        font-weight: 800;
+        text-align: right;
+        cursor: pointer;
+    }
+
+    .v97-sheet-btn:active {
+        transform: scale(0.98);
+        border-color: #38bdf8;
+    }
+
+    /* 4) شريط التبديل بين وضع البطاقات ووضع الجدول الكامل */
+    html.basma-mobile-mode .v97-mobile-view-bar {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 14px;
+        background: var(--glass-elevated);
+        border: 1px solid var(--border-subtle);
+        margin-bottom: 10px;
+    }
+
+    html.basma-mobile-mode .v97-mode-pills {
+        display: inline-flex;
+        padding: 3px;
+        border-radius: 11px;
+        background: rgba(15, 23, 42, 0.35);
+        border: 1px solid var(--border-subtle);
+    }
+
+    html.basma-mobile-mode .v97-mode-pill {
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: 0;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+    }
+
+    html.basma-mobile-mode .v97-mode-pill.active {
+        background: linear-gradient(135deg, #0284c7, #38bdf8);
+        color: #ffffff;
+    }
+
+    /* 5) بطاقات السجل الشامل (view-master) وبطاقات مسير الرواتب (view-payroll) */
+    html.basma-mobile-mode:not(.v97-force-desktop-tables) .v97-mobile-cards-wrap {
+        display: flex !important;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    /* إخفاء الجدول العريض على الشاشة فقط عند تفعيل وضع البطاقات (يبقى في DOM للتصدير والطباعة) */
+    html.basma-mobile-mode:not(.v97-force-desktop-tables) #view-master table,
+    html.basma-mobile-mode:not(.v97-force-desktop-tables) #payrollPaper .overflow-x-auto > table {
+        display: none !important;
+    }
+
+    /* تصميم بطاقة الموظف في السجل الشامل */
+    .v97-emp-card {
+        border-radius: 18px;
+        background: var(--glass-elevated);
+        border: 1px solid var(--border-subtle);
+        padding: 12px;
+        box-shadow: 0 8px 20px -8px rgba(2, 8, 20, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .v97-emp-card.v97-card-stopped {
+        border-right: 4px solid #f43f5e;
+        opacity: 0.92;
+    }
+
+    .v97-emp-card.v97-card-active {
+        border-right: 4px solid #10b981;
+    }
+
+    .v97-card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .v97-card-title-wrap {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .v97-card-name-row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+        font-size: 14px;
+        font-weight: 900;
+        color: var(--text-primary);
+    }
+
+    .v97-id-chip {
+        display: inline-block;
+        padding: 2px 7px;
+        border-radius: 8px;
+        background: rgba(56, 189, 248, 0.16);
+        color: #0284c7;
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    [data-theme="midnight-azure"] .v97-id-chip,
+    [data-theme="deep-sapphire"] .v97-id-chip {
+        color: #7dd3fc;
+    }
+
+    .v97-salary-chip {
+        padding: 4px 9px;
+        border-radius: 10px;
+        background: rgba(16, 185, 129, 0.15);
+        border: 1px solid rgba(16, 185, 129, 0.35);
+        color: #059669;
+        font-size: 12px;
+        font-weight: 900;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    [data-theme="midnight-azure"] .v97-salary-chip,
+    [data-theme="deep-sapphire"] .v97-salary-chip {
+        color: #6ee7b7;
+    }
+
+    .v97-meta-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        font-size: 11px;
+    }
+
+    .v97-meta-pill {
+        padding: 3px 8px;
+        border-radius: 8px;
+        background: rgba(148, 163, 184, 0.12);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-secondary);
+        font-weight: 700;
+    }
+
+    .v97-details-toggle {
+        width: 100%;
+        padding: 6px 10px;
+        border-radius: 10px;
+        background: rgba(56, 189, 248, 0.08);
+        border: 1px dashed rgba(56, 189, 248, 0.35);
+        color: var(--blue-accent);
+        font-size: 11px;
+        font-weight: 800;
+        text-align: center;
+        cursor: pointer;
+    }
+
+    .v97-details-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        padding: 8px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.06);
+        border: 1px solid var(--border-subtle);
+        font-size: 11px;
+    }
+
+    [data-theme="midnight-azure"] .v97-details-grid,
+    [data-theme="deep-sapphire"] .v97-details-grid {
+        background: rgba(6, 13, 27, 0.55);
+    }
+
+    .v97-detail-item span {
+        display: block;
+        font-size: 10px;
+        color: var(--text-muted);
+    }
+
+    .v97-detail-item b {
+        color: var(--text-primary);
+        font-weight: 800;
+    }
+
+    .v97-card-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 6px;
+        border-top: 1px solid var(--border-subtle);
+    }
+
+    .v97-card-actions button,
+    .v97-card-actions a {
+        min-height: 34px !important;
+        padding: 5px 10px !important;
+        font-size: 11.5px !important;
+        border-radius: 10px !important;
+        flex: 1 1 auto;
+        justify-content: center !important;
+    }
+
+    /* 6) تصميم بطاقة الراتب الشهرية في مسير الرواتب (#view-payroll) */
+    #payrollPaper {
+        padding: 12px !important;
+    }
+
+    .v97-pay-card {
+        border-radius: 18px;
+        background: #ffffff;
+        border: 1.5px solid #cbd5e1;
+        padding: 12px;
+        color: #0f172a;
+        box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.14);
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+    }
+
+    .v97-pay-net-box {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        border-radius: 13px;
+        background: linear-gradient(135deg, #fef3c7, #fde68a);
+        border: 1px solid #f59e0b;
+    }
+
+    .v97-pay-controls-row {
+        display: grid;
+        grid-template-columns: 1fr 1.4fr;
+        gap: 8px;
+        align-items: center;
+        padding: 8px;
+        border-radius: 12px;
+        background: #f1f5f9;
+        border: 1px solid #cbd5e1;
+    }
+
+    .v97-stepper-wrap {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .v97-step-btn {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        border: 1px solid #94a3b8;
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 900;
+        font-size: 16px;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .v97-step-input {
+        width: 100%;
+        min-width: 54px;
+        height: 34px;
+        text-align: center;
+        border-radius: 10px;
+        border: 1.5px solid #0284c7;
+        background: #ffffff;
+        color: #0f172a;
+        font-weight: 900;
+        font-size: 14px !important;
+    }
+
+    .v97-pay-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+        font-size: 11px;
+    }
+
+    .v97-pay-cell {
+        padding: 6px 8px;
+        border-radius: 10px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    .v97-pay-cell span {
+        font-size: 10px;
+        color: #475569;
+        font-weight: 700;
+    }
+
+    .v97-pay-cell b {
+        font-size: 12px;
+        font-weight: 900;
+    }
+
+    /* 7) تحسين الجداول المتبقية (الإحصائيات والتقارير) مع تلميح التمرير */
+    html.basma-mobile-mode .v97-swipe-hint {
+        display: flex !important;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 5px 10px;
+        margin-bottom: 6px;
+        border-radius: 10px;
+        background: rgba(56, 189, 248, 0.12);
+        border: 1px solid rgba(56, 189, 248, 0.3);
+        color: var(--blue-accent);
+        font-size: 11px;
+        font-weight: 800;
+    }
+
+    /* 8) تحسين النوافذ المنبثقة (Modals) على شاشة الهاتف */
+    html.basma-mobile-mode .fixed.inset-0 > div {
+        max-width: 96vw !important;
+        max-height: 90vh !important;
+        overflow-y: auto !important;
+    }
+
+    /* إخفاء شريط الفلاتر الفرعي العريض المكرر في السجل الشامل على الهاتف وتبسيطه */
+    html.basma-mobile-mode #view-master .lux-card.p-3\.5 {
+        padding: 10px !important;
+    }
+    html.basma-mobile-mode #sheetTabsBar {
+        flex-wrap: nowrap !important;
+        overflow-x: auto !important;
+        padding-bottom: 4px !important;
+        width: 100%;
+    }
+    html.basma-mobile-mode #sheetTabsBar > button {
+        flex-shrink: 0 !important;
+    }
+}
+
+/* عند الطباعة: إخفاء واجهة الهاتف وإظهار الجدول الرسمي كاملاً */
+@media print {
+    #basmaMobileTopBar,
+    #basmaMobileBottomNav,
+    #basmaMobileSheetBackdrop,
+    #basmaMobileBottomSheet,
+    .v97-mobile-cards-wrap,
+    .v97-mobile-view-bar,
+    .v97-swipe-hint {
+        display: none !important;
+    }
+    html.basma-mobile-mode #view-master table,
+    html.basma-mobile-mode #payrollPaper .overflow-x-auto > table {
+        display: table !important;
+    }
+}
