@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "com.basma_hr.twa",
+        "sha256_cert_fingerprints": ["09:D8:AD:C1:B6:36:C1:16:36:EC:31:91:E1:41:4B:22:B3:D3:38:6C:F8:69:04:6D:59:BC:F9:FA:A1:F8:7C:43"]
+      }
+    }]
