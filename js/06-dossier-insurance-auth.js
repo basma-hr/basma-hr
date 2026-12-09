@@ -2321,7 +2321,7 @@
                     const remoteTs = Number(payload?.updated_at || remote?.updatedAt) || 0;
                     if (remote && remote.companies) {
                         const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
-                        if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
+                        if (forceApply || !window.basmaCloudLoadedOnce || (remoteTs && remoteTs !== (Number(window._basmaLastServerTs) || 0)) || remoteTs > (Number(appData.updatedAt) || 0)) {
                             // حماية v93: إذا كانت هناك تعديلات محلية معلّقة لم تُرفع بعد، ندمجها ذكياً ولا نمسحها أبداً!
                             if (basmaPendingPush && window.basmaCloudLoadedOnce && !forceApply && typeof smartMergeAllCompanies === "function") {
                                 appData.companies = smartMergeAllCompanies(appData.companies, remote.companies);
@@ -2339,6 +2339,7 @@
                                 appData.activeCompanyId = Object.keys(appData.companies)[0] || appData.activeCompanyId;
                             }
                             if (payload?.role) applyServerRoleContextV75(payload.role);
+                            if (remoteTs) window._basmaLastServerTs = remoteTs;
                             appData.updatedAt = remoteTs || Date.now();
                             appData.isDefaultSeed = false;
                             ensureDataIntegrity();
@@ -2459,13 +2460,19 @@
                     });
                 }
 
-                if (!res.ok) {
+                let saveJsonV101 = null;
+                try { saveJsonV101 = await res.clone().json(); } catch (e) {}
+                if (!res.ok || (saveJsonV101 && saveJsonV101.ok === false)) {
                     basmaPendingPush = true;
-                    setSupabaseBadgeStatus(false, "⚠️ تعذر الحفظ (" + res.status + ") — إعادة تلقائية...");
-                    if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (" + res.status + ") — ستتم إعادة المحاولة تلقائياً");
+                    const errCode = saveJsonV101?.error || res.status;
+                    setSupabaseBadgeStatus(false, "⚠️ تعذر الحفظ (" + errCode + ") — إعادة تلقائية...");
+                    if (!silent) showToast("⚠️ تعذر الحفظ في Supabase (" + errCode + ") — ستتم إعادة المحاولة تلقائياً");
                     if (typeof window.scheduleBasmaAutoRetryV93 === "function") window.scheduleBasmaAutoRetryV93();
                     return false;
                 }
+                const confirmedServerTs = Number(saveJsonV101?.updated_at) || nowTs;
+                window._basmaLastServerTs = confirmedServerTs;
+                appData.updatedAt = confirmedServerTs;
 
                 if (!window._v77QueuedPush) {
                     basmaPendingPush = false;

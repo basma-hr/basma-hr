@@ -247,7 +247,9 @@
         if (targetCompId && appData.companies?.[targetCompId]) {
             appData.activeCompanyId = targetCompId;
         }
-        appData.updatedAt = Number(payload.updated_at || remote.updatedAt) || Date.now();
+        const _srvTs89 = Number(payload.updated_at || remote.updatedAt) || 0;
+        if (_srvTs89) window._basmaLastServerTs = _srvTs89;
+        appData.updatedAt = _srvTs89 || Date.now();
         appData.isDefaultSeed = false;
         ensureDataIntegrity();
         window.basmaCloudLoadedOnce = true;
@@ -256,7 +258,7 @@
         sessionRole = "dept_head";
         sessionDept = resolvedDept;
         urlLockedDept = resolvedDept;
-        dhActiveSubView = "list";
+        if (!isLoggedIn || dhActiveSubView !== "detail") dhActiveSubView = "list";
         isMasterOwnerSession = false;
         if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
         return true;
@@ -399,7 +401,7 @@
                 const res = await fetchDeptStateByPasswordV89(s.companyId, s.deptName, s.password);
                 if (res.ok) {
                     const remoteTs = Number(res.payload?.updated_at || res.payload?.data?.updatedAt) || 0;
-                    if (forceApply || !window.basmaCloudLoadedOnce || remoteTs > (Number(appData.updatedAt) || 0)) {
+                    if (forceApply || !window.basmaCloudLoadedOnce || (remoteTs && remoteTs !== (Number(window._basmaLastServerTs) || 0)) || remoteTs > (Number(appData.updatedAt) || 0)) {
                         applyDeptRpcPayloadV89(res.payload, s.companyId, s.deptName);
                         if (isLoggedIn) renderAllViews();
                     }
@@ -456,7 +458,9 @@
                         if (res.ok) {
                             const j = await res.json().catch(() => ({ ok: true }));
                             if (j && j.ok !== false) {
-                                if (j.updated_at) appData.updatedAt = Number(j.updated_at) || nowTs;
+                                const _deptSrvTs = Number(j.updated_at) || nowTs;
+                                window._basmaLastServerTs = _deptSrvTs;
+                                appData.updatedAt = _deptSrvTs;
                                 if (!window._v77QueuedPush) {
                                     basmaPendingPush = false;
                                     if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
