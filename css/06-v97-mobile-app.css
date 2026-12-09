@@ -1,148 +1,167 @@
-/* ==================== 06. واجهة تطبيق الهاتف والأندرويد الاحترافية (v97 Mobile Native App UI) ==================== */
-/* تعمل تلقائياً على شاشات الهواتف (<= 900px) أو داخل تطبيق الأندرويد المثبت، دون أي تغيير على نسخة الحاسوب */
+/* ==================== 06. واجهة تطبيق الأندرويد والهاتف الاحترافية (v97 Mobile App Mode) ====================
+   • تعمل حصراً على شاشات الهاتف (<= 860px) ولا تمس عرض الكمبيوتر أو الطباعة الرسمية A4 إطلاقاً
+   • تحوّل الجداول العريضة (السجل الشامل، مسير الرواتب، لوحة القيادة، التقارير، الإحصائيات) إلى بطاقات تطبيق أصلية
+   • تلغي تجميد الأعمدة الثلاثة (287px) على الهاتف لمنع انحشار الشاشة، وتضيف شريط تنقّل سفلي وقائمة أدوات سريعة
+=============================================================================================================== */
 
-/* إخفاء عناصر الهاتف على الحاسوب */
-#basmaMobileTopBar,
-#basmaMobileBottomNav,
-#basmaMobileSheetBackdrop,
-#basmaMobileBottomSheet,
-.v97-mobile-cards-wrap,
+/* إخفاء عناصر واجهة الهاتف الخاصة على الكمبيوتر وفي الطباعة */
+#v97MobileTopBar,
+#v97MobileBottomNav,
+#v97MobileMoreSheet,
 .v97-mobile-view-bar,
-.v97-swipe-hint {
+.v97-expand-trigger {
     display: none;
 }
 
-@media screen and (max-width: 900px) {
-    html.basma-mobile-mode,
-    html.basma-mobile-mode body {
+@media screen and (max-width: 860px) {
+    html, body {
         width: 100% !important;
         max-width: 100vw !important;
         overflow-x: hidden !important;
+        overscroll-behavior-y: contain;
         -webkit-tap-highlight-color: transparent;
     }
 
-    /* منع تكبير المتصفح التلقائي عند لمس حقول الإدخال */
-    html.basma-mobile-mode input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-    html.basma-mobile-mode select,
-    html.basma-mobile-mode textarea {
-        font-size: 16px !important;
+    body.basma-authenticated {
+        padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
     }
 
-    /* 1) إخفاء الهيدر وشريط التبويبات العريضين على الهاتف واستبدالهما بشريط تطبيق أنيق */
-    html.basma-mobile-mode.basma-authenticated header,
-    html.basma-mobile-mode.basma-authenticated nav {
+    /* 1) استبدال الهيدر المزدحم بشريط تطبيق أندرويد علوي نظيف ومضغوط */
+    body.basma-authenticated > header {
+        display: none !important;
+    }
+    body.basma-authenticated > nav {
         display: none !important;
     }
 
-    /* الشريط العلوي المدمج لتطبيق الهاتف */
-    html.basma-mobile-mode.basma-authenticated #basmaMobileTopBar {
+    body.basma-authenticated #v97MobileTopBar {
         display: flex !important;
-        position: sticky;
-        top: 0;
-        z-index: 45;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
-        padding: 10px 12px;
-        padding-top: max(10px, env(safe-area-inset-top));
-        background: var(--glass-header);
-        backdrop-filter: blur(22px);
-        -webkit-backdrop-filter: blur(22px);
+        position: sticky;
+        top: 0;
+        z-index: 55;
+        padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 8px 12px;
+        background: var(--glass-header, rgba(7, 15, 29, 0.94));
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
         border-bottom: 1px solid rgba(56, 189, 248, 0.22);
-        color: #ffffff;
-        box-shadow: 0 8px 24px -8px rgba(2, 8, 20, 0.65);
+        color: #f8fafc;
+        box-shadow: 0 6px 20px rgba(2, 8, 22, 0.35);
     }
 
-    .v97-m-brand {
+    .v97-top-brand {
         display: flex;
         align-items: center;
         gap: 8px;
         min-width: 0;
         flex: 1;
     }
-
-    .v97-m-logo-badge {
-        width: 36px;
-        height: 36px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, rgba(251, 191, 36, 0.22), rgba(56, 189, 248, 0.24));
-        border: 1px solid rgba(251, 191, 36, 0.45);
+    .v97-top-logo {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.25), rgba(251, 191, 36, 0.22));
+        border: 1px solid rgba(251, 191, 36, 0.5);
         display: flex;
         align-items: center;
         justify-content: center;
-        font-weight: 900;
-        font-size: 15px;
-        color: #fde68a;
         flex-shrink: 0;
+        font-size: 16px;
     }
-
-    .v97-m-comp-select {
-        background: rgba(15, 23, 42, 0.85);
-        color: #e0f2fe;
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        border-radius: 10px;
-        padding: 3px 8px;
-        font-size: 12.5px !important;
+    .v97-top-titles {
+        min-width: 0;
+        flex: 1;
+    }
+    .v97-top-comp {
+        font-size: 13px;
         font-weight: 800;
-        max-width: 175px;
+        color: #ffffff;
+        white-space: nowrap;
+        overflow: hidden;
         text-overflow: ellipsis;
+        line-height: 1.25;
+    }
+    .v97-top-sub {
+        font-size: 10.5px;
+        color: #93c5fd;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        line-height: 1.2;
     }
 
-    .v97-m-top-actions {
+    .v97-top-actions {
         display: flex;
         align-items: center;
         gap: 6px;
         flex-shrink: 0;
     }
-
-    .v97-m-sync-btn {
+    .v97-icon-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 9px;
+        border-radius: 11px;
+        border: 1px solid rgba(125, 211, 252, 0.24);
+        background: rgba(255, 255, 255, 0.08);
+        color: #f0f9ff;
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        padding: 6px 10px;
-        border-radius: 999px;
-        background: rgba(16, 185, 129, 0.16);
-        border: 1px solid rgba(16, 185, 129, 0.45);
-        color: #a7f3d0;
-        font-size: 11px;
-        font-weight: 800;
-        cursor: pointer;
-    }
-
-    .v97-m-tools-btn {
-        display: inline-flex;
-        align-items: center;
+        justify-content: center;
         gap: 4px;
-        padding: 7px 11px;
-        border-radius: 12px;
-        background: linear-gradient(135deg, #0284c7, #38bdf8);
-        color: #ffffff;
-        font-size: 12px;
-        font-weight: 800;
-        border: 0;
+        font-size: 13px;
+        font-weight: 700;
+        position: relative;
         cursor: pointer;
-        box-shadow: 0 6px 16px -4px rgba(14, 165, 233, 0.55);
     }
+    .v97-icon-btn:active { transform: scale(0.94); }
+    .v97-sync-dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: #10b981;
+        box-shadow: 0 0 8px #10b981;
+        display: inline-block;
+    }
+    .v97-alert-count {
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        min-width: 17px;
+        height: 17px;
+        padding: 0 4px;
+        border-radius: 999px;
+        background: #f43f5e;
+        color: #fff;
+        font-size: 10px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border: 1.5px solid #07101e;
+    }
+    .v97-alert-count.is-zero { display: none; }
 
-    /* 2) شريط التنقل السفلي الثابت (Android Bottom Navigation Bar) */
-    html.basma-mobile-mode.basma-authenticated.v97-role-hr #basmaMobileBottomNav {
+    /* 2) شريط التنقّل السفلي الثابت (Native Android Bottom Navigation) */
+    body.basma-authenticated #v97MobileBottomNav {
         display: grid !important;
-        grid-template-columns: repeat(5, 1fr);
+        grid-auto-flow: column;
+        grid-auto-columns: 1fr;
+        align-items: stretch;
         position: fixed;
         bottom: 0;
         left: 0;
         right: 0;
-        z-index: 46;
-        background: var(--glass-header);
-        backdrop-filter: blur(24px);
-        -webkit-backdrop-filter: blur(24px);
+        z-index: 60;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) 6px;
+        background: var(--glass-header, rgba(7, 15, 29, 0.96));
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
         border-top: 1px solid rgba(56, 189, 248, 0.25);
-        padding: 6px 4px;
-        padding-bottom: max(8px, env(safe-area-inset-bottom));
-        box-shadow: 0 -10px 28px -8px rgba(2, 8, 20, 0.72);
+        box-shadow: 0 -8px 26px rgba(2, 8, 22, 0.42);
     }
-
-    .v97-bnav-item {
+    .v97-bnav-btn {
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -150,469 +169,518 @@
         gap: 2px;
         padding: 5px 2px;
         border-radius: 12px;
-        background: transparent;
         border: 0;
+        background: transparent;
         color: #94a3b8;
         font-size: 10.5px;
         font-weight: 700;
         cursor: pointer;
         transition: all 0.18s ease;
     }
-
-    .v97-bnav-item .v97-bnav-ic {
+    .v97-bnav-btn .v97-bnav-ic {
         font-size: 18px;
         line-height: 1.1;
     }
-
-    .v97-bnav-item.active {
+    .v97-bnav-btn.active {
         color: #38bdf8;
-        background: rgba(56, 189, 248, 0.15);
-        font-weight: 900;
+        background: rgba(56, 189, 248, 0.14);
     }
-
-    .v97-bnav-item.active .v97-bnav-ic {
-        transform: scale(1.12);
+    .v97-bnav-btn.active .v97-bnav-lbl {
+        color: #fde68a;
+        font-weight: 800;
     }
+    .v97-bnav-btn:active { transform: scale(0.93); }
 
-    /* مساحة سفلية كافية حتى لا يغطي الشريط السفلي آخر بطاقة */
-    html.basma-mobile-mode.basma-authenticated main,
-    html.basma-mobile-mode.basma-authenticated .app-scroll {
-        padding: 10px 10px 92px 10px !important;
-        width: 100% !important;
-        max-width: 100vw !important;
-    }
-
-    /* رفع زر المساعد الذكي وأزرار الزوايا فوق شريط التنقل السفلي */
-    html.basma-mobile-mode #basma3dAiMascot,
-    html.basma-mobile-mode #basmaBackToTop,
-    html.basma-mobile-mode #deptHeadSupportFab {
-        bottom: 78px !important;
-    }
-
-    /* 3) القائمة السفلية المنزلقة (Android Bottom Sheet) */
-    #basmaMobileSheetBackdrop.open {
-        display: block !important;
+    /* 3) قائمة الأدوات السفلية (Android Bottom Sheet Drawer) */
+    #v97MobileMoreSheet.open {
+        display: flex !important;
         position: fixed;
         inset: 0;
-        z-index: 80;
-        background: rgba(2, 6, 18, 0.72);
-        backdrop-filter: blur(4px);
+        z-index: 95;
+        background: rgba(2, 6, 20, 0.72);
+        backdrop-filter: blur(6px);
+        align-items: flex-end;
+        justify-content: center;
     }
-
-    #basmaMobileBottomSheet.open {
-        display: flex !important;
-        flex-direction: column;
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 85;
-        max-height: 84vh;
-        border-top-left-radius: 24px;
-        border-top-right-radius: 24px;
-        background: var(--glass-surface);
-        backdrop-filter: blur(26px);
-        -webkit-backdrop-filter: blur(26px);
+    .v97-sheet-panel {
+        width: 100%;
+        max-height: 84dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        background: #0b172c;
+        color: #f1f5f9;
         border-top: 1.5px solid rgba(56, 189, 248, 0.35);
-        box-shadow: 0 -20px 50px rgba(0, 0, 0, 0.75);
-        padding: 12px 16px max(20px, env(safe-area-inset-bottom));
-        color: var(--text-primary);
-        animation: v97SheetUp 0.22s ease-out;
+        border-radius: 24px 24px 0 0;
+        padding: 14px 16px calc(22px + env(safe-area-inset-bottom, 0px)) 16px;
+        box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.65);
     }
-
-    @keyframes v97SheetUp {
-        from { transform: translateY(100%); }
-        to { transform: translateY(0); }
+    [data-theme="mist-sky"] .v97-sheet-panel {
+        background: #f8fbff;
+        color: #0f2340;
     }
-
     .v97-sheet-handle {
-        width: 42px;
+        width: 44px;
         height: 4px;
         border-radius: 99px;
         background: rgba(148, 163, 184, 0.45);
-        margin: 0 auto 10px;
+        margin: 0 auto 12px auto;
     }
-
     .v97-sheet-grid {
         display: grid;
-        grid-template-columns: repeat(2, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
-        overflow-y: auto;
-        padding-bottom: 6px;
     }
-
-    .v97-sheet-btn {
+    .v97-sheet-item {
         display: flex;
         align-items: center;
         gap: 8px;
         padding: 11px 12px;
         border-radius: 14px;
-        background: var(--glass-elevated);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-primary);
+        border: 1px solid rgba(125, 211, 252, 0.22);
+        background: rgba(56, 189, 248, 0.08);
+        color: inherit;
         font-size: 12px;
-        font-weight: 800;
+        font-weight: 700;
         text-align: right;
         cursor: pointer;
     }
-
-    .v97-sheet-btn:active {
-        transform: scale(0.98);
-        border-color: #38bdf8;
+    .v97-sheet-item:active { transform: scale(0.97); }
+    .v97-sheet-item.danger {
+        background: rgba(244, 63, 94, 0.14);
+        border-color: rgba(244, 63, 94, 0.4);
+        color: #fb7185;
+    }
+    [data-theme="mist-sky"] .v97-sheet-item.danger {
+        color: #be123c;
+    }
+    .v97-sheet-sec-title {
+        font-size: 11px;
+        font-weight: 800;
+        color: #38bdf8;
+        margin: 14px 2px 7px 2px;
+    }
+    [data-theme="mist-sky"] .v97-sheet-sec-title {
+        color: #0369a1;
     }
 
-    /* 4) شريط التبديل بين وضع البطاقات ووضع الجدول الكامل */
-    html.basma-mobile-mode .v97-mobile-view-bar {
+    /* 4) ضبط مساحة العمل الرئيسية والنماذج والمودالات على الهاتف */
+    main, .app-scroll {
+        padding: 10px 10px 24px 10px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+    }
+    .lux-card {
+        padding: 12px !important;
+        border-radius: 16px !important;
+    }
+    #payrollPaper {
+        padding: 12px !important;
+        border-radius: 16px !important;
+    }
+    #payrollPaper .grid.grid-cols-3 {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+    }
+
+    /* منع تكبير المتصفح التلقائي عند لمس الحقول في الهاتف */
+    input.lux-input, select.lux-input, textarea.lux-input, .pay-live-input {
+        font-size: 15px !important;
+        min-height: 38px;
+    }
+
+    /* ضبط العناصر العائمة لكي لا تتصادم مع الشريط السفلي */
+    #basmaCornerExitBtn {
+        display: none !important;
+    }
+    #basma3dAiMascot {
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+        transform: scale(0.76) !important;
+        transform-origin: bottom left !important;
+    }
+    #basmaBackToTop, #deptHeadSupportFab {
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    /* شريط التحكم المصغر فوق الجداول العريضة (تبديل بطاقات / جدول أفقي + توسيع التفاصيل) */
+    .v97-mobile-view-bar {
         display: flex !important;
+        flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
         gap: 8px;
         padding: 8px 10px;
-        border-radius: 14px;
-        background: var(--glass-elevated);
-        border: 1px solid var(--border-subtle);
         margin-bottom: 10px;
+        border-radius: 14px;
+        background: rgba(14, 165, 233, 0.10);
+        border: 1px solid rgba(56, 189, 248, 0.28);
     }
-
-    html.basma-mobile-mode .v97-mode-pills {
+    .v97-mv-group {
         display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        background: rgba(15, 23, 42, 0.25);
         padding: 3px;
         border-radius: 11px;
-        background: rgba(15, 23, 42, 0.35);
-        border: 1px solid var(--border-subtle);
     }
-
-    html.basma-mobile-mode .v97-mode-pill {
-        padding: 5px 10px;
-        border-radius: 9px;
+    [data-theme="mist-sky"] .v97-mv-group {
+        background: rgba(15, 35, 64, 0.08);
+    }
+    .v97-mv-btn {
         border: 0;
         background: transparent;
-        color: var(--text-secondary);
-        font-size: 11px;
+        color: var(--text-secondary, #94a3b8);
+        font-size: 11.5px;
         font-weight: 800;
+        padding: 6px 10px;
+        border-radius: 9px;
         cursor: pointer;
+        white-space: nowrap;
     }
-
-    html.basma-mobile-mode .v97-mode-pill.active {
+    .v97-mv-btn.active {
         background: linear-gradient(135deg, #0284c7, #38bdf8);
-        color: #ffffff;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(2, 132, 199, 0.35);
     }
 
-    /* 5) بطاقات السجل الشامل (view-master) وبطاقات مسير الرواتب (view-payroll) */
-    html.basma-mobile-mode:not(.v97-force-desktop-tables) .v97-mobile-cards-wrap {
-        display: flex !important;
-        flex-direction: column;
-        gap: 10px;
+    /* ==================== 5) إلغاء تجميد الأعمدة الثلاثة العريضة (287px) نهائياً على الهاتف ==================== */
+    #view-master table th,
+    #view-master table td,
+    #payrollPaper table th,
+    #payrollPaper table td,
+    #view-dashboard table th,
+    #view-dashboard table td,
+    #officialReportTable th,
+    #officialReportTable td,
+    #view-stats table th,
+    #view-stats table td {
+        position: static !important;
+        right: auto !important;
+        left: auto !important;
+        box-shadow: none !important;
+    }
+    #view-master .overflow-x-auto,
+    #view-dashboard .overflow-x-auto,
+    #payrollPaper .overflow-x-auto {
+        max-height: none !important;
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch !important;
     }
 
-    /* إخفاء الجدول العريض على الشاشة فقط عند تفعيل وضع البطاقات (يبقى في DOM للتصدير والطباعة) */
-    html.basma-mobile-mode:not(.v97-force-desktop-tables) #view-master table,
-    html.basma-mobile-mode:not(.v97-force-desktop-tables) #payrollPaper .overflow-x-auto > table {
+    /* تحسين وضع الجدول الأفقي عند اختياره يدوياً على الهاتف */
+    body.v97-mobile-table #view-master table th,
+    body.v97-mobile-table #view-master table td,
+    body.v97-mobile-table #payrollPaper table th,
+    body.v97-mobile-table #payrollPaper table td {
+        min-width: 90px !important;
+        width: auto !important;
+        white-space: nowrap;
+        font-size: 11.5px !important;
+        padding: 7px 8px !important;
+    }
+
+    /* ==================== 6) تحويل الجداول العريضة إلى بطاقات تطبيق هاتف أصلية (Mobile Cards) ==================== */
+    body.v97-mobile-cards #view-master table,
+    body.v97-mobile-cards #payrollPaper table,
+    body.v97-mobile-cards #view-dashboard table,
+    body.v97-mobile-cards #officialReportTable {
+        display: block !important;
+        width: 100% !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    body.v97-mobile-cards #view-master table thead,
+    body.v97-mobile-cards #payrollPaper table thead,
+    body.v97-mobile-cards #view-dashboard table thead,
+    body.v97-mobile-cards #officialReportTable thead {
         display: none !important;
     }
 
-    /* تصميم بطاقة الموظف في السجل الشامل */
-    .v97-emp-card {
-        border-radius: 18px;
-        background: var(--glass-elevated);
-        border: 1px solid var(--border-subtle);
-        padding: 12px;
-        box-shadow: 0 8px 20px -8px rgba(2, 8, 20, 0.35);
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
+    body.v97-mobile-cards #view-master table tbody,
+    body.v97-mobile-cards #payrollPaper table tbody,
+    body.v97-mobile-cards #view-dashboard table tbody,
+    body.v97-mobile-cards #officialReportTable tbody {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        width: 100% !important;
     }
 
-    .v97-emp-card.v97-card-stopped {
-        border-right: 4px solid #f43f5e;
-        opacity: 0.92;
+    /* تصميم البطاقة الواحدة لكل موظف */
+    body.v97-mobile-cards #view-master tbody tr,
+    body.v97-mobile-cards #payrollPaper tbody tr,
+    body.v97-mobile-cards #view-dashboard tbody tr,
+    body.v97-mobile-cards #officialReportTable tbody tr {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        padding: 12px !important;
+        border-radius: 18px !important;
+        border: 1.5px solid rgba(56, 189, 248, 0.28) !important;
+        background: var(--glass-elevated, rgba(16, 33, 60, 0.92)) !important;
+        box-shadow: 0 10px 24px -12px rgba(2, 10, 26, 0.45) !important;
+        position: relative !important;
+        overflow: hidden;
     }
 
-    .v97-emp-card.v97-card-active {
-        border-right: 4px solid #10b981;
+    /* الحفاظ على ألوان حالة الموظف (متوقف / قاصر) كشريط جانبي واضح على البطاقة */
+    body.v97-mobile-cards tbody tr.row-inactive {
+        border-right: 5px solid #f43f5e !important;
+    }
+    body.v97-mobile-cards tbody tr.row-under18 {
+        border-right: 5px solid #f59e0b !important;
+    }
+    body.v97-mobile-cards tbody tr.row-under15 {
+        border-right: 5px solid #10b981 !important;
     }
 
-    .v97-card-top {
-        display: flex;
-        align-items: flex-start;
-        justify-content: space-between;
-        gap: 8px;
+    /* تنسيق خلفية بطاقات مسير الرواتب والتقارير (خلفيتها فاتحة أصلاً) */
+    body.v97-mobile-cards #payrollPaper tbody tr,
+    body.v97-mobile-cards #officialReportTable tbody tr {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border: 1.5px solid #cbd5e1 !important;
+        box-shadow: 0 8px 20px -10px rgba(15, 23, 42, 0.18) !important;
+    }
+    [data-theme="mist-sky"] body.v97-mobile-cards #view-master tbody tr,
+    [data-theme="mist-sky"] body.v97-mobile-cards #view-dashboard tbody tr {
+        background: #ffffff !important;
+        border-color: rgba(2, 132, 199, 0.24) !important;
     }
 
-    .v97-card-title-wrap {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
-        min-width: 0;
-        flex: 1;
+    /* الخلية الافتراضية داخل البطاقة */
+    body.v97-mobile-cards #view-master tbody td,
+    body.v97-mobile-cards #payrollPaper tbody td,
+    body.v97-mobile-cards #view-dashboard tbody td,
+    body.v97-mobile-cards #officialReportTable tbody td {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        justify-content: center !important;
+        gap: 3px !important;
+        width: auto !important;
+        min-width: 0 !important;
+        padding: 7px 9px !important;
+        border-radius: 11px !important;
+        border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        background: rgba(148, 163, 184, 0.07) !important;
+        text-align: right !important;
+        font-size: 12px !important;
+        white-space: normal !important;
+        word-break: break-word !important;
     }
 
-    .v97-card-name-row {
-        display: flex;
+    /* تسمية العمود أعلى كل خلية */
+    body.v97-mobile-cards tbody td[data-m-label]::before {
+        content: attr(data-m-label);
+        display: block;
+        font-size: 10px;
+        font-weight: 700;
+        opacity: 0.72;
+        color: var(--blue-accent, #38bdf8);
+        line-height: 1.2;
+    }
+    body.v97-mobile-cards #payrollPaper tbody td[data-m-label]::before,
+    body.v97-mobile-cards #officialReportTable tbody td[data-m-label]::before {
+        color: #0369a1;
+        opacity: 0.85;
+    }
+
+    /* إخفاء خلية التسلسل الرقمي الصغيرة لأننا نعرض الرقم مع الاسم */
+    body.v97-mobile-cards tbody td.v97-cell-seq {
+        display: none !important;
+    }
+
+    /* صف العنوان الرئيسي للبطاقة (الاسم + زر التفاصيل) */
+    body.v97-mobile-cards tbody td.v97-cell-hero {
+        grid-column: 1 / -1 !important;
+        order: -30 !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        gap: 6px !important;
+        padding: 9px 11px !important;
+        border-radius: 13px !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.08)) !important;
+        border: 1px solid rgba(56, 189, 248, 0.35) !important;
+        font-size: 14px !important;
+        font-weight: 900 !important;
+    }
+    body.v97-mobile-cards tbody td.v97-cell-hero::before {
+        display: none !important;
+    }
+
+    /* زر توسيع/طي التفاصيل داخل عنوان البطاقة */
+    body.v97-mobile-cards .v97-expand-trigger {
+        display: inline-flex !important;
         align-items: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        font-size: 14px;
-        font-weight: 900;
-        color: var(--text-primary);
-    }
-
-    .v97-id-chip {
-        display: inline-block;
-        padding: 2px 7px;
-        border-radius: 8px;
-        background: rgba(56, 189, 248, 0.16);
+        gap: 4px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        background: rgba(14, 165, 233, 0.16);
         color: #0284c7;
-        border: 1px solid rgba(56, 189, 248, 0.35);
         font-size: 11px;
         font-weight: 800;
+        cursor: pointer;
+        flex-shrink: 0;
     }
-
-    [data-theme="midnight-azure"] .v97-id-chip,
-    [data-theme="deep-sapphire"] .v97-id-chip {
+    [data-theme="midnight-azure"] body.v97-mobile-cards #view-master .v97-expand-trigger,
+    [data-theme="deep-sapphire"] body.v97-mobile-cards #view-master .v97-expand-trigger,
+    [data-theme="midnight-azure"] body.v97-mobile-cards #view-dashboard .v97-expand-trigger,
+    [data-theme="deep-sapphire"] body.v97-mobile-cards #view-dashboard .v97-expand-trigger {
         color: #7dd3fc;
     }
 
-    .v97-salary-chip {
-        padding: 4px 9px;
-        border-radius: 10px;
-        background: rgba(16, 185, 129, 0.15);
-        border: 1px solid rgba(16, 185, 129, 0.35);
-        color: #059669;
-        font-size: 12px;
-        font-weight: 900;
-        white-space: nowrap;
-        flex-shrink: 0;
+    /* ترتيب الحقول الأساسية: ID والقسم والحالة */
+    body.v97-mobile-cards tbody td.v97-cell-id { order: -22 !important; }
+    body.v97-mobile-cards tbody td.v97-cell-dept { order: -21 !important; }
+    body.v97-mobile-cards tbody td.v97-cell-status { order: -20 !important; }
+
+    /* صافي الراتب المستحق: شريط ذهبي بارز بعرض البطاقة كاملاً */
+    body.v97-mobile-cards tbody td.v97-cell-net {
+        grid-column: 1 / -1 !important;
+        order: -12 !important;
+        flex-direction: row !important;
+        align-items: center !important;
+        justify-content: space-between !important;
+        padding: 10px 13px !important;
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(245, 158, 11, 0.14)) !important;
+        border: 1.5px solid rgba(245, 158, 11, 0.65) !important;
+        font-size: 15px !important;
+        font-weight: 900 !important;
+        color: #78350f !important;
+    }
+    body.v97-mobile-cards tbody td.v97-cell-net::before {
+        color: #92400e !important;
+        font-size: 11.5px !important;
+        font-weight: 800 !important;
     }
 
-    [data-theme="midnight-azure"] .v97-salary-chip,
-    [data-theme="deep-sapphire"] .v97-salary-chip {
-        color: #6ee7b7;
+    /* الحقول القابلة للتعديل المباشر في مسير الرواتب */
+    body.v97-mobile-cards #payrollPaper tbody td input.pay-live-input,
+    body.v97-mobile-cards #payrollPaper tbody td select.pay-live-input {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 36px !important;
+        padding: 5px 8px !important;
+        font-size: 14px !important;
+        font-weight: 800 !important;
+        border-radius: 9px !important;
+    }
+    body.v97-mobile-cards #payrollPaper tbody td > div.inline-flex,
+    body.v97-mobile-cards #payrollPaper tbody td > div.flex {
+        width: 100% !important;
+        justify-content: space-between !important;
     }
 
-    .v97-meta-chips {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        font-size: 11px;
+    /* الحقول التفصيلية الثانوية: مطوية افتراضياً وتفتح بضغطة واحدة */
+    body.v97-mobile-cards tbody tr:not(.v97-card-expanded) td.v97-cell-detail {
+        display: none !important;
+    }
+    body.v97-mobile-cards tbody td.v97-cell-detail {
+        order: 12 !important;
+    }
+    body.v97-mobile-cards tbody td.v97-cell-wide {
+        grid-column: 1 / -1 !important;
     }
 
-    .v97-meta-pill {
-        padding: 3px 8px;
-        border-radius: 8px;
-        background: rgba(148, 163, 184, 0.12);
-        border: 1px solid var(--border-subtle);
-        color: var(--text-secondary);
-        font-weight: 700;
+    /* شريط أزرار الإجراءات في أسفل كل بطاقة */
+    body.v97-mobile-cards tbody td.v97-cell-actions {
+        grid-column: 1 / -1 !important;
+        order: 30 !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-top: 1px dashed rgba(148, 163, 184, 0.35) !important;
+        border-radius: 0 !important;
+        padding: 9px 2px 2px 2px !important;
     }
-
-    .v97-details-toggle {
-        width: 100%;
-        padding: 6px 10px;
-        border-radius: 10px;
-        background: rgba(56, 189, 248, 0.08);
-        border: 1px dashed rgba(56, 189, 248, 0.35);
-        color: var(--blue-accent);
-        font-size: 11px;
-        font-weight: 800;
-        text-align: center;
-        cursor: pointer;
+    body.v97-mobile-cards tbody td.v97-cell-actions::before {
+        display: none !important;
     }
-
-    .v97-details-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-        padding: 8px;
-        border-radius: 12px;
-        background: rgba(15, 23, 42, 0.06);
-        border: 1px solid var(--border-subtle);
-        font-size: 11px;
+    body.v97-mobile-cards tbody td.v97-cell-actions > div,
+    body.v97-mobile-cards tbody td.v97-cell-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 6px !important;
+        width: 100% !important;
     }
-
-    [data-theme="midnight-azure"] .v97-details-grid,
-    [data-theme="deep-sapphire"] .v97-details-grid {
-        background: rgba(6, 13, 27, 0.55);
-    }
-
-    .v97-detail-item span {
-        display: block;
-        font-size: 10px;
-        color: var(--text-muted);
-    }
-
-    .v97-detail-item b {
-        color: var(--text-primary);
-        font-weight: 800;
-    }
-
-    .v97-card-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        padding-top: 6px;
-        border-top: 1px solid var(--border-subtle);
-    }
-
-    .v97-card-actions button,
-    .v97-card-actions a {
+    body.v97-mobile-cards tbody td.v97-cell-actions button,
+    body.v97-mobile-cards tbody td.v97-cell-actions a {
         min-height: 34px !important;
         padding: 5px 10px !important;
         font-size: 11.5px !important;
         border-radius: 10px !important;
-        flex: 1 1 auto;
-        justify-content: center !important;
+        flex: 0 1 auto !important;
     }
 
-    /* 6) تصميم بطاقة الراتب الشهرية في مسير الرواتب (#view-payroll) */
-    #payrollPaper {
+    /* تحويل صف المجموع الكلي لمسير الرواتب (tfoot) إلى بطاقة ملخص أنيقة */
+    body.v97-mobile-cards #payrollPaper table tfoot,
+    body.v97-mobile-cards #officialReportTable tfoot {
+        display: block !important;
+        margin-top: 12px !important;
+    }
+    body.v97-mobile-cards #payrollPaper tfoot tr {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
         padding: 12px !important;
+        border-radius: 16px !important;
+        background: #0f172a !important;
+        color: #ffffff !important;
     }
-
-    .v97-pay-card {
-        border-radius: 18px;
-        background: #ffffff;
-        border: 1.5px solid #cbd5e1;
-        padding: 12px;
-        color: #0f172a;
-        box-shadow: 0 8px 20px -8px rgba(15, 23, 42, 0.14);
-        display: flex;
-        flex-direction: column;
-        gap: 9px;
-    }
-
-    .v97-pay-net-box {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 9px 12px;
-        border-radius: 13px;
-        background: linear-gradient(135deg, #fef3c7, #fde68a);
-        border: 1px solid #f59e0b;
-    }
-
-    .v97-pay-controls-row {
-        display: grid;
-        grid-template-columns: 1fr 1.4fr;
-        gap: 8px;
-        align-items: center;
-        padding: 8px;
-        border-radius: 12px;
-        background: #f1f5f9;
-        border: 1px solid #cbd5e1;
-    }
-
-    .v97-stepper-wrap {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-    }
-
-    .v97-step-btn {
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        border: 1px solid #94a3b8;
-        background: #ffffff;
-        color: #0f172a;
-        font-weight: 900;
-        font-size: 16px;
-        cursor: pointer;
-        flex-shrink: 0;
-    }
-
-    .v97-step-input {
-        width: 100%;
-        min-width: 54px;
-        height: 34px;
-        text-align: center;
-        border-radius: 10px;
-        border: 1.5px solid #0284c7;
-        background: #ffffff;
-        color: #0f172a;
-        font-weight: 900;
-        font-size: 14px !important;
-    }
-
-    .v97-pay-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 6px;
-        font-size: 11px;
-    }
-
-    .v97-pay-cell {
-        padding: 6px 8px;
-        border-radius: 10px;
-        background: #f8fafc;
-        border: 1px solid #e2e8f0;
-        display: flex;
-        flex-direction: column;
-        gap: 1px;
-    }
-
-    .v97-pay-cell span {
-        font-size: 10px;
-        color: #475569;
-        font-weight: 700;
-    }
-
-    .v97-pay-cell b {
-        font-size: 12px;
-        font-weight: 900;
-    }
-
-    /* 7) تحسين الجداول المتبقية (الإحصائيات والتقارير) مع تلميح التمرير */
-    html.basma-mobile-mode .v97-swipe-hint {
+    body.v97-mobile-cards #payrollPaper tfoot td {
         display: flex !important;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        padding: 5px 10px;
-        margin-bottom: 6px;
-        border-radius: 10px;
-        background: rgba(56, 189, 248, 0.12);
-        border: 1px solid rgba(56, 189, 248, 0.3);
-        color: var(--blue-accent);
-        font-size: 11px;
-        font-weight: 800;
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        padding: 7px 9px !important;
+        border-radius: 10px !important;
+        border: 1px solid rgba(148, 163, 184, 0.22) !important;
+        background: rgba(255, 255, 255, 0.06) !important;
+        text-align: right !important;
+        font-size: 12px !important;
+    }
+    body.v97-mobile-cards #payrollPaper tfoot td:first-child {
+        grid-column: 1 / -1 !important;
+        background: rgba(56, 189, 248, 0.16) !important;
+        color: #7dd3fc !important;
+        font-size: 13px !important;
+        text-align: center !important;
+        align-items: center !important;
+    }
+    body.v97-mobile-cards #payrollPaper tfoot td[data-m-label]::before {
+        content: attr(data-m-label);
+        font-size: 10px;
+        color: #94a3b8;
+        font-weight: 700;
+        margin-bottom: 2px;
+    }
+    body.v97-mobile-cards #payrollPaper tfoot td.v97-foot-empty {
+        display: none !important;
     }
 
-    /* 8) تحسين النوافذ المنبثقة (Modals) على شاشة الهاتف */
-    html.basma-mobile-mode .fixed.inset-0 > div {
+    /* تحسين بطاقات المؤشرات في مسير الرواتب */
+    #payrollPaper .grid.grid-cols-2.md\:grid-cols-5 > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    /* شاشات المودالات: ملائمة 100% لشاشة الهاتف بدون قص */
+    .fixed.inset-0 > div {
         max-width: 96vw !important;
-        max-height: 90vh !important;
+        max-height: 90dvh !important;
         overflow-y: auto !important;
     }
 
-    /* إخفاء شريط الفلاتر الفرعي العريض المكرر في السجل الشامل على الهاتف وتبسيطه */
-    html.basma-mobile-mode #view-master .lux-card.p-3\.5 {
-        padding: 10px !important;
-    }
-    html.basma-mobile-mode #sheetTabsBar {
-        flex-wrap: nowrap !important;
+    /* إصلاح جداول صفحة الموظفين لرئيس القسم والاحصائيات لتمرير ناعم بدون كسر العرض */
+    #view-stats .overflow-x-auto,
+    .v87-sticky-tbl-wrap {
         overflow-x: auto !important;
-        padding-bottom: 4px !important;
-        width: 100%;
-    }
-    html.basma-mobile-mode #sheetTabsBar > button {
-        flex-shrink: 0 !important;
-    }
-}
-
-/* عند الطباعة: إخفاء واجهة الهاتف وإظهار الجدول الرسمي كاملاً */
-@media print {
-    #basmaMobileTopBar,
-    #basmaMobileBottomNav,
-    #basmaMobileSheetBackdrop,
-    #basmaMobileBottomSheet,
-    .v97-mobile-cards-wrap,
-    .v97-mobile-view-bar,
-    .v97-swipe-hint {
-        display: none !important;
-    }
-    html.basma-mobile-mode #view-master table,
-    html.basma-mobile-mode #payrollPaper .overflow-x-auto > table {
-        display: table !important;
+        -webkit-overflow-scrolling: touch !important;
     }
 }
