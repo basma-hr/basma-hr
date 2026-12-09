@@ -6,6 +6,8 @@
         const LOCAL_MIRROR_KEY = "basma_v98_promo_config_mirror";
 
         const DEFAULT_PROMO_CFG_V98 = {
+            theme: "mist-sky",
+            fontPreset: "tajawal",
             brandName: "منصة بصمة HR",
             brandSub: "BASMA CLOUD PLATFORM",
             founderLine: "إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية",
@@ -240,6 +242,8 @@
             };
 
             if (promoSubTab === "hero" && document.getElementById("p98_brandName")) {
+                d.theme = val("p98_theme") || "mist-sky";
+                d.fontPreset = val("p98_fontPreset") || "tajawal";
                 d.brandName = val("p98_brandName").trim() || "منصة بصمة HR";
                 d.brandSub = val("p98_brandSub").trim() || "BASMA CLOUD PLATFORM";
                 d.founderLine = val("p98_founderLine").trim();
@@ -492,6 +496,29 @@
             if (promoSubTab === "hero") {
                 const stats = (d.stats && d.stats.length >= 4) ? d.stats : DEFAULT_PROMO_CFG_V98.stats;
                 contentHtml = `
+                    
+                    <div class="p-3.5 rounded-xl border space-y-3" style="background:var(--card-elevated);border-color:var(--border-col);">
+                        <h4 class="font-black text-sm text-sky-700">🎨 المظهر الرسمي والخطوط الافتراضية لصفحة promo.html</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="block font-bold mb-1">ثيم الهوية الافتراضي للزوار (مطابق لثيمات المنصة):</label>
+                                <select id="p98_theme" class="w-full lux-input font-bold">
+                                    <option value="mist-sky" ${(d.theme || "mist-sky") === "mist-sky" ? "selected" : ""}>☁️ الأزرق السماوي الضبابي (الهوية الافتراضية للمنصة)</option>
+                                    <option value="midnight-azure" ${d.theme === "midnight-azure" ? "selected" : ""}>🌊 أزرق منتصف الليل (الوضع الداكن الفاخر)</option>
+                                    <option value="deep-sapphire" ${d.theme === "deep-sapphire" ? "selected" : ""}>💎 الأزرق الياقوتي الملكي</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">طقم الخطوط العربية:</label>
+                                <select id="p98_fontPreset" class="w-full lux-input font-bold">
+                                    <option value="tajawal" ${(d.fontPreset || "tajawal") === "tajawal" ? "selected" : ""}>✨ خط المنصة الأصلي (Almarai + Tajawal)</option>
+                                    <option value="cairo" ${d.fontPreset === "cairo" ? "selected" : ""}>🖋️ خط Cairo التنفيذي</option>
+                                    <option value="readex" ${d.fontPreset === "readex" ? "selected" : ""}>📐 خط Readex Pro + IBM Plex Arabic</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="p-3.5 rounded-xl border space-y-3" style="background:var(--card-elevated);border-color:var(--border-col);">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h4 class="font-black text-sm text-sky-700">📣 الشريط الإعلاني العلوي (Announcement Bar)</h4>

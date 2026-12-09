@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="ar" dir="rtl" data-theme="mist-sky" data-font="tajawal">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#040b16">
+    <meta name="theme-color" content="#07101e">
     <meta name="description" content="منصة بصمة HR — المنظومة السحابية المتكاملة لإدارة الموارد البشرية، البصمة (ZKTeco و QR)، الرواتب والسُلف، العقود القانونية، وبوابات رؤساء الأقسام على الويب وتطبيق الأندرويد.">
     <meta property="og:title" content="منصة بصمة HR — منظومة الموارد البشرية والرواتب السحابية">
     <meta property="og:description" content="أدر موظفيك، البصمة، الرواتب (معيار 208س)، العقود القانونية، وبوابات الأقسام من الحاسوب وتطبيق الأندرويد بأمان سحابي كامل.">
@@ -14,106 +14,390 @@
     <title id="docPageTitle">منصة بصمة HR — المنظومة السحابية للموارد البشرية والرواتب</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Almarai:wght@400;700;800&family=Tajawal:wght@400;500;700;800;900&family=Cairo:wght@500;700;800;900&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@500;600;700&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --bg-void: #040b16;
-            --bg-deep: #071224;
-            --bg-elev: rgba(13, 27, 49, 0.72);
-            --bg-card: rgba(12, 24, 46, 0.78);
-            --bg-card-hover: rgba(17, 34, 62, 0.90);
-            --sky: #38bdf8;
-            --sky-strong: #0284c7;
-            --sky-soft: #bae6fd;
-            --gold: #fbbf24;
-            --gold-soft: #fde68a;
-            --emerald: #10b981;
-            --rose: #fb7185;
-            --text-1: #f1f6fd;
-            --text-2: #9cb4d2;
-            --text-3: #6b86a8;
-            --border: rgba(125, 211, 252, 0.16);
-            --border-strong: rgba(56, 189, 248, 0.36);
-            --rim: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-            --shadow-xl: 0 28px 70px -18px rgba(2, 8, 22, 0.82);
+        /* ==========================================================================
+           منصة بصمة HR (v99) — الهوية البصرية الأصلية للمنصة بمستوى تصميم عالمي
+           • الثيمات الثلاثة الرسمية: mist-sky (الافتراضي) | midnight-azure | deep-sapphire
+           • الخطوط الأصلية: Almarai للعناوين + Tajawal للنصوص + JetBrains Mono للأرقام
+           • الأزرار الأصلية: كبسولات btn-lux بالإطار المضيء والهالة الملونة والوميض المتحرك
+           • البطاقات الأصلية: v90-hero-banner + v90-kpi-pill + v90-hub-card + basma-split-showcase-pane
+           ========================================================================== */
+
+        :root, [data-theme="mist-sky"] {
+            --bg-base: #eaf6ff;
+            --bg-canvas:
+                radial-gradient(circle at 12% 8%, rgba(14, 165, 233, 0.14) 0%, transparent 44%),
+                radial-gradient(circle at 88% 18%, rgba(251, 191, 36, 0.11) 0%, transparent 40%),
+                linear-gradient(160deg, #e0f2fe 0%, #f0f9ff 48%, #ffffff 100%);
+            --card-bg: rgba(255, 255, 255, 0.97);
+            --card-elevated: #f1f8fe;
+            --header-bg: rgba(255, 255, 255, 0.92);
+            --input-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #334155;
+            --text-muted: #526780;
+            --border-col: rgba(2, 132, 199, 0.26);
+            --border-strong: rgba(2, 132, 199, 0.48);
+            --grid-line: rgba(2, 132, 199, 0.055);
+            --shadow-card: 0 12px 30px -14px rgba(2, 42, 92, 0.16), 0 3px 10px -4px rgba(2, 132, 199, 0.08);
+            --shadow-hover: 0 22px 42px -14px rgba(2, 132, 199, 0.28), 0 8px 18px -6px rgba(2, 42, 92, 0.12);
+            --pill-soft-bg: rgba(2, 132, 199, 0.10);
+            --pill-soft-text: #0369a1;
+            --pill-soft-border: rgba(2, 132, 199, 0.30);
+            --switch-bg: #e6f2fc;
+            --gold-ink-base: #0f172a;
         }
 
-        * {
+        [data-theme="midnight-azure"] {
+            --bg-base: #07101e;
+            --bg-canvas:
+                radial-gradient(circle at 14% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 86% 84%, rgba(37, 99, 235, 0.15) 0%, transparent 50%),
+                linear-gradient(155deg, #050c18 0%, #0b182d 52%, #081222 100%);
+            --card-bg: rgba(15, 28, 52, 0.94);
+            --card-elevated: rgba(22, 40, 72, 0.96);
+            --header-bg: rgba(7, 15, 29, 0.90);
+            --input-bg: #0a1528;
+            --text-main: #f8fafc;
+            --text-sub: #cbd5e1;
+            --text-muted: #8ea8c9;
+            --border-col: rgba(56, 189, 248, 0.28);
+            --border-strong: rgba(56, 189, 248, 0.55);
+            --grid-line: rgba(125, 211, 252, 0.045);
+            --shadow-card: 0 18px 40px -16px rgba(2, 8, 20, 0.80), inset 0 1px 0 rgba(186, 230, 253, 0.14);
+            --shadow-hover: 0 24px 50px -14px rgba(56, 189, 248, 0.24), inset 0 1px 0 rgba(186, 230, 253, 0.26);
+            --pill-soft-bg: rgba(56, 189, 248, 0.14);
+            --pill-soft-text: #7dd3fc;
+            --pill-soft-border: rgba(56, 189, 248, 0.36);
+            --switch-bg: rgba(8, 17, 34, 0.92);
+            --gold-ink-base: #ffffff;
+        }
+
+        [data-theme="deep-sapphire"] {
+            --bg-base: #080c21;
+            --bg-canvas:
+                radial-gradient(circle at 18% 18%, rgba(96, 165, 250, 0.16) 0%, transparent 46%),
+                radial-gradient(circle at 82% 80%, rgba(79, 70, 229, 0.17) 0%, transparent 50%),
+                linear-gradient(155deg, #06091a 0%, #0e1638 55%, #090e26 100%);
+            --card-bg: rgba(17, 26, 62, 0.94);
+            --card-elevated: rgba(24, 36, 84, 0.96);
+            --header-bg: rgba(8, 13, 34, 0.92);
+            --input-bg: #090f26;
+            --text-main: #eef2ff;
+            --text-sub: #c7d2fe;
+            --text-muted: #93a8d8;
+            --border-col: rgba(147, 197, 253, 0.28);
+            --border-strong: rgba(96, 165, 250, 0.56);
+            --grid-line: rgba(147, 197, 253, 0.045);
+            --shadow-card: 0 18px 42px -16px rgba(2, 4, 18, 0.84), inset 0 1px 0 rgba(191, 219, 254, 0.14);
+            --shadow-hover: 0 24px 52px -14px rgba(96, 165, 250, 0.26), inset 0 1px 0 rgba(191, 219, 254, 0.26);
+            --pill-soft-bg: rgba(96, 165, 250, 0.15);
+            --pill-soft-text: #bfdbfe;
+            --pill-soft-border: rgba(147, 197, 253, 0.36);
+            --switch-bg: rgba(9, 15, 38, 0.92);
+            --gold-ink-base: #ffffff;
+        }
+
+        /* عائلات الخطوط المطابقة للمنصة */
+        :root, [data-font="tajawal"] {
+            --font-body: 'Tajawal', 'Almarai', sans-serif;
+            --font-display: 'Almarai', 'Tajawal', sans-serif;
+        }
+        [data-font="cairo"] {
+            --font-body: 'Cairo', 'Tajawal', sans-serif;
+            --font-display: 'Cairo', 'Almarai', sans-serif;
+        }
+        [data-font="readex"] {
+            --font-body: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
+            --font-display: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+        }
+
+        *, *::before, *::after {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: 'IBM Plex Sans Arabic', 'Readex Pro', sans-serif;
         }
         html {
             scroll-behavior: smooth;
-            background: var(--bg-void);
-            color: var(--text-1);
+            background: var(--bg-base);
+            color: var(--text-main);
         }
         body {
             min-height: 100vh;
             overflow-x: hidden;
-            background:
-                radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.16) 0%, transparent 42%),
-                radial-gradient(circle at 88% 16%, rgba(251, 191, 36, 0.12) 0%, transparent 38%),
-                radial-gradient(circle at 50% 62%, rgba(37, 99, 235, 0.12) 0%, transparent 50%),
-                linear-gradient(165deg, #040b16 0%, #071326 48%, #050d1c 100%);
-            line-height: 1.7;
+            font-family: var(--font-body);
+            font-weight: 500;
+            line-height: 1.75;
+            background: var(--bg-canvas);
+            background-attachment: fixed;
+            color: var(--text-main);
             -webkit-font-smoothing: antialiased;
+            transition: background 0.3s ease, color 0.3s ease;
         }
         h1, h2, h3, h4, .font-title {
-            font-family: 'Readex Pro', 'IBM Plex Sans Arabic', sans-serif;
+            font-family: var(--font-display);
+            font-weight: 800;
             letter-spacing: -0.2px;
         }
         .num-mono {
-            font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace;
+            font-family: 'JetBrains Mono', var(--font-body), monospace;
             font-variant-numeric: tabular-nums;
+            font-weight: 700;
         }
 
-        /* الشبكة الهندسية الخلفية والضوء التفاعلي */
-        .bg-grid-overlay {
+        /* شبكة هندسية خفيفة + علامة مائية خفيفة للبصمة */
+        .bg-grid-pattern {
             position: fixed;
             inset: 0;
             pointer-events: none;
             z-index: 0;
             background-image:
-                linear-gradient(rgba(125, 211, 252, 0.035) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(125, 211, 252, 0.035) 1px, transparent 1px);
-            background-size: 40px 40px;
-            mask-image: radial-gradient(circle at 50% 24%, #000 30%, transparent 86%);
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+            background-size: 36px 36px;
         }
-        .cursor-aura {
-            position: fixed;
-            width: 520px;
-            height: 520px;
-            border-radius: 50%;
-            pointer-events: none;
-            z-index: 0;
-            background: radial-gradient(circle, rgba(56, 189, 248, 0.085) 0%, transparent 68%);
-            transform: translate(-50%, -50%);
-            transition: opacity 0.4s ease;
-            opacity: 0;
-        }
-
         .container {
             position: relative;
             z-index: 2;
             width: 100%;
-            max-width: 1240px;
+            max-width: 1260px;
             margin: 0 auto;
             padding: 0 20px;
+        }
+
+        /* ==================== الحركات والأنيميشن الرسمية من المنصة ==================== */
+        @keyframes v91HeroBorderFlow {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes basmaBtnShimmer {
+            0% { transform: translateX(180%) skewX(-24deg); }
+            36%, 100% { transform: translateX(-230%) skewX(-24deg); }
+        }
+        @keyframes basmaEnShimmer {
+            0% { background-position: 220% 50%; }
+            100% { background-position: -120% 50%; }
+        }
+        @keyframes basmaGoldGlint {
+            0% { background-position: 200% 50%; }
+            100% { background-position: -100% 50%; }
+        }
+        @keyframes v91FpOrbitSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes v91FpRadarWave {
+            0% { transform: scale(0.92); opacity: 0.72; }
+            100% { transform: scale(1.38); opacity: 0; }
+        }
+        @keyframes v91FpLaserBeam {
+            0%, 100% { top: 10%; opacity: 0.45; }
+            50% { top: 84%; opacity: 1; }
+        }
+        @keyframes v91FpFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-6px); }
+        }
+        @keyframes fpStrokeFlow {
+            0%, 100% { stroke-dashoffset: 130; opacity: 0.35; }
+            45%, 65% { stroke-dashoffset: 0; opacity: 1; }
+        }
+        @keyframes playOrbPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.55); }
+            70% { transform: scale(1.06); box-shadow: 0 0 0 22px rgba(251, 191, 36, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+        }
+
+        /* ==================== أزرار المنصة الأصلية btn-lux (كبسولات بإطار وهالة ووميض) ==================== */
+        .btn-lux {
+            position: relative;
+            overflow: hidden;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            border-radius: 9999px;
+            padding: 10px 22px;
+            min-height: 42px;
+            font-family: var(--font-display);
+            font-weight: 800;
+            font-size: 13.5px;
+            line-height: 1.2;
+            border-width: 1.5px;
+            border-style: solid;
+            text-decoration: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, filter 0.22s ease, background 0.22s ease;
+        }
+        .btn-lux::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 55%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+            animation: basmaBtnShimmer 4.8s infinite cubic-bezier(0.22, 1, 0.36, 1);
+            pointer-events: none;
+            z-index: 1;
+        }
+        .btn-lux > * {
+            position: relative;
+            z-index: 2;
+        }
+        .btn-lux:hover {
+            transform: translateY(-2.5px) scale(1.02);
+            filter: brightness(1.06);
+        }
+        .btn-lux:hover::after { animation-duration: 1.5s; }
+        .btn-lux:active {
+            transform: translateY(1px) scale(0.97);
+            transition-duration: 0.08s;
+        }
+        .btn-lux-sm {
+            padding: 7px 15px;
+            min-height: 36px;
+            font-size: 12.5px;
+        }
+        .btn-lux-lg {
+            padding: 13px 28px;
+            min-height: 50px;
+            font-size: 15px;
+        }
+
+        .btn-azure-primary {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
+            border-color: #7dd3fc;
+            color: #ffffff;
+            box-shadow: 0 0 0 2.5px rgba(14, 165, 233, 0.32), 0 8px 18px -4px rgba(2, 132, 199, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+        }
+        .btn-azure-primary:hover {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 55%, #075985 100%);
+            box-shadow: 0 0 0 3.5px rgba(56, 189, 248, 0.48), 0 12px 24px -4px rgba(2, 132, 199, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+        }
+
+        .btn-ocean-royal {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 60%, #1e40af 100%);
+            border-color: #bfdbfe;
+            color: #ffffff;
+            box-shadow: 0 0 0 2.5px rgba(37, 99, 235, 0.30), 0 8px 18px -4px rgba(29, 78, 216, 0.44), inset 0 1px 1px rgba(255, 255, 255, 0.52);
+        }
+        .btn-ocean-royal:hover {
+            box-shadow: 0 0 0 3.5px rgba(59, 130, 246, 0.48), 0 12px 24px -4px rgba(29, 78, 216, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.60);
+        }
+
+        .btn-basma-advance {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            border-color: #fef08a;
+            color: #ffffff;
+            box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.34), 0 8px 18px -4px rgba(217, 119, 6, 0.46), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+        }
+        .btn-basma-advance:hover {
+            background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+            box-shadow: 0 0 0 3.5px rgba(251, 191, 36, 0.52), 0 12px 24px -4px rgba(217, 119, 6, 0.58), inset 0 1px 1px rgba(255, 255, 255, 0.68);
+        }
+
+        .btn-emerald-wa {
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            border-color: #bbf7d0;
+            color: #ffffff;
+            box-shadow: 0 0 0 2.5px rgba(34, 197, 94, 0.32), 0 8px 18px -4px rgba(22, 163, 74, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.52);
+        }
+        .btn-emerald-wa:hover {
+            box-shadow: 0 0 0 3.5px rgba(34, 197, 94, 0.48), 0 12px 24px -4px rgba(22, 163, 74, 0.56), inset 0 1px 1px rgba(255, 255, 255, 0.62);
+        }
+
+        .btn-cyan-glass {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+            border-color: #a5f3fc;
+            color: #ffffff;
+            box-shadow: 0 0 0 2.5px rgba(14, 165, 233, 0.30), 0 8px 18px -4px rgba(3, 105, 161, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.50);
+        }
+
+        .btn-dark-lux {
+            background: var(--card-bg);
+            border-color: var(--border-strong);
+            color: var(--text-main);
+            box-shadow: 0 4px 12px -4px rgba(2, 42, 92, 0.14);
+        }
+        .btn-dark-lux::after { display: none; }
+        .btn-dark-lux:hover {
+            background: var(--card-elevated);
+            border-color: #0284c7;
+        }
+
+        .btn-hero-glass {
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(186, 230, 253, 0.45);
+            color: #ffffff;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.18);
+        }
+        .btn-hero-glass:hover {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #fbbf24;
+        }
+
+        /* ==================== الشارة الإنجليزية المتحركة + العنوان الذهبي ==================== */
+        .basma-gold-title {
+            display: inline-block;
+            font-family: var(--font-display);
+            font-weight: 800;
+            background-image: linear-gradient(115deg, #ffffff 0%, #e0f2fe 34%, #fbbf24 46%, #fef08a 52%, #fbbf24 58%, #7dd3fc 76%, #ffffff 100%);
+            background-size: 240% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: basmaGoldGlint 5.5s linear infinite;
+        }
+        .basma-gold-title-light {
+            display: inline-block;
+            font-family: var(--font-display);
+            font-weight: 800;
+            background-image: linear-gradient(115deg, var(--gold-ink-base) 0%, var(--gold-ink-base) 36%, #0284c7 46%, #d97706 52%, #fbbf24 56%, var(--gold-ink-base) 68%, var(--gold-ink-base) 100%);
+            background-size: 240% 100%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: basmaGoldGlint 6s linear infinite;
+        }
+        .v91-en-hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 5px 15px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, rgba(8, 25, 50, 0.94) 0%, rgba(2, 132, 199, 0.78) 100%);
+            border: 1.5px solid #fbbf24;
+            box-shadow: 0 6px 20px rgba(2, 132, 199, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+        }
+        .v91-en-hero-text {
+            font-family: 'JetBrains Mono', var(--font-display), sans-serif;
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 1.6px;
+            background-image: linear-gradient(110deg, #ffffff 0%, #7dd3fc 26%, #fbbf24 50%, #fef08a 58%, #38bdf8 78%, #ffffff 100%);
+            background-size: 240% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: basmaEnShimmer 3.2s linear infinite;
         }
 
         /* ==================== الشريط الإعلاني العلوي ==================== */
         .announce-bar {
             position: relative;
             z-index: 60;
-            background: linear-gradient(90deg, #061831 0%, #0d2a52 45%, #163052 55%, #061831 100%);
-            border-bottom: 1px solid rgba(251, 191, 36, 0.34);
+            background: linear-gradient(140deg, #061326 0%, #0d274d 55%, #071c38 100%);
+            border-bottom: 2.5px solid #fbbf24;
             padding: 9px 16px;
             text-align: center;
             font-size: 13px;
-            font-weight: 600;
-            color: #e0f2fe;
+            font-weight: 700;
+            color: #f0f9ff;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -121,604 +405,552 @@
             gap: 10px;
         }
         .announce-bar.hidden { display: none !important; }
-        .announce-code {
+        .announce-code-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 2px 11px;
-            border-radius: 999px;
-            background: rgba(251, 191, 36, 0.16);
-            border: 1px solid rgba(251, 191, 36, 0.55);
-            color: #fde68a;
+            padding: 3px 13px;
+            border-radius: 9999px;
+            background: rgba(251, 191, 36, 0.18);
+            border: 1.5px solid #fbbf24;
+            color: #fef08a;
             font-size: 12px;
             font-weight: 800;
             cursor: pointer;
             transition: transform 0.18s ease, background 0.18s ease;
         }
-        .announce-code:hover {
+        .announce-code-pill:hover {
             transform: translateY(-1px);
-            background: rgba(251, 191, 36, 0.28);
+            background: rgba(251, 191, 36, 0.30);
         }
 
-        /* ==================== شريط التنقل الزجاجي ==================== */
-        .site-nav {
+        /* ==================== الهيدر الرسمي المطابق للمنصة ==================== */
+        .site-header {
             position: sticky;
             top: 0;
             z-index: 50;
-            background: rgba(5, 13, 27, 0.78);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border-bottom: 1px solid var(--border);
+            background: var(--header-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-bottom: 1.5px solid var(--border-col);
+            box-shadow: 0 8px 24px -14px rgba(2, 42, 92, 0.18);
         }
-        .nav-inner {
+        .header-inner {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            height: 74px;
+            gap: 14px;
+            min-height: 72px;
+            padding: 8px 0;
         }
         .brand-lockup {
             display: inline-flex;
             align-items: center;
-            gap: 12px;
+            gap: 11px;
             text-decoration: none;
             color: inherit;
         }
-        .nav-fp-badge {
-            width: 44px;
-            height: 44px;
-            border-radius: 14px;
-            background: linear-gradient(145deg, rgba(14, 165, 233, 0.20), rgba(251, 191, 36, 0.16));
-            border: 1.5px solid rgba(125, 211, 252, 0.42);
+        .header-fp-oval {
+            width: 40px;
+            height: 48px;
+            border-radius: 50% / 46%;
+            background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.36) 0%, #081c38 72%, #041024 100%);
+            border: 2px solid #fbbf24;
+            box-shadow: 0 0 16px rgba(2, 132, 199, 0.34);
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 0 24px rgba(56, 189, 248, 0.24), var(--rim);
-            position: relative;
-            overflow: hidden;
+            flex-shrink: 0;
         }
-        .nav-fp-badge svg { width: 28px; height: 34px; }
-        .brand-title-text {
-            font-family: 'Readex Pro', sans-serif;
+        .header-fp-oval svg { width: 25px; height: 32px; }
+        .header-brand-title {
+            font-family: var(--font-display);
             font-size: 18px;
             font-weight: 800;
-            background: linear-gradient(110deg, #ffffff 0%, #fde68a 45%, #7dd3fc 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            line-height: 1.2;
-        }
-        .brand-sub-text {
+            line-height: 1.25;
             display: block;
-            font-size: 10.5px;
-            font-weight: 700;
+        }
+        .header-brand-mini {
+            font-family: 'JetBrains Mono', sans-serif;
+            font-size: 10px;
+            font-weight: 800;
             letter-spacing: 1.2px;
-            color: var(--sky);
-            text-transform: uppercase;
+            color: #0284c7;
+            display: block;
+        }
+        [data-theme="midnight-azure"] .header-brand-mini,
+        [data-theme="deep-sapphire"] .header-brand-mini {
+            color: #38bdf8;
         }
 
         .nav-links {
             display: flex;
             align-items: center;
-            gap: 24px;
+            gap: 6px;
         }
         .nav-links a {
-            color: var(--text-2);
+            color: var(--text-sub);
             text-decoration: none;
-            font-size: 13.5px;
-            font-weight: 600;
-            transition: color 0.2s ease;
+            font-family: var(--font-display);
+            font-size: 13px;
+            font-weight: 700;
+            padding: 7px 13px;
+            border-radius: 9999px;
+            transition: background 0.18s ease, color 0.18s ease;
         }
-        .nav-links a:hover { color: #ffffff; }
+        .nav-links a:hover {
+            background: var(--pill-soft-bg);
+            color: var(--pill-soft-text);
+        }
 
-        .nav-actions {
+        .header-controls {
             display: flex;
             align-items: center;
-            gap: 10px;
-        }
-
-        /* ==================== الأزرار العالمية الفاخرة ==================== */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
             gap: 8px;
-            padding: 11px 22px;
-            border-radius: 13px;
-            font-size: 13.5px;
+        }
+        .theme-select-pill {
+            padding: 7px 14px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--border-col);
+            background: var(--card-elevated);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            font-size: 12px;
             font-weight: 700;
-            text-decoration: none;
-            border: 1px solid transparent;
             cursor: pointer;
-            transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-            white-space: nowrap;
+            outline: none;
         }
-        .btn:hover { transform: translateY(-2px); }
-        .btn:active { transform: translateY(0) scale(0.98); }
-
-        .btn-primary {
-            background: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #0ea5e9 100%);
-            color: #ffffff;
-            border-color: rgba(186, 230, 253, 0.45);
-            box-shadow: 0 12px 30px -8px rgba(14, 165, 233, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.32);
-        }
-        .btn-primary:hover {
-            box-shadow: 0 18px 38px -8px rgba(56, 189, 248, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-        }
-
-        .btn-gold {
-            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 52%, #fde047 100%);
-            color: #071224;
-            border-color: rgba(254, 240, 138, 0.85);
-            box-shadow: 0 12px 28px -8px rgba(251, 191, 36, 0.50);
-            font-weight: 800;
-        }
-        .btn-gold:hover {
-            box-shadow: 0 18px 38px -8px rgba(251, 191, 36, 0.68);
-        }
-
-        .btn-glass {
-            background: rgba(255, 255, 255, 0.06);
-            color: #e8f1fc;
-            border-color: rgba(125, 211, 252, 0.24);
-            backdrop-filter: blur(12px);
-        }
-        .btn-glass:hover {
-            background: rgba(56, 189, 248, 0.14);
-            border-color: rgba(56, 189, 248, 0.52);
-        }
-
-        .btn-wa {
-            background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-            color: #ffffff;
-            border-color: rgba(167, 243, 208, 0.45);
-            box-shadow: 0 12px 26px -8px rgba(16, 185, 129, 0.48);
-        }
-        .btn-sm { padding: 8px 15px; font-size: 12.5px; border-radius: 10px; }
-        .btn-lg { padding: 14px 28px; font-size: 15px; border-radius: 15px; }
+        .theme-select-pill:focus { border-color: #0284c7; }
 
         .mobile-menu-btn {
             display: none;
-            width: 42px;
-            height: 42px;
-            border-radius: 11px;
-            border: 1px solid var(--border);
-            background: rgba(255, 255, 255, 0.05);
-            color: #fff;
-            font-size: 20px;
+            width: 40px;
+            height: 40px;
+            border-radius: 9999px;
+            border: 1.5px solid var(--border-col);
+            background: var(--card-elevated);
+            color: var(--text-main);
+            font-size: 18px;
             cursor: pointer;
         }
         .mobile-drawer {
             display: none;
             flex-direction: column;
-            gap: 10px;
-            padding: 16px 20px 22px;
-            background: rgba(6, 15, 31, 0.98);
-            border-bottom: 1px solid var(--border);
+            gap: 8px;
+            padding: 14px 20px 20px;
+            background: var(--card-bg);
+            border-top: 1px solid var(--border-col);
         }
         .mobile-drawer.open { display: flex; }
         .mobile-drawer a.m-link {
-            color: #dbeafe;
+            color: var(--text-main);
             text-decoration: none;
-            font-weight: 600;
-            padding: 8px 4px;
-            border-bottom: 1px solid rgba(125, 211, 252, 0.1);
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 14px;
+            padding: 9px 10px;
+            border-radius: 12px;
+            background: var(--card-elevated);
         }
 
-        /* ==================== أنيميشن شعار البصمة (نفس هوية المنصة) ==================== */
+        /* ==================== أنيميشن خطوط البصمة ==================== */
         .oval-fp-base {
             stroke: rgba(186, 230, 253, 0.34);
             stroke-width: 2.3;
             stroke-linecap: round;
         }
         .oval-fp-glow {
-            stroke: url(#ovalFpPromoGrad);
+            stroke: url(#ovalFpSilverGradient);
             stroke-width: 2.7;
             stroke-linecap: round;
-            stroke-dasharray: 120;
-            stroke-dashoffset: 120;
-            animation: fpDrawPulse 3.6s ease-in-out infinite;
+            stroke-dasharray: 130;
+            stroke-dashoffset: 130;
+            animation: fpStrokeFlow 3.4s ease-in-out infinite;
         }
         .oval-fp-glow.d1 { animation-delay: 0.35s; }
-        .oval-fp-glow.d2 { animation-delay: 0.7s; }
+        .oval-fp-glow.d2 { animation-delay: 0.70s; }
         .oval-fp-glow.d3 { animation-delay: 1.05s; }
 
-        @keyframes fpDrawPulse {
-            0%, 100% { stroke-dashoffset: 120; opacity: 0.35; }
-            45%, 65% { stroke-dashoffset: 0; opacity: 1; }
-        }
-        @keyframes borderFlow {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-        @keyframes orbitSpin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-        @keyframes radarWave {
-            0% { transform: scale(0.88); opacity: 0.75; }
-            100% { transform: scale(1.42); opacity: 0; }
-        }
-        @keyframes laserSweep {
-            0%, 100% { top: 12%; opacity: 0.35; }
-            50% { top: 82%; opacity: 1; }
-        }
-        @keyframes floatSlow {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-8px); }
-        }
-        @keyframes playPulse {
-            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.55); }
-            70% { transform: scale(1.06); box-shadow: 0 0 0 24px rgba(56, 189, 248, 0); }
-            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-        }
-
-        /* ==================== القسم الأول: الهيرو العالمي ==================== */
+        /* ==================== 1. بانر الهيرو التنفيذي (نفس v90-hero-banner بمقياس عالمي) ==================== */
         .hero-section {
-            padding: 64px 0 46px;
-            position: relative;
+            padding: 28px 0 36px;
         }
-        .hero-grid {
+        .v90-hero-banner {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(56, 189, 248, 0.32) 0%, transparent 46%),
+                radial-gradient(circle at 86% 80%, rgba(251, 191, 36, 0.24) 0%, transparent 46%),
+                radial-gradient(circle at 52% 0%, rgba(14, 165, 233, 0.20) 0%, transparent 55%),
+                linear-gradient(140deg, #040e1f 0%, #0a2244 48%, #071933 100%);
+            border-radius: 28px;
+            padding: 46px 44px;
+            border: 1.5px solid rgba(125, 211, 252, 0.44);
+            box-shadow: 0 28px 64px -18px rgba(2, 16, 40, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            color: #ffffff;
+        }
+        .v90-hero-banner::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(125, 211, 252, 0.055) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(125, 211, 252, 0.055) 1px, transparent 1px);
+            background-size: 32px 32px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .v90-hero-banner::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #fef08a, #38bdf8, #0284c7);
+            background-size: 220% 100%;
+            animation: v91HeroBorderFlow 6s linear infinite;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .hero-inner-grid {
+            position: relative;
+            z-index: 1;
             display: grid;
-            grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
-            gap: 42px;
+            grid-template-columns: minmax(0, 1.24fr) minmax(0, 0.76fr);
+            gap: 38px;
             align-items: center;
         }
-        .hero-eyebrow {
-            display: inline-flex;
+        .hero-badges-row {
+            display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 10px;
-            padding: 6px 15px;
-            border-radius: 999px;
-            background: rgba(14, 165, 233, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.36);
-            font-size: 12.5px;
-            font-weight: 700;
-            color: #bae6fd;
             margin-bottom: 20px;
         }
-        .live-dot {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: #10b981;
-            box-shadow: 0 0 12px #10b981;
+        .v91-hero-clock-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 14px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(125, 211, 252, 0.34);
+            font-size: 12px;
+            font-weight: 700;
+            color: #e0f2fe;
         }
-        .hero-title {
-            font-size: clamp(32px, 4.6vw, 56px);
+        .hero-h1 {
+            font-family: var(--font-display);
+            font-size: clamp(29px, 3.8vw, 48px);
             font-weight: 800;
-            line-height: 1.22;
+            line-height: 1.32;
             color: #ffffff;
             margin-bottom: 18px;
         }
-        .hero-title .gold-grad {
-            background: linear-gradient(110deg, #fef08a 0%, #fbbf24 38%, #ffffff 70%, #38bdf8 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-        .hero-desc {
-            font-size: 16.5px;
-            color: var(--text-2);
-            max-width: 600px;
-            margin-bottom: 28px;
+        .hero-lead {
+            font-size: 16px;
+            font-weight: 500;
             line-height: 1.85;
+            color: #cbd5e1;
+            max-width: 620px;
+            margin-bottom: 28px;
         }
-        .hero-cta-row {
+        .hero-cta-group {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             gap: 12px;
-            margin-bottom: 26px;
+            margin-bottom: 24px;
         }
-        .hero-trust-chips {
+        .hero-trust-row {
             display: flex;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
         }
-        .trust-chip {
+        .hero-trust-pill {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(148, 163, 184, 0.16);
+            padding: 5px 13px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(125, 211, 252, 0.24);
             font-size: 12px;
-            font-weight: 600;
-            color: #cbd5e1;
+            font-weight: 700;
+            color: #e0f2fe;
         }
 
-        /* بطاقة الهوية ثلاثية الأبعاد في جانب الهيرو */
-        .hero-showcase-card {
+        /* وحدة شعار البصمة الكبير المتحرك في الهيرو (مطابقة 100% لـ v91-hero-fp-stage) */
+        .hero-medallion-panel {
+            background: rgba(4, 15, 34, 0.62);
+            border: 1.5px solid rgba(125, 211, 252, 0.32);
+            border-radius: 24px;
+            padding: 26px 22px;
+            backdrop-filter: blur(14px);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 18px 40px rgba(0, 0, 0, 0.36);
+            text-align: center;
+        }
+        .v91-hero-fp-stage {
             position: relative;
-            border-radius: 28px;
-            padding: 28px;
-            background:
-                radial-gradient(circle at 18% 15%, rgba(56, 189, 248, 0.24) 0%, transparent 48%),
-                radial-gradient(circle at 86% 85%, rgba(251, 191, 36, 0.18) 0%, transparent 48%),
-                linear-gradient(145deg, rgba(8, 22, 46, 0.92), rgba(5, 13, 28, 0.96));
-            border: 1.5px solid rgba(125, 211, 252, 0.34);
-            box-shadow: var(--shadow-xl), var(--rim);
+            width: 124px;
+            height: 152px;
+            margin: 4px auto 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: v91FpFloat 4.2s ease-in-out infinite;
+        }
+        .v91-hero-fp-radar {
+            position: absolute;
+            inset: -10px;
+            border-radius: 50% / 46%;
+            border: 2px solid rgba(56, 189, 248, 0.55);
+            animation: v91FpRadarWave 2.6s ease-out infinite;
+            pointer-events: none;
+        }
+        .v91-hero-fp-radar.r2 {
+            animation-delay: 1.3s;
+            border-color: rgba(251, 191, 36, 0.45);
+        }
+        .v91-hero-fp-orbit {
+            position: absolute;
+            inset: -5px;
+            border-radius: 50% / 46%;
+            border: 1.5px dashed rgba(251, 191, 36, 0.72);
+            animation: v91FpOrbitSpin 18s linear infinite;
+            pointer-events: none;
+        }
+        .v91-hero-fp-medallion {
+            position: relative;
+            width: 112px;
+            height: 140px;
+            border-radius: 50% / 46%;
+            background: radial-gradient(circle at 30% 25%, rgba(56, 189, 248, 0.44) 0%, rgba(12, 35, 68, 0.94) 68%, #041024 100%);
+            border: 2.5px solid #fbbf24;
+            box-shadow: 0 0 36px rgba(56, 189, 248, 0.48), 0 0 20px rgba(251, 191, 36, 0.32), inset 0 0 22px rgba(56, 189, 248, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
             overflow: hidden;
         }
-        .hero-showcase-card::before {
+        .v91-hero-fp-medallion svg { width: 76px; height: 96px; }
+        .v91-hero-fp-laser {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            height: 3px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #38bdf8, #fef08a, #38bdf8, transparent);
+            box-shadow: 0 0 12px #fbbf24, 0 0 18px #38bdf8;
+            animation: v91FpLaserBeam 2.4s ease-in-out infinite;
+            pointer-events: none;
+        }
+        .medallion-mini-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 9px;
+            margin-top: 16px;
+            text-align: right;
+        }
+        .medallion-mini-tile {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(125, 211, 252, 0.22);
+        }
+        .medallion-mini-tile span {
+            display: block;
+            font-size: 11px;
+            color: #93c5fd;
+            font-weight: 700;
+        }
+        .medallion-mini-tile b {
+            display: block;
+            font-size: 13.5px;
+            color: #ffffff;
+            margin-top: 2px;
+        }
+
+        /* ==================== بطاقات المؤشرات الأربعة (مطابقة 100% لـ v90-kpi-pill) ==================== */
+        .v90-kpi-row {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 14px;
+        }
+        .v90-kpi-pill {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
+            border-right: 5px solid var(--kpi-accent, #0284c7);
+            border-radius: 18px;
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+        }
+        .v90-kpi-pill:hover {
+            transform: translateY(-3px);
+            border-color: var(--kpi-accent, #0284c7);
+            background: var(--card-elevated);
+            box-shadow: var(--shadow-hover);
+        }
+        .kpi-num {
+            display: block;
+            font-size: 26px;
+            font-weight: 800;
+            line-height: 1.15;
+            color: var(--kpi-accent, #0284c7);
+        }
+        [data-theme="midnight-azure"] .kpi-num,
+        [data-theme="deep-sapphire"] .kpi-num {
+            color: #f8fafc;
+        }
+        .kpi-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-sub);
+            margin-top: 4px;
+        }
+        .kpi-ic {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: var(--card-elevated);
+            border: 1.5px solid var(--border-col);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        /* ==================== عناوين الأقسام المتزنة ==================== */
+        .section-block {
+            padding: 64px 0;
+            position: relative;
+        }
+        .section-header {
+            text-align: center;
+            max-width: 720px;
+            margin: 0 auto 38px;
+        }
+        .section-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 5px 15px;
+            border-radius: 9999px;
+            background: var(--pill-soft-bg);
+            border: 1.5px solid var(--pill-soft-border);
+            color: var(--pill-soft-text);
+            font-family: var(--font-display);
+            font-size: 12.5px;
+            font-weight: 800;
+            margin-bottom: 14px;
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(24px, 3vw, 36px);
+            font-weight: 800;
+            line-height: 1.36;
+            color: var(--text-main);
+            margin-bottom: 12px;
+        }
+        .section-sub {
+            font-size: 15.5px;
+            font-weight: 500;
+            line-height: 1.85;
+            color: var(--text-sub);
+        }
+
+        /* ==================== 2. نافذة الفيديو الاحترافية (Cinema Studio + Flagship Phone) ==================== */
+        .video-studio-outer {
+            max-width: 1060px;
+            margin: 0 auto;
+        }
+        .video-cinema-shell {
+            position: relative;
+            border-radius: 24px;
+            overflow: hidden;
+            background: linear-gradient(155deg, #061326 0%, #0b2040 55%, #050f20 100%);
+            border: 2px solid #0284c7;
+            box-shadow: 0 32px 72px -20px rgba(2, 24, 58, 0.55), 0 0 0 4px rgba(14, 165, 233, 0.14);
+        }
+        .video-cinema-shell::before {
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0;
             height: 3.5px;
             background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #fef08a, #38bdf8, #0284c7);
             background-size: 220% 100%;
-            animation: borderFlow 6s linear infinite;
-        }
-        .fp-medallion-stage {
-            position: relative;
-            width: 152px;
-            height: 174px;
-            margin: 8px auto 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: floatSlow 5s ease-in-out infinite;
-        }
-        .fp-radar {
-            position: absolute;
-            inset: 8px;
-            border-radius: 50%;
-            border: 1.5px solid rgba(56, 189, 248, 0.45);
-            animation: radarWave 3.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-        }
-        .fp-radar.r2 {
-            animation-delay: 1.6s;
-            border-color: rgba(251, 191, 36, 0.4);
-        }
-        .fp-orbit {
-            position: absolute;
-            inset: 0;
-            border-radius: 50%;
-            border: 1.5px dashed rgba(251, 191, 36, 0.5);
-            animation: orbitSpin 18s linear infinite;
-        }
-        .fp-medallion {
-            position: relative;
-            width: 122px;
-            height: 146px;
-            border-radius: 62px;
-            background: radial-gradient(circle at 32% 24%, rgba(56, 189, 248, 0.25), rgba(6, 16, 34, 0.92) 72%);
-            border: 2px solid rgba(125, 211, 252, 0.55);
-            box-shadow: 0 0 40px rgba(56, 189, 248, 0.3), inset 0 0 24px rgba(251, 191, 36, 0.14);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            overflow: hidden;
-        }
-        .fp-medallion svg { width: 76px; height: 96px; }
-        .fp-laser {
-            position: absolute;
-            left: 10%;
-            right: 10%;
-            height: 2.5px;
-            border-radius: 99px;
-            background: linear-gradient(90deg, transparent, #38bdf8, #fde047, #38bdf8, transparent);
-            box-shadow: 0 0 14px #38bdf8, 0 0 24px #fbbf24;
-            animation: laserSweep 3s ease-in-out infinite;
-        }
-        .mini-telemetry-grid {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin-top: 14px;
-        }
-        .telemetry-tile {
-            padding: 12px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.045);
-            border: 1px solid rgba(125, 211, 252, 0.16);
-        }
-        .telemetry-tile .t-lbl {
-            font-size: 11px;
-            color: var(--text-3);
-            font-weight: 600;
-            display: block;
-        }
-        .telemetry-tile .t-val {
-            font-size: 15px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-top: 2px;
-            display: block;
-        }
-
-        /* شريط المؤشرات الأربعة */
-        .stats-strip {
-            margin-top: 46px;
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 14px;
-        }
-        .stat-card {
-            padding: 20px 18px;
-            border-radius: 20px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            box-shadow: var(--rim);
-            text-align: center;
-            transition: transform 0.22s ease, border-color 0.22s ease;
-        }
-        .stat-card:hover {
-            transform: translateY(-3px);
-            border-color: var(--border-strong);
-        }
-        .stat-num {
-            font-size: 28px;
-            font-weight: 800;
-            background: linear-gradient(120deg, #ffffff, #38bdf8, #fde68a);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            display: block;
-        }
-        .stat-label {
-            font-size: 12.5px;
-            color: var(--text-2);
-            font-weight: 600;
-            margin-top: 4px;
-            display: block;
-        }
-
-        /* ==================== عناوين الأقسام العامة ==================== */
-        .section-block {
-            padding: 72px 0;
-            position: relative;
-        }
-        .section-head {
-            text-align: center;
-            max-width: 740px;
-            margin: 0 auto 44px;
-        }
-        .section-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 5px 14px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.11);
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            color: #7dd3fc;
-            font-size: 12px;
-            font-weight: 700;
-            margin-bottom: 14px;
-        }
-        .section-title {
-            font-size: clamp(25px, 3.3vw, 40px);
-            font-weight: 800;
-            color: #ffffff;
-            line-height: 1.28;
-            margin-bottom: 12px;
-        }
-        .section-sub {
-            font-size: 15px;
-            color: var(--text-2);
-            line-height: 1.8;
-        }
-
-        /* ==================== نافذة الفيديو الاحترافية العالمية (Cinema Studio + Flagship Phone 9:16) ==================== */
-        .video-studio-wrap {
-            position: relative;
-            max-width: 1060px;
-            margin: 0 auto;
-        }
-        .video-ambient-aura {
-            position: absolute;
-            inset: -24px;
-            border-radius: 40px;
-            background: radial-gradient(circle at 25% 30%, rgba(56, 189, 248, 0.25), transparent 52%),
-                        radial-gradient(circle at 78% 72%, rgba(251, 191, 36, 0.20), transparent 52%);
-            filter: blur(36px);
-            z-index: 0;
-            pointer-events: none;
-        }
-        .video-cinema-frame {
-            position: relative;
-            z-index: 1;
-            border-radius: 26px;
-            background: linear-gradient(155deg, rgba(10, 22, 44, 0.94), rgba(5, 11, 24, 0.98));
-            border: 1.5px solid rgba(125, 211, 252, 0.34);
-            box-shadow: 0 36px 90px -20px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-            overflow: hidden;
-            transition: max-width 0.35s ease;
-        }
-        .video-cinema-frame::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #38bdf8, #0284c7);
-            background-size: 220% 100%;
-            animation: borderFlow 6s linear infinite;
+            animation: v91HeroBorderFlow 6s linear infinite;
             z-index: 5;
         }
-        .video-chrome-bar {
+        .video-topbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            padding: 13px 18px;
-            background: rgba(7, 16, 33, 0.92);
-            border-bottom: 1px solid rgba(125, 211, 252, 0.14);
+            padding: 13px 20px;
+            background: linear-gradient(150deg, #061326 0%, #0d274d 60%, #071c38 100%);
+            border-bottom: 2px solid rgba(251, 191, 36, 0.55);
+            color: #ffffff;
         }
-        .chrome-dots {
+        .win-dots {
             display: flex;
             align-items: center;
             gap: 7px;
         }
-        .chrome-dots span {
+        .win-dots span {
             width: 11px;
             height: 11px;
             border-radius: 50%;
             display: inline-block;
         }
-        .chrome-dots span:nth-child(1) { background: #fb7185; }
-        .chrome-dots span:nth-child(2) { background: #fbbf24; }
-        .chrome-dots span:nth-child(3) { background: #34d399; }
-        .chrome-url-pill {
+        .win-dots span:nth-child(1) { background: #fb7185; }
+        .win-dots span:nth-child(2) { background: #fbbf24; }
+        .win-dots span:nth-child(3) { background: #34d399; }
+        .win-address {
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            padding: 5px 14px;
-            border-radius: 999px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(148, 163, 184, 0.18);
+            padding: 5px 15px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(125, 211, 252, 0.28);
             font-size: 12px;
-            color: #cbd5e1;
-            font-weight: 600;
+            font-weight: 700;
+            color: #e0f2fe;
         }
-        .chrome-tools {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .v-pill-badge {
-            padding: 4px 11px;
-            border-radius: 999px;
-            background: rgba(251, 191, 36, 0.14);
-            border: 1px solid rgba(251, 191, 36, 0.42);
-            color: #fde68a;
-            font-size: 11px;
+        .video-hd-pill {
+            padding: 4px 12px;
+            border-radius: 9999px;
+            background: rgba(251, 191, 36, 0.18);
+            border: 1.5px solid #fbbf24;
+            color: #fef08a;
+            font-size: 11.5px;
             font-weight: 800;
         }
-        .v-ctrl-btn {
-            padding: 5px 11px;
-            border-radius: 9px;
-            border: 1px solid rgba(125, 211, 252, 0.24);
-            background: rgba(56, 189, 248, 0.09);
-            color: #e0f2fe;
-            font-size: 11.5px;
-            font-weight: 700;
-            cursor: pointer;
-            transition: background 0.18s ease;
-        }
-        .v-ctrl-btn:hover { background: rgba(56, 189, 248, 0.22); }
-
-        /* حاوية عرض 16:9 */
-        .video-viewport-16x9 {
+        .video-stage-16x9 {
             position: relative;
             width: 100%;
             aspect-ratio: 16 / 9;
-            background: #030712;
+            background: #030a17;
             overflow: hidden;
         }
-        .video-viewport-16x9 video,
-        .video-viewport-16x9 iframe {
+        .video-stage-16x9 video,
+        .video-stage-16x9 iframe {
             width: 100%;
             height: 100%;
             border: 0;
             display: block;
             object-fit: cover;
-            background: #030712;
         }
-
-        /* شاشة الغلاف السينمائية قبل التشغيل */
-        .video-cinema-poster {
+        .video-poster-layer {
             position: absolute;
             inset: 0;
             z-index: 4;
@@ -729,130 +961,126 @@
             text-align: center;
             padding: 24px;
             background:
-                radial-gradient(circle at 50% 44%, rgba(14, 165, 233, 0.24) 0%, rgba(4, 11, 22, 0.84) 70%),
-                linear-gradient(160deg, rgba(6, 16, 35, 0.78), rgba(4, 10, 20, 0.92));
+                radial-gradient(circle at 50% 45%, rgba(2, 132, 199, 0.30) 0%, rgba(4, 14, 31, 0.86) 72%);
             background-size: cover;
             background-position: center;
             cursor: pointer;
-            transition: opacity 0.35s ease;
+            transition: opacity 0.3s ease;
         }
-        .video-cinema-poster.is-hidden {
+        .video-poster-layer.is-hidden {
             opacity: 0;
             pointer-events: none;
         }
-        .play-orb-btn {
+        .play-orb {
             width: 84px;
             height: 84px;
             border-radius: 50%;
-            border: 2px solid rgba(254, 240, 138, 0.85);
-            background: linear-gradient(135deg, rgba(2, 132, 199, 0.92), rgba(14, 165, 233, 0.92));
-            color: #ffffff;
+            border: 2.5px solid #fef08a;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            animation: playPulse 2.4s infinite;
-            margin-bottom: 18px;
+            margin-bottom: 16px;
+            animation: playOrbPulse 2.4s infinite;
         }
-        .play-orb-btn svg {
+        .play-orb svg {
             width: 32px;
             height: 32px;
-            margin-right: -3px;
             fill: #ffffff;
+            margin-right: -3px;
         }
-        .poster-title {
-            font-size: clamp(18px, 2.4vw, 26px);
+        .poster-heading {
+            font-family: var(--font-display);
+            font-size: clamp(18px, 2.3vw, 25px);
             font-weight: 800;
             color: #ffffff;
-            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.75);
+            text-shadow: 0 4px 18px rgba(0, 0, 0, 0.72);
             margin-bottom: 6px;
         }
-        .poster-hint {
+        .poster-sub {
             font-size: 13.5px;
+            font-weight: 700;
             color: #bae6fd;
-            font-weight: 600;
         }
-
-        /* شريط فصول ومميزات الفيديو أسفل المشغل */
-        .video-chapters-bar {
+        .video-chapters-dock {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
-            gap: 10px;
-            padding: 14px 18px;
-            background: rgba(6, 14, 29, 0.92);
-            border-top: 1px solid rgba(125, 211, 252, 0.14);
+            gap: 12px;
+            padding: 14px 20px;
+            background: rgba(6, 17, 36, 0.96);
+            border-top: 1px solid rgba(125, 211, 252, 0.18);
         }
-        .chapter-pills {
+        .chapters-list {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
-        .chapter-pill {
+        .chapter-chip {
             display: inline-flex;
             align-items: center;
             gap: 7px;
-            padding: 6px 12px;
-            border-radius: 10px;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(125, 211, 252, 0.18);
+            padding: 6px 13px;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.07);
+            border: 1px solid rgba(125, 211, 252, 0.28);
             color: #e2e8f0;
-            font-size: 12px;
-            font-weight: 600;
+            font-family: var(--font-body);
+            font-size: 12.5px;
+            font-weight: 700;
             cursor: pointer;
             transition: all 0.2s ease;
         }
-        .chapter-pill:hover {
-            background: rgba(56, 189, 248, 0.16);
-            border-color: rgba(56, 189, 248, 0.48);
+        .chapter-chip:hover {
+            background: rgba(56, 189, 248, 0.22);
+            border-color: #fbbf24;
             color: #ffffff;
         }
-        .chapter-time {
-            color: #fbbf24;
+        .chapter-t {
             font-family: 'JetBrains Mono', monospace;
             font-size: 11px;
-            font-weight: 700;
+            color: #fde68a;
+            font-weight: 800;
         }
 
-        /* وضع الريلز / الهاتف العمودي 9:16 (Flagship Phone Stage) */
-        .video-phone-stage {
-            position: relative;
-            z-index: 1;
+        /* وضع الريلز 9:16 بإطار هاتف احترافي */
+        .video-phone-card {
             display: grid;
-            grid-template-columns: 330px minmax(0, 1fr);
+            grid-template-columns: 320px minmax(0, 1fr);
             gap: 36px;
             align-items: center;
-            padding: 32px;
-            border-radius: 28px;
-            background: linear-gradient(145deg, rgba(10, 23, 45, 0.92), rgba(5, 12, 26, 0.96));
-            border: 1.5px solid rgba(125, 211, 252, 0.30);
-            box-shadow: var(--shadow-xl), var(--rim);
+            padding: 34px;
+            border-radius: 26px;
+            background: linear-gradient(145deg, #061326 0%, #0c2344 52%, #071933 100%);
+            border: 2px solid #0284c7;
+            box-shadow: 0 28px 64px -18px rgba(2, 24, 58, 0.52);
+            color: #ffffff;
         }
-        .phone-bezel {
+        .phone-shell-9x16 {
             position: relative;
             width: 100%;
-            max-width: 310px;
+            max-width: 300px;
             margin: 0 auto;
             aspect-ratio: 9 / 16;
             border-radius: 42px;
             padding: 11px;
-            background: linear-gradient(145deg, #273b5c, #0c172a 48%, #223554);
-            box-shadow: 0 28px 60px rgba(0, 0, 0, 0.8), 0 0 0 1.5px rgba(125, 211, 252, 0.35), 0 0 42px rgba(56, 189, 248, 0.22);
+            background: linear-gradient(145deg, #334e78, #0b1629 50%, #243b5e);
+            box-shadow: 0 24px 52px rgba(0, 0, 0, 0.72), 0 0 0 2px #fbbf24;
         }
-        .phone-notch {
+        .phone-island {
             position: absolute;
             top: 18px;
             left: 50%;
             transform: translateX(-50%);
-            width: 86px;
-            height: 22px;
+            width: 82px;
+            height: 20px;
             border-radius: 99px;
             background: #030712;
             z-index: 6;
-            border: 1px solid rgba(255, 255, 255, 0.08);
         }
-        .phone-screen {
+        .phone-viewport {
             position: relative;
             width: 100%;
             height: 100%;
@@ -860,259 +1088,326 @@
             overflow: hidden;
             background: #020617;
         }
-        .phone-screen video,
-        .phone-screen iframe {
+        .phone-viewport video,
+        .phone-viewport iframe {
             width: 100%;
             height: 100%;
             border: 0;
             object-fit: cover;
             display: block;
         }
-        .phone-stage-info h3 {
-            font-size: 28px;
-            font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 12px;
-        }
-        .phone-stage-info p {
-            color: var(--text-2);
-            font-size: 15px;
-            margin-bottom: 20px;
-        }
-        .phone-highlight-list {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 10px;
-            margin-bottom: 24px;
-        }
-        .phone-hl-item {
-            padding: 12px 14px;
-            border-radius: 14px;
-            background: rgba(255, 255, 255, 0.045);
-            border: 1px solid rgba(125, 211, 252, 0.16);
-            font-size: 13px;
-            font-weight: 600;
-            color: #e2e8f0;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            cursor: pointer;
-        }
-        .phone-hl-item:hover {
-            border-color: rgba(56, 189, 248, 0.45);
-            background: rgba(56, 189, 248, 0.1);
-        }
 
-        /* ==================== شبكة الميزات (Bento Grid) ==================== */
-        .bento-grid {
+        /* ==================== 3. بطاقات الميزات الأصلية (v90-hub-card) ==================== */
+        .v90-cards-grid {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 18px;
         }
-        .bento-card {
-            position: relative;
-            padding: 26px 24px;
+        .v90-hub-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
             border-radius: 22px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            box-shadow: var(--rim);
-            overflow: hidden;
-            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-        }
-        .bento-card:hover {
-            transform: translateY(-5px);
-            background: var(--bg-card-hover);
-            border-color: rgba(56, 189, 248, 0.45);
-            box-shadow: 0 24px 50px -18px rgba(2, 132, 199, 0.35), var(--rim);
-        }
-        .bento-icon-box {
-            width: 50px;
-            height: 50px;
-            border-radius: 15px;
-            background: linear-gradient(135deg, rgba(14, 165, 233, 0.18), rgba(251, 191, 36, 0.14));
-            border: 1px solid rgba(125, 211, 252, 0.28);
+            padding: 24px 22px 18px;
+            text-align: right;
             display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+        }
+        .v90-hub-card::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; left: 0;
+            height: 4.5px;
+            background: var(--card-accent, linear-gradient(90deg, #0ea5e9, #0284c7));
+        }
+        .v90-hub-card:hover {
+            transform: translateY(-5px);
+            border-color: #0284c7;
+            background: var(--card-elevated);
+            box-shadow: var(--shadow-hover);
+        }
+        .hub-card-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .v90-hub-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            font-size: 24px;
-            margin-bottom: 16px;
+            font-size: 25px;
+            background: var(--card-elevated);
+            border: 1.5px solid var(--border-col);
+            flex-shrink: 0;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
         }
-        .bento-tag {
-            position: absolute;
-            top: 20px;
-            left: 20px;
-            padding: 3px 10px;
-            border-radius: 999px;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.26);
-            color: #7dd3fc;
-            font-size: 10.5px;
+        .v90-hub-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-family: var(--font-display);
+            font-size: 11px;
             font-weight: 800;
+            background: var(--pill-soft-bg);
+            color: var(--pill-soft-text);
+            border: 1px solid var(--pill-soft-border);
         }
-        .bento-card h3 {
-            font-size: 17px;
+        .v90-hub-card h3 {
+            font-size: 18px;
+            color: var(--text-main);
+            margin-bottom: 7px;
+            line-height: 1.4;
+        }
+        .v90-hub-card p {
+            font-size: 14px;
+            color: var(--text-sub);
+            line-height: 1.8;
+        }
+        .v91-hub-card-foot {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 10px;
+            border-top: 1.5px dashed var(--border-col);
+            font-size: 12px;
             font-weight: 800;
-            color: #ffffff;
-            margin-bottom: 8px;
-        }
-        .bento-card p {
-            font-size: 13.5px;
-            color: var(--text-2);
-            line-height: 1.75;
+            color: var(--pill-soft-text);
         }
 
-        /* ==================== قسم الويب + تطبيق الأندرويد ==================== */
-        .app-banner-box {
+        /* ==================== 4. بطاقة الويب والأندرويد المقسومة (مطابقة لـ basma-split-showcase-pane) ==================== */
+        .split-showcase-shell {
             display: grid;
-            grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-            gap: 32px;
-            align-items: center;
-            padding: 38px 36px;
-            border-radius: 28px;
-            background:
-                radial-gradient(circle at 12% 20%, rgba(16, 185, 129, 0.16), transparent 46%),
-                radial-gradient(circle at 90% 80%, rgba(56, 189, 248, 0.20), transparent 48%),
-                linear-gradient(145deg, rgba(9, 22, 44, 0.94), rgba(5, 13, 27, 0.96));
-            border: 1.5px solid rgba(56, 189, 248, 0.30);
-            box-shadow: var(--shadow-xl), var(--rim);
+            grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+            border-radius: 26px;
+            overflow: hidden;
+            border: 2px solid var(--border-strong);
+            box-shadow: var(--shadow-hover);
+            background: var(--card-bg);
         }
-        .app-pill-list {
+        .split-light-pane {
+            padding: 40px 36px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .split-light-pane h2 {
+            font-size: clamp(23px, 2.6vw, 32px);
+            color: var(--text-main);
+            line-height: 1.38;
+            margin-bottom: 12px;
+        }
+        .split-light-pane p {
+            font-size: 15px;
+            color: var(--text-sub);
+            line-height: 1.85;
+            margin-bottom: 22px;
+        }
+        .app-checks-grid {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 10px;
-            margin: 20px 0 26px;
+            margin-bottom: 26px;
         }
-        .app-pill {
-            padding: 10px 13px;
-            border-radius: 12px;
-            background: rgba(255, 255, 255, 0.045);
-            border: 1px solid rgba(125, 211, 252, 0.16);
-            font-size: 12.5px;
-            font-weight: 600;
-            color: #e2e8f0;
-        }
-        .device-preview-card {
-            border-radius: 22px;
-            padding: 18px;
-            background: rgba(4, 11, 22, 0.85);
-            border: 1px solid rgba(125, 211, 252, 0.26);
-            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.6);
-        }
-        .device-preview-card img {
-            width: 100%;
+        .app-check-pill {
+            padding: 11px 14px;
             border-radius: 14px;
+            background: var(--card-elevated);
+            border: 1.5px solid var(--border-col);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+        .basma-split-showcase-pane {
+            padding: 36px 32px;
+            background:
+                radial-gradient(circle at 18% 12%, rgba(56, 189, 248, 0.28) 0%, transparent 48%),
+                radial-gradient(circle at 86% 88%, rgba(251, 191, 36, 0.22) 0%, transparent 46%),
+                linear-gradient(160deg, #061326 0%, #0c2344 52%, #071933 100%);
+            color: #ffffff;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .basma-split-showcase-pane::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 3.5px;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #38bdf8, #0284c7);
+        }
+        .devices-composition {
+            position: relative;
+            padding-bottom: 26px;
+        }
+        .desktop-mockup {
+            border-radius: 16px;
+            overflow: hidden;
+            border: 2px solid rgba(125, 211, 252, 0.42);
+            background: #040d1c;
+            box-shadow: 0 22px 44px rgba(0, 0, 0, 0.55);
+        }
+        .desktop-mockup-bar {
+            padding: 8px 12px;
+            background: #081830;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(125, 211, 252, 0.18);
+            font-size: 11px;
+            color: #93c5fd;
+        }
+        .desktop-mockup img {
+            width: 100%;
             display: block;
-            border: 1px solid rgba(148, 163, 184, 0.2);
+        }
+        .mobile-overlay-frame {
+            position: absolute;
+            left: -8px;
+            bottom: 0;
+            width: 31%;
+            min-width: 116px;
+            border-radius: 20px;
+            padding: 5px;
+            background: linear-gradient(145deg, #fbbf24, #0284c7);
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.72);
+        }
+        .mobile-overlay-frame img {
+            width: 100%;
+            border-radius: 15px;
+            display: block;
+            background: #040d1c;
         }
 
-        /* ==================== شريط القطاعات ==================== */
+        /* ==================== 5. شريط القطاعات ==================== */
         .sectors-grid {
             display: grid;
             grid-template-columns: repeat(5, minmax(0, 1fr));
             gap: 14px;
         }
-        .sector-tile {
-            padding: 20px 14px;
+        .sector-card {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
             border-radius: 18px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
+            padding: 20px 14px;
             text-align: center;
+            box-shadow: var(--shadow-card);
             transition: transform 0.2s ease, border-color 0.2s ease;
         }
-        .sector-tile:hover {
-            transform: translateY(-3px);
-            border-color: rgba(251, 191, 36, 0.45);
+        .sector-card:hover {
+            transform: translateY(-4px);
+            border-color: #f59e0b;
         }
-        .sector-tile .s-ic { font-size: 28px; display: block; margin-bottom: 8px; }
-        .sector-tile b { font-size: 13.5px; color: #fff; display: block; }
-        .sector-tile span { font-size: 11.5px; color: var(--text-3); }
+        .sector-card .s-ic { font-size: 28px; display: block; margin-bottom: 8px; }
+        .sector-card b { font-family: var(--font-display); font-size: 14px; color: var(--text-main); display: block; }
+        .sector-card span { font-size: 12px; color: var(--text-muted); font-weight: 600; }
 
-        /* ==================== الباقات والأسعار والكوبونات ==================== */
-        .pricing-controls-bar {
+        /* ==================== 6. الباقات والأسعار (بأسلوب basma-role-switch و lux-card) ==================== */
+        .pricing-toolbar {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: center;
             gap: 14px;
-            margin-bottom: 32px;
+            margin-bottom: 30px;
         }
-        .billing-switch {
+        .basma-role-switch {
             display: inline-flex;
             align-items: center;
+            gap: 5px;
             padding: 5px;
-            border-radius: 14px;
-            background: rgba(11, 24, 46, 0.9);
-            border: 1px solid var(--border);
+            border-radius: 9999px;
+            background: var(--switch-bg);
+            border: 1.5px solid var(--border-col);
+            box-shadow: var(--shadow-card);
         }
-        .bill-btn {
+        .role-bill-btn {
             border: 0;
             background: transparent;
-            color: var(--text-2);
-            padding: 9px 18px;
-            border-radius: 10px;
+            color: var(--text-sub);
+            padding: 9px 20px;
+            border-radius: 9999px;
+            font-family: var(--font-display);
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             cursor: pointer;
-            transition: all 0.2s ease;
             display: inline-flex;
             align-items: center;
             gap: 7px;
+            transition: all 0.2s ease;
         }
-        .bill-btn.active {
-            background: linear-gradient(135deg, #0284c7, #2563eb);
+        .role-bill-btn.active {
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 60%, #0369a1 100%);
             color: #ffffff;
-            box-shadow: 0 6px 18px rgba(14, 165, 233, 0.4);
+            box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.45);
         }
-        .save-badge {
-            padding: 2px 8px;
-            border-radius: 999px;
-            background: rgba(251, 191, 36, 0.22);
-            color: #fde68a;
+        .save-gold-tag {
+            padding: 2px 9px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #f59e0b, #fbbf24);
+            color: #071224;
             font-size: 11px;
             font-weight: 800;
         }
-        .coupon-box {
+        .coupon-pill-bar {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 5px;
-            border-radius: 14px;
-            background: rgba(11, 24, 46, 0.9);
-            border: 1px solid var(--border);
+            padding: 4px 5px 4px 12px;
+            border-radius: 9999px;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
+            box-shadow: var(--shadow-card);
         }
-        .coupon-box input {
-            background: transparent;
+        .coupon-pill-bar input {
             border: 0;
             outline: none;
-            color: #ffffff;
+            background: transparent;
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
             font-size: 13px;
             font-weight: 700;
-            padding: 6px 10px;
-            width: 155px;
+            width: 145px;
+            padding: 6px 8px;
             text-transform: uppercase;
         }
-        .coupon-status-banner {
+        .coupon-msg {
             max-width: 560px;
-            margin: -16px auto 26px;
-            padding: 10px 16px;
-            border-radius: 12px;
+            margin: -14px auto 26px;
+            padding: 10px 18px;
+            border-radius: 9999px;
             text-align: center;
             font-size: 13px;
-            font-weight: 700;
+            font-weight: 800;
             display: none;
         }
-        .coupon-status-banner.ok {
+        .coupon-msg.ok {
             display: block;
             background: rgba(16, 185, 129, 0.14);
-            border: 1px solid rgba(16, 185, 129, 0.45);
-            color: #6ee7b7;
+            border: 1.5px solid #10b981;
+            color: #047857;
         }
-        .coupon-status-banner.err {
+        [data-theme="midnight-azure"] .coupon-msg.ok,
+        [data-theme="deep-sapphire"] .coupon-msg.ok { color: #6ee7b7; }
+        .coupon-msg.err {
             display: block;
-            background: rgba(244, 63, 94, 0.14);
-            border: 1px solid rgba(244, 63, 94, 0.45);
-            color: #fda4af;
+            background: rgba(225, 29, 72, 0.12);
+            border: 1.5px solid #e11d48;
+            color: #be123c;
         }
+        [data-theme="midnight-azure"] .coupon-msg.err,
+        [data-theme="deep-sapphire"] .coupon-msg.err { color: #fda4af; }
 
         .pricing-grid {
             display: grid;
@@ -1124,82 +1419,110 @@
             position: relative;
             display: flex;
             flex-direction: column;
-            padding: 30px 26px;
+            padding: 32px 26px 26px;
             border-radius: 24px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
-            box-shadow: var(--rim);
-            transition: transform 0.25s ease, border-color 0.25s ease;
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
+            box-shadow: var(--shadow-card);
+            overflow: visible;
+            transition: transform 0.24s ease, box-shadow 0.24s ease;
         }
-        .plan-card:hover { transform: translateY(-4px); }
+        .plan-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 22px; right: 22px;
+            height: 4px;
+            border-radius: 0 0 6px 6px;
+            background: linear-gradient(90deg, #0ea5e9, #0284c7);
+        }
+        .plan-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+
+        /* الباقة المميزة بهوية المنصة التنفيذية الداكنة + الإطار الذهبي */
         .plan-card.is-popular {
             background:
-                radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22), transparent 56%),
-                linear-gradient(160deg, rgba(13, 30, 58, 0.96), rgba(7, 17, 36, 0.98));
-            border: 1.5px solid rgba(251, 191, 36, 0.65);
-            box-shadow: 0 28px 64px -18px rgba(14, 165, 233, 0.35), var(--rim);
+                radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.24), transparent 50%),
+                radial-gradient(circle at 85% 90%, rgba(251, 191, 36, 0.20), transparent 48%),
+                linear-gradient(155deg, #040e1f 0%, #0a2244 52%, #071933 100%);
+            border: 2px solid #fbbf24;
+            color: #ffffff;
+            box-shadow: 0 26px 56px -16px rgba(2, 24, 58, 0.56), 0 0 0 4px rgba(251, 191, 36, 0.16);
+        }
+        .plan-card.is-popular::before {
+            background: linear-gradient(90deg, #f59e0b, #fde047, #38bdf8);
+        }
+        .plan-card.is-popular .plan-name,
+        .plan-card.is-popular .plan-features li { color: #f8fafc; }
+        .plan-card.is-popular .plan-sub,
+        .plan-card.is-popular .plan-period { color: #bae6fd; }
+        .plan-card.is-popular .plan-price-main { color: #fde68a; }
+        .plan-card.is-popular .plan-limit-badge {
+            background: rgba(251, 191, 36, 0.16);
+            border-color: rgba(251, 191, 36, 0.5);
+            color: #fef08a;
         }
         .plan-ribbon {
             position: absolute;
-            top: -13px;
+            top: -14px;
             left: 50%;
             transform: translateX(-50%);
-            padding: 4px 16px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #f59e0b, #fde047);
+            padding: 4px 18px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 55%, #fde047 100%);
             color: #071224;
-            font-size: 11.5px;
+            font-family: var(--font-display);
+            font-size: 12px;
             font-weight: 800;
             white-space: nowrap;
-            box-shadow: 0 8px 20px rgba(251, 191, 36, 0.38);
+            box-shadow: 0 8px 20px rgba(245, 158, 11, 0.45);
         }
         .plan-name {
-            font-size: 20px;
-            font-weight: 800;
-            color: #ffffff;
+            font-size: 21px;
+            color: var(--text-main);
             margin-bottom: 4px;
         }
         .plan-sub {
-            font-size: 13px;
-            color: var(--text-2);
+            font-size: 13.5px;
+            color: var(--text-sub);
             margin-bottom: 18px;
         }
-        .plan-price-wrap {
+        .plan-price-box {
             padding: 16px 0;
-            border-top: 1px solid rgba(148, 163, 184, 0.14);
-            border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+            border-top: 1.5px dashed var(--border-col);
+            border-bottom: 1.5px dashed var(--border-col);
             margin-bottom: 18px;
         }
-        .plan-old-price {
-            font-size: 13px;
-            color: #94a3b8;
-            text-decoration: line-through;
+        .plan-old {
             display: block;
-            margin-bottom: 2px;
+            font-size: 13.5px;
+            color: var(--text-muted);
+            text-decoration: line-through;
         }
         .plan-price-main {
-            font-size: 32px;
+            font-size: 34px;
             font-weight: 800;
-            color: #ffffff;
+            color: #0284c7;
             line-height: 1.15;
         }
-        .plan-card.is-popular .plan-price-main {
-            color: #fde68a;
-        }
+        [data-theme="midnight-azure"] .plan-price-main,
+        [data-theme="deep-sapphire"] .plan-price-main { color: #38bdf8; }
         .plan-period {
-            font-size: 12.5px;
-            color: var(--text-2);
-            font-weight: 600;
-        }
-        .plan-limit-pill {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 3px 10px;
-            border-radius: 8px;
-            background: rgba(56, 189, 248, 0.12);
-            color: #7dd3fc;
-            font-size: 11.5px;
+            font-size: 13px;
             font-weight: 700;
+            color: var(--text-sub);
+        }
+        .plan-limit-badge {
+            display: inline-block;
+            margin-top: 9px;
+            padding: 3px 12px;
+            border-radius: 9999px;
+            background: var(--pill-soft-bg);
+            border: 1px solid var(--pill-soft-border);
+            color: var(--pill-soft-text);
+            font-size: 12px;
+            font-weight: 800;
         }
         .plan-features {
             list-style: none;
@@ -1210,21 +1533,31 @@
             flex: 1;
         }
         .plan-features li {
-            font-size: 13.5px;
-            color: #dbeafe;
             display: flex;
             align-items: flex-start;
             gap: 9px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
         }
         .plan-features li::before {
             content: '✓';
-            color: #34d399;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.16);
+            color: #10b981;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
             font-weight: 900;
             flex-shrink: 0;
+            margin-top: 2px;
         }
 
-        /* ==================== الأسئلة الشائعة (Accordion) ==================== */
-        .faq-list {
+        /* ==================== 7. الأسئلة الشائعة (Accordion) ==================== */
+        .faq-wrap {
             max-width: 860px;
             margin: 0 auto;
             display: flex;
@@ -1232,73 +1565,84 @@
             gap: 12px;
         }
         .faq-item {
+            background: var(--card-bg);
+            border: 1.5px solid var(--border-col);
             border-radius: 18px;
-            background: var(--bg-card);
-            border: 1px solid var(--border);
+            box-shadow: var(--shadow-card);
             overflow: hidden;
             transition: border-color 0.2s ease;
         }
-        .faq-item.open { border-color: rgba(56, 189, 248, 0.45); }
+        .faq-item.open { border-color: #0284c7; }
         .faq-q {
             width: 100%;
-            background: transparent;
             border: 0;
-            color: #ffffff;
+            background: transparent;
+            color: var(--text-main);
             padding: 18px 22px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 14px;
+            gap: 12px;
             text-align: right;
-            font-size: 15px;
-            font-weight: 700;
+            font-family: var(--font-display);
+            font-size: 15.5px;
+            font-weight: 800;
             cursor: pointer;
         }
-        .faq-chevron {
-            width: 28px;
-            height: 28px;
-            border-radius: 50%;
-            background: rgba(56, 189, 248, 0.12);
-            color: #38bdf8;
+        .faq-ic {
+            width: 30px;
+            height: 30px;
+            border-radius: 9999px;
+            background: var(--pill-soft-bg);
+            border: 1px solid var(--pill-soft-border);
+            color: var(--pill-soft-text);
             display: flex;
             align-items: center;
             justify-content: center;
             flex-shrink: 0;
             transition: transform 0.25s ease;
         }
-        .faq-item.open .faq-chevron { transform: rotate(180deg); }
+        .faq-item.open .faq-ic { transform: rotate(180deg); }
         .faq-a {
             display: none;
-            padding: 0 22px 18px;
-            color: var(--text-2);
-            font-size: 14px;
-            line-height: 1.8;
-            border-top: 1px solid rgba(148, 163, 184, 0.1);
-            padding-top: 14px;
+            padding: 14px 22px 18px;
+            border-top: 1px dashed var(--border-col);
+            font-size: 14.5px;
+            color: var(--text-sub);
+            line-height: 1.85;
         }
         .faq-item.open .faq-a { display: block; }
 
-        /* ==================== البانر الختامي والفوتر ==================== */
-        .final-cta-card {
+        /* ==================== البانر الختامي والفوتر الرسمي ==================== */
+        .final-cta-banner {
             position: relative;
             overflow: hidden;
-            padding: 52px 32px;
-            border-radius: 30px;
             text-align: center;
+            padding: 50px 34px;
+            border-radius: 28px;
             background:
-                radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.25), transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.22), transparent 50%),
-                linear-gradient(145deg, #071730, #0d254a 52%, #07152c);
-            border: 1.5px solid rgba(125, 211, 252, 0.36);
-            box-shadow: var(--shadow-xl), var(--rim);
+                radial-gradient(circle at 18% 20%, rgba(56, 189, 248, 0.28), transparent 48%),
+                radial-gradient(circle at 82% 80%, rgba(251, 191, 36, 0.22), transparent 48%),
+                linear-gradient(145deg, #040e1f 0%, #0b2449 52%, #071933 100%);
+            border: 2px solid #0284c7;
+            box-shadow: 0 28px 60px -18px rgba(2, 20, 48, 0.56);
+            color: #ffffff;
         }
-        .final-cta-card h2 {
-            font-size: clamp(24px, 3.4vw, 38px);
-            font-weight: 800;
+        .final-cta-banner::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(90deg, #0284c7, #38bdf8, #fbbf24, #fef08a, #38bdf8, #0284c7);
+            background-size: 220% 100%;
+            animation: v91HeroBorderFlow 6s linear infinite;
+        }
+        .final-cta-banner h2 {
+            font-size: clamp(24px, 3vw, 36px);
             color: #ffffff;
             margin-bottom: 12px;
         }
-        .final-cta-card p {
+        .final-cta-banner p {
             color: #cbd5e1;
             font-size: 15.5px;
             max-width: 640px;
@@ -1306,12 +1650,13 @@
         }
 
         .site-footer {
-            margin-top: 56px;
-            padding: 36px 0 28px;
-            border-top: 1px solid var(--border);
-            background: rgba(3, 8, 18, 0.85);
+            margin-top: 48px;
+            background: linear-gradient(150deg, #061326 0%, #0d274d 60%, #071c38 100%);
+            border-top: 3px solid #fbbf24;
+            color: #e2e8f0;
+            padding: 36px 0 26px;
         }
-        .footer-grid {
+        .footer-top {
             display: flex;
             flex-wrap: wrap;
             align-items: center;
@@ -1321,108 +1666,87 @@
         .footer-links {
             display: flex;
             flex-wrap: wrap;
-            gap: 18px;
+            gap: 16px;
         }
         .footer-links a {
-            color: var(--text-2);
+            color: #bae6fd;
             text-decoration: none;
-            font-size: 13px;
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 13.5px;
         }
-        .footer-links a:hover { color: #38bdf8; }
-        .footer-copy {
+        .footer-links a:hover { color: #fde68a; }
+        .footer-bottom {
             margin-top: 22px;
             padding-top: 18px;
-            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            border-top: 1px solid rgba(125, 211, 252, 0.18);
             display: flex;
             flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
             font-size: 12.5px;
-            color: var(--text-3);
+            color: #93c5fd;
         }
 
-        /* زر واتساب العائم */
         .wa-fab {
             position: fixed;
-            bottom: 22px;
-            left: 22px;
+            bottom: 20px;
+            left: 20px;
             z-index: 45;
-            display: inline-flex;
-            align-items: center;
-            gap: 9px;
-            padding: 12px 18px;
-            border-radius: 999px;
-            background: linear-gradient(135deg, #059669, #10b981);
-            color: #ffffff;
-            text-decoration: none;
-            font-size: 13.5px;
-            font-weight: 800;
-            box-shadow: 0 14px 34px rgba(16, 185, 129, 0.45);
-            border: 1px solid rgba(167, 243, 208, 0.5);
-            transition: transform 0.2s ease;
         }
-        .wa-fab:hover { transform: translateY(-3px) scale(1.03); }
 
-        /* Reveal on scroll */
         .reveal {
             opacity: 0;
-            transform: translateY(22px);
-            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: translateY(20px);
+            transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
         }
         .reveal.visible {
             opacity: 1;
             transform: translateY(0);
         }
-
         .hidden { display: none !important; }
 
-        /* ==================== الاستجابة الكاملة للهاتف والتابلت ==================== */
-        @media (max-width: 1024px) {
-            .hero-grid, .app-banner-box { grid-template-columns: 1fr; }
-            .bento-grid, .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width: 1060px) {
+            .hero-inner-grid, .split-showcase-shell { grid-template-columns: 1fr; }
+            .v90-cards-grid, .pricing-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
             .sectors-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-            .video-phone-stage { grid-template-columns: 1fr; text-align: center; }
+            .video-phone-card { grid-template-columns: 1fr; text-align: center; }
         }
         @media (max-width: 760px) {
-            .nav-links, .nav-actions .hide-sm { display: none !important; }
+            .nav-links, .hide-sm { display: none !important; }
             .mobile-menu-btn { display: inline-flex; align-items: center; justify-content: center; }
-            .hero-section { padding: 36px 0 28px; }
-            .stats-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .bento-grid, .pricing-grid { grid-template-columns: 1fr; }
+            .v90-hero-banner { padding: 28px 20px; border-radius: 22px; }
+            .v90-kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .v90-cards-grid, .pricing-grid { grid-template-columns: 1fr; }
             .sectors-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-            .app-banner-box { padding: 24px 18px; }
-            .app-pill-list, .phone-highlight-list { grid-template-columns: 1fr; }
-            .section-block { padding: 48px 0; }
-            .video-chrome-bar { padding: 10px 12px; }
-            .chrome-url-pill { display: none; }
-            .wa-fab span.wa-txt { display: none; }
-            .wa-fab { padding: 13px; border-radius: 50%; }
+            .split-light-pane { padding: 26px 20px; }
+            .app-checks-grid { grid-template-columns: 1fr; }
+            .section-block { padding: 44px 0; }
+            .win-address { display: none; }
+            .wa-fab .wa-txt { display: none; }
         }
     </style>
 </head>
 <body>
-    <div class="bg-grid-overlay"></div>
-    <div class="cursor-aura" id="cursorAura"></div>
+    <div class="bg-grid-pattern"></div>
 
     <!-- الشريط الإعلاني العلوي -->
     <div id="announceBar" class="announce-bar">
-        <span id="announceText">✨ عرض الإطلاق الحصري: فعّل منصة بصمة HR لمنشأتك واحصل على خصم فوري مع التهيئة والتدريب وتطبيق الأندرويد</span>
-        <button type="button" id="announceCodeBtn" class="announce-code" onclick="applyPromoCodeFromBanner()">
+        <span id="announceText">✨ عرض الإطلاق الرسمي: فعّل منصة بصمة HR لمنشأتك واحصل على خصم فوري شامل التهيئة وتطبيق الأندرويد</span>
+        <button type="button" id="announceCodeBtn" class="announce-code-pill" onclick="applyPromoCodeFromBanner()">
             <span>🏷️ كود الخصم:</span>
             <span id="announceCodeLabel" class="num-mono">BASMA20</span>
         </button>
     </div>
 
-    <!-- شريط التنقل -->
-    <header class="site-nav">
-        <div class="container nav-inner">
+    <!-- الهيدر الرسمي المطابق لهوية المنصة -->
+    <header class="site-header">
+        <div class="container header-inner">
             <a href="#top" class="brand-lockup">
-                <div class="nav-fp-badge" aria-hidden="true">
+                <div class="header-fp-oval" aria-hidden="true">
                     <svg viewBox="0 0 56 72" fill="none" xmlns="http://www.w3.org/2000/svg">
                         <defs>
-                            <linearGradient id="ovalFpPromoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <linearGradient id="ovalFpSilverGradient" x1="0%" y1="0%" x2="100%" y2="100%">
                                 <stop offset="0%" stop-color="#fbbf24"/>
                                 <stop offset="50%" stop-color="#ffffff"/>
                                 <stop offset="100%" stop-color="#38bdf8"/>
@@ -1439,255 +1763,280 @@
                     </svg>
                 </div>
                 <div>
-                    <span id="navBrandName" class="brand-title-text">منصة بصمة HR</span>
-                    <span id="navBrandSub" class="brand-sub-text">BASMA CLOUD PLATFORM</span>
+                    <span id="navBrandName" class="header-brand-title basma-gold-title-light">منصة بصمة HR</span>
+                    <span id="navBrandSub" class="header-brand-mini">BASMA CLOUD PLATFORM</span>
                 </div>
             </a>
 
-            <nav class="nav-links" aria-label="التنقل الرئيسي">
+            <nav class="nav-links" aria-label="أقسام الصفحة">
                 <a href="#videoShowcase">العرض المرئي</a>
-                <a href="#features">المنظومة والميزات</a>
+                <a href="#features">وحدات المنظومة</a>
                 <a href="#mobileApp">تطبيق الأندرويد</a>
                 <a href="#pricing">الباقات والأسعار</a>
                 <a href="#faq">الأسئلة الشائعة</a>
             </nav>
 
-            <div class="nav-actions">
-                <a id="navLoginBtn" href="index.html" class="btn btn-glass btn-sm hide-sm">🔐 دخول المشتركين</a>
-                <a id="navDemoBtn" href="index.html?demo=vip" class="btn btn-primary btn-sm">🚀 جرّب الديمو الحي</a>
+            <div class="header-controls">
+                <select id="promoThemeSelector" class="theme-select-pill hide-sm" onchange="setPromoTheme(this.value, true)" aria-label="تغيير مظهر الصفحة">
+                    <option value="mist-sky">☁️ سماوي ضبابي</option>
+                    <option value="midnight-azure">🌊 منتصف الليل</option>
+                    <option value="deep-sapphire">💎 ياقوتي ملكي</option>
+                </select>
+                <a id="navLoginBtn" href="index.html" class="btn-lux btn-dark-lux btn-lux-sm hide-sm"><span>🔐 دخول المشتركين</span></a>
+                <a id="navDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-sm"><span>🚀 جرّب الديمو الحي</span></a>
                 <button type="button" class="mobile-menu-btn" aria-label="القائمة" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">☰</button>
             </div>
         </div>
+
         <div id="mobileDrawer" class="mobile-drawer">
-            <a class="m-link" href="#videoShowcase" onclick="closeMobileDrawer()">🎬 العرض المرئي</a>
-            <a class="m-link" href="#features" onclick="closeMobileDrawer()">✨ المنظومة والميزات</a>
-            <a class="m-link" href="#mobileApp" onclick="closeMobileDrawer()">📲 تطبيق الأندرويد</a>
+            <a class="m-link" href="#videoShowcase" onclick="closeMobileDrawer()">🎬 العرض المرئي الرسمي</a>
+            <a class="m-link" href="#features" onclick="closeMobileDrawer()">⚙️ وحدات المنظومة</a>
+            <a class="m-link" href="#mobileApp" onclick="closeMobileDrawer()">📲 تطبيق الأندرويد والويب</a>
             <a class="m-link" href="#pricing" onclick="closeMobileDrawer()">💎 الباقات والأسعار</a>
             <a class="m-link" href="#faq" onclick="closeMobileDrawer()">❓ الأسئلة الشائعة</a>
-            <div style="display:flex;gap:8px;margin-top:8px;">
-                <a id="mobLoginBtn" href="index.html" class="btn btn-glass btn-sm" style="flex:1;">🔐 دخول المشتركين</a>
-                <a id="mobWaBtn" href="#" target="_blank" class="btn btn-wa btn-sm" style="flex:1;">💬 واتساب</a>
+            <div style="display:flex;gap:8px;margin-top:6px;">
+                <select id="promoThemeSelectorMob" class="theme-select-pill" style="flex:1;" onchange="setPromoTheme(this.value, true)">
+                    <option value="mist-sky">☁️ سماوي ضبابي</option>
+                    <option value="midnight-azure">🌊 منتصف الليل</option>
+                    <option value="deep-sapphire">💎 ياقوتي ملكي</option>
+                </select>
+                <a id="mobLoginBtn" href="index.html" class="btn-lux btn-ocean-royal btn-lux-sm"><span>🔐 الدخول</span></a>
             </div>
         </div>
     </header>
 
     <main id="top">
-        <!-- ==================== القسم 1: الهيرو الرئيسي ==================== -->
+        <!-- ==================== 1. بانر الهيرو التنفيذي (مطابق لـ v90-hero-banner) ==================== -->
         <section class="hero-section">
             <div class="container">
-                <div class="hero-grid">
-                    <div>
-                        <div class="hero-eyebrow">
-                            <span class="live-dot"></span>
-                            <span id="heroBadgeText">BASMA PLATFORM • الجيل السحابي الأحدث لإدارة الموارد البشرية</span>
-                        </div>
-                        <h1 class="hero-title">
-                            <span id="heroTitleMain">أدر موظفيك، البصمة، والرواتب</span>
-                            <br>
-                            <span id="heroTitleGold" class="gold-grad">بدقة مؤسسية من مكان واحد</span>
-                        </h1>
-                        <p id="heroDesc" class="hero-desc">
-                            منظومة سحابية متكاملة تجمع أجهزة البصمة ZKTeco وماسح دوام QR، مسيّر الرواتب والساعات (معيار 208 ساعات)، السُلف، التأمينات الاجتماعية، الإضبارة القانونية والعُهد، وبوابات رؤساء الأقسام — بمزامنة حية على الحاسوب وتطبيق الأندرويد.
-                        </p>
-                        <div class="hero-cta-row">
-                            <a id="heroPrimaryBtn" href="index.html?demo=vip" class="btn btn-primary btn-lg">🚀 جرّب النسخة الحية مجاناً</a>
-                            <a id="heroVideoBtn" href="#videoShowcase" class="btn btn-gold btn-lg">▶ شاهد الفيديو التعريفي</a>
-                            <a id="heroWaBtn" href="#" target="_blank" class="btn btn-glass btn-lg">💬 استشارة واتساب</a>
-                        </div>
-                        <div class="hero-trust-chips">
-                            <span class="trust-chip">☁️ مزامنة سحابية آمنة RLS</span>
-                            <span class="trust-chip">📲 ويب + تطبيق أندرويد</span>
-                            <span class="trust-chip">🖨️ تقارير وعقود جاهزة A4</span>
-                            <span class="trust-chip">⚡ تهيئة وتدريب كامل</span>
-                        </div>
-                    </div>
+                <div class="v90-hero-banner">
+                    <div class="hero-inner-grid">
+                        <div>
+                            <div class="hero-badges-row">
+                                <span class="v91-en-hero-badge">
+                                    <span style="width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 10px #34d399;"></span>
+                                    <span class="v91-en-hero-text">BASMA PLATFORM</span>
+                                </span>
+                                <span id="heroBadgeText" class="v91-hero-clock-pill">☁️ المنظومة السحابية الأحدث للموارد البشرية</span>
+                            </div>
 
-                    <div class="hero-showcase-card">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px;">
-                            <span style="font-size:11px;font-weight:800;color:#7dd3fc;letter-spacing:0.8px;">ENTERPRISE CLOUD HR</span>
-                            <span style="padding:3px 10px;border-radius:999px;background:rgba(16,185,129,0.16);border:1px solid rgba(16,185,129,0.4);color:#6ee7b7;font-size:11px;font-weight:800;">● متصل ومباشر</span>
-                        </div>
+                            <h1 class="hero-h1">
+                                <span id="heroTitleMain">أدر موظفيك، البصمة، والرواتب</span>
+                                <br>
+                                <span id="heroTitleGold" class="basma-gold-title">بدقة مؤسسية من مكان واحد</span>
+                            </h1>
 
-                        <div class="fp-medallion-stage" aria-hidden="true">
-                            <div class="fp-radar"></div>
-                            <div class="fp-radar r2"></div>
-                            <div class="fp-orbit"></div>
-                            <div class="fp-medallion">
-                                <svg viewBox="0 0 56 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-                                    <path class="oval-fp-base" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
-                                    <path class="oval-fp-base" d="M14 54 C11.5 48, 10 41, 10 34"/>
-                                    <path class="oval-fp-base" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
-                                    <path class="oval-fp-base" d="M19 59 C16 52, 15 44, 15 35"/>
-                                    <path class="oval-fp-base" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
-                                    <path class="oval-fp-base" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
-                                    <path class="oval-fp-base" d="M28 36 V49"/>
-                                    <path class="oval-fp-glow" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
-                                    <path class="oval-fp-glow d1" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
-                                    <path class="oval-fp-glow d2" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
-                                    <path class="oval-fp-glow d3" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
-                                </svg>
-                                <div class="fp-laser"></div>
+                            <p id="heroDesc" class="hero-lead">
+                                منظومة سحابية متكاملة تجمع أجهزة البصمة ZKTeco وماسح دوام QR، مسيّر الرواتب والساعات (معيار 208 ساعات)، السُلف، التأمينات الاجتماعية، الإضبارة القانونية والعُهد، وبوابات رؤساء الأقسام — بمزامنة حية على الحاسوب وتطبيق الأندرويد.
+                            </p>
+
+                            <div class="hero-cta-group">
+                                <a id="heroPrimaryBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
+                                <a id="heroVideoBtn" href="#videoShowcase" class="btn-lux btn-basma-advance btn-lux-lg"><span>▶ شاهد الفيديو التعريفي</span></a>
+                                <a id="heroWaBtn" href="#" target="_blank" class="btn-lux btn-emerald-wa btn-lux-lg"><span>💬 استشارة واتساب</span></a>
+                            </div>
+
+                            <div class="hero-trust-row">
+                                <span class="hero-trust-pill">☁️ مزامنة سحابية آمنة RLS</span>
+                                <span class="hero-trust-pill">📲 ويب + تطبيق أندرويد</span>
+                                <span class="hero-trust-pill">🖨️ عقود وسندات رسمية A4</span>
+                                <span class="hero-trust-pill">⚡ تهيئة وتدريب مباشر</span>
                             </div>
                         </div>
 
-                        <div style="text-align:center;margin-bottom:14px;">
-                            <div style="font-family:'Readex Pro',sans-serif;font-size:19px;font-weight:800;color:#fff;">منظومة بصمة HR السحابية</div>
-                            <div style="font-size:12px;color:#93c5fd;margin-top:2px;">بصمة ZKTeco &amp; QR • رواتب 208س • عقود وعُهد • رادارات</div>
-                        </div>
+                        <!-- شعار البصمة الكبير المتحرك بالإطار الذهبي -->
+                        <div class="hero-medallion-panel">
+                            <div class="v91-hero-fp-stage" aria-hidden="true">
+                                <div class="v91-hero-fp-radar"></div>
+                                <div class="v91-hero-fp-radar r2"></div>
+                                <div class="v91-hero-fp-orbit"></div>
+                                <div class="v91-hero-fp-medallion">
+                                    <svg viewBox="0 0 56 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path class="oval-fp-base" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
+                                        <path class="oval-fp-base" d="M14 54 C11.5 48, 10 41, 10 34"/>
+                                        <path class="oval-fp-base" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
+                                        <path class="oval-fp-base" d="M19 59 C16 52, 15 44, 15 35"/>
+                                        <path class="oval-fp-base" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
+                                        <path class="oval-fp-base" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
+                                        <path class="oval-fp-base" d="M28 36 V49"/>
+                                        <path class="oval-fp-glow" d="M10 34 C10 17, 46 17, 46 34 C46 47, 42 57, 36 64"/>
+                                        <path class="oval-fp-glow d1" d="M15 35 C15 22, 41 22, 41 35 C41 46, 37.5 55, 31 63"/>
+                                        <path class="oval-fp-glow d2" d="M20 36 C20 27, 36 27, 36 36 C36 45, 33 53, 26 61"/>
+                                        <path class="oval-fp-glow d3" d="M25 37 C25 32, 31 32, 31 37 C31 44, 29 50, 24 56"/>
+                                    </svg>
+                                    <div class="v91-hero-fp-laser"></div>
+                                </div>
+                            </div>
 
-                        <div class="mini-telemetry-grid">
-                            <div class="telemetry-tile">
-                                <span class="t-lbl">نظام الحضور</span>
-                                <span class="t-val" style="color:#38bdf8;">ZKTeco + QR</span>
-                            </div>
-                            <div class="telemetry-tile">
-                                <span class="t-lbl">محرك الرواتب</span>
-                                <span class="t-val" style="color:#fde68a;">208 س • ×1.5</span>
-                            </div>
-                            <div class="telemetry-tile">
-                                <span class="t-lbl">عزل البيانات</span>
-                                <span class="t-val" style="color:#34d399;">خزنة RLS محمية</span>
-                            </div>
-                            <div class="telemetry-tile">
-                                <span class="t-lbl">المنصات</span>
-                                <span class="t-val">Web + Android</span>
+                            <div class="font-title" style="font-size:19px;color:#ffffff;">منظومة بصمة HR التنفيذية</div>
+                            <div style="font-size:12.5px;color:#bae6fd;margin-top:3px;">حسابات دقيقة • عزل بيانات كامل • تقارير جاهزة</div>
+
+                            <div class="medallion-mini-grid">
+                                <div class="medallion-mini-tile">
+                                    <span>الحضور والبصمة</span>
+                                    <b style="color:#7dd3fc;">ZKTeco + QR</b>
+                                </div>
+                                <div class="medallion-mini-tile">
+                                    <span>مسيّر الرواتب</span>
+                                    <b style="color:#fde68a;">208 س • ×1.5</b>
+                                </div>
+                                <div class="medallion-mini-tile">
+                                    <span>الأمان والعزل</span>
+                                    <b style="color:#6ee7b7;">خزنة RLS محمية</b>
+                                </div>
+                                <div class="medallion-mini-tile">
+                                    <span>التشغيل</span>
+                                    <b>ويب + أندرويد</b>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- شريط المؤشرات الأربعة -->
-                <div id="heroStatsGrid" class="stats-strip reveal"></div>
+                <!-- بطاقات المؤشرات الأربعة بأسلوب المنصة v90-kpi-pill -->
+                <div id="heroStatsGrid" class="v90-kpi-row reveal"></div>
             </div>
         </section>
 
-        <!-- ==================== القسم 2: نافذة الفيديو الاحترافية ==================== -->
+        <!-- ==================== 2. نافذة الفيديو الاحترافية ==================== -->
         <section id="videoShowcase" class="section-block">
             <div class="container">
-                <div class="section-head reveal">
+                <div class="section-header reveal">
                     <span class="section-kicker">🎬 العرض المرئي الرسمي</span>
                     <h2 id="videoSecTitle" class="section-title">شاهد كيف تُدير منشأتك بالكامل خلال دقائق</h2>
                     <p id="videoSecSub" class="section-sub">جولة سريعة داخل واجهة منصة بصمة HR: من مسح الدوام وحساب الرواتب التلقائي إلى طباعة العقود ومتابعة الأقسام من الهاتف.</p>
                 </div>
 
-                <div class="video-studio-wrap reveal">
-                    <div class="video-ambient-aura"></div>
+                <div class="video-studio-outer reveal">
                     <div id="videoStageHost"></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== القسم 3: منظومة الميزات (Bento Grid) ==================== -->
+        <!-- ==================== 3. وحدات المنظومة (بطاقات الفهرس الذكي v90-hub-card) ==================== -->
         <section id="features" class="section-block">
             <div class="container">
-                <div class="section-head reveal">
-                    <span class="section-kicker">⚙️ وحدات المنظومة المتكاملة</span>
-                    <h2 class="section-title">كل ما تحتاجه إدارة الموارد البشرية في منصة واحدة</h2>
-                    <p class="section-sub">مصمّمة من واقع العمل الإداري والقانوني لتختصر ساعات العمل الأسبوعية وتمنحك رؤية تنفيذية دقيقة لكل موظف وقسم.</p>
+                <div class="section-header reveal">
+                    <span class="section-kicker">⚙️ الفهرس الذكي لوحدات المنصة</span>
+                    <h2 class="section-title">كل ما تحتاجه إدارة الموارد البشرية في مكان واحد</h2>
+                    <p class="section-sub">نفس التجربة السلسة والأقسام المنظمة التي صُممت من واقع العمل الإداري والقانوني لتختصر ساعات العمل الأسبوعية.</p>
                 </div>
-                <div id="featuresBentoGrid" class="bento-grid reveal"></div>
+                <div id="featuresHubGrid" class="v90-cards-grid reveal"></div>
             </div>
         </section>
 
-        <!-- ==================== القسم 4: الويب + تطبيق الأندرويد ==================== -->
+        <!-- ==================== 4. الويب + تطبيق الأندرويد (بطاقة العرض المقسومة) ==================== -->
         <section id="mobileApp" class="section-block">
             <div class="container">
-                <div class="app-banner-box reveal">
-                    <div>
-                        <span class="section-kicker" style="background:rgba(16,185,129,0.14);border-color:rgba(16,185,129,0.38);color:#6ee7b7;">📲 ويب + تطبيق أندرويد مخصّص</span>
-                        <h2 id="appSecTitle" class="section-title" style="text-align:right;margin-top:4px;">منشأتك في جيبك.. بمزامنة سحابية لحظية</h2>
-                        <p id="appSecDesc" class="section-sub" style="text-align:right;">
+                <div class="split-showcase-shell reveal">
+                    <div class="split-light-pane">
+                        <span class="section-kicker" style="align-self:flex-start;">📲 ويب + تطبيق أندرويد مخصّص</span>
+                        <h2 id="appSecTitle">منشأتك في جيبك.. بمزامنة سحابية لحظية</h2>
+                        <p id="appSecDesc">
                             واجهة هاتف مصمّمة خصيصاً لشاشات الأندرويد تحوّل الجداول العريضة (السجل الشامل ومسيّر الرواتب) إلى بطاقات ذكية واضحة، مع شريط تنقّل سفلي ومزامنة فورية مع الحاسوب.
                         </p>
-                        <div class="app-pill-list">
-                            <div class="app-pill">✅ بطاقات هاتف ذكية للرواتب والسجل</div>
-                            <div class="app-pill">📷 ماسح دوام QR مباشر بكاميرا الهاتف</div>
-                            <div class="app-pill">🔒 بوابات معزولة لرؤساء الأقسام</div>
-                            <div class="app-pill">💬 إرسال قسائم الرواتب بضغطة واتساب</div>
+                        <div class="app-checks-grid">
+                            <div class="app-check-pill">✅ بطاقات هاتف للرواتب والسجل</div>
+                            <div class="app-check-pill">📷 ماسح دوام QR بكاميرا الهاتف</div>
+                            <div class="app-check-pill">🔒 بوابات معزولة لرؤساء الأقسام</div>
+                            <div class="app-check-pill">💬 قسائم رواتب بضغطة واتساب</div>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:12px;">
-                            <a id="appApkBtn" href="#" class="btn btn-gold">📲 تحميل تطبيق الأندرويد (APK)</a>
-                            <a id="appDemoBtn" href="index.html?demo=vip" class="btn btn-glass">👁️ افتح الديمو من هاتفك الآن</a>
+                            <a id="appApkBtn" href="#" class="btn-lux btn-basma-advance"><span>📲 تحميل تطبيق الأندرويد (APK)</span></a>
+                            <a id="appDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary"><span>👁️ افتح الديمو الآن</span></a>
                         </div>
                     </div>
-                    <div class="device-preview-card">
-                        <img id="appPreviewImg" src="icons/screenshot-wide.png" alt="معاينة واجهة منصة بصمة HR">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:12px;font-size:12px;color:#93c5fd;font-weight:700;">
-                            <span>✨ واجهة v97 المطوّرة للهاتف والحاسوب</span>
-                            <span class="num-mono" style="color:#fde68a;">Cloud Sync</span>
+
+                    <div class="basma-split-showcase-pane">
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;">
+                            <span style="padding:4px 12px;border-radius:9999px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;font-size:11px;font-weight:800;">WEB + ANDROID APP</span>
+                            <span class="num-mono" style="font-size:11.5px;color:#7dd3fc;">Live Cloud Sync</span>
+                        </div>
+                        <div class="devices-composition">
+                            <div class="desktop-mockup">
+                                <div class="desktop-mockup-bar">
+                                    <span>● ● ●</span>
+                                    <span class="num-mono">basma-hr.com</span>
+                                    <span>A4 • Excel</span>
+                                </div>
+                                <img src="icons/screenshot-wide.png" alt="واجهة الحاسوب لمنصة بصمة HR">
+                            </div>
+                            <div class="mobile-overlay-frame">
+                                <img src="icons/screenshot-mobile.png" alt="تطبيق الأندرويد لمنصة بصمة HR">
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== القسم 5: القطاعات المستهدفة ==================== -->
-        <section id="sectors" class="section-block" style="padding-top:24px;">
+        <!-- ==================== 5. القطاعات المستهدفة ==================== -->
+        <section id="sectors" class="section-block" style="padding-top:20px;">
             <div class="container">
-                <div class="section-head reveal" style="margin-bottom:30px;">
+                <div class="section-header reveal" style="margin-bottom:28px;">
                     <span class="section-kicker">🏢 مرنة لكل أنواع المنشآت</span>
                     <h2 class="section-title">مهيأة لتناسب طبيعة عمل منشأتك من اليوم الأول</h2>
                 </div>
                 <div class="sectors-grid reveal">
-                    <div class="sector-tile"><span class="s-ic">🏢</span><b>الشركات والمؤسسات</b><span>أقسام متعددة وفروع</span></div>
-                    <div class="sector-tile"><span class="s-ic">🍽️</span><b>المطاعم والكافيهات</b><span>ورديات وساعات إضافي</span></div>
-                    <div class="sector-tile"><span class="s-ic">🏭</span><b>المعامل والمصانع</b><span>بصمة ZKTeco وأجور</span></div>
-                    <div class="sector-tile"><span class="s-ic">🏥</span><b>العيادات والمراكز الطبية</b><span>مناوبات وتراخيص</span></div>
-                    <div class="sector-tile"><span class="s-ic">🛍️</span><b>المتاجر والمستودعات</b><span>عُهد وسُلف وحضور QR</span></div>
+                    <div class="sector-card"><span class="s-ic">🏢</span><b>الشركات والمؤسسات</b><span>أقسام متعددة وفروع</span></div>
+                    <div class="sector-card"><span class="s-ic">🍽️</span><b>المطاعم والكافيهات</b><span>ورديات وساعات إضافي</span></div>
+                    <div class="sector-card"><span class="s-ic">🏭</span><b>المعامل والمصانع</b><span>بصمة ZKTeco وأجور</span></div>
+                    <div class="sector-card"><span class="s-ic">🏥</span><b>العيادات والمراكز</b><span>مناوبات وتراخيص</span></div>
+                    <div class="sector-card"><span class="s-ic">🛍️</span><b>المتاجر والمستودعات</b><span>عُهد وسُلف وحضور QR</span></div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== القسم 6: الباقات والأسعار ==================== -->
+        <!-- ==================== 6. الباقات والأسعار ==================== -->
         <section id="pricing" class="section-block">
             <div class="container">
-                <div class="section-head reveal">
-                    <span class="section-kicker">💎 باقات شفافة ومرنة</span>
+                <div class="section-header reveal">
+                    <span class="section-kicker">💎 باقات مرنة وواضحة</span>
                     <h2 id="pricingTitle" class="section-title">اختر الباقة المناسبة لحجم منشأتك</h2>
                     <p id="pricingSub" class="section-sub">جميع الباقات تشمل التهيئة الكاملة، التدريب، تطبيق الأندرويد، والنسخ الاحتياطي السحابي المستمر.</p>
                 </div>
 
-                <div class="pricing-controls-bar reveal">
-                    <div class="billing-switch" role="tablist" aria-label="دورة الفوترة">
-                        <button type="button" id="billMonthlyBtn" class="bill-btn active" onclick="setBillingCycle('monthly')">اشتراك شهري</button>
-                        <button type="button" id="billYearlyBtn" class="bill-btn" onclick="setBillingCycle('yearly')">
+                <div class="pricing-toolbar reveal">
+                    <div class="basma-role-switch" role="tablist">
+                        <button type="button" id="billMonthlyBtn" class="role-bill-btn active" onclick="setBillingCycle('monthly')">اشتراك شهري</button>
+                        <button type="button" id="billYearlyBtn" class="role-bill-btn" onclick="setBillingCycle('yearly')">
                             <span>اشتراك سنوي</span>
-                            <span id="yearlySaveBadge" class="save-badge">وفّر 20%</span>
+                            <span id="yearlySaveBadge" class="save-gold-tag">وفّر 20%</span>
                         </button>
                     </div>
 
-                    <div class="coupon-box">
-                        <input type="text" id="couponInput" placeholder="كود خصم..." dir="ltr" onkeydown="if(event.key==='Enter') applyManualCoupon()">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="applyManualCoupon()">تطبيق</button>
+                    <div class="coupon-pill-bar">
+                        <input type="text" id="couponInput" placeholder="كود الخصم..." dir="ltr" onkeydown="if(event.key==='Enter') applyManualCoupon()">
+                        <button type="button" class="btn-lux btn-azure-primary btn-lux-sm" onclick="applyManualCoupon()"><span>تطبيق الكود</span></button>
                     </div>
                 </div>
 
-                <div id="couponStatusBanner" class="coupon-status-banner"></div>
+                <div id="couponStatusBanner" class="coupon-msg"></div>
                 <div id="pricingCardsGrid" class="pricing-grid reveal"></div>
             </div>
         </section>
 
-        <!-- ==================== القسم 7: الأسئلة الشائعة ==================== -->
+        <!-- ==================== 7. الأسئلة الشائعة ==================== -->
         <section id="faq" class="section-block">
             <div class="container">
-                <div class="section-head reveal">
+                <div class="section-header reveal">
                     <span class="section-kicker">❓ إجابات سريعة وواضحة</span>
                     <h2 class="section-title">الأسئلة الشائعة حول منصة بصمة HR</h2>
                 </div>
-                <div id="faqAccordionList" class="faq-list reveal"></div>
+                <div id="faqAccordionList" class="faq-wrap reveal"></div>
             </div>
         </section>
 
         <!-- ==================== البانر الختامي ==================== -->
-        <section class="section-block" style="padding-top:20px;">
+        <section class="section-block" style="padding-top:16px;">
             <div class="container">
-                <div class="final-cta-card reveal">
+                <div class="final-cta-banner reveal">
                     <h2 id="finalCtaTitle">جاهز لنقل إدارة منشأتك إلى مستوى احترافي جديد؟</h2>
                     <p id="finalCtaDesc">جرّب النسخة الحية الآن أو تواصل معنا مباشرة عبر واتساب لتفعيل حساب منشأتك مع تهيئة وتدريب كامل.</p>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;">
-                        <a id="finalDemoBtn" href="index.html?demo=vip" class="btn btn-gold btn-lg">🚀 جرّب النسخة الحية مجاناً</a>
-                        <a id="finalWaBtn" href="#" target="_blank" class="btn btn-wa btn-lg">💬 تواصل واتساب للتفعيل</a>
-                        <a id="finalLoginBtn" href="index.html" class="btn btn-glass btn-lg">🔐 دخول المشتركين</a>
+                        <a id="finalDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
+                        <a id="finalWaBtn" href="#" target="_blank" class="btn-lux btn-emerald-wa btn-lux-lg"><span>💬 تواصل واتساب للتفعيل</span></a>
+                        <a id="finalLoginBtn" href="index.html" class="btn-lux btn-hero-glass btn-lux-lg"><span>🔐 دخول المشتركين</span></a>
                     </div>
                 </div>
             </div>
@@ -1697,10 +2046,10 @@
     <!-- الفوتر الرسمي -->
     <footer class="site-footer">
         <div class="container">
-            <div class="footer-grid">
+            <div class="footer-top">
                 <div>
-                    <div id="footerBrandTitle" class="brand-title-text" style="font-size:19px;">منصة بصمة HR</div>
-                    <p id="footerFounderLine" style="font-size:13px;color:var(--text-2);margin-top:4px;">إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية</p>
+                    <div id="footerBrandTitle" class="basma-gold-title" style="font-size:20px;">منصة بصمة HR</div>
+                    <p id="footerFounderLine" style="font-size:13.5px;color:#cbd5e1;margin-top:4px;">إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية</p>
                 </div>
                 <div class="footer-links">
                     <a id="footerDemoLink" href="index.html?demo=vip">التجربة الحية</a>
@@ -1710,26 +2059,40 @@
                     <a id="footerIgLink" href="#" target="_blank" class="hidden">إنستغرام</a>
                 </div>
             </div>
-            <div class="footer-copy">
+            <div class="footer-bottom">
                 <span id="footerCopyright">© 2026 منصة بصمة HR — جميع الحقوق محفوظة.</span>
                 <span class="num-mono" id="footerContactNum" dir="ltr">0997811005 • basma-hr.com</span>
             </div>
         </div>
     </footer>
 
-    <!-- زر واتساب العائم -->
-    <a id="waFloatingBtn" href="#" target="_blank" class="wa-fab" aria-label="تواصل عبر واتساب">
-        <span style="font-size:20px;">💬</span>
+    <!-- زر واتساب العائم بأسلوب المنصة -->
+    <a id="waFloatingBtn" href="#" target="_blank" class="btn-lux btn-emerald-wa wa-fab" aria-label="تواصل عبر واتساب">
+        <span style="font-size:18px;">💬</span>
         <span class="wa-txt">تواصل واتساب</span>
     </a>
 
     <script>
-    (function initBasmaEnterprisePromo() {
+    (function initBasmaTrueIdentityPromoV99() {
         const SUPABASE_URL = "https://xzddmkthttuyumdwggjg.supabase.co";
         const SUPABASE_KEY = "sb_publishable_6xn9h42Dirm_2GhY6PhXVA_ksQ2i45U";
         const LOCAL_MIRROR_KEY = "basma_v98_promo_config_mirror";
+        const USER_THEME_KEY = "basma_promo_user_theme";
+
+        const KPI_ACCENTS = ["#0284c7", "#10b981", "#f59e0b", "#2563eb"];
+        const KPI_ICONS = ["⏱️", "🛡️", "📑", "📲"];
+        const CARD_ACCENTS = [
+            "linear-gradient(90deg, #0ea5e9, #0284c7)",
+            "linear-gradient(90deg, #f59e0b, #d97706)",
+            "linear-gradient(90deg, #10b981, #059669)",
+            "linear-gradient(90deg, #2563eb, #1d4ed8)",
+            "linear-gradient(90deg, #e11d48, #be123c)",
+            "linear-gradient(90deg, #8b5cf6, #6d28d9)"
+        ];
 
         const DEFAULT_PROMO_CONFIG = {
+            theme: "mist-sky",
+            fontPreset: "tajawal",
             brandName: "منصة بصمة HR",
             brandSub: "BASMA CLOUD PLATFORM",
             founderLine: "إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية",
@@ -1746,7 +2109,7 @@
                 code: "BASMA20"
             },
             hero: {
-                badge: "BASMA PLATFORM • المنظومة السحابية الأحدث لإدارة الموارد البشرية",
+                badge: "☁️ المنظومة السحابية الأحدث لإدارة الموارد البشرية",
                 titleMain: "أدر موظفيك، البصمة، والرواتب",
                 titleGold: "بدقة مؤسسية من مكان واحد",
                 description: "منظومة سحابية متكاملة تجمع أجهزة البصمة ZKTeco وماسح دوام QR، مسيّر الرواتب والساعات (معيار 208 ساعات)، السُلف، التأمينات الاجتماعية، الإضبارة القانونية والعُهد، وبوابات رؤساء الأقسام — بمزامنة حية على الحاسوب وتطبيق الأندرويد.",
@@ -1761,7 +2124,7 @@
             ],
             video: {
                 enabled: true,
-                layout: "cinema16x9", // "cinema16x9" | "phone9x16"
+                layout: "cinema16x9",
                 url: "promo-video.mp4",
                 posterUrl: "icons/screenshot-wide.png",
                 title: "جولة سريعة داخل منصة بصمة HR",
@@ -1910,23 +2273,34 @@
             return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
         }
 
+        window.setPromoTheme = function(themeName, userChosen = false) {
+            const valid = ["mist-sky", "midnight-azure", "deep-sapphire"].includes(themeName) ? themeName : "mist-sky";
+            document.documentElement.setAttribute("data-theme", valid);
+            const s1 = document.getElementById("promoThemeSelector");
+            const s2 = document.getElementById("promoThemeSelectorMob");
+            if (s1) s1.value = valid;
+            if (s2) s2.value = valid;
+            if (userChosen) {
+                try { localStorage.setItem(USER_THEME_KEY, valid); } catch (e) {}
+            }
+        };
+
+        function applyFontPreset(preset) {
+            const valid = ["tajawal", "cairo", "readex"].includes(preset) ? preset : "tajawal";
+            document.documentElement.setAttribute("data-font", valid);
+        }
+
         function parseVideoEmbed(rawUrl) {
             const u = String(rawUrl || "").trim();
             if (!u) return { type: "none", src: "" };
-            // YouTube watch / short / youtu.be / embed
             const ytMatch = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
             if (ytMatch) {
-                return {
-                    type: "iframe",
-                    src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1`
-                };
+                return { type: "iframe", src: `https://www.youtube.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1` };
             }
-            // Vimeo
             const vimMatch = u.match(/vimeo\.com\/(\d+)/);
             if (vimMatch) {
                 return { type: "iframe", src: `https://player.vimeo.com/video/${vimMatch[1]}` };
             }
-            // Google Drive
             const gdMatch = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
             if (gdMatch) {
                 return { type: "iframe", src: `https://drive.google.com/file/d/${gdMatch[1]}/preview` };
@@ -1946,7 +2320,7 @@
 
             const parsed = parseVideoEmbed(v.url);
             const chapters = Array.isArray(v.chapters) ? v.chapters : [];
-            const posterBg = v.posterUrl ? `background-image: linear-gradient(160deg, rgba(4,11,22,0.58), rgba(4,11,22,0.88)), url('${esc(v.posterUrl)}');` : "";
+            const posterBg = v.posterUrl ? `background-image: linear-gradient(155deg, rgba(4,14,31,0.52), rgba(4,14,31,0.86)), url('${esc(v.posterUrl)}');` : "";
             const host = document.getElementById("videoStageHost");
 
             if (v.layout === "phone9x16") {
@@ -1956,42 +2330,41 @@
                        </video>`
                     : parsed.type === "iframe"
                     ? `<iframe id="promoIframeEl" src="${esc(parsed.src)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-                    : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;">
-                           <div style="font-size:44px;margin-bottom:10px;">🎬</div>
-                           <b style="color:#fff;font-size:15px;">أضف رابط الفيديو من لوحة الإدارة</b>
-                           <span style="font-size:12px;color:#93c5fd;margin-top:6px;">يدعم MP4 و YouTube و Reels 9:16</span>
+                    : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;">
+                           <div style="font-size:40px;margin-bottom:8px;">🎬</div>
+                           <b style="color:#fff;font-size:14px;">أضف رابط الفيديو من لوحة الإدارة</b>
                        </div>`;
 
                 host.innerHTML = `
-                    <div class="video-phone-stage">
-                        <div class="phone-bezel">
-                            <div class="phone-notch"></div>
-                            <div class="phone-screen">
+                    <div class="video-phone-card">
+                        <div class="phone-shell-9x16">
+                            <div class="phone-island"></div>
+                            <div class="phone-viewport">
                                 ${mediaHtml}
                                 ${parsed.type === "mp4" && !v.autoplayMuted ? `
-                                <div id="promoPosterOverlay" class="video-cinema-poster" style="${posterBg}" onclick="startPromoVideoPlayback()">
-                                    <button type="button" class="play-orb-btn" aria-label="تشغيل الفيديو" style="width:68px;height:68px;">
+                                <div id="promoPosterOverlay" class="video-poster-layer" style="${posterBg}" onclick="startPromoVideoPlayback()">
+                                    <button type="button" class="play-orb" style="width:66px;height:66px;" aria-label="تشغيل الفيديو">
                                         <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                                     </button>
-                                    <div class="poster-hint">▶ تشغيل العرض</div>
+                                    <div class="poster-sub">▶ تشغيل الريلز</div>
                                 </div>` : ""}
                             </div>
                         </div>
-                        <div class="phone-stage-info">
-                            <span class="v-pill-badge" style="display:inline-block;margin-bottom:12px;">${esc(v.badgeText || "HD • Reels 9:16")}</span>
-                            <h3>${esc(v.title || "العرض المرئي لمنصة بصمة HR")}</h3>
-                            <p>${esc(v.subtitle || "")}</p>
-                            <div class="phone-highlight-list">
+                        <div>
+                            <span class="video-hd-pill" style="display:inline-block;margin-bottom:14px;">${esc(v.badgeText || "HD • Reels 9:16")}</span>
+                            <h3 class="font-title" style="font-size:26px;color:#ffffff;margin-bottom:10px;">${esc(v.title || "")}</h3>
+                            <p style="color:#cbd5e1;font-size:15px;margin-bottom:20px;line-height:1.85;">${esc(v.subtitle || "")}</p>
+                            <div class="chapters-list" style="margin-bottom:22px;">
                                 ${chapters.map(c => `
-                                    <div class="phone-hl-item" onclick="seekPromoVideo(${Number(c.sec) || 0})">
-                                        <span class="chapter-time">${esc(c.time || "")}</span>
+                                    <button type="button" class="chapter-chip" onclick="seekPromoVideo(${Number(c.sec) || 0})">
+                                        <span class="chapter-t">${esc(c.time || "")}</span>
                                         <span>${esc(c.label || "")}</span>
-                                    </div>
+                                    </button>
                                 `).join("")}
                             </div>
                             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                                <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn btn-primary">🚀 جرّب النسخة الحية</a>
-                                <a href="${esc(buildWaLink('مرحباً، شاهدت الفيديو التعريفي وأود الاستفسار عن منصة بصمة HR'))}" target="_blank" class="btn btn-wa">💬 اطلب التفعيل الآن</a>
+                                <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn-lux btn-azure-primary"><span>🚀 جرّب النسخة الحية</span></a>
+                                <a href="${esc(buildWaLink('مرحباً، شاهدت العرض المرئي وأود الاستفسار عن منصة بصمة HR'))}" target="_blank" class="btn-lux btn-emerald-wa"><span>💬 اطلب التفعيل الآن</span></a>
                             </div>
                         </div>
                     </div>
@@ -1999,120 +2372,106 @@
                 return;
             }
 
-            // الوضع السينمائي العريض 16:9 (Cinema Studio Frame)
             const mediaHtml = parsed.type === "mp4"
                 ? `<video id="promoVideoEl" playsinline controls ${v.autoplayMuted ? "autoplay muted" : ""} ${v.loop ? "loop" : ""} poster="${esc(v.posterUrl || "")}">
                        <source src="${esc(parsed.src)}" type="video/mp4">
                    </video>`
                 : parsed.type === "iframe"
                 ? `<iframe id="promoIframeEl" src="${esc(parsed.src)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`
-                : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;background:radial-gradient(circle, rgba(14,165,233,0.2), #040b16);">
-                       <div style="font-size:52px;margin-bottom:12px;">🎬</div>
-                       <h3 style="color:#fff;font-size:20px;margin-bottom:8px;">نافذة العرض السينمائي جاهزة</h3>
-                       <p style="color:#93c5fd;font-size:13.5px;max-width:460px;">ارفع ملف الفيديو أو الصق رابط YouTube / MP4 من تبويب «🌐 واجهة Promo» داخل لوحة الإدارة في المنصة.</p>
+                : `<div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center;">
+                       <div style="font-size:48px;margin-bottom:10px;">🎬</div>
+                       <h3 style="color:#fff;font-size:20px;margin-bottom:6px;">نافذة العرض السينمائي جاهزة</h3>
+                       <p style="color:#bae6fd;font-size:13.5px;">أضف رابط الفيديو من تبويب «🌐 واجهة Promo» داخل لوحة الإدارة.</p>
                    </div>`;
 
             host.innerHTML = `
-                <div id="videoCinemaFrame" class="video-cinema-frame">
-                    <div class="video-chrome-bar">
-                        <div class="chrome-dots" aria-hidden="true"><span></span><span></span><span></span></div>
-                        <div class="chrome-url-pill">
+                <div id="videoCinemaFrame" class="video-cinema-shell">
+                    <div class="video-topbar">
+                        <div class="win-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+                        <div class="win-address">
                             <span style="color:#34d399;">🔒</span>
                             <span class="num-mono">basma-hr.com</span>
                             <span style="opacity:0.45;">•</span>
-                            <span>${esc(v.title || "العرض التعريفي الرسمي")}</span>
+                            <span>${esc(v.title || "العرض الرسمي")}</span>
                         </div>
-                        <div class="chrome-tools">
-                            <span class="v-pill-badge">${esc(v.badgeText || "HD • العرض الرسمي")}</span>
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="video-hd-pill">${esc(v.badgeText || "HD • العرض الرسمي")}</span>
                             ${parsed.type === "mp4" ? `
-                                <button type="button" class="v-ctrl-btn" onclick="togglePromoMute()" id="vMuteBtn">🔊 صوت</button>
-                                <button type="button" class="v-ctrl-btn" onclick="togglePromoFullscreen()">⛶ ملء الشاشة</button>
+                                <button type="button" class="btn-lux btn-hero-glass btn-lux-sm" style="min-height:30px;padding:4px 12px;font-size:11.5px;" onclick="togglePromoMute()" id="vMuteBtn"><span>🔊 صوت</span></button>
+                                <button type="button" class="btn-lux btn-cyan-glass btn-lux-sm" style="min-height:30px;padding:4px 12px;font-size:11.5px;" onclick="togglePromoFullscreen()"><span>⛶ ملء الشاشة</span></button>
                             ` : ""}
                         </div>
                     </div>
 
-                    <div class="video-viewport-16x9">
+                    <div class="video-stage-16x9">
                         ${mediaHtml}
                         ${parsed.type === "mp4" && !v.autoplayMuted ? `
-                        <div id="promoPosterOverlay" class="video-cinema-poster" style="${posterBg}" onclick="startPromoVideoPlayback()">
-                            <button type="button" class="play-orb-btn" aria-label="تشغيل الفيديو التعريفي">
+                        <div id="promoPosterOverlay" class="video-poster-layer" style="${posterBg}" onclick="startPromoVideoPlayback()">
+                            <button type="button" class="play-orb" aria-label="تشغيل الفيديو">
                                 <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                             </button>
-                            <div class="poster-title">${esc(v.title || "شاهد الجولة التعريفية لمنصة بصمة HR")}</div>
-                            <div class="poster-hint">اضغط لتشغيل العرض المرئي بأعلى جودة</div>
+                            <div class="poster-heading">${esc(v.title || "شاهد الجولة التعريفية لمنصة بصمة HR")}</div>
+                            <div class="poster-sub">اضغط لتشغيل العرض المرئي بأعلى جودة</div>
                         </div>` : ""}
                     </div>
 
                     ${chapters.length ? `
-                    <div class="video-chapters-bar">
-                        <div class="chapter-pills">
+                    <div class="video-chapters-dock">
+                        <div class="chapters-list">
                             ${chapters.map(c => `
-                                <button type="button" class="chapter-pill" onclick="seekPromoVideo(${Number(c.sec) || 0})">
-                                    <span class="chapter-time">${esc(c.time || "")}</span>
+                                <button type="button" class="chapter-chip" onclick="seekPromoVideo(${Number(c.sec) || 0})">
+                                    <span class="chapter-t">${esc(c.time || "")}</span>
                                     <span>${esc(c.label || "")}</span>
                                 </button>
                             `).join("")}
                         </div>
-                        <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn btn-primary btn-sm">🚀 جرّب بنفسك الآن</a>
+                        <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn-lux btn-basma-advance btn-lux-sm"><span>🚀 جرّب بنفسك الآن</span></a>
                     </div>` : ""}
                 </div>
             `;
 
             const vid = document.getElementById("promoVideoEl");
             if (vid) {
-                vid.addEventListener("play", () => {
-                    document.getElementById("promoPosterOverlay")?.classList.add("is-hidden");
-                });
+                vid.addEventListener("play", () => document.getElementById("promoPosterOverlay")?.classList.add("is-hidden"));
                 vid.addEventListener("error", () => {
                     const ov = document.getElementById("promoPosterOverlay");
                     if (ov) {
                         ov.classList.remove("is-hidden");
-                        const hint = ov.querySelector(".poster-hint");
-                        if (hint) hint.textContent = "لم يتم العثور على ملف الفيديو بعد — تأكد من رفع promo-video.mp4 أو تحديث الرابط من لوحة الإدارة";
+                        const sub = ov.querySelector(".poster-sub");
+                        if (sub) sub.textContent = "ارفع ملف promo-video.mp4 أو حدّث رابط الفيديو من لوحة الإدارة داخل المنصة";
                     }
                 });
             }
         }
 
         window.startPromoVideoPlayback = function() {
-            const vid = document.getElementById("promoVideoEl");
-            const ov = document.getElementById("promoPosterOverlay");
-            if (ov) ov.classList.add("is-hidden");
-            if (vid) {
-                vid.play().catch(() => {});
-            }
+            document.getElementById("promoPosterOverlay")?.classList.add("is-hidden");
+            document.getElementById("promoVideoEl")?.play().catch(() => {});
         };
-
         window.seekPromoVideo = function(seconds) {
             const vid = document.getElementById("promoVideoEl");
             if (!vid) return;
             document.getElementById("promoPosterOverlay")?.classList.add("is-hidden");
-            try {
-                vid.currentTime = Math.max(0, Number(seconds) || 0);
-                vid.play().catch(() => {});
-            } catch (e) {}
+            try { vid.currentTime = Math.max(0, Number(seconds) || 0); vid.play().catch(() => {}); } catch (e) {}
         };
-
         window.togglePromoMute = function() {
             const vid = document.getElementById("promoVideoEl");
             const btn = document.getElementById("vMuteBtn");
             if (!vid) return;
             vid.muted = !vid.muted;
-            if (btn) btn.textContent = vid.muted ? "🔇 صامت" : "🔊 صوت";
+            if (btn) btn.innerHTML = vid.muted ? "<span>🔇 صامت</span>" : "<span>🔊 صوت</span>";
         };
-
         window.togglePromoFullscreen = function() {
-            const vid = document.getElementById("promoVideoEl") || document.getElementById("videoCinemaFrame");
-            if (!vid) return;
-            if (vid.requestFullscreen) vid.requestFullscreen();
-            else if (vid.webkitRequestFullscreen) vid.webkitRequestFullscreen();
+            const el = document.getElementById("promoVideoEl") || document.getElementById("videoCinemaFrame");
+            if (!el) return;
+            if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
         };
 
         function formatMoney(amount, currency) {
             const num = Math.round(Number(amount) || 0);
             const cur = String(currency || "$").trim();
-            if (cur === "$") return `$${num.toLocaleString()}`;
-            return `${num.toLocaleString()} ${cur}`;
+            return cur === "$" ? `$${num.toLocaleString()}` : `${num.toLocaleString()} ${cur}`;
         }
 
         function renderPricing() {
@@ -2130,10 +2489,9 @@
             document.getElementById("billYearlyBtn").classList.toggle("active", billingCycle === "yearly");
 
             const plans = Array.isArray(pr.plans) ? pr.plans : [];
-            const grid = document.getElementById("pricingCardsGrid");
             const discPct = activeCoupon ? (Number(activeCoupon.percent) || 0) : 0;
 
-            grid.innerHTML = plans.map(pl => {
+            document.getElementById("pricingCardsGrid").innerHTML = plans.map(pl => {
                 const base = billingCycle === "yearly" ? (Number(pl.yearlyPrice) || 0) : (Number(pl.monthlyPrice) || 0);
                 const finalPrice = discPct > 0 ? Math.max(0, Math.round(base * (1 - discPct / 100))) : base;
                 const periodTxt = billingCycle === "yearly" ? "/ سنوياً" : "/ شهرياً";
@@ -2146,9 +2504,9 @@
                         <h3 class="plan-name">${esc(pl.name)}</h3>
                         <p class="plan-sub">${esc(pl.sub || "")}</p>
 
-                        <div class="plan-price-wrap">
+                        <div class="plan-price-box">
                             ${pr.showPrices !== false ? `
-                                ${discPct > 0 && base > 0 ? `<span class="plan-old-price num-mono">${formatMoney(base, pr.currency)}</span>` : ""}
+                                ${discPct > 0 && base > 0 ? `<span class="plan-old num-mono">${formatMoney(base, pr.currency)}</span>` : ""}
                                 <div>
                                     <span class="plan-price-main num-mono">${formatMoney(finalPrice, pr.currency)}</span>
                                     <span class="plan-period">${periodTxt}</span>
@@ -2157,14 +2515,14 @@
                                 <div class="plan-price-main" style="font-size:22px;">عرض سعر مخصّص</div>
                                 <span class="plan-period">حسب عدد الموظفين والفروع</span>
                             `}
-                            ${pl.empLimit ? `<span class="plan-limit-pill">👥 ${esc(pl.empLimit)}</span>` : ""}
+                            ${pl.empLimit ? `<span class="plan-limit-badge">👥 ${esc(pl.empLimit)}</span>` : ""}
                         </div>
 
                         <ul class="plan-features">
                             ${feats.map(f => `<li><span>${esc(f)}</span></li>`).join("")}
                         </ul>
 
-                        <a href="${esc(buildWaLink(waText))}" target="_blank" class="btn ${pl.popular ? "btn-gold" : "btn-primary"}" style="width:100%;">
+                        <a href="${esc(buildWaLink(waText))}" target="_blank" class="btn-lux ${pl.popular ? "btn-basma-advance" : "btn-azure-primary"}" style="width:100%;">
                             <span>${esc(pl.ctaText || "اطلب الباقة عبر واتساب")}</span>
                         </a>
                     </div>
@@ -2185,7 +2543,7 @@
 
             if (!code) {
                 activeCoupon = null;
-                banner.className = "coupon-status-banner";
+                banner.className = "coupon-msg";
                 banner.textContent = "";
                 renderPricing();
                 return;
@@ -2194,11 +2552,11 @@
             const found = list.find(c => String(c.code || "").trim().toUpperCase() === code);
             if (found) {
                 activeCoupon = found;
-                banner.className = "coupon-status-banner ok";
-                banner.textContent = `✅ تم تفعيل كود الخصم (${found.code}) بنجاح — خصم ${found.percent}% مطبّق تلقائياً على جميع الباقات!`;
+                banner.className = "coupon-msg ok";
+                banner.textContent = `✅ تم تفعيل كود الخصم (${found.code}) بنجاح — خصم ${found.percent}% مطبّق على جميع الباقات!`;
             } else if (!silent) {
                 activeCoupon = null;
-                banner.className = "coupon-status-banner err";
+                banner.className = "coupon-msg err";
                 banner.textContent = `⚠️ كود الخصم (${code}) غير صالح أو منتهي الصلاحية.`;
             }
             renderPricing();
@@ -2207,19 +2565,23 @@
         window.applyManualCoupon = function() {
             applyCouponCode(document.getElementById("couponInput")?.value || "", false);
         };
-
         window.applyPromoCodeFromBanner = function() {
             const code = cfg.announcement?.code || "";
             if (!code) return;
             applyCouponCode(code, false);
             document.getElementById("pricing")?.scrollIntoView({ behavior: "smooth" });
         };
-
         window.closeMobileDrawer = function() {
             document.getElementById("mobileDrawer")?.classList.remove("open");
         };
 
         function renderAll() {
+            // تطبيق الثيم والخط (مع احترام اختيار الزائر إن بدّل الثيم يدوياً)
+            let savedUserTheme = null;
+            try { savedUserTheme = localStorage.getItem(USER_THEME_KEY); } catch (e) {}
+            window.setPromoTheme(savedUserTheme || cfg.theme || "mist-sky", false);
+            applyFontPreset(cfg.fontPreset || "tajawal");
+
             document.getElementById("docPageTitle").textContent = `${cfg.brandName || "منصة بصمة HR"} — المنظومة السحابية للموارد البشرية والرواتب`;
             document.getElementById("navBrandName").textContent = cfg.brandName || "منصة بصمة HR";
             document.getElementById("navBrandSub").textContent = cfg.brandSub || "BASMA CLOUD PLATFORM";
@@ -2228,7 +2590,6 @@
             document.getElementById("footerCopyright").textContent = `© ${new Date().getFullYear()} ${cfg.brandName || "منصة بصمة HR"} — جميع الحقوق محفوظة.`;
             document.getElementById("footerContactNum").textContent = `${cfg.displayPhone || "0997811005"} • basma-hr.com`;
 
-            // الروابط الأساسية
             const demoUrl = cfg.demoUrl || "index.html?demo=vip";
             const loginUrl = cfg.loginUrl || "index.html";
             const waGeneral = buildWaLink("مرحباً، أود الاستفسار عن منصة بصمة HR وطلب التفعيل لمنشأتي.");
@@ -2241,25 +2602,22 @@
                 const el = document.getElementById(id);
                 if (el) el.href = loginUrl;
             });
-            ["heroWaBtn", "mobWaBtn", "finalWaBtn", "footerWaLink", "waFloatingBtn"].forEach(id => {
+            ["heroWaBtn", "finalWaBtn", "footerWaLink", "waFloatingBtn"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.href = waGeneral;
             });
 
-            // زر تحميل APK
             const apkBtn = document.getElementById("appApkBtn");
             if (apkBtn) {
                 if (cfg.apkUrl && String(cfg.apkUrl).trim()) {
                     apkBtn.href = cfg.apkUrl.trim();
                     apkBtn.setAttribute("download", "");
-                    apkBtn.classList.remove("hidden");
                 } else {
                     apkBtn.href = buildWaLink("مرحباً، أود الحصول على رابط تحميل تطبيق بصمة HR للأندرويد (APK).");
                     apkBtn.target = "_blank";
                 }
             }
 
-            // روابط التواصل
             const fb = document.getElementById("footerFbLink");
             if (fb) {
                 if (cfg.facebookUrl) { fb.href = cfg.facebookUrl; fb.classList.remove("hidden"); }
@@ -2271,7 +2629,6 @@
                 else ig.classList.add("hidden");
             }
 
-            // الشريط الإعلاني
             const annBar = document.getElementById("announceBar");
             const showAnn = cfg.sections?.announcement !== false && cfg.announcement?.enabled !== false;
             annBar.classList.toggle("hidden", !showAnn);
@@ -2284,53 +2641,57 @@
                 codeBtn.classList.add("hidden");
             }
 
-            // الهيرو
             document.getElementById("heroBadgeText").textContent = cfg.hero?.badge || "";
             document.getElementById("heroTitleMain").textContent = cfg.hero?.titleMain || "";
             document.getElementById("heroTitleGold").textContent = cfg.hero?.titleGold || "";
             document.getElementById("heroDesc").textContent = cfg.hero?.description || "";
-            document.getElementById("heroPrimaryBtn").textContent = cfg.hero?.primaryBtnText || "🚀 جرّب النسخة الحية مجاناً";
-            document.getElementById("heroVideoBtn").textContent = cfg.hero?.videoBtnText || "▶ شاهد الفيديو التعريفي";
+            document.getElementById("heroPrimaryBtn").innerHTML = `<span>${esc(cfg.hero?.primaryBtnText || "🚀 جرّب النسخة الحية مجاناً")}</span>`;
+            document.getElementById("heroVideoBtn").innerHTML = `<span>${esc(cfg.hero?.videoBtnText || "▶ شاهد الفيديو التعريفي")}</span>`;
             document.getElementById("heroVideoBtn").classList.toggle("hidden", cfg.sections?.video === false || cfg.video?.enabled === false);
 
-            // المؤشرات الأربعة
+            // مؤشرات KPI
             const stats = Array.isArray(cfg.stats) ? cfg.stats : [];
-            document.getElementById("heroStatsGrid").innerHTML = stats.map(st => `
-                <div class="stat-card">
-                    <span class="stat-num num-mono">${esc(st.num)}</span>
-                    <span class="stat-label">${esc(st.label)}</span>
+            document.getElementById("heroStatsGrid").innerHTML = stats.map((st, idx) => `
+                <div class="v90-kpi-pill" style="--kpi-accent:${KPI_ACCENTS[idx % KPI_ACCENTS.length]};">
+                    <div>
+                        <b class="kpi-num num-mono">${esc(st.num)}</b>
+                        <span class="kpi-label">${esc(st.label)}</span>
+                    </div>
+                    <span class="kpi-ic">${KPI_ICONS[idx % KPI_ICONS.length]}</span>
                 </div>
             `).join("");
 
-            // الفيديو
             renderVideoSection();
 
-            // الميزات
+            // بطاقات الميزات v90-hub-card
             const featSec = document.getElementById("features");
             featSec.classList.toggle("hidden", cfg.sections?.features === false);
             const feats = Array.isArray(cfg.features) ? cfg.features : [];
-            document.getElementById("featuresBentoGrid").innerHTML = feats.map(f => `
-                <article class="bento-card">
-                    ${f.tag ? `<span class="bento-tag">${esc(f.tag)}</span>` : ""}
-                    <div class="bento-icon-box">${esc(f.icon || "✨")}</div>
-                    <h3>${esc(f.title)}</h3>
-                    <p>${esc(f.desc)}</p>
+            document.getElementById("featuresHubGrid").innerHTML = feats.map((f, idx) => `
+                <article class="v90-hub-card" style="--card-accent:${CARD_ACCENTS[idx % CARD_ACCENTS.length]};">
+                    <div>
+                        <div class="hub-card-top">
+                            <span class="v90-hub-icon">${esc(f.icon || "✨")}</span>
+                            ${f.tag ? `<span class="v90-hub-badge">${esc(f.tag)}</span>` : ""}
+                        </div>
+                        <h3 style="margin-top:14px;">${esc(f.title)}</h3>
+                        <p>${esc(f.desc)}</p>
+                    </div>
+                    <div class="v91-hub-card-foot">
+                        <span>متاحة في الويب وتطبيق الأندرويد</span>
+                        <span>←</span>
+                    </div>
                 </article>
             `).join("");
 
-            // قسم تطبيق الأندرويد
             const mobSec = document.getElementById("mobileApp");
             mobSec.classList.toggle("hidden", cfg.sections?.mobileApp === false || cfg.mobileSection?.enabled === false);
             document.getElementById("appSecTitle").textContent = cfg.mobileSection?.title || DEFAULT_PROMO_CONFIG.mobileSection.title;
             document.getElementById("appSecDesc").textContent = cfg.mobileSection?.description || DEFAULT_PROMO_CONFIG.mobileSection.description;
 
-            // قسم القطاعات
             document.getElementById("sectors").classList.toggle("hidden", cfg.sections?.sectors === false);
-
-            // الباقات
             renderPricing();
 
-            // الأسئلة الشائعة
             const faqSec = document.getElementById("faq");
             faqSec.classList.toggle("hidden", cfg.sections?.faq === false);
             const faqs = Array.isArray(cfg.faqs) ? cfg.faqs : [];
@@ -2338,37 +2699,27 @@
                 <div class="faq-item ${idx === 0 ? "open" : ""}">
                     <button type="button" class="faq-q" onclick="this.parentElement.classList.toggle('open')">
                         <span>${esc(item.q)}</span>
-                        <span class="faq-chevron">⌄</span>
+                        <span class="faq-ic">⌄</span>
                     </button>
                     <div class="faq-a">${esc(item.a)}</div>
                 </div>
             `).join("");
 
-            // البانر الختامي وزر واتساب العائم
             document.getElementById("finalCtaTitle").textContent = cfg.finalCta?.title || DEFAULT_PROMO_CONFIG.finalCta.title;
             document.getElementById("finalCtaDesc").textContent = cfg.finalCta?.desc || DEFAULT_PROMO_CONFIG.finalCta.desc;
             document.getElementById("waFloatingBtn").classList.toggle("hidden", cfg.sections?.floatingWa === false);
 
-            // تطبيق كود الخصم من الرابط إن وُجد (?code=BASMA20)
             const urlCode = new URLSearchParams(window.location.search).get("code");
             if (urlCode) applyCouponCode(urlCode, true);
         }
 
         async function loadLivePromoConfig() {
-            // 1) قراءة النسخة المحلية السريعة أولاً لتجنّب أي ومضة
             try {
                 const rawLocal = localStorage.getItem(LOCAL_MIRROR_KEY);
-                if (rawLocal) {
-                    cfg = deepMerge(DEFAULT_PROMO_CONFIG, JSON.parse(rawLocal));
-                    renderAll();
-                } else {
-                    renderAll();
-                }
-            } catch (e) {
-                renderAll();
-            }
+                if (rawLocal) cfg = deepMerge(DEFAULT_PROMO_CONFIG, JSON.parse(rawLocal));
+            } catch (e) {}
+            renderAll();
 
-            // 2) جلب أحدث إعدادات منشورة من Supabase (basma_promo_config) لجميع الزوار
             const stateId = new URLSearchParams(window.location.search).get("c") || "main";
             try {
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/basma_promo_config?id=eq.${encodeURIComponent(stateId)}&select=config,updated_at`, {
@@ -2386,7 +2737,6 @@
                 }
             } catch (e) {}
 
-            // 3) ملف احتياطي اختياري promo-config.json إن تم رفعه يدوياً
             try {
                 const resJson = await fetch("promo-config.json?t=" + Date.now(), { cache: "no-store" });
                 if (resJson.ok) {
@@ -2398,15 +2748,6 @@
                 }
             } catch (e) {}
         }
-
-        // تأثير الإضاءة التفاعلية لحركة المؤشر وظهور العناصر عند التمرير
-        const aura = document.getElementById("cursorAura");
-        window.addEventListener("mousemove", (e) => {
-            if (!aura) return;
-            aura.style.opacity = "1";
-            aura.style.left = e.clientX + "px";
-            aura.style.top = e.clientY + "px";
-        }, { passive: true });
 
         const io = new IntersectionObserver((entries) => {
             entries.forEach(en => {
