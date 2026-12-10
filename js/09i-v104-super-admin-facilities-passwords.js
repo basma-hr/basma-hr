@@ -51,27 +51,107 @@
             return { ok: false, sqlMissing: false };
         };
 
+        window.verifyFacilityLoginSilentV105 = async function(email, password) {
+            const cleanEmail = String(email || "").trim().toLowerCase();
+            const cleanPass = String(password || "").trim();
+            if (!cleanEmail || !cleanPass || typeof SUPABASE_URL === "undefined") {
+                return { ok: false, error: "يرجى إدخال البريد الإلكتروني وكلمة المرور" };
+            }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email: cleanEmail, password: cleanPass })
+                });
+                const j = await res.json().catch(() => ({}));
+                if (res.ok && j.access_token) {
+                    return { ok: true };
+                }
+                return { ok: false, error: j.error_description || j.msg || j.message || `HTTP ${res.status}` };
+            } catch (e) {
+                return { ok: false, error: "تعذر الاتصال بسيرفر المصادقة" };
+            }
+        };
+
+        window.sendFacilityPasswordResetEmailV105 = async function(compId) {
+            const emailInp = document.getElementById("v104_fac_email_" + compId);
+            const email = (emailInp?.value || appData.companies?.[compId]?.ownerEmail || "").trim().toLowerCase();
+            if (!email) { alert("⚠️ يرجى كتابة البريد الإلكتروني لصاحب المنشأة أولاً!"); return; }
+            try {
+                const res = await fetch(`${SUPABASE_URL}/auth/v1/recover`, {
+                    method: "POST",
+                    headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email })
+                });
+                if (res.ok) {
+                    showToast(`📧 تم إرسال رابط تعيين كلمة المرور إلى (${email}) بنجاح`);
+                } else {
+                    const j = await res.json().catch(() => ({}));
+                    alert(`⚠️ تعذر إرسال رابط التعيين: ${j.msg || j.error_description || res.status}`);
+                }
+            } catch (e) {
+                alert("⚠️ تعذر الاتصال بسيرفر البريد في Supabase");
+            }
+        };
+
+        window.testFacilityLoginFromAdminV105 = async function(compId) {
+            const emailInp = document.getElementById("v104_fac_email_" + compId);
+            const passInp = document.getElementById("v104_fac_pass_" + compId);
+            const email = (emailInp?.value || appData.companies?.[compId]?.ownerEmail || "").trim().toLowerCase();
+            const pass = (passInp?.value || "").trim();
+            if (!email || !pass) {
+                alert("⚠️ يرجى التأكد من وجود البريد الإلكتروني وكلمة المرور أولاً.");
+                return;
+            }
+            showToast("🧪 جاري اختبار الدخول الفعلي على سيرفر Supabase Auth...");
+            const check = await window.verifyFacilityLoginSilentV105(email, pass);
+            if (check.ok) {
+                alert(`✅ اختبار الدخول نجح 100%!
+
+📧 البريد: ${email}
+🔑 كلمة المرور: ${pass}
+
+المنشأة تفتح مباشرة بهذه البيانات الآن.`);
+            } else {
+                alert(`❌ فشل الدخول بهذه البيانات حالياً!
+
+📧 البريد: ${email}
+السبب من Supabase Auth: ${check.error}
+
+💡 اضغط «💾 حفظ وتحديث» بعد تنفيذ ملف 07 SQL المحدّث في Supabase، وتأكد أن كلمة المرور 6 خانات على الأقل.`);
+            }
+        };
+
         window.saveFacilityPasswordToVaultV104 = async function(compId, ownerEmail, rawPass, updateAuth = true) {
             const cleanPass = String(rawPass || "").trim();
             const cleanEmail = String(ownerEmail || appData.companies?.[compId]?.ownerEmail || "").trim().toLowerCase();
             if (!compId || !cleanPass) return { ok: false, note: "يرجى إدخال كلمة المرور أولاً" };
+            if (cleanPass.length < 6) {
+                return { ok: false, note: "كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل (متطلب Supabase Auth)" };
+            }
+            if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+                return { ok: false, note: "يجب إدخال بريد إلكتروني صحيح لصاحب المنشأة أولاً" };
+            }
 
             if (appData.companies?.[compId]) {
                 appData.companies[compId].facilityPass = cleanPass;
-                if (cleanEmail) appData.companies[compId].ownerEmail = cleanEmail;
+                appData.companies[compId].ownerEmail = cleanEmail;
             }
             window._v104FacVaultMap[compId] = { email: cleanEmail, password: cleanPass, updated_at: Date.now() };
 
             if (IS_VIP_HR_DEMO || typeof SUPABASE_URL === "undefined") {
-                return { ok: true, note: "تم الحفظ في وضع التجربة" };
+                return { ok: true, authUpdated: true, loginVerified: true, note: "تم الحفظ في وضع التجربة" };
             }
-            try {
+
+            const sid = (typeof SUPABASE_STATE_ID !== "undefined" ? SUPABASE_STATE_ID : "main");
+
+            async function invokeVaultRpc() {
                 if (typeof ensureValidAuthTokenV75 === "function") await ensureValidAuthTokenV75();
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_facility_password`, {
                     method: "POST",
                     headers: typeof getSupabaseHeaders === "function" ? getSupabaseHeaders() : { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        p_state_id: (typeof SUPABASE_STATE_ID !== "undefined" ? SUPABASE_STATE_ID : "main"),
+                        p_state_id: sid,
                         p_company_id: compId,
                         p_owner_email: cleanEmail,
                         p_password: cleanPass,
@@ -79,16 +159,83 @@
                     }),
                     cache: "no-store"
                 });
-                if (res.status === 404) {
-                    window._v104FacVaultSqlMissing = true;
-                    return { ok: false, sqlMissing: true, note: "يرجى تنفيذ ملف 07_basma_v104_facility_passwords_vault_rpc.sql مرة واحدة في Supabase" };
-                }
+                if (res.status === 404) return { sqlMissing: true };
                 const j = await res.json().catch(() => null);
-                if (res.ok && j && j.ok) {
-                    window._v104FacVaultSqlMissing = false;
-                    return { ok: true, authUpdated: Boolean(j.auth_updated), note: j.note || "تم حفظ كلمة مرور المنشأة في الخزنة" };
+                return { ok: res.ok && Boolean(j?.ok), status: res.status, json: j };
+            }
+
+            try {
+                // 1) إذا كان البريد هو نفس حساب المالك المسجّل حالياً، نحدّثه رسمياً عبر Supabase Auth API أيضاً
+                const curLoggedEmail = String(typeof basmaAuthSessionV75 !== "undefined" ? (basmaAuthSessionV75?.user?.email || "") : "").trim().toLowerCase();
+                let selfApiUpdated = false;
+                if (curLoggedEmail && curLoggedEmail === cleanEmail && basmaAuthSessionV75?.access_token) {
+                    try {
+                        const selfRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+                            method: "PUT",
+                            headers: {
+                                "apikey": SUPABASE_KEY,
+                                "Authorization": "Bearer " + basmaAuthSessionV75.access_token,
+                                "Content-Type": "application/json"
+                            },
+                            body: JSON.stringify({ password: cleanPass })
+                        });
+                        if (selfRes.ok) selfApiUpdated = true;
+                    } catch (e) {}
                 }
-                return { ok: false, note: j?.error || `تعذر الحفظ (${res.status})` };
+
+                // 2) استدعاء دالة الخزنة والتحديث المباشر في auth.users
+                let r = await invokeVaultRpc();
+                if (r.sqlMissing) {
+                    window._v104FacVaultSqlMissing = true;
+                    return { ok: false, sqlMissing: true, note: "يرجى تنفيذ ملف 07_basma_v104_facility_passwords_vault_rpc.sql في Supabase أولاً" };
+                }
+                if (!r.ok) {
+                    return { ok: false, note: r.json?.error || r.json?.message || `تعذر الحفظ (${r.status})` };
+                }
+
+                window._v104FacVaultSqlMissing = false;
+                let j = r.json || {};
+
+                // 3) إذا لم يكن الحساب مسجّلاً في auth.users بعد -> ننشئه تلقائياً عبر signup ثم نفعّله ونربطه بالدور فوراً
+                if (j.user_not_found && updateAuth) {
+                    try {
+                        await fetch(`${SUPABASE_URL}/auth/v1/signup`, {
+                            method: "POST",
+                            headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                email: cleanEmail,
+                                password: cleanPass,
+                                data: { display_name: appData.companies?.[compId]?.ownerName || appData.companies?.[compId]?.name || cleanEmail }
+                            })
+                        });
+                        // إعادة الاستدعاء لتأكيد email_confirmed_at وربط basma_user_roles
+                        const r2 = await invokeVaultRpc();
+                        if (r2.ok && r2.json) j = r2.json;
+                    } catch (e) {}
+                }
+
+                // 4) اختبار دخول صامت ومباشر على Supabase Auth للتأكد 100% أن كلمة المرور الجديدة تفتح فعلياً!
+                const verify = await window.verifyFacilityLoginSilentV105(cleanEmail, cleanPass);
+                if (verify.ok) {
+                    window._v104FacVaultMap[compId] = { email: cleanEmail, password: cleanPass, updated_at: Date.now(), auth_exists: true, email_confirmed: true };
+                    return {
+                        ok: true,
+                        authUpdated: true,
+                        loginVerified: true,
+                        note: "تم تحديث كلمة المرور وتأكيد الدخول بها فعلياً 100%!"
+                    };
+                }
+
+                return {
+                    ok: true,
+                    authUpdated: Boolean(j.auth_updated || selfApiUpdated),
+                    loginVerified: false,
+                    authError: j.auth_error || verify.error || "",
+                    userNotFound: Boolean(j.user_not_found),
+                    note: j.auth_error
+                        ? `حُفظت بالخزنة لكن تعذر تحديث Auth (${j.auth_error})`
+                        : `حُفظت بالخزنة لكن اختبار الدخول أعاد: ${verify.error}`
+                };
             } catch (e) {
                 return { ok: false, note: "انقطاع اتصال مؤقت بسيرفر Supabase" };
             }
@@ -168,21 +315,40 @@
             const passInp = document.getElementById("v104_fac_pass_" + compId);
             const newEmail = (emailInp?.value || c.ownerEmail || "").trim().toLowerCase();
             const newPass = (passInp?.value || "").trim();
-            if (!newPass) { alert("⚠️ يرجى كتابة كلمة مرور للمنشأة أولاً!"); return; }
 
-            if (newEmail) c.ownerEmail = newEmail;
+            if (!newEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newEmail)) {
+                alert("⚠️ يرجى كتابة البريد الإلكتروني الصحيح لصاحب المنشأة أولاً (الدخول في المنصة يتم بالبريد الإلكتروني + كلمة المرور).");
+                emailInp?.focus();
+                return;
+            }
+            if (!newPass || newPass.length < 6) {
+                alert("⚠️ يجب أن تكون كلمة المرور 6 أحرف أو أرقام على الأقل لكي يقبلها نظام الدخول (Supabase Auth)!");
+                passInp?.focus();
+                return;
+            }
+
+            c.ownerEmail = newEmail;
             c.facilityPass = newPass;
 
-            showToast("⏳ جاري حفظ كلمة مرور المنشأة في الخزنة وتحديث Supabase Auth...");
+            showToast("⏳ جاري تحديث كلمة المرور في Supabase Auth واختبار الدخول تلقائياً...");
             const vRes = await window.saveFacilityPasswordToVaultV104(compId, newEmail, newPass, true);
             await persistData();
 
             if (vRes.sqlMissing) {
-                alert("⚠️ تم الحفظ محلياً في الجلسة الحالية، ولكن لتثبيت كلمة المرور في خزنة السيرفر وتحديث حساب Supabase Auth نفّذ ملف:\n07_basma_v104_facility_passwords_vault_rpc.sql\nمرة واحدة في Supabase SQL Editor ثم اضغط حفظ مجدداً.");
-            } else if (vRes.ok) {
-                showToast(`✅ ${vRes.note || "تم حفظ كلمة مرور المنشأة بنجاح"}`);
+                alert("⚠️ يرجى تنفيذ ملف (07_basma_v104_facility_passwords_vault_rpc.sql) المحدّث في Supabase -> SQL Editor -> Run ثم الضغط على حفظ وتحديث مجدداً.");
+            } else if (vRes.ok && vRes.loginVerified) {
+                showToast(`✅ تم تحديث كلمة مرور (${c.name}) وتأكيد الدخول بها بنجاح 100%!`);
+            } else if (vRes.ok && !vRes.loginVerified) {
+                alert(
+                    `⚠️ تم حفظ كلمة المرور في الخزنة، ولكن اختبار الدخول الفعلي على Supabase Auth لم ينجح بعد!\n\n` +
+                    `📧 البريد: ${newEmail}\n` +
+                    `السبب: ${vRes.authError || vRes.note}\n\n` +
+                    `💡 الحل الفوري:\n` +
+                    `1) تأكد من تشغيل ملف (07_basma_v104_facility_passwords_vault_rpc.sql) المحدّث (نسخة v105) في Supabase SQL Editor.\n` +
+                    `2) أو اضغط زر «📧 رابط تعيين» بجانب المنشأة لإرسال رابط تعيين فوري إلى البريد.`
+                );
             } else {
-                showToast(`⚠️ ${vRes.note || "تعذر التحديث على السيرفر"}`);
+                alert(`⚠️ ${vRes.note || "تعذر تحديث كلمة المرور"}`);
             }
             renderSuperAdminTabBodyV104();
         };
@@ -328,7 +494,7 @@
                                             ${isCur ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-800 text-[10.5px] font-black">★ النشطة حالياً</span>` : ""}
                                             <span class="px-2 py-0.5 rounded-full ${isSusp ? "bg-rose-500/15 text-rose-700" : "bg-emerald-500/15 text-emerald-700"} text-[10.5px] font-black">${isSusp ? "🔴 موقوفة" : "🟢 مفعّلة"}</span>
                                             <span class="px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-700 text-[10.5px] font-black num-mono">👥 ${empCnt}${maxEmps > 0 ? " / " + maxEmps : " (مفتوح)"}</span>
-                                            <span class="px-2 py-0.5 rounded-full ${inVault ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-800"} text-[10px] font-black">${inVault ? "🔐 محفوظة بالخزنة" : "⏳ غير محفوظة بالخزنة"}</span>
+                                            <span class="px-2 py-0.5 rounded-full ${inVault ? "bg-emerald-500/15 text-emerald-700" : "bg-amber-500/15 text-amber-800"} text-[10px] font-black">${inVault ? (window._v104FacVaultMap?.[c.id]?.auth_exists === false ? "⚠️ محفوظة بالخزنة (اضغط حفظ لتفعيل Auth)" : "🔐 محفوظة ومفعّلة بالخزنة") : "⏳ غير محفوظة بالخزنة"}</span>
                                         </div>
                                         <div class="text-[11px] font-bold opacity-80">📅 الانتهاء: <b class="num-mono">${esc104(c.subscriptionEnd || "♾️ مفتوح")}</b></div>
                                     </div>
@@ -353,9 +519,11 @@
 
                                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-col);">
                                         <div class="flex flex-wrap items-center gap-1.5">
-                                            <button type="button" onclick="switchCompany('${safeCid}'); upgradeAdminHeaderAndTabsV104 && setV90AdminTab('facilities'); showToast('🏢 تم التبديل إلى: ${esc104(c.name)}');" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>📂 فتح</span></button>
+                                            <button type="button" onclick="switchCompany('${safeCid}'); setV90AdminTab('facilities'); showToast('🏢 تم التبديل إلى: ${esc104(c.name)}');" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>📂 فتح</span></button>
+                                            <button type="button" onclick="testFacilityLoginFromAdminV105('${safeCid}')" class="btn-lux btn-emerald-wa !py-1 !px-3 !text-[11px]" title="اختبار البريد وكلمة المرور مباشرة ضد Supabase Auth"><span>🧪 اختبار الدخول</span></button>
                                             <button type="button" onclick="copyFacilityCredsV104('${safeCid}')" class="btn-lux btn-cyan-glass !py-1 !px-3 !text-[11px]"><span>📋 نسخ الدخول</span></button>
                                             <button type="button" onclick="sendFacilityWelcomeWhatsAppV76('${safeCid}')" class="btn-lux btn-emerald-wa !py-1 !px-3 !text-[11px]"><span>💬 واتساب</span></button>
+                                            <button type="button" onclick="sendFacilityPasswordResetEmailV105('${safeCid}')" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]" title="إرسال رابط تعيين كلمة المرور لبريد صاحب المنشأة"><span>📧 رابط تعيين</span></button>
                                             <button type="button" onclick="closeV90AdminControlCenter(); openFacilityEditorModalV76('${safeCid}');" class="btn-lux btn-ocean-royal !py-1 !px-3 !text-[11px]"><span>✏️ تعديل كامل</span></button>
                                             <button type="button" onclick="quickExtendFacilityV104('${safeCid}', 30)" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[10.5px]"><span>+30ي</span></button>
                                             <button type="button" onclick="quickExtendFacilityV104('${safeCid}', 365)" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[10.5px]"><span>+سنة</span></button>

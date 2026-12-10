@@ -1,7 +1,7 @@
 // منصة بصمة HR — Service Worker الرسمي لتطبيق الأندرويد و PWA (v96)
 // • يتجاوز تماماً جميع طلبات Supabase و API و Auth لضمان المزامنة الحية وعدم تخزين بيانات حساسة مؤقتاً
 // • يعتمد استراتيجية Network-First لملفات الواجهة حتى تصل تحديثاتك للعملاء فوراً
-const BASMA_CACHE_NAME = "basma-hr-shell-v104";
+const BASMA_CACHE_NAME = "basma-hr-shell-v105";
 const CORE_SHELL_ASSETS = [
     "./",
     "./index.html",
@@ -10,12 +10,12 @@ const CORE_SHELL_ASSETS = [
     "./favicon.ico",
     "./icons/icon-192.png",
     "./icons/icon-512.png",
-    "./css/01-base-themes.css?v=104",
-    "./css/02-platform-ui.css?v=104",
-    "./css/03-executive-saas-qr.css?v=104",
-    "./css/04-reports-talent-custody.css?v=104",
-    "./css/05-v90-executive-hub.css?v=104",
-    "./css/06-v97-mobile-app.css?v=104"
+    "./css/01-base-themes.css?v=105",
+    "./css/02-platform-ui.css?v=105",
+    "./css/03-executive-saas-qr.css?v=105",
+    "./css/04-reports-talent-custody.css?v=105",
+    "./css/05-v90-executive-hub.css?v=105",
+    "./css/06-v97-mobile-app.css?v=105"
 ];
 
 self.addEventListener("install", (event) => {
