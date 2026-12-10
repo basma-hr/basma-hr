@@ -710,8 +710,9 @@
                 }
             });
             window.addEventListener("scroll", () => {
-                document.getElementById("v86GlobalReportsDropdown")?.classList.remove("open");
-            }, true);
+                const dd = document.getElementById("v86GlobalReportsDropdown");
+                if (dd && dd.classList.contains("open")) dd.classList.remove("open");
+            }, { capture: true, passive: true });
         }
     }
 

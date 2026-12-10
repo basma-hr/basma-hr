@@ -126,8 +126,9 @@
             return "primary";
         }
 
+        let _v104EnhancingTables = false;
         function enhanceSingleTableV97(tableEl, tableKind) {
-            if (!tableEl) return;
+            if (!tableEl || tableEl.offsetParent === null) return;
             const headRow = tableEl.querySelector("thead tr");
             const headers = headRow ? Array.from(headRow.children).map(cleanHeaderLabelV97) : [];
             const tbody = tableEl.querySelector("tbody");
@@ -135,11 +136,14 @@
 
             const rows = Array.from(tbody.querySelectorAll("tr"));
             rows.forEach((tr) => {
+                if (tr.dataset.v97Done === "1") return;
                 const cells = Array.from(tr.children).filter(c => c.tagName === "TD");
                 if (cells.length <= 1) {
                     tr.classList.add("v97-empty-row");
+                    tr.dataset.v97Done = "1";
                     return; // صف فارغ مثل "لا يوجد موظفون"
                 }
+                tr.dataset.v97Done = "1";
                 tr.classList.add("v97-card-row");
                 if (expandAllCards) tr.classList.add("v97-card-expanded");
 
@@ -200,11 +204,18 @@
         }
 
         function enhanceAllMobileTablesV97() {
-            ensureMobileViewBarsV97();
-            enhanceSingleTableV97(document.querySelector("#view-master table"), "master");
-            enhanceSingleTableV97(document.querySelector("#payrollPaper table"), "payroll");
-            enhanceSingleTableV97(document.querySelector("#view-dashboard table"), "dashboard");
-            enhanceSingleTableV97(document.getElementById("officialReportTable"), "reports");
+            if (_v104EnhancingTables || !isMobileViewportV97()) return;
+            _v104EnhancingTables = true;
+            try {
+                ensureMobileViewBarsV97();
+                const isVis = (id) => { const el = document.getElementById(id); return Boolean(el && !el.classList.contains("hidden")); };
+                if (isVis("view-master")) enhanceSingleTableV97(document.querySelector("#view-master table"), "master");
+                if (isVis("view-payroll")) enhanceSingleTableV97(document.querySelector("#payrollPaper table"), "payroll");
+                if (isVis("view-dashboard")) enhanceSingleTableV97(document.querySelector("#view-dashboard table"), "dashboard");
+                if (isVis("view-reports")) enhanceSingleTableV97(document.getElementById("officialReportTable"), "reports");
+            } finally {
+                _v104EnhancingTables = false;
+            }
         }
 
         function scheduleEnhanceTablesV97() {
@@ -488,12 +499,16 @@
             });
         }
 
+        let _v104LastWinW = window.innerWidth;
         window.addEventListener("resize", () => {
+            const w = window.innerWidth;
+            if (Math.abs(w - _v104LastWinW) < 4) return;
+            _v104LastWinW = w;
             if (isMobileViewportV97()) {
                 applyMobileModeClassesV97();
                 scheduleEnhanceTablesV97();
             }
-        });
+        }, { passive: true });
 
         setTimeout(() => {
             injectMobileAppShellV97();
@@ -582,12 +597,20 @@
             }
         }
 
+        let _v104UnifyTimer = null;
+        function scheduleUnifyV104() {
+            if (_v104UnifyTimer) clearTimeout(_v104UnifyTimer);
+            _v104UnifyTimer = setTimeout(() => {
+                _v104UnifyTimer = null;
+                try { unifySortBarsAndMasterIdSearchV103(); } catch (e) {}
+            }, 60);
+        }
         ["renderAllViews", "renderMasterTable", "renderPayrollView", "onBasmaBarMainDeptChange", "onBasmaBarSubDeptChange", "resetBasmaBarDeptFilters", "setMasterStatusModeV81", "onBasmaBarQuickFilterV86", "applyGlobalTableSort"].forEach(fnName => {
             const orig = window[fnName];
             if (typeof orig === "function") {
                 window[fnName] = function() {
                     const res = orig.apply(this, arguments);
-                    setTimeout(() => { try { unifySortBarsAndMasterIdSearchV103(); } catch (e) {} }, 25);
+                    scheduleUnifyV104();
                     return res;
                 };
             }

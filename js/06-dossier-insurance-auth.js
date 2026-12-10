@@ -2984,8 +2984,15 @@
         }, ms);
     }
 
+    let _v104LastIdleReset = 0;
     ["mousemove", "keydown", "click", "touchstart"].forEach(ev => {
-        window.addEventListener(ev, () => { if (isLoggedIn) resetIdleTimerV75(); }, { passive: true });
+        window.addEventListener(ev, () => {
+            if (!isLoggedIn) return;
+            const now = Date.now();
+            if (now - _v104LastIdleReset < 3000) return;
+            _v104LastIdleReset = now;
+            resetIdleTimerV75();
+        }, { passive: true });
     });
 
     // ==================== (8) ربط تغيير كلمة المرور، التصفير، وحذف المنشأة بكلمة مرور Supabase Auth الحقيقية ====================

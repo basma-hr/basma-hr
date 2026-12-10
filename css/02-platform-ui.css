@@ -52,12 +52,20 @@
     }
 
     /* ==================== 2. تمرير سلس وخفيف 60fps ==================== */
-    html, body {
+    html {
+        height: auto !important;
+        min-height: 100% !important;
+        max-height: none !important;
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+        background-color: var(--bg-base) !important;
+    }
+    body {
         height: auto !important;
         min-height: 100dvh !important;
         max-height: none !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
         display: block !important;
         background-color: var(--bg-base) !important;
         background-image: var(--bg-gradient) !important;

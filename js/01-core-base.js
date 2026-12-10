@@ -963,13 +963,16 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             if (appData.theme) { document.documentElement.setAttribute("data-theme", appData.theme); document.getElementById("themeSelector").value = appData.theme; }
             applyRolePermissionsToUI(); applyFieldLabelsToUI(); renderCompanySelector(); refreshDepartmentDropdowns(); updateLiveFormPreview(); renderAlertsUI();
             if (sessionRole === "hr") {
-                renderDashboard();
-                renderPayrollView();
-                renderMasterTable();
-                generateCustomReport();
-                renderStats();
-                renderQuickEmployeeChips();
-                runSmartSearch();
+                const _isTabVis = (id) => { const el = document.getElementById(id); return Boolean(el && !el.classList.contains("hidden")); };
+                if (_isTabVis("view-dashboard")) renderDashboard();
+                if (_isTabVis("view-payroll")) renderPayrollView();
+                if (_isTabVis("view-master")) renderMasterTable();
+                if (_isTabVis("view-reports")) generateCustomReport();
+                if (_isTabVis("view-stats")) renderStats();
+                if (_isTabVis("view-search")) {
+                    renderQuickEmployeeChips();
+                    runSmartSearch();
+                }
             } else {
                 renderDeptHeadRoster();
             }
@@ -991,6 +994,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 const list = emps.filter(e => e.mainDept === dept), act = list.filter(e => getStatus(e.endDate) === "على رأس عمله").length, minors = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a < 18; }).length;
                 return `<div onclick="openDeptArchive('${dept}')" class="lux-card lux-card-hover p-3.5 cursor-pointer"><div class="flex items-center justify-between mb-2"><span class="font-title font-bold text-xs">${dept}</span><span class="px-2.5 py-0.5 rounded-full text-xs num-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">${list.length}</span></div><p class="text-[11px] text-slate-400 font-semibold">نشط: <b class="text-cyan-400 num-mono">${act}</b> | متوقف: <b class="text-rose-400 num-mono">${list.length - act}</b> | قاصر: <b class="text-amber-400 num-mono">${minors}</b></p></div>`;
             }).join("");
+            if (document.body.classList.contains("v90-smart-dash-active")) return;
             document.getElementById("dashboardQuickTable").innerHTML = emps.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate);
                 return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "-"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "-"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${e.id}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${e.id}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;

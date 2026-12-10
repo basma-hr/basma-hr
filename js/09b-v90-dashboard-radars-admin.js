@@ -921,7 +921,8 @@
         ensureRadarsTabAndViewV90();
         const res = _v90OrigRenderAll.apply(this, arguments);
         if (sessionRole === "hr") {
-            window.renderSmartIndexDashboardV90();
+            const _dSec = document.getElementById("view-dashboard");
+            if (_dSec && !_dSec.classList.contains("hidden")) window.renderSmartIndexDashboardV90();
             const radSec = document.getElementById("view-radars");
             if (radSec && !radSec.classList.contains("hidden")) {
                 window.renderRadarsPageV90();

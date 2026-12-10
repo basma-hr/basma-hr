@@ -220,16 +220,18 @@
                                     <label class="block font-extrabold mb-1">📱 رقم الهاتف / واتساب العميل:</label>
                                     <input type="text" id="v76_f_ownerPhone" value="${isEdit ? window.escapeHtmlV75(comp.ownerPhone || '') : ''}" placeholder="09XXXXXXXX" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
                                 </div>
-                                <div class="${isEdit ? 'md:col-span-2' : ''}">
+                                <div>
                                     <label class="block font-extrabold mb-1 text-emerald-700">📧 البريد الإلكتروني لصاحب المنشأة (للربط المعزول) *:</label>
                                     <input type="email" id="v76_f_ownerEmail" value="${isEdit ? window.escapeHtmlV75(comp.ownerEmail || '') : ''}" placeholder="owner@company.com" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
                                 </div>
-                                ${!isEdit ? `
                                 <div>
-                                    <label class="block font-extrabold mb-1 text-sky-700">🔑 كلمة مرور أولية (اختياري — 8+ أحرف):</label>
-                                    <input type="text" id="v76_f_initPass" placeholder="اتركه فارغاً إن أنشأته من لوحة Supabase" dir="ltr" class="w-full lux-input num-mono text-center font-bold">
+                                    <label class="block font-extrabold mb-1 text-sky-700">🔑 ${isEdit ? 'كلمة مرور المنشأة (تحديث الخزنة + Auth):' : 'كلمة مرور المنشأة (8+ أحرف):'}</label>
+                                    <div class="flex items-center gap-1.5">
+                                        <input type="text" id="v76_f_initPass" value="${isEdit ? window.escapeHtmlV75(window._v104FacVaultMap?.[editCompId]?.password || comp.facilityPass || '') : ''}" placeholder="${isEdit ? 'اكتب كلمة المرور الجديدة للتحديث...' : 'كلمة مرور الدخول (8+ أحرف)'}" dir="ltr" class="flex-1 lux-input num-mono text-center font-bold">
+                                        <button type="button" onclick="const i=document.getElementById('v76_f_initPass'); i.type=(i.type==='password'?'text':'password');" class="v104-eye-btn" title="إظهار / إخفاء">👁️</button>
+                                        <button type="button" onclick="document.getElementById('v76_f_initPass').value='Bs'+Math.floor(100000+Math.random()*900000)+'!'; document.getElementById('v76_f_initPass').type='text';" class="v104-eye-btn" title="توليد كلمة مرور قوية">🎲</button>
+                                    </div>
                                 </div>
-                                ` : ''}
                             </div>
                             <div class="p-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-bold">
                                 🛡️ <b>عزل تلقائي ذكي:</b> فور الحفظ يرتبط هذا البريد بالمنشأة على سيرفر Supabase؛ عند تسجيل صاحب المنشأة دخوله بالمنصة أو <b>أداة النسخ الاحتياطي v5</b> لن يرى أو يزامن إلا بيانات وصور منشأته فقط!
@@ -402,16 +404,23 @@
             // 1. حفظ القاعدة على السيرفر أولاً حتى تكون المنشأة موجودة قبل ربط الدور
             await persistData();
 
-            // 2. ربط البريد الإلكتروني بالمنشأة على مستوى السيرفر
+            // 2. ربط البريد الإلكتروني بالمنشأة وحفظ كلمة المرور في الخزنة + Supabase Auth
             let bindMsg = "";
+            if (initPass && appData.companies[targetCompId]) {
+                appData.companies[targetCompId].facilityPass = initPass;
+            }
             if (ownerEmail) {
                 const bindRes = await bindOwnerEmailToFacilityV76({
                     compId: targetCompId,
                     email: ownerEmail,
                     displayName: ownerName || name,
-                    initPassword: initPass
+                    initPassword: editId ? "" : initPass
                 });
                 bindMsg = bindRes.msg;
+            }
+            if (initPass && typeof window.saveFacilityPasswordToVaultV104 === "function") {
+                const vRes = await window.saveFacilityPasswordToVaultV104(targetCompId, ownerEmail, initPass, true);
+                if (vRes?.note) bindMsg = (bindMsg ? bindMsg + "\n" : "") + "🔐 " + vRes.note;
             }
 
             document.getElementById("v76FacilityEditorModal")?.remove();
@@ -711,6 +720,11 @@
                             <div class="font-black mt-0.5">${window.escapeHtmlV75(c.ownerName || '—')}</div>
                             <div class="num-mono text-[11px] text-sky-700 font-bold" dir="ltr">${window.escapeHtmlV75(c.ownerEmail || 'غير مرتبط بعد')}</div>
                             ${c.ownerPhone ? `<div class="num-mono text-[10.5px] opacity-80" dir="ltr">📱 ${window.escapeHtmlV75(c.ownerPhone)}</div>` : ''}
+                            <div class="mt-1.5 pt-1.5 border-t flex items-center gap-1" style="border-color:var(--border-col);">
+                                <span class="text-[10px] font-extrabold opacity-75">🔑</span>
+                                <input type="password" id="v76_card_pass_${c.id}" readonly value="${window.escapeHtmlV75(window._v104FacVaultMap?.[c.id]?.password || c.facilityPass || '')}" placeholder="غير محفوظة بعد" dir="ltr" class="flex-1 bg-transparent border-0 text-[11px] num-mono font-bold outline-none" style="min-width:0;">
+                                <button type="button" onclick="const el=document.getElementById('v76_card_pass_${c.id}'); if(el) el.type=(el.type==='password'?'text':'password');" class="v104-eye-btn !w-6 !h-6 !text-[11px]" title="إظهار / إخفاء كلمة المرور">👁️</button>
+                            </div>
                         </div>
 
                         <div class="p-2.5 rounded-xl border" style="background:var(--card-elevated);border-color:var(--border-col);">

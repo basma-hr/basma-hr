@@ -154,35 +154,51 @@
             </div>
         `);
 
+        let _v104CachedDateMin = -1;
+        let _v104CachedDateText = "";
+        let _v104LastGreetKey = "";
         function updateLiveClockAndGreeting() {
+            if (document.body.classList.contains("v90-smart-dash-active")) return;
+            const cEl = document.getElementById("basmaLiveClock");
+            const gEl = document.getElementById("greetDynamicText");
+            if (!cEl && !gEl) return;
+            if (cEl && cEl.offsetParent === null && (!gEl || gEl.offsetParent === null)) return;
+
             const now = new Date();
             const h = now.getHours();
             const oName = appData.platformConfig?.ownerName || "علاء الدين العبود";
+            const pName = appData.platformConfig?.platformName || "منصة بصمة";
             const firstName = oName.split(" ").slice(0, 2).join(" ");
             let greet = "مساء الخير", icon = "🌙";
             if (h >= 5 && h < 12) { greet = "صباح الخير والبركة"; icon = "☀️"; }
             else if (h >= 12 && h < 17) { greet = "طاب يومك بكل خير"; icon = "🌤️"; }
 
-            const gEl = document.getElementById("greetDynamicText");
-            const iEl = document.getElementById("greetTimeIcon");
-            const dEl = document.getElementById("greetDateSub");
-            const cEl = document.getElementById("basmaLiveClock");
-
-            if (gEl) gEl.innerHTML = `${greet} أستاذ <span class="founder-dual-shimmer">${firstName}</span> — أهلاً بك في <span class="basma-gold-title">${appData.platformConfig?.platformName || 'منصة بصمة'}</span>`;
-            if (iEl) iEl.innerText = icon;
+            const greetKey = `${greet}|${firstName}|${pName}`;
+            if (gEl && _v104LastGreetKey !== greetKey) {
+                _v104LastGreetKey = greetKey;
+                gEl.innerHTML = `${greet} أستاذ <span class="founder-dual-shimmer">${firstName}</span> — أهلاً بك في <span class="basma-gold-title">${pName}</span>`;
+                const iEl = document.getElementById("greetTimeIcon");
+                if (iEl) iEl.innerText = icon;
+            }
             if (cEl) cEl.innerText = now.toLocaleTimeString("en-US", { hour12: true });
+            const dEl = document.getElementById("greetDateSub");
             if (dEl) {
-                let hijri = "";
-                try {
-                    hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(now);
-                } catch (e) {}
-                const greg = now.toLocaleDateString("ar-SY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-                dEl.innerText = hijri ? `${greg}  |  ${hijri}` : greg;
+                const curMin = now.getHours() * 60 + now.getMinutes();
+                if (_v104CachedDateMin !== curMin || !_v104CachedDateText) {
+                    _v104CachedDateMin = curMin;
+                    let hijri = "";
+                    try {
+                        hijri = new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { day: "numeric", month: "long", year: "numeric" }).format(now);
+                    } catch (e) {}
+                    const greg = now.toLocaleDateString("ar-SY", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+                    _v104CachedDateText = hijri ? `${greg}  |  ${hijri}` : greg;
+                }
+                if (dEl.innerText !== _v104CachedDateText) dEl.innerText = _v104CachedDateText;
             }
         }
         updateLiveClockAndGreeting();
         if (!window._basmaClockInterval) {
-            window._basmaClockInterval = setInterval(updateLiveClockAndGreeting, 1000);
+            window._basmaClockInterval = setInterval(updateLiveClockAndGreeting, window.innerWidth <= 860 ? 15000 : 5000);
         }
     }
 
@@ -6742,7 +6758,7 @@
         const tableIds = ["payrollTableBody", "dashboardQuickTable", "masterTableBody"];
         tableIds.forEach(tbId => {
             const tb = document.getElementById(tbId);
-            if (!tb) return;
+            if (!tb || tb.offsetParent === null) return;
             tb.querySelectorAll("tr").forEach(tr => {
                 const idCell = tr.querySelector("td:nth-child(2)");
                 const lastTd = tr.querySelector("td:last-child");
@@ -6756,6 +6772,7 @@
                 }
 
                 const hasPunches = employeeHasAttendancePunches(empId);
+                const stateKey = hasPunches ? "1" : "0";
                 let btn = actBox.querySelector(".btn-basma-att");
                 if (!btn) {
                     btn = document.createElement("button");
@@ -6763,6 +6780,8 @@
                     btn.setAttribute("onclick", `openEmployeeAttendanceModal('${empId.replace(/'/g, "\\'")}')`);
                     actBox.insertAdjacentElement("afterbegin", btn);
                 }
+                if (btn.dataset.attState === stateKey) return;
+                btn.dataset.attState = stateKey;
                 if (hasPunches) {
                     btn.className = "btn-basma-att";
                     btn.title = "عرض وتعديل حركات الدخول والانصراف الشهرية";

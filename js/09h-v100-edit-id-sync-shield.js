@@ -902,6 +902,7 @@
         async function checkInstantServerVersionV101() {
             if (!isLoggedIn || IS_VIP_HR_DEMO || !navigator.onLine) return;
             if (v101PingInFlight || basmaSbPushing || window._basmaPullInFlight) return;
+            if (window._basmaLastScrollTs && (Date.now() - window._basmaLastScrollTs) < 1800) return;
 
             if (basmaPendingPush) {
                 window.pushToCloud(true, false);

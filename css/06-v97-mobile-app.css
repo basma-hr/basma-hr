@@ -14,11 +14,24 @@
 }
 
 @media screen and (max-width: 860px) {
-    html, body {
+    html {
         width: 100% !important;
-        max-width: 100vw !important;
-        overflow-x: hidden !important;
-        overscroll-behavior-y: contain;
+        height: auto !important;
+        min-height: 100% !important;
+        max-height: none !important;
+        overflow-x: clip !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch;
+        -webkit-tap-highlight-color: transparent;
+    }
+    body {
+        width: 100% !important;
+        height: auto !important;
+        min-height: 100dvh !important;
+        max-height: none !important;
+        overflow-x: clip !important;
+        overflow-y: visible !important;
+        touch-action: pan-y;
         -webkit-tap-highlight-color: transparent;
     }
 
@@ -265,11 +278,13 @@
 
     /* 4) ضبط مساحة العمل الرئيسية والنماذج والمودالات على الهاتف */
     main, .app-scroll {
-        padding: 10px 10px 24px 10px !important;
+        padding: 10px 10px 28px 10px !important;
         width: 100% !important;
-        max-width: 100vw !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        touch-action: pan-y;
     }
     .lux-card {
         padding: 12px !important;
@@ -955,5 +970,75 @@
     }
     .v90-kpi-pill {
         padding: 12px 12px !important;
+    }
+}
+
+/* ==================== v104: تحرير التمرير العمودي السلس (60fps) وإيقاف التجمّد نهائياً على تطبيق الأندرويد ==================== */
+@media screen and (max-width: 860px) {
+    body.v97-mobile-cards #view-master .overflow-x-auto,
+    body.v97-mobile-cards #view-dashboard .overflow-x-auto,
+    body.v97-mobile-cards #payrollPaper .overflow-x-auto,
+    body.v97-mobile-cards #reportPaper .overflow-x-auto {
+        overflow: visible !important;
+        overflow-x: visible !important;
+        overflow-y: visible !important;
+        max-height: none !important;
+        touch-action: pan-y !important;
+    }
+    body.v97-mobile-table #view-master .overflow-x-auto,
+    body.v97-mobile-table #view-dashboard .overflow-x-auto,
+    body.v97-mobile-table #payrollPaper .overflow-x-auto,
+    body.v97-mobile-table #reportPaper .overflow-x-auto {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+        max-height: none !important;
+        -webkit-overflow-scrolling: touch !important;
+        touch-action: pan-x pan-y !important;
+    }
+    body.basma-authenticated #v97MobileTopBar,
+    body.basma-authenticated #v97MobileBottomNav {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(7, 15, 29, 0.98) !important;
+        will-change: transform;
+        transform: translateZ(0);
+    }
+    #v97MobileMoreSheet.open {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: rgba(2, 6, 20, 0.80) !important;
+    }
+    #basmaScrollProgress { display: none !important; }
+    .btn-lux::after,
+    .btn-basma-advance::after,
+    .btn-basma-leave::after,
+    .btn-basma-holo-card::after {
+        display: none !important;
+        animation: none !important;
+    }
+    .v90-hero-banner::after,
+    .v91-hero-fp-radar,
+    .v91-hero-fp-orbit,
+    .v91-hero-fp-laser,
+    .v91-hero-fp-stage,
+    .v91-en-hero-text,
+    .basma-gold-title,
+    .oval-fp-glow,
+    #basma3dAiMascot,
+    #basma3dAiMascot * {
+        animation: none !important;
+    }
+    .v91-hero-fp-radar { display: none !important; }
+    .lux-card,
+    .v90-hub-card,
+    .v90-kpi-pill {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        transition: none !important;
+    }
+    body.v97-mobile-cards tbody tr.v97-card-row {
+        content-visibility: auto;
+        contain-intrinsic-size: 1px 230px;
+        box-shadow: 0 3px 10px rgba(2, 10, 26, 0.16) !important;
     }
 }

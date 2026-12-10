@@ -3527,13 +3527,22 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }
         if (!window._basmaScrollBound) {
             window._basmaScrollBound = true;
+            let _scrollRafV104 = 0;
             window.addEventListener("scroll", () => {
-                const docH = document.documentElement.scrollHeight - window.innerHeight;
-                const pct = docH > 0 ? Math.min(100, (window.scrollY / docH) * 100) : 0;
-                const bar = document.getElementById("basmaScrollProgress");
-                if (bar) bar.style.width = pct + "%";
-                const topBtn = document.getElementById("basmaBackToTop");
-                if (topBtn) topBtn.classList.toggle("show", window.scrollY > 260);
+                window._basmaLastScrollTs = Date.now();
+                if (_scrollRafV104) return;
+                _scrollRafV104 = requestAnimationFrame(() => {
+                    _scrollRafV104 = 0;
+                    const y = window.scrollY || window.pageYOffset || 0;
+                    const topBtn = document.getElementById("basmaBackToTop");
+                    if (topBtn) topBtn.classList.toggle("show", y > 260);
+                    if (window.innerWidth > 860) {
+                        const docH = document.documentElement.scrollHeight - window.innerHeight;
+                        const pct = docH > 0 ? Math.min(100, (y / docH) * 100) : 0;
+                        const bar = document.getElementById("basmaScrollProgress");
+                        if (bar) bar.style.width = pct + "%";
+                    }
+                });
             }, { passive: true });
         }
     }

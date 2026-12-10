@@ -1281,8 +1281,9 @@
                 }
             });
             window.addEventListener("scroll", () => {
-                document.getElementById("v70RowActionPopover")?.classList.remove("open");
-            }, true);
+                const p = document.getElementById("v70RowActionPopover");
+                if (p && p.classList.contains("open")) p.classList.remove("open");
+            }, { capture: true, passive: true });
         }
     }
 
@@ -1327,7 +1328,7 @@
         ensureRowActionPopoverDOMV70();
         ["dashboardQuickTable", "masterTableBody"].forEach(tbId => {
             const tbody = document.getElementById(tbId);
-            if (!tbody) return;
+            if (!tbody || tbody.offsetParent === null) return;
             tbody.querySelectorAll("tr").forEach(tr => {
                 const lastTd = tr.lastElementChild;
                 if (!lastTd) return;
@@ -1631,7 +1632,7 @@
     const v70TableObs = new MutationObserver(() => scheduleRowCompactV70());
     ["dashboardQuickTable", "masterTableBody"].forEach(id => {
         const el = document.getElementById(id);
-        if (el) v70TableObs.observe(el, { childList: true, subtree: true });
+        if (el) v70TableObs.observe(el, { childList: true });
     });
 
     // تشغيل أولي
