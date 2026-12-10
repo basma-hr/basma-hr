@@ -1867,10 +1867,14 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
             document.getElementById("dhEmployeesClickableList")
         ];
         targets.forEach(box => {
-            if (!box) return;
-            const prev = box.previousElementSibling;
-            if (prev && prev.classList.contains("basma-universal-sort-bar")) prev.outerHTML = buildEnhancedSortBarHTML();
-            else box.insertAdjacentHTML("beforebegin", buildEnhancedSortBarHTML());
+            if (!box || !box.parentElement) return;
+            const existingBars = Array.from(box.parentElement.querySelectorAll(":scope > .basma-universal-sort-bar"));
+            if (existingBars.length > 0) {
+                existingBars[0].outerHTML = buildEnhancedSortBarHTML();
+                existingBars.slice(1).forEach(dup => dup.remove());
+            } else {
+                box.insertAdjacentHTML("beforebegin", buildEnhancedSortBarHTML());
+            }
         });
 
         ["dashboardQuickTable", "masterTableBody"].forEach(tbodyId => {

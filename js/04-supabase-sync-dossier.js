@@ -1978,6 +1978,7 @@
         }
 
         document.querySelectorAll(".basma-universal-sort-bar").forEach(bar => {
+            if (bar.querySelector(".v86-dropdown-sort-group")) { bar.querySelectorAll(".basma-dept-filter-inline").forEach(x => x.remove()); return; }
             let wrap = bar.querySelector(".basma-dept-filter-inline");
             const filterHtml = `
                 <div class="basma-dept-filter-inline flex flex-wrap items-center gap-1.5 px-2 py-1 rounded-xl border border-sky-400/50 bg-sky-50/80">

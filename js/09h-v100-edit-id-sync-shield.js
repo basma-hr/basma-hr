@@ -644,7 +644,7 @@
 
         function injectDuplicateCleanerButtonV102() {
             if (sessionRole !== "hr") return;
-            const bar = document.getElementById("sheetTabsBar");
+            const bar = document.querySelector("#view-master .basma-universal-sort-bar .v86-dropdown-sort-group") || document.getElementById("sheetTabsBar");
             if (!bar) return;
             const cnt = findDuplicateEmployeeGroupsV102(curComp()).length;
             let btn = document.getElementById("v102DupCleanerBtn");

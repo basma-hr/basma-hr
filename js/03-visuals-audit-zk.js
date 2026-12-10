@@ -7440,10 +7440,19 @@
         window.masterExactIdQuery = raw;
 
         if (raw) {
-            // إذا كان الموظف في قسم آخر غير التبويب المفتوح حالياً، ننتقل تلقائياً إلى "الكل" ليظهر فوراً
+            // إذا كان الموظف في قسم آخر أو ضمن المتوقفين أو مفلتر بفلاتر أخرى، نضبط العرض تلقائياً ليظهر فوراً
             const empMatch = (curComp().employees || []).find(e => normalizeDigitsV10(String(e.id || "")).trim() === raw);
-            if (empMatch && activeMasterFilter !== "الكل" && empMatch.mainDept !== activeMasterFilter) {
-                activeMasterFilter = "الكل";
+            if (empMatch) {
+                if (activeMasterFilter !== "الكل" && empMatch.mainDept !== activeMasterFilter) {
+                    activeMasterFilter = "الكل";
+                }
+                window.basmaBarMainDept = "الكل";
+                window.basmaBarSubDept = "الكل";
+                window.v86BarQuickFilter = "الكل";
+                const isStopped = (typeof getStatus === "function" && getStatus(empMatch.endDate) === "متوقف عن العمل");
+                if (typeof window.v81MasterStatusMode !== "undefined") {
+                    window.v81MasterStatusMode = isStopped ? "stopped" : "active";
+                }
             }
             const quickEl = document.getElementById("masterQuickFilter");
             if (quickEl) quickEl.value = "";

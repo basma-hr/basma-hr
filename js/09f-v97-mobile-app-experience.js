@@ -69,7 +69,7 @@
                     </div>
                     <button type="button" onclick="toggleBasmaMobileExpandAllV97()" class="v97-mv-btn v97-mv-expand-btn">🔽 إظهار كل التفاصيل</button>
                 `;
-                anchor.parentElement.insertBefore(bar, anchor);
+                anchor.prepend(bar);
             });
             applyMobileModeClassesV97();
         }
@@ -136,7 +136,10 @@
             const rows = Array.from(tbody.querySelectorAll("tr"));
             rows.forEach((tr) => {
                 const cells = Array.from(tr.children).filter(c => c.tagName === "TD");
-                if (cells.length <= 1) return; // صف فارغ مثل "لا يوجد موظفون"
+                if (cells.length <= 1) {
+                    tr.classList.add("v97-empty-row");
+                    return; // صف فارغ مثل "لا يوجد موظفون"
+                }
                 tr.classList.add("v97-card-row");
                 if (expandAllCards) tr.classList.add("v97-card-expanded");
 
@@ -499,6 +502,98 @@
             enhanceAllMobileTablesV97();
             attachTableObserversV97();
         }, 380);
+
+        // ==================== 5) توحيد شريط الفرز والتصفية في السجل الشامل (صف واحد فقط) + تثبيت البحث بـ ID + ضبط الأندرويد (v103) ====================
+        function unifySortBarsAndMasterIdSearchV103() {
+            // 1) إبقاء صف فرز وتصفية واحد فقط في كل قسم ومنع أي صف مكرّر
+            ["view-master", "view-payroll", "view-reports", "view-dashboard"].forEach(secId => {
+                const sec = document.getElementById(secId);
+                if (!sec) return;
+                const bars = Array.from(sec.querySelectorAll(".basma-universal-sort-bar"));
+                if (bars.length > 1) {
+                    bars.slice(1).forEach(dup => dup.remove());
+                }
+                const mainBar = bars[0];
+                if (mainBar) {
+                    mainBar.querySelectorAll(".basma-dept-filter-inline, .sort-pills-scroll").forEach(el => el.remove());
+                    // إضافة رأس طيّ وفتح خيارات الفرز على شاشات الهاتف فقط
+                    if (!mainBar.querySelector(".v103-mob-sort-head")) {
+                        const isMaster = (secId === "view-master");
+                        mainBar.insertAdjacentHTML("afterbegin", `
+                            <div class="v103-mob-sort-head">
+                                <span class="font-black text-xs">${isMaster ? "🔎 البحث بـ ID والفرز والتصفية" : "⇅ خيارات الفرز والتصفية"}</span>
+                                <button type="button" class="v103-mob-filter-toggle" onclick="const b=this.closest('.basma-universal-sort-bar'); b.classList.toggle('v103-filters-open'); this.textContent=b.classList.contains('v103-filters-open')?'إخفاء الفلاتر ▴':'خيارات الفرز ▾';">خيارات الفرز ▾</button>
+                            </div>
+                        `);
+                    }
+                }
+            });
+
+            // 2) السجل الشامل: توحيد البحث بـ ID والبحث النصي والتقارير وزر دمج المكرّرين داخل الشريط الواحد وإخفاء البطاقة العلوية المكرّرة
+            const masterSec = document.getElementById("view-master");
+            if (masterSec && sessionRole === "hr") {
+                const sortBar = masterSec.querySelector(".basma-universal-sort-bar");
+                const quickInput = document.getElementById("masterQuickFilter");
+                const topCard = document.getElementById("sheetTabsBar")?.closest(".lux-card") || quickInput?.closest(".lux-card");
+                const repBtn = document.getElementById("v86BtnRep_master");
+                const dupBtn = document.getElementById("v102DupCleanerBtn");
+
+                if (sortBar) {
+                    const grp = sortBar.querySelector(".v86-dropdown-sort-group") || sortBar;
+
+                    // ضمان وجود خانة البحث برقم ID أولاً بشكل واضح وعملي
+                    let idWrap = sortBar.querySelector("#masterIdOnlySearchWrap");
+                    if (!idWrap) {
+                        grp.insertAdjacentHTML("afterbegin", `
+                            <div id="masterIdOnlySearchWrap" class="v103-id-search-pill">
+                                <span class="v103-id-lbl">🆔 بحث ID:</span>
+                                <input type="text" id="masterIdOnlySearch" dir="ltr" inputmode="numeric"
+                                    value="${window.masterExactIdQuery || ""}"
+                                    placeholder="رقم ID + Enter"
+                                    onkeydown="if(event.key==='Enter'){ event.preventDefault(); runMasterIdOnlySearch(); } else if(event.key==='Escape'){ clearMasterIdOnlySearch(); }"
+                                    oninput="if(!this.value.trim() && window.masterExactIdQuery){ clearMasterIdOnlySearch(); }"
+                                    class="lux-input num-mono text-center font-black">
+                                <button type="button" onclick="runMasterIdOnlySearch()" class="btn-lux btn-azure-primary !py-1 !px-2.5 !min-h-[30px] !text-xs" title="بحث برقم ID"><span>🔍</span></button>
+                                <button type="button" id="btnClearMasterIdSearch" onclick="clearMasterIdOnlySearch()" class="btn-lux btn-crimson-lux !py-1 !px-2 !min-h-[30px] !text-xs ${window.masterExactIdQuery ? "" : "hidden"}" title="إلغاء بحث ID"><span>✕</span></button>
+                            </div>
+                        `);
+                    } else {
+                        idWrap.classList.add("v103-id-search-pill");
+                        if (!idWrap.querySelector(".v103-id-lbl")) {
+                            idWrap.insertAdjacentHTML("afterbegin", `<span class="v103-id-lbl">🆔 بحث ID:</span>`);
+                        }
+                        if (grp.firstElementChild !== idWrap) grp.prepend(idWrap);
+                    }
+
+                    // نقل البحث النصي السريع وزر التقارير وزر دمج المكرّرين إلى نفس الشريط الواحد
+                    if (quickInput && quickInput.parentElement !== grp) {
+                        quickInput.placeholder = "🔍 بحث بالاسم أو الهاتف أو الفرع...";
+                        quickInput.classList.add("v103-quick-filter-inp");
+                        grp.insertBefore(quickInput, grp.children[1] || null);
+                    }
+                    if (repBtn && repBtn.parentElement !== grp) grp.appendChild(repBtn);
+                    if (dupBtn && dupBtn.parentElement !== grp) grp.appendChild(dupBtn);
+
+                    // إخفاء الصف العلوي المكرّر بعد نقل عناصره للشريط الموحّد
+                    if (topCard && topCard !== sortBar) {
+                        topCard.classList.add("v103-merged-hidden-card");
+                    }
+                }
+            }
+        }
+
+        ["renderAllViews", "renderMasterTable", "renderPayrollView", "onBasmaBarMainDeptChange", "onBasmaBarSubDeptChange", "resetBasmaBarDeptFilters", "setMasterStatusModeV81", "onBasmaBarQuickFilterV86", "applyGlobalTableSort"].forEach(fnName => {
+            const orig = window[fnName];
+            if (typeof orig === "function") {
+                window[fnName] = function() {
+                    const res = orig.apply(this, arguments);
+                    setTimeout(() => { try { unifySortBarsAndMasterIdSearchV103(); } catch (e) {} }, 25);
+                    return res;
+                };
+            }
+        });
+        setTimeout(() => { try { unifySortBarsAndMasterIdSearchV103(); } catch (e) {} }, 460);
+
     } catch (err) {
         console.error("[Basma v97 Mobile App init warning]", err);
     }

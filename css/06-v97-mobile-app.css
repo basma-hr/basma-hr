@@ -684,3 +684,276 @@
         -webkit-overflow-scrolling: touch !important;
     }
 }
+
+/* ==================== v103: الشريط الموحّد للسجل الشامل (كمبيوتر + جوال) ==================== */
+.v103-merged-hidden-card {
+    display: none !important;
+}
+.v103-id-search-pill {
+    display: inline-flex !important;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 8px;
+    border-radius: 11px;
+    background: rgba(14, 165, 233, 0.12);
+    border: 1.5px solid rgba(2, 132, 199, 0.48);
+}
+.v103-id-lbl {
+    font-size: 11px;
+    font-weight: 900;
+    color: #0369a1;
+    white-space: nowrap;
+}
+[data-theme="midnight-azure"] .v103-id-lbl,
+[data-theme="deep-sapphire"] .v103-id-lbl {
+    color: #7dd3fc;
+}
+.v103-id-search-pill #masterIdOnlySearch {
+    width: 118px !important;
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 2px 6px !important;
+    font-size: 12.5px !important;
+}
+.v103-quick-filter-inp {
+    height: 34px !important;
+    min-height: 34px !important;
+    min-width: 175px;
+    font-size: 12px !important;
+}
+.v103-mob-sort-head {
+    display: none;
+}
+
+/* ==================== v103: الفحص والتطوير الشامل لجميع الأشرطة والجداول والصفحات على الجوال وتطبيق الأندرويد ==================== */
+@media screen and (max-width: 860px) {
+    /* 1) ضغط شريط الرجوع العلوي وشريط (القائمون على رأس عملهم / المتوقفون) */
+    .v91-page-back-bar {
+        padding: 7px 10px !important;
+        gap: 6px !important;
+        border-radius: 13px !important;
+        margin-bottom: 6px !important;
+    }
+    .v91-page-back-bar .v91-breadcrumb-pill {
+        display: none !important;
+    }
+    .v81-status-split-bar {
+        padding: 7px 8px !important;
+        gap: 6px !important;
+        border-radius: 13px !important;
+    }
+    .v81-status-split-bar .v81-status-tabs-group {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        width: 100% !important;
+        gap: 6px !important;
+    }
+    .v81-status-split-bar .v81-split-btn {
+        justify-content: center !important;
+        padding: 7px 8px !important;
+        font-size: 11.5px !important;
+    }
+    #v81MasterSplitHint,
+    #v81PaySplitHint {
+        display: none !important;
+    }
+
+    /* 2) تنظيم شريط الفرز والتصفية والبحث بـ ID على الهاتف بشكل مضغوط ونظيف */
+    .basma-universal-sort-bar {
+        padding: 9px 10px !important;
+        border-radius: 14px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 8px !important;
+        margin-bottom: 8px !important;
+    }
+    .v103-mob-sort-head {
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+    }
+    .v103-mob-filter-toggle {
+        border: 1px solid rgba(2, 132, 199, 0.45);
+        background: rgba(14, 165, 233, 0.14);
+        color: #0369a1;
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    [data-theme="midnight-azure"] .v103-mob-filter-toggle,
+    [data-theme="deep-sapphire"] .v103-mob-filter-toggle {
+        color: #7dd3fc;
+    }
+    .basma-universal-sort-bar .v86-dropdown-sort-group {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 7px !important;
+        width: 100% !important;
+    }
+    .v103-id-search-pill {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        justify-content: space-between;
+        padding: 5px 8px !important;
+    }
+    .v103-id-search-pill #masterIdOnlySearch {
+        flex: 1 !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        font-size: 14.5px !important;
+    }
+    .v103-quick-filter-inp {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 38px !important;
+    }
+    /* طيّ القوائم المنسدلة الخمس افتراضياً على الجوال وفتحها بضغطة زر لتوفير 55% من الشاشة */
+    .basma-universal-sort-bar:not(.v103-filters-open) .v86-dd-item {
+        display: none !important;
+    }
+    .basma-universal-sort-bar .v86-dd-item {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 3px !important;
+        padding: 6px 8px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+    }
+    .basma-universal-sort-bar .v86-dd-item select {
+        width: 100% !important;
+        height: 34px !important;
+        font-size: 12.5px !important;
+    }
+    .basma-universal-sort-bar #v86BtnRep_master,
+    .basma-universal-sort-bar #v102DupCleanerBtn,
+    .basma-universal-sort-bar button[onclick*="resetAllSortBarFiltersV86"] {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        justify-content: center !important;
+    }
+
+    /* 3) ضبط شريط تبديل العرض (بطاقات / جدول أفقي) وإخفاء شريط تمرير الرواتب في وضع البطاقات */
+    .v97-mobile-view-bar {
+        padding: 6px 8px !important;
+        gap: 6px !important;
+        margin-bottom: 10px !important;
+    }
+    .v97-mv-btn {
+        font-size: 11px !important;
+        padding: 5px 8px !important;
+    }
+    body.v97-mobile-cards #payrollQuickScrollBar {
+        display: none !important;
+    }
+    body.v97-mobile-table #payrollQuickScrollBar {
+        padding: 8px !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 6px !important;
+    }
+    body.v97-mobile-table #payrollQuickScrollBar > div {
+        flex-wrap: wrap !important;
+    }
+
+    /* 4) إصلاح عرض البطاقات (إلغاء max-width: 235px و z-index وخلفيات التجميد الموروثة من الكمبيوتر) */
+    body.v97-mobile-cards #view-master tbody td,
+    body.v97-mobile-cards #payrollPaper tbody td,
+    body.v97-mobile-cards #view-dashboard tbody td,
+    body.v97-mobile-cards #officialReportTable tbody td {
+        max-width: none !important;
+        min-width: 0 !important;
+        z-index: auto !important;
+        box-shadow: none !important;
+    }
+    body.v97-mobile-cards #view-master tbody tr td.v97-cell-hero,
+    body.v97-mobile-cards #payrollPaper tbody tr td.v97-cell-hero,
+    body.v97-mobile-cards #view-dashboard tbody tr td.v97-cell-hero,
+    body.v97-mobile-cards #officialReportTable tbody tr td.v97-cell-hero {
+        width: 100% !important;
+        max-width: none !important;
+        background: linear-gradient(135deg, rgba(14, 165, 233, 0.16), rgba(37, 99, 235, 0.08)) !important;
+    }
+    body.v97-mobile-cards #view-master tbody tr td.v97-cell-id,
+    body.v97-mobile-cards #payrollPaper tbody tr td.v97-cell-id,
+    body.v97-mobile-cards #view-dashboard tbody tr td.v97-cell-id {
+        background: rgba(148, 163, 184, 0.08) !important;
+    }
+    body.v97-mobile-cards #view-master tbody tr,
+    body.v97-mobile-cards #payrollPaper tbody tr,
+    body.v97-mobile-cards #view-dashboard tbody tr,
+    body.v97-mobile-cards #officialReportTable tbody tr {
+        overflow: visible !important;
+    }
+    /* صفوف النتائج الفارغة تمتد بعرض البطاقة كاملاً بدون انقسام */
+    body.v97-mobile-cards tbody tr.v97-empty-row,
+    body.v97-mobile-cards tbody tr.master-id-empty-row,
+    body.v97-mobile-cards tbody tr.v81-empty-status-row {
+        display: block !important;
+        text-align: center !important;
+        padding: 16px 12px !important;
+    }
+    body.v97-mobile-cards tbody tr.v97-empty-row td,
+    body.v97-mobile-cards tbody tr.master-id-empty-row td,
+    body.v97-mobile-cards tbody tr.v81-empty-status-row td {
+        display: block !important;
+        width: 100% !important;
+        text-align: center !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
+
+    /* 5) ضبط جميع الشاشات والأشرطة الثانوية ضد أي تمدد أفقي على شاشات 360px–430px */
+    #loginScreen .lux-card,
+    #loginScreen .basma-split-login-shell {
+        width: 100% !important;
+        max-width: 96vw !important;
+    }
+    #view-search .min-w-\[260px\],
+    .v90-index-search-wrap .min-w-\[240px\],
+    .v91-hero-brand-cluster {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+    #view-form .flex.flex-wrap.gap-3 > button,
+    #view-payroll .lux-card.no-print .flex.flex-wrap.items-center.gap-2 > button,
+    #view-reports .lux-card.no-print .flex.flex-wrap.items-center.gap-2 > button {
+        flex: 1 1 auto !important;
+        min-width: 130px;
+    }
+    #view-reports .grid.grid-cols-2,
+    #view-payroll .grid.grid-cols-2 {
+        gap: 8px !important;
+    }
+    #v90AdminControlModal .v90-admin-shell {
+        max-width: 97vw !important;
+        max-height: 92dvh !important;
+        border-radius: 18px !important;
+    }
+    #v90AdminControlModal .v90-admin-hdr {
+        padding: 12px 14px !important;
+    }
+    #v90AdminControlModal .v90-admin-tabs {
+        padding: 8px 10px !important;
+    }
+    #v90AdminControlModal .v90-admin-body {
+        padding: 12px !important;
+    }
+    #v70RowActionPopover,
+    #v86GlobalReportsDropdown {
+        max-width: calc(100vw - 20px) !important;
+        z-index: 99999 !important;
+    }
+    #dhIsolatedListPage {
+        padding-bottom: 12px !important;
+    }
+    .v90-kpi-pill {
+        padding: 12px 12px !important;
+    }
+}
