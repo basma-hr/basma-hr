@@ -1,11 +1,68 @@
-// ==================== حزمة الترقية v101: التعديل الذري لرقم الموظف (ID) على السيرفر + المزامنة الفورية (2.5 ثانية) بين المدير ورؤساء الأقسام ====================
-(function initBasmaV101AtomicIdAndRealtimeSync() {
+// ==================== حزمة الترقية v102: التعديل الذري لرقم الموظف (ID) + دمج المكرّرين تلقائياً + المزامنة الفورية (2.5 ثانية) ====================
+(function initBasmaV102AtomicIdDedupAndRealtimeSync() {
     try {
         function normDigitsV100(raw) {
             return String(raw ?? "")
                 .replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)))
                 .replace(/[۰-۹]/g, d => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
                 .trim();
+        }
+
+        function normArTextV102(raw) {
+            return String(raw ?? "")
+                .replace(/[أإآ]/g, "ا")
+                .replace(/ة/g, "ه")
+                .replace(/ى/g, "ي")
+                .replace(/\s+/g, " ")
+                .trim()
+                .toLowerCase();
+        }
+
+        function isSamePersonV102(empA, empB) {
+            if (!empA || !empB) return false;
+            const nA = normArTextV102(empA.name);
+            const nB = normArTextV102(empB.name);
+            if (nA && nB && nA === nB) return true;
+            const natA = normDigitsV100(empA.natId);
+            const natB = normDigitsV100(empB.natId);
+            if (natA.length >= 6 && natB.length >= 6 && natA === natB) return true;
+            return false;
+        }
+
+        function mergeEmployeeRecordsV102(baseEmp, primaryEmp, formObj, targetId) {
+            const merged = { ...(baseEmp || {}), ...(primaryEmp || {}), ...(formObj || {}), id: targetId };
+            const mergeArrUnique = (a, b) => {
+                const map = new Map();
+                [...(Array.isArray(a) ? a : []), ...(Array.isArray(b) ? b : [])].forEach(it => {
+                    if (!it) return;
+                    const k = it.id || JSON.stringify(it);
+                    if (!map.has(k)) map.set(k, it);
+                });
+                return Array.from(map.values());
+            };
+            ["leaveLogs", "financeLogs", "loanPlans", "custodyItems", "disciplinaryLogs"].forEach(k => {
+                merged[k] = mergeArrUnique(baseEmp?.[k], primaryEmp?.[k]);
+                if (Array.isArray(formObj?.[k]) && formObj[k].length) {
+                    merged[k] = mergeArrUnique(merged[k], formObj[k]);
+                }
+            });
+            // دمج سجل الحضور الشهري من السجلين
+            const mAtt = { ...(baseEmp?.monthlyAttendance || {}), ...(primaryEmp?.monthlyAttendance || {}) };
+            if (Object.keys(mAtt).length) merged.monthlyAttendance = mAtt;
+
+            // الحفاظ على الصور والوثائق غير الفارغة
+            ["personalImg", "idFrontImg", "idBackImg", "civilRegImg"].forEach(k => {
+                const pick = [formObj?.[k], primaryEmp?.[k], baseEmp?.[k]].find(v => typeof v === "string" && v.trim() !== "");
+                if (pick) merged[k] = pick;
+            });
+
+            // الحفاظ على ساعات/أيام/مبالغ مسير الرواتب الأصلية
+            ["calcMode", "workHours", "workDays", "extraOvertime", "absenceUnits", "bonus", "deductions", "payCycle", "essPin", "clearanceData"].forEach(k => {
+                if (merged[k] === undefined || merged[k] === null || merged[k] === "") {
+                    merged[k] = (primaryEmp?.[k] !== undefined && primaryEmp?.[k] !== "") ? primaryEmp[k] : baseEmp?.[k];
+                }
+            });
+            return merged;
         }
 
         function safeNextTsV100(emp, extraTs = 0) {
@@ -21,8 +78,8 @@
         window._basmaV100OrigEmpId = "";
         window._basmaV100OrigCompId = "";
         window._basmaV100DirtyEmps = window._basmaV100DirtyEmps || {};
-        window._basmaV101ExplicitDeletes = window._basmaV101ExplicitDeletes || {}; // cid::empId -> deleteTs
-        window._basmaV101ExplicitActiveIds = window._basmaV101ExplicitActiveIds || {}; // cid::empId -> activeTs
+        window._basmaV101ExplicitDeletes = window._basmaV101ExplicitDeletes || {};
+        window._basmaV101ExplicitActiveIds = window._basmaV101ExplicitActiveIds || {};
         window._basmaV101SyncVersionRpcAvailable = true;
 
         function markEmpDirtyV100(cid, empId) {
@@ -110,7 +167,7 @@
         }
 
         // ==================== 1) استدعاء الدالة الذرية basma_rename_employee_id مباشرة على السيرفر ====================
-        async function callAtomicServerRenameRpcV101(compId, oldId, newId, updatedEmpObj) {
+        async function callAtomicServerRenameRpcV101(compId, oldId, newId, updatedEmpObj, mergeSameEmp = false) {
             if (IS_VIP_HR_DEMO || typeof SUPABASE_URL === "undefined") {
                 return { ok: false, sqlMissing: false, demo: true };
             }
@@ -132,7 +189,8 @@
                     p_new_id: newId,
                     p_updated_emp: updatedEmpObj,
                     p_dept_name: isDeptPass ? (window._v89DeptSession.deptName || sessionDept || null) : null,
-                    p_dept_password: isDeptPass ? (window._v89DeptSession.password || null) : null
+                    p_dept_password: isDeptPass ? (window._v89DeptSession.password || null) : null,
+                    p_merge_same_emp: Boolean(mergeSameEmp)
                 };
                 const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_rename_employee_id`, {
                     method: "POST",
@@ -141,13 +199,43 @@
                     cache: "no-store"
                 });
                 if (res.status === 404) {
+                    // قد تكون النسخة v101 (7 معاملات) هي المنفّذة في Supabase — نجربها تلقائياً
+                    if (!mergeSameEmp) {
+                        const body7 = { ...body };
+                        delete body7.p_merge_same_emp;
+                        const res7 = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_rename_employee_id`, {
+                            method: "POST",
+                            headers,
+                            body: JSON.stringify(body7),
+                            cache: "no-store"
+                        });
+                        if (res7.status === 404) return { ok: false, sqlMissing: true };
+                        const j7 = await res7.json().catch(() => null);
+                        if (res7.ok && j7 && j7.ok) {
+                            return { ok: true, updated_at: Number(j7.updated_at) || Date.now(), employee: j7.employee || updatedEmpObj };
+                        }
+                        return { ok: false, sqlMissing: false, error: j7?.error || j7?.message || `رمز الخطأ ${res7.status}` };
+                    }
                     return { ok: false, sqlMissing: true };
                 }
                 const json = await res.json().catch(() => null);
                 if (res.ok && json && json.ok) {
-                    return { ok: true, updated_at: Number(json.updated_at) || Date.now(), employee: json.employee || updatedEmpObj };
+                    return {
+                        ok: true,
+                        merged_duplicate: Boolean(json.merged_duplicate),
+                        updated_at: Number(json.updated_at) || Date.now(),
+                        employee: json.employee || updatedEmpObj
+                    };
                 }
-                return { ok: false, sqlMissing: false, error: json?.error || json?.message || `رمز الخطأ ${res.status}` };
+                return {
+                    ok: false,
+                    sqlMissing: false,
+                    conflict: Boolean(json?.conflict),
+                    same_person: Boolean(json?.same_person),
+                    conflict_name: json?.conflict_name || "",
+                    conflict_dept: json?.conflict_dept || "",
+                    error: json?.error || json?.message || `رمز الخطأ ${res.status}`
+                };
             } catch (err) {
                 return { ok: false, sqlMissing: false, networkError: true, error: "انقطاع مؤقت بالإنترنت" };
             }
@@ -167,8 +255,9 @@
             window.loadEmployeeToForm = async function(empId) {
                 const cleanId = normDigitsV100(empId);
                 const cid = curComp()?.id || "";
+                // تثبيت الرقم الأصلي فوراً قبل أي await ثم تأكيده بعد انتهاء التحميل
+                setActiveOrigIdV101(cleanId, cid);
                 const res = await _v100OrigLoadForm.apply(this, arguments);
-                // تثبيت الرقم الأصلي بعد انتهاء كل الأغلفة الأخرى لضمان عدم مسحه أبداً
                 setActiveOrigIdV101(cleanId, cid);
                 return res;
             };
@@ -210,25 +299,7 @@
                 if (origId && newId && origId !== newId && origComp === (comp?.id || "")) {
                     const origEmp = (comp?.employees || []).find(e => normDigitsV100(e.id) === origId);
                     if (origEmp) {
-                        const merged = { ...origEmp, ...obj, id: newId };
-                        const preserveIfEmpty = [
-                            "leaveLogs", "financeLogs", "loanPlans", "custodyItems",
-                            "disciplinaryLogs", "clearanceData", "monthlyAttendance",
-                            "_manualHoursOverrideMonth", "essPin", "payCycle"
-                        ];
-                        preserveIfEmpty.forEach(k => {
-                            if (origEmp[k] !== undefined) {
-                                const ov = obj[k];
-                                const isEmptyArr = Array.isArray(ov) && ov.length === 0 && Array.isArray(origEmp[k]) && origEmp[k].length > 0;
-                                const isEmptyObj = ov && typeof ov === "object" && !Array.isArray(ov) && Object.keys(ov).length === 0 && Object.keys(origEmp[k] || {}).length > 0;
-                                if (ov === undefined || ov === null || ov === "" || isEmptyArr || isEmptyObj) {
-                                    merged[k] = origEmp[k];
-                                }
-                            }
-                        });
-                        ["calcMode", "workHours", "workDays", "extraOvertime", "absenceUnits", "bonus", "deductions"].forEach(k => {
-                            if (origEmp[k] !== undefined) merged[k] = origEmp[k];
-                        });
+                        const merged = mergeEmployeeRecordsV102(null, origEmp, obj, newId);
                         merged._empUpdatedAt = safeNextTsV100(origEmp);
                         return merged;
                     }
@@ -238,6 +309,33 @@
                 }
                 return obj;
             };
+        }
+
+        function updateCompanyEmpIdRefsV102(comp, origId, newId) {
+            ["hrAlerts", "essRequests", "performanceReviews", "trainingRecords", "auditLogs"].forEach(arrKey => {
+                if (Array.isArray(comp[arrKey])) {
+                    comp[arrKey].forEach(item => {
+                        if (item && normDigitsV100(item.empId) === origId) item.empId = newId;
+                    });
+                }
+            });
+            if (comp.weeklyRoster && typeof comp.weeklyRoster === "object") {
+                Object.values(comp.weeklyRoster).forEach(weekObj => {
+                    if (weekObj && typeof weekObj === "object" && weekObj[origId] !== undefined) {
+                        weekObj[newId] = weekObj[origId];
+                        delete weekObj[origId];
+                    }
+                });
+            }
+            // تحديث فلتر البحث بالـ ID في السجل الشامل إن كان مضبوطاً على الرقم القديم
+            if (window.masterExactIdQuery && normDigitsV100(window.masterExactIdQuery) === origId) {
+                window.masterExactIdQuery = newId;
+                const inp = document.getElementById("masterIdOnlySearch");
+                if (inp) inp.value = newId;
+            }
+            if (typeof currentSearchedEmpId !== "undefined" && normDigitsV100(currentSearchedEmpId) === origId) {
+                currentSearchedEmpId = newId;
+            }
         }
 
         const _v100OrigSaveNewEmp = window.saveNewEmployee;
@@ -262,10 +360,28 @@
                             alert("لا يمكنك تعديل موظف خارج قسمك!");
                             return;
                         }
-                        const conflict = emps.find((e, i) => i !== oldIdx && normDigitsV100(e.id) === newId);
-                        if (conflict) {
-                            alert(`⛔ رقم الموظف (${newId}) مستخدم بالفعل للموظف (${conflict.name}). يرجى اختيار رقم آخر.`);
-                            return;
+
+                        const conflictIdx = emps.findIndex((e, i) => i !== oldIdx && normDigitsV100(e.id) === newId);
+                        const conflictEmp = conflictIdx !== -1 ? emps[conflictIdx] : null;
+                        let allowMergeDuplicate = false;
+
+                        if (conflictEmp) {
+                            if (isSamePersonV102(origEmp, conflictEmp)) {
+                                const okMerge = confirm(
+                                    `⚠️ توجد نسخة مكرّرة سابقة لنفس الموظف (${conflictEmp.name}) بالرقم (#${newId}) إلى جانب السجل القديم (#${origId}).\n\n` +
+                                    `هل تريد دمج السجلين تلقائياً وحذف الرقم القديم (#${origId}) وإبقاء سجل واحد نظيف بالرقم (#${newId})؟`
+                                );
+                                if (!okMerge) return;
+                                allowMergeDuplicate = true;
+                            } else {
+                                alert(
+                                    `⛔ رقم الموظف (#${newId}) مستخدم بالفعل لموظف آخر:\n` +
+                                    `• الاسم: ${conflictEmp.name}\n` +
+                                    `• القسم: ${conflictEmp.mainDept || "غير محدد"}\n\n` +
+                                    `يرجى اختيار رقم آخر غير مستخدم.`
+                                );
+                                return;
+                            }
                         }
 
                         // رفع أي صور جديدة إلى Supabase Storage تحت الرقم الجديد
@@ -286,13 +402,16 @@
                             }
                         } catch (e) {}
 
-                        const updatedEmp = window.readFormObject();
-                        if (!updatedEmp.id || !updatedEmp.name || !updatedEmp.mainDept || !updatedEmp.subDept) {
+                        const rawFormObj = window.readFormObject();
+                        if (!rawFormObj.id || !rawFormObj.name || !rawFormObj.mainDept || !rawFormObj.subDept) {
                             alert("يرجى إدخال رقم الموظف والاسم والقسم!");
                             return;
                         }
 
-                        // نسخ الصور المحلية من IndexedDB من الرقم القديم إلى الجديد
+                        const updatedEmp = conflictEmp
+                            ? mergeEmployeeRecordsV102(conflictEmp, origEmp, rawFormObj, newId)
+                            : rawFormObj;
+
                         try {
                             if (typeof getMediaFromDB === "function" && typeof saveMediaToDB === "function") {
                                 for (const kind of ["personal", "front", "back", "civil"]) {
@@ -305,22 +424,44 @@
                             }
                         } catch (e) {}
 
-                        showToast(`⏳ جاري تثبيت رقم الموظف الجديد (#${newId}) ومزامنته سحابياً...`);
-                        const renameTs = safeNextTsV100(origEmp);
+                        showToast(allowMergeDuplicate
+                            ? `⏳ جاري دمج السجل المكرّر وتثبيت الرقم (#${newId}) وحذف (#${origId})...`
+                            : `⏳ جاري تثبيت رقم الموظف الجديد (#${newId}) ومزامنته سحابياً...`
+                        );
+                        const renameTs = safeNextTsV100(origEmp, conflictEmp?._empUpdatedAt || 0);
                         updatedEmp.id = newId;
                         updatedEmp._empUpdatedAt = renameTs;
 
-                        // 1) المحاولة الأولى الذرية المباشرة على السيرفر (PostgreSQL FOR UPDATE Lock)
-                        const rpcRes = await callAtomicServerRenameRpcV101(cid, origId, newId, updatedEmp);
+                        let rpcRes = await callAtomicServerRenameRpcV101(cid, origId, newId, updatedEmp, allowMergeDuplicate);
+
+                        // إذا اكتشف السيرفر نسخة مكرّرة لنفس الموظف لم تكن محمّلة محلياً بعد
+                        if (!rpcRes.ok && rpcRes.conflict && rpcRes.same_person && !allowMergeDuplicate) {
+                            const okSrvMerge = confirm(
+                                `⚠️ توجد نسخة مكرّرة على السيرفر لنفس الموظف (${rpcRes.conflict_name}) بالرقم (#${newId}).\n\n` +
+                                `هل تريد دمجها تلقائياً وحذف الرقم القديم (#${origId}) وإبقاء سجل واحد فقط بالرقم (#${newId})؟`
+                            );
+                            if (!okSrvMerge) return;
+                            allowMergeDuplicate = true;
+                            rpcRes = await callAtomicServerRenameRpcV101(cid, origId, newId, updatedEmp, true);
+                        }
+
                         if (!rpcRes.ok && !rpcRes.sqlMissing && !rpcRes.demo && !rpcRes.networkError) {
                             alert(`⛔ تعذر تغيير رقم الموظف على السيرفر:\n${rpcRes.error || "خطأ غير معروف"}`);
                             return;
                         }
 
-                        // تطبيق التغيير على الذاكرة المحلية وتحديث كافة المراجع
                         const finalTs = rpcRes.ok ? rpcRes.updated_at : renameTs;
-                        const finalEmp = rpcRes.ok ? { ...updatedEmp, ...(rpcRes.employee || {}), id: newId, _empUpdatedAt: finalTs } : updatedEmp;
-                        emps[oldIdx] = finalEmp;
+                        const finalEmp = rpcRes.ok
+                            ? { ...updatedEmp, ...(rpcRes.employee || {}), id: newId, _empUpdatedAt: finalTs }
+                            : updatedEmp;
+
+                        if (conflictIdx !== -1) {
+                            // تحديث السجل صاحب الرقم الجديد وحذف السجل القديم المكرّر نهائياً
+                            emps[conflictIdx] = finalEmp;
+                            emps.splice(oldIdx, 1);
+                        } else {
+                            emps[oldIdx] = finalEmp;
+                        }
 
                         if (!comp.deletedEmpIds || typeof comp.deletedEmpIds !== "object") comp.deletedEmpIds = {};
                         comp.deletedEmpIds[origId] = Math.max(Date.now() + 300000, finalTs + 300000);
@@ -330,24 +471,16 @@
                             delete comp.deletedEmpArchive[newId];
                         }
 
-                        ["hrAlerts", "essRequests", "performanceReviews", "trainingRecords", "auditLogs"].forEach(arrKey => {
-                            if (Array.isArray(comp[arrKey])) {
-                                comp[arrKey].forEach(item => {
-                                    if (item && normDigitsV100(item.empId) === origId) item.empId = newId;
-                                });
-                            }
-                        });
-                        if (comp.weeklyRoster && typeof comp.weeklyRoster === "object") {
-                            Object.values(comp.weeklyRoster).forEach(weekObj => {
-                                if (weekObj && typeof weekObj === "object" && weekObj[origId] !== undefined) {
-                                    weekObj[newId] = weekObj[origId];
-                                    delete weekObj[origId];
-                                }
-                            });
-                        }
+                        updateCompanyEmpIdRefsV102(comp, origId, newId);
 
                         if (typeof recordAuditLog === "function") {
-                            recordAuditLog("بيانات الموظفين", "تعديل رقم الموظف (ID)", finalEmp.name, newId, `تم تغيير الرقم من (${origId}) إلى (${newId})`);
+                            recordAuditLog(
+                                "بيانات الموظفين",
+                                allowMergeDuplicate ? "دمج سجل مكرّر وتوحيد ID" : "تعديل رقم الموظف (ID)",
+                                finalEmp.name,
+                                newId,
+                                `تم تثبيت الرقم (#${newId}) وحذف الرقم القديم (#${origId})`
+                            );
                         }
                         if (typeof recordDeptHeadAlert === "function") {
                             recordDeptHeadAlert("تعديل رقم الموظف", finalEmp);
@@ -365,33 +498,37 @@
                             delete window._basmaV101ExplicitDeletes[cid + "::" + origId];
                             if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();
                             if (typeof renderAllViews === "function") renderAllViews();
+                            if (typeof renderMasterTable === "function") renderMasterTable();
                             try {
                                 if (typeof syncChannel !== "undefined" && syncChannel) {
                                     syncChannel.postMessage({ type: "SUPABASE_PUSHED", updatedAt: finalTs });
                                 }
                             } catch (e) {}
-                            if (typeof setSupabaseBadgeStatus === "function") setSupabaseBadgeStatus(true, "⚡ متزامن لحظياً (v101)");
+                            if (typeof setSupabaseBadgeStatus === "function") setSupabaseBadgeStatus(true, "⚡ متزامن لحظياً (v102)");
                             clearEmployeeForm();
                             if (sessionRole === "dept_head" && typeof returnToDhEmployeesList === "function") {
                                 returnToDhEmployeesList();
                             }
-                            showToast(`✅ تم تغيير رقم الموظف (${finalEmp.name}) من #${origId} إلى #${newId} ذرياً ومزامنته فوراً مع الأقسام!`);
+                            showToast(allowMergeDuplicate
+                                ? `✅ تم دمج النسخة المكرّرة وتثبيت الرقم (#${newId}) وحذف (#${origId}) ومزامنته فوراً!`
+                                : `✅ تم تغيير رقم الموظف (${finalEmp.name}) من #${origId} إلى #${newId} ومزامنته فوراً مع الأقسام!`
+                            );
                             return;
                         }
 
-                        // 2) المسار الاحتياطي المحصّن (في حال لم يُنفّذ ملف 06 SQL بعد أو انقطع الإنترنت مؤقتاً)
+                        // المسار الاحتياطي (بدون SQL v102 أو عند انقطاع مؤقت)
                         markEmpExplicitDeletedV101(cid, origId, finalTs + 300000);
                         markEmpDirtyV100(cid, newId);
                         const synced = await persistData();
+                        if (typeof renderMasterTable === "function") renderMasterTable();
                         clearEmployeeForm();
                         if (sessionRole === "dept_head" && typeof returnToDhEmployeesList === "function") {
                             returnToDhEmployeesList();
                         }
-                        if (synced) {
-                            showToast(`✅ تم تغيير رقم الموظف (${finalEmp.name}) من #${origId} إلى #${newId} وحفظه في السحابة`);
-                        } else {
-                            showToast(`⏳ تم تغيير رقم (${finalEmp.name}) إلى #${newId} محلياً وجاري إعادة المزامنة تلقائياً...`);
-                        }
+                        showToast(synced
+                            ? `✅ تم تثبيت رقم الموظف (${finalEmp.name}) على #${newId} وحذف #${origId} سحابياً`
+                            : `⏳ تم تحديث رقم (${finalEmp.name}) إلى #${newId} محلياً وجاري المزامنة تلقائياً...`
+                        );
                         return;
                     }
                 }
@@ -408,7 +545,134 @@
             };
         }
 
-        // ==================== 3) تغليف جميع عمليات تعديل الرواتب، العملة، البصمة، العُهد، وتدوير الصور ====================
+        // ==================== 3) أداة كشف وتنظيف السجلات المكرّرة بضغطة زر (داخل السجل الشامل) ====================
+        function findDuplicateEmployeeGroupsV102(comp) {
+            const emps = comp?.employees || [];
+            const byKey = new Map();
+            emps.forEach(e => {
+                const nameKey = normArTextV102(e?.name);
+                if (!nameKey) return;
+                if (!byKey.has(nameKey)) byKey.set(nameKey, []);
+                byKey.get(nameKey).push(e);
+            });
+            return Array.from(byKey.values()).filter(grp => grp.length > 1);
+        }
+
+        window.openV102DuplicateCleanerModal = function() {
+            const comp = curComp();
+            const groups = findDuplicateEmployeeGroupsV102(comp);
+            document.getElementById("v102DupCleanerModal")?.remove();
+
+            const esc = window.escapeHtmlV75 || (s => String(s ?? "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])));
+            const bodyHtml = !groups.length
+                ? `<div class="p-6 text-center font-black text-emerald-700 text-sm">✅ ممتاز! لا توجد أي سجلات مكرّرة بنفس الاسم في هذه المنشأة.</div>`
+                : groups.map((grp, gIdx) => `
+                    <div class="p-3.5 rounded-xl border space-y-2" style="background:var(--card-elevated);border-color:var(--border-col);">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <b class="text-sm text-sky-700">👤 ${esc(grp[0].name)} <span class="text-rose-600 text-xs">(${grp.length} سجلات مكرّرة)</span></b>
+                            <span class="text-[11px] font-bold opacity-75">اختر الرقم الصحيح الذي تريد الإبقاء عليه وسيُدمج الآخر فيه تلقائياً:</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${grp.map(e => {
+                                const safeKeep = String(e.id).replace(/'/g, "\\'");
+                                return `
+                                <button type="button" onclick="mergeDuplicateGroupKeepIdV102(${gIdx}, '${safeKeep}')" class="btn-lux btn-azure-primary !py-1.5 !px-3.5 !text-xs">
+                                    <span>✅ إبقاء الرقم #${esc(e.id)} (${esc(e.mainDept || "")} — ${(Number(e.salary)||0).toLocaleString()})</span>
+                                </button>`;
+                            }).join("")}
+                        </div>
+                    </div>
+                `).join("");
+
+            document.body.insertAdjacentHTML("beforeend", `
+                <div id="v102DupCleanerModal" class="fixed inset-0 z-[110] bg-slate-950/80 flex items-center justify-center p-4 backdrop-blur-sm" onclick="if(event.target===this) this.remove()">
+                    <div class="lux-card max-w-2xl w-full max-h-[85vh] overflow-y-auto p-5 text-right space-y-4 border-2 border-amber-500">
+                        <div class="flex items-center justify-between pb-3 border-b" style="border-color:var(--border-col);">
+                            <div>
+                                <h3 class="font-title text-base font-black text-amber-700">🧹 فحص ودمج الموظفين المكرّرين (${groups.length})</h3>
+                                <p class="text-[11.5px] opacity-80 font-bold">يدمج بيانات الموظف المكرّر في رقم ID واحد نظيف ويحذف الرقم القديم من السحابة ورئيس القسم فوراً</p>
+                            </div>
+                            <button type="button" onclick="document.getElementById('v102DupCleanerModal')?.remove()" class="btn-lux btn-dark-lux !py-1 !px-3">✕</button>
+                        </div>
+                        <div class="space-y-3 text-xs">${bodyHtml}</div>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.mergeDuplicateGroupKeepIdV102 = async function(groupIdx, keepIdRaw) {
+            const comp = curComp();
+            const cid = comp?.id || "";
+            const groups = findDuplicateEmployeeGroupsV102(comp);
+            const grp = groups[groupIdx];
+            if (!grp || grp.length < 2) return;
+
+            const keepId = normDigitsV100(keepIdRaw);
+            const keepEmp = grp.find(e => normDigitsV100(e.id) === keepId);
+            const dropEmps = grp.filter(e => normDigitsV100(e.id) !== keepId);
+            if (!keepEmp || !dropEmps.length) return;
+
+            let unified = { ...keepEmp };
+            for (const oldEmp of dropEmps) {
+                unified = mergeEmployeeRecordsV102(oldEmp, unified, {}, keepId);
+            }
+            const ts = safeNextTsV100(unified);
+            unified.id = keepId;
+            unified._empUpdatedAt = ts;
+
+            for (const oldEmp of dropEmps) {
+                const oldId = normDigitsV100(oldEmp.id);
+                await callAtomicServerRenameRpcV101(cid, oldId, keepId, unified, true);
+                const idx = comp.employees.findIndex(e => normDigitsV100(e.id) === oldId);
+                if (idx !== -1) comp.employees.splice(idx, 1);
+                if (!comp.deletedEmpIds || typeof comp.deletedEmpIds !== "object") comp.deletedEmpIds = {};
+                comp.deletedEmpIds[oldId] = Math.max(Date.now() + 300000, ts + 300000);
+                markEmpExplicitDeletedV101(cid, oldId, ts + 300000);
+                updateCompanyEmpIdRefsV102(comp, oldId, keepId);
+            }
+            const kIdx = comp.employees.findIndex(e => normDigitsV100(e.id) === keepId);
+            if (kIdx !== -1) comp.employees[kIdx] = unified;
+            delete comp.deletedEmpIds?.[keepId];
+            markEmpDirtyV100(cid, keepId);
+
+            await persistData();
+            if (typeof renderAllViews === "function") renderAllViews();
+            if (typeof renderMasterTable === "function") renderMasterTable();
+            showToast(`✅ تم دمج السجل المكرّر للموظف (${unified.name}) وتثبيته على الرقم #${keepId} فقط!`);
+            window.openV102DuplicateCleanerModal();
+        };
+
+        function injectDuplicateCleanerButtonV102() {
+            if (sessionRole !== "hr") return;
+            const bar = document.getElementById("sheetTabsBar");
+            if (!bar) return;
+            const cnt = findDuplicateEmployeeGroupsV102(curComp()).length;
+            let btn = document.getElementById("v102DupCleanerBtn");
+            if (cnt === 0) {
+                if (btn) btn.remove();
+                return;
+            }
+            if (!btn) {
+                bar.insertAdjacentHTML("beforeend", `
+                    <button type="button" id="v102DupCleanerBtn" onclick="openV102DuplicateCleanerModal()" class="btn-lux btn-basma-advance !py-1.5 !px-3.5 !text-xs">
+                        <span>🧹 دمج المكرّرين (${cnt})</span>
+                    </button>
+                `);
+            } else {
+                btn.innerHTML = `<span>🧹 دمج المكرّرين (${cnt})</span>`;
+            }
+        }
+
+        const _v102OrigRenderMaster = window.renderMasterTable;
+        if (typeof _v102OrigRenderMaster === "function") {
+            window.renderMasterTable = function() {
+                const res = _v102OrigRenderMaster.apply(this, arguments);
+                try { injectDuplicateCleanerButtonV102(); } catch (e) {}
+                return res;
+            };
+        }
+
+        // ==================== 4) تغليف عمليات تعديل الرواتب والعملة والبصمة والعُهد والصور ====================
         function wrapEmpFieldMutatorV100(fnName, extraUploadPhoto = false) {
             const orig = window[fnName];
             if (typeof orig !== "function") return;
@@ -451,7 +715,7 @@
         ].forEach(fn => wrapEmpFieldMutatorV100(fn, false));
         wrapEmpFieldMutatorV100("rotateSavedEmpPhoto", true);
 
-        // ==================== 4) تحصين حذف الموظف ضد اختلاف ساعة الأجهزة ====================
+        // ==================== 5) تحصين حذف الموظف ضد اختلاف ساعة الأجهزة ====================
         const _v100OrigDeleteEmp = window.deleteEmployeeById;
         if (typeof _v100OrigDeleteEmp === "function") {
             window.deleteEmployeeById = async function(empId) {
@@ -471,7 +735,7 @@
             };
         }
 
-        // ==================== 5) الدمج الذكي المحصّن (يمنع عودة أي ID قديم أو حذف أي ID جديد حتى مع فرق الساعة) ====================
+        // ==================== 6) الدمج الذكي المحصّن ====================
         window.stampLocallyChangedEmployees = function() {
             Object.entries(appData.companies || {}).forEach(([cid, comp]) => {
                 if (!comp.deletedEmpIds || typeof comp.deletedEmpIds !== "object") comp.deletedEmpIds = {};
@@ -516,7 +780,6 @@
                 const lTs = Number(lEmp?._empUpdatedAt) || 0;
                 const rTs = Number(rEmp?._empUpdatedAt) || 0;
 
-                // (أ) حذف/تغيير ID محلي صريح -> يسقط الرقم القديم دائماً مهما كانت ساعة السيرفر
                 const explicitDelTs = Number(window._basmaV101ExplicitDeletes[key]) || 0;
                 if (explicitDelTs > 0 && !lEmp) {
                     mergedDeleted[empId] = Math.max(explicitDelTs, rTs + 300000, Date.now() + 300000);
@@ -531,15 +794,10 @@
                     )
                 );
 
-                // (ب) إذا كان الرقم مضافاً أو مُعاداً تسميته محلياً الآن -> نزيله نهائياً من سجل المحذوفات حتى لا يحذفه السيرفر
-                if (changedLocally) {
-                    delete mergedDeleted[empId];
-                }
+                if (changedLocally) delete mergedDeleted[empId];
 
                 const delTs = Number(mergedDeleted[empId]) || 0;
-                if (delTs > 0 && delTs >= Math.max(lTs, rTs) && !changedLocally) {
-                    return;
-                }
+                if (delTs > 0 && delTs >= Math.max(lTs, rTs) && !changedLocally) return;
 
                 if (lEmp && !rEmp) {
                     if (changedLocally) lEmp._empUpdatedAt = safeNextTsV100(lEmp, delTs);
@@ -639,13 +897,12 @@
             };
         }
 
-        // ==================== 6) محرك المزامنة الفورية (كل 2.5 ثانية) بين المدير ورؤساء الأقسام ====================
+        // ==================== 7) محرك المزامنة الفورية (كل 2.5 ثانية) بين المدير ورؤساء الأقسام ====================
         let v101PingInFlight = false;
         async function checkInstantServerVersionV101() {
             if (!isLoggedIn || IS_VIP_HR_DEMO || !navigator.onLine) return;
             if (v101PingInFlight || basmaSbPushing || window._basmaPullInFlight) return;
 
-            // إذا كان هناك تعديل محلي معلّق نرفعه فوراً بدلاً من الانتظار 20 ثانية
             if (basmaPendingPush) {
                 window.pushToCloud(true, false);
                 return;
@@ -690,20 +947,13 @@
             }
         }
 
-        if (window._basmaV101RealtimePollTimer) {
-            clearInterval(window._basmaV101RealtimePollTimer);
-        }
+        if (window._basmaV101RealtimePollTimer) clearInterval(window._basmaV101RealtimePollTimer);
         window._basmaV101RealtimePollTimer = setInterval(() => {
-            if (document.visibilityState === "visible") {
-                checkInstantServerVersionV101();
-            }
+            if (document.visibilityState === "visible") checkInstantServerVersionV101();
         }, 2500);
 
-        window.addEventListener("focus", () => {
-            setTimeout(() => checkInstantServerVersionV101(), 250);
-        });
+        window.addEventListener("focus", () => setTimeout(() => checkInstantServerVersionV101(), 250));
 
-        // عند عودة رئيس القسم من صفحة تعديل موظف إلى القائمة، نسحب فوراً أحدث نسخة من السيرفر
         const _v101OrigReturnDh = window.returnToDhEmployeesList;
         if (typeof _v101OrigReturnDh === "function") {
             window.returnToDhEmployeesList = function() {
@@ -713,7 +963,7 @@
             };
         }
 
-        // ==================== 7) حماية إشارة التبويبات المفتوحة وجميع نوافذ التعديل ====================
+        // ==================== 8) حماية التبويبات المفتوحة وجميع نوافذ التعديل ====================
         if (typeof syncChannel !== "undefined" && syncChannel) {
             syncChannel.onmessage = (ev) => {
                 if (ev.data && ev.data.type === "SUPABASE_PUSHED") {
@@ -732,6 +982,7 @@
         const _v100OrigShouldSkipPull = window.shouldSkipAutoCloudPullV81;
         window.shouldSkipAutoCloudPullV81 = function() {
             if (hasAnyDirtyEmpsV100()) return true;
+            if (document.getElementById("v102DupCleanerModal")) return true;
             const allEditModals = [
                 "v89CustodyDrawer", "v89GlobalCustodyModal",
                 "v71DisciplinaryDrawer", "v71ClearanceDrawer", "v71WeeklyRosterModal",
@@ -743,9 +994,7 @@
             ];
             for (const id of allEditModals) {
                 const el = document.getElementById(id);
-                if (el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none") {
-                    return true;
-                }
+                if (el && !el.classList.contains("hidden") && getComputedStyle(el).display !== "none") return true;
             }
             if (typeof _v100OrigShouldSkipPull === "function") {
                 return _v100OrigShouldSkipPull.apply(this, arguments);
@@ -753,6 +1002,6 @@
             return false;
         };
     } catch (err) {
-        console.error("[Basma v101 Atomic ID & Realtime Sync warning]", err);
+        console.error("[Basma v102 Atomic ID & Dedup warning]", err);
     }
 })();
