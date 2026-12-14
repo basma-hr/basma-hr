@@ -1079,7 +1079,7 @@
             if (!list.length) return `<span class="text-[11px] font-bold text-emerald-600">✅ الوضع مثالي — لا توجد ملاحظات</span>`;
             return `<div class="flex flex-wrap gap-1.5 mt-1">${list.slice(0, 6).map(item => {
                 const emp = item.emp || item;
-                return `<button type="button" onclick="loadEmployeeToForm('${emp.id}')" class="radar-emp-chip" title="اضغط لفتح ملف الموظف"><span>#${emp.id}</span><span>${emp.name}</span>${labelFn ? `<span class="opacity-75">(${labelFn(item)})</span>` : ''}</button>`;
+                return `<button type="button" onclick="loadEmployeeToForm('${escAttrJs(emp.id)}')" class="radar-emp-chip" title="اضغط لفتح ملف الموظف"><span>#${emp.id}</span><span>${emp.name}</span>${labelFn ? `<span class="opacity-75">(${labelFn(item)})</span>` : ''}</button>`;
             }).join("")}${list.length > 6 ? `<span class="text-[10.5px] font-extrabold opacity-75">+${list.length - 6} آخرين</span>` : ''}</div>`;
         };
 
@@ -1150,7 +1150,7 @@
 
     window.openCloseMonthModal = function() {
         ensureV7CompanyFields();
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const list = (curComp().employees || []).filter(e => getStatus(e.endDate) === "على رأس عمله");
         let sumBase = 0, sumOt = 0, sumBon = 0, sumDed = 0, sumNet = 0;
         list.forEach(e => {
@@ -1204,7 +1204,7 @@
 
     window.executeCloseAndArchiveMonth = async function() {
         ensureV7CompanyFields();
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const prepNext = document.getElementById("chkPrepareNextMonth")?.checked;
         const note = document.getElementById("cm_archiveNote")?.value.trim() || "";
         const list = (curComp().employees || []).filter(e => getStatus(e.endDate) === "على رأس عمله");
@@ -1374,9 +1374,9 @@
     window.buildEmpRatingBadgeHTML = function(emp) {
         const r = Number(emp.rating) || 0;
         if (r <= 0) {
-            return `<button type="button" onclick="openEmpRatingModal('${emp.id}')" class="star-rating-badge opacity-75 no-print" title="إضافة تقييم للموظف">☆ تقييم</button>`;
+            return `<button type="button" onclick="openEmpRatingModal('${escAttrJs(emp.id)}')" class="star-rating-badge opacity-75 no-print" title="إضافة تقييم للموظف">☆ تقييم</button>`;
         }
-        return `<button type="button" onclick="openEmpRatingModal('${emp.id}')" class="star-rating-badge no-print" title="التقييم: ${r}/5 — ${emp.ratingNote || 'اضغط لتعديل التقييم'}">${'★'.repeat(r)} <span class="num-mono">${r}/5</span></button>`;
+        return `<button type="button" onclick="openEmpRatingModal('${escAttrJs(emp.id)}')" class="star-rating-badge no-print" title="التقييم: ${r}/5 — ${emp.ratingNote || 'اضغط لتعديل التقييم'}">${'★'.repeat(r)} <span class="num-mono">${r}/5</span></button>`;
     };
 
     window.openEmpRatingModal = function(empId) {
@@ -1459,7 +1459,7 @@
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp) return;
         const note = document.getElementById("rt_note")?.value.trim() || "";
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const by = (sessionRole === "dept_head" && sessionDept) ? `رئيس قسم (${sessionDept})` : "إدارة HR";
 
         emp.rating = tempRatingStars;
@@ -1577,7 +1577,7 @@
         }
 
         const pCfg = appData.platformConfig || {};
-        const period = emp.ratingPeriod || document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = emp.ratingPeriod || document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const stars = Number(emp.rating) || 5;
 
         stage.innerHTML = `
@@ -1591,7 +1591,7 @@
                         <div style="font-size:44px;">🏆</div>
                         <div style="text-align:left;font-size:13px;font-weight:800;color:#475569;">
                             <div>دورة التميز: ${period}</div>
-                            <div>التاريخ: ${new Date().toISOString().slice(0, 10)}</div>
+                            <div>التاريخ: ${getBasmaLocalDateIso()}</div>
                         </div>
                     </div>
 
@@ -1655,7 +1655,7 @@
                     if (titleRow) titleRow.insertAdjacentHTML("beforeend", buildEmpRatingBadgeHTML(emp));
                     const actBox = row.lastElementChild;
                     if (actBox) {
-                        actBox.insertAdjacentHTML("beforeend", `<button type="button" onclick="openEmpRatingModal('${emp.id}')" class="btn-basma-star"><span>⭐ تقييم</span></button>`);
+                        actBox.insertAdjacentHTML("beforeend", `<button type="button" onclick="openEmpRatingModal('${escAttrJs(emp.id)}')" class="btn-basma-star"><span>⭐ تقييم</span></button>`);
                     }
                 });
             }
@@ -2375,7 +2375,7 @@
         if (!toApply.length) { alert("⚠️ يرجى تحديد موظف واحد على الأقل!"); return; }
 
         const selMonth = document.getElementById("zk_monthSel")?.value || "";
-        const targetMonth = (selMonth && selMonth !== "الكل") ? selMonth : (document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7));
+        const targetMonth = (selMonth && selMonth !== "الكل") ? selMonth : (document.getElementById("pay_month")?.value || getBasmaLocalMonthIso());
         const mInp = document.getElementById("pay_month");
         if (mInp && targetMonth) mInp.value = targetMonth;
 
@@ -2391,7 +2391,7 @@
                 if (curComp()?.deletedEmpIds) delete curComp().deletedEmpIds[String(row.id).trim()];
                 emp = {
                     id: String(row.id), name: row.name, mainDept: defMainDept, subDept: defSubDept,
-                    natId: "", dob: "", phone: "", hireDate: new Date().toISOString().slice(0, 10), endDate: "",
+                    natId: "", dob: "", phone: "", hireDate: getBasmaLocalDateIso(), endDate: "",
                     shift: "دوام كامل", salary: 0, gender: "ذكر", maritalStatus: "عازب", calcMode: "ساعات",
                     workHours: row.totalPunches > 0 ? row.totalHours : 208,
                     workDays: row.totalPunches > 0 ? row.daysPresent : 30,
@@ -2444,7 +2444,7 @@
         if (!emp) return;
         if (sessionRole === "dept_head" && emp.mainDept !== sessionDept) return;
 
-        const curPayMonth = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curPayMonth = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const archivedMonths = Object.keys(emp.monthlyAttendance || {}).sort().reverse();
         const allMonths = Array.from(new Set([curPayMonth, ...archivedMonths])).sort().reverse();
         const activeMonth = requestedMonth || (archivedMonths.includes(curPayMonth) ? curPayMonth : (allMonths[0] || curPayMonth));
@@ -2462,8 +2462,8 @@
                             <select id="ema_monthSelect" onchange="renderEmpAttendanceModalBody('${emp.id}', this.value)" class="lux-input !h-8 !text-xs num-mono font-black">
                                 ${allMonths.map(m => `<option value="${m}" ${m === activeMonth ? 'selected' : ''}>📅 شهر ${m}${emp.monthlyAttendance[m] ? ' (مؤرشف)' : ' (فارغ)'}</option>`).join("")}
                             </select>
-                            <button type="button" id="btnEmpAttPrintPdf" onclick="printSingleEmployeeAttendanceSheet('${emp.id}', document.getElementById('ema_monthSelect').value)" class="btn-lux btn-azure-primary !py-1 !px-3 !text-xs"><span>🖨️ طباعة كشف الموظف</span></button>
-                            <button type="button" onclick="shareEmployeeAttendanceWhatsApp('${emp.id}', document.getElementById('ema_monthSelect').value)" class="btn-lux btn-emerald-wa !py-1 !px-3 !text-xs"><span>💬 مشاركة واتساب</span></button>
+                            <button type="button" id="btnEmpAttPrintPdf" onclick="printSingleEmployeeAttendanceSheet('${escAttrJs(emp.id)}', document.getElementById('ema_monthSelect').value)" class="btn-lux btn-azure-primary !py-1 !px-3 !text-xs"><span>🖨️ طباعة كشف الموظف</span></button>
+                            <button type="button" onclick="shareEmployeeAttendanceWhatsApp('${escAttrJs(emp.id)}', document.getElementById('ema_monthSelect').value)" class="btn-lux btn-emerald-wa !py-1 !px-3 !text-xs"><span>💬 مشاركة واتساب</span></button>
                             <button type="button" onclick="document.getElementById('empMonthlyAttModal').remove()" class="btn-lux btn-dark-lux !py-1 !px-3 !text-xs"><span>إغلاق ✕</span></button>
                         </div>
                     </div>
@@ -2524,7 +2524,7 @@
                         <td class="p-1.5 num-mono font-extrabold text-sky-700">${dayRec.out || '—'}</td>
                         <td class="p-1.5 num-mono font-black">${dayRec.hours} س</td>
                         <td class="p-1.5">${stBadge}</td>
-                        <td class="p-1.5"><button type="button" onclick="editSingleDayAttendance('${emp.id}','${ym}','${ds}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[10.5px]">✏️ تعديل</button></td>
+                        <td class="p-1.5"><button type="button" onclick="editSingleDayAttendance('${escAttrJs(emp.id)}','${escAttrJs(ym)}','${escAttrJs(ds)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[10.5px]">✏️ تعديل</button></td>
                     </tr>
                 `);
             } else {
@@ -2536,7 +2536,7 @@
                         <td class="p-1.5">—</td>
                         <td class="p-1.5 num-mono">0</td>
                         <td class="p-1.5 text-[10.5px] font-bold opacity-75">عطلة / غياب</td>
-                        <td class="p-1.5"><button type="button" onclick="editSingleDayAttendance('${emp.id}','${ym}','${ds}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[10.5px]">➕ إضافة</button></td>
+                        <td class="p-1.5"><button type="button" onclick="editSingleDayAttendance('${escAttrJs(emp.id)}','${escAttrJs(ym)}','${escAttrJs(ds)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[10.5px]">➕ إضافة</button></td>
                     </tr>
                 `);
             }
@@ -2642,7 +2642,7 @@
     window.openEconomicalAttendancePrintModal = function() {
         if (sessionRole === "dept_head") return;
         ensureV10AttendanceFields();
-        const curM = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curM = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const monthsSet = new Set([curM]);
         (curComp().employees || []).forEach(e => Object.keys(e.monthlyAttendance || {}).forEach(m => monthsSet.add(m)));
         const months = Array.from(monthsSet).sort().reverse();
@@ -3123,7 +3123,7 @@
     }
 
     window.launchEconomicalPrintWindow = function() {
-        const ym = document.getElementById("ep_monthSel")?.value || new Date().toISOString().slice(0, 7);
+        const ym = document.getElementById("ep_monthSel")?.value || getBasmaLocalMonthIso();
         const deptF = document.getElementById("ep_deptSel")?.value || "الكل";
         const subDeptF = document.getElementById("ep_subDeptSel")?.value || "الكل";
         const sortBy = document.getElementById("ep_sortBy")?.value || "dept_sub_name";
@@ -3172,7 +3172,7 @@
                 </div>
                 <div style="text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${pCfg.ownerName || 'علاء الدين العبود'} — ${pCfg.ownerPhone || '0997811005'}</div>
-                    <div>عدد الموظفين: ${count} | تاريخ الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                    <div>عدد الموظفين: ${count} | تاريخ الطباعة: ${getBasmaLocalDateIso()}</div>
                 </div>
             </div>
         `;
@@ -3554,7 +3554,7 @@
                             <label class="block font-bold mb-1">📝 ملاحظة (اختياري):</label>
                             <input type="text" id="ln_note" placeholder="مثال: سلفة علاج / سلفة إيجار..." class="w-full lux-input">
                         </div>
-                        <button type="button" onclick="saveNewLoanInstallment('${emp.id}')" class="w-full btn-basma-advance !py-2"><span>💾 اعتماد خطة التقسيط</span></button>
+                        <button type="button" onclick="saveNewLoanInstallment('${escAttrJs(emp.id)}')" class="w-full btn-basma-advance !py-2"><span>💾 اعتماد خطة التقسيط</span></button>
                     </div>
 
                     ${(emp.loanPlans || []).length ? `
@@ -3566,7 +3566,7 @@
                                     <div class="font-black">الإجمالي: <span class="num-mono">${(Number(ln.totalAmount)||0).toLocaleString()}</span> | القسط: <span class="num-mono text-rose-600">${(Number(ln.monthlyInstallment)||0).toLocaleString()} ل.س/شهر</span></div>
                                     <div class="text-[11px] opacity-80">المتبقي: <b class="num-mono">${(Number(ln.remainingAmount)||0).toLocaleString()} ل.س</b> | المدفوع: ${ln.paidMonths || 0}/${ln.months} شهر${ln.note ? ' | ' + ln.note : ''}</div>
                                 </div>
-                                <button type="button" onclick="deleteLoanPlan('${emp.id}', '${ln.id}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[10.5px]"><span>حذف</span></button>
+                                <button type="button" onclick="deleteLoanPlan('${escAttrJs(emp.id)}', '${escAttrJs(ln.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[10.5px]"><span>حذف</span></button>
                             </div>
                         `).join("")}
                     </div>` : ''}
@@ -3594,7 +3594,7 @@
         if (!Array.isArray(emp.loanPlans)) emp.loanPlans = [];
         emp.loanPlans.unshift({
             id: "ln_" + Date.now(),
-            createdAt: new Date().toISOString().slice(0, 10),
+            createdAt: getBasmaLocalDateIso(),
             totalAmount: amt,
             remainingAmount: amt,
             months,
@@ -3678,7 +3678,7 @@
 
     // ---------- 28.5 كشف استلام الرواتب للتوقيع (مفروز رئيسي + فرعي، كل قسم بورقة) ----------
     window.printSalarySigningSheet = function() {
-        const ym = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const ym = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const list = sortEmpsForPrint(getFilteredPayrollEmployees(), "dept_sub_name");
         if (!list.length) { alert("⚠️ لا يوجد موظفون في مسير الرواتب الحالي!"); return; }
         const pCfg = appData.platformConfig || {};
@@ -3748,7 +3748,7 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `نسخة_احتياطية_منصة_بصمة_${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `نسخة_احتياطية_منصة_بصمة_${getBasmaLocalDateIso()}.json`;
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
         showToast("💾 تم تنزيل النسخة الاحتياطية الكاملة (JSON) بنجاح");
@@ -3832,11 +3832,11 @@
         if (empMatches.length) {
             htmlOut += `<div class="text-[10.5px] font-black opacity-65 px-2 pt-1">👤 الموظفون:</div>`;
             htmlOut += empMatches.map(e => `
-                <div class="cmd-item-row" onclick="closeCommandPalette(); loadEmployeeToForm('${e.id}')">
+                <div class="cmd-item-row" onclick="closeCommandPalette(); loadEmployeeToForm('${escAttrJs(e.id)}')">
                     <span>#${e.id} — ${e.name} <span class="opacity-70 text-[11px]">(${e.mainDept})</span></span>
                     <div class="flex gap-1.5" onclick="event.stopPropagation()">
-                        <button type="button" onclick="closeCommandPalette(); openEmployeeAttendanceModal('${e.id}')" class="btn-basma-att !py-0.5 !px-2 !text-[10px]">🕒 الحركات</button>
-                        <button type="button" onclick="closeCommandPalette(); openLoanInstallmentModal('${e.id}')" class="btn-basma-advance !py-0.5 !px-2 !text-[10px]">📅 تقسيط</button>
+                        <button type="button" onclick="closeCommandPalette(); openEmployeeAttendanceModal('${escAttrJs(e.id)}')" class="btn-basma-att !py-0.5 !px-2 !text-[10px]">🕒 الحركات</button>
+                        <button type="button" onclick="closeCommandPalette(); openLoanInstallmentModal('${escAttrJs(e.id)}')" class="btn-basma-advance !py-0.5 !px-2 !text-[10px]">📅 تقسيط</button>
                     </div>
                 </div>
             `).join("");
@@ -3894,11 +3894,11 @@
                 if (!emp) return;
 
                 if (!actBox.querySelector(".btn-loan-plan-v12")) {
-                    actBox.insertAdjacentHTML("beforeend", `<button type="button" onclick="openLoanInstallmentModal('${emp.id}')" class="btn-loan-plan-v12 btn-basma-advance" title="إدارة وتقسيط السلف الكبيرة"><span>📅 تقسيط</span></button>`);
+                    actBox.insertAdjacentHTML("beforeend", `<button type="button" onclick="openLoanInstallmentModal('${escAttrJs(emp.id)}')" class="btn-loan-plan-v12 btn-basma-advance" title="إدارة وتقسيط السلف الكبيرة"><span>📅 تقسيط</span></button>`);
                 }
                 const info = getEmpActiveLoanSummary(emp);
                 if (info.totalRemaining > 0 && dedCell && !dedCell.querySelector(".loan-pill-badge")) {
-                    dedCell.insertAdjacentHTML("beforeend", `<div class="mt-0.5"><span onclick="openLoanInstallmentModal('${emp.id}')" class="loan-pill-badge">قسط: ${info.monthlyInstallment.toLocaleString()} | متبقي: ${info.totalRemaining.toLocaleString()}</span></div>`);
+                    dedCell.insertAdjacentHTML("beforeend", `<div class="mt-0.5"><span onclick="openLoanInstallmentModal('${escAttrJs(emp.id)}')" class="loan-pill-badge">قسط: ${info.monthlyInstallment.toLocaleString()} | متبقي: ${info.totalRemaining.toLocaleString()}</span></div>`);
                 }
             });
         }
@@ -4365,7 +4365,7 @@
         }
         document.getElementById("pay_orgHeader").innerText = curComp().name;
         document.getElementById("pay_periodLabel").innerText = document.getElementById("pay_month")?.value || "2026-11";
-        document.getElementById("pay_issueDate").innerText = new Date().toISOString().slice(0, 10);
+        document.getElementById("pay_issueDate").innerText = getBasmaLocalDateIso();
 
         const headRow = document.querySelector("#payrollPaper thead tr");
         if (headRow) {
@@ -4453,10 +4453,10 @@
                 <td class="p-1.5 border num-mono font-black text-sm" style="background: rgba(251, 191, 36, 0.25);">${p.netSalary.toLocaleString()} ${c}</td>
                 <td class="p-1.5 border no-print">
                     <div class="inline-flex items-center justify-center gap-1 flex-nowrap">
-                        <button onclick="openQuickFinanceModal('${e.id}')" class="btn-basma-advance"><span>💰 سلفة</span></button>
-                        <button onclick="openJustifiedLeaveModal('${e.id}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>
+                        <button onclick="openQuickFinanceModal('${escAttrJs(e.id)}')" class="btn-basma-advance"><span>💰 سلفة</span></button>
+                        <button onclick="openJustifiedLeaveModal('${escAttrJs(e.id)}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>
                         ${buildWhatsAppBadgeHTML(e)}
-                        <button onclick="sharePayrollReportToWhatsApp('${e.id}')" class="btn-basma-holo-card" title="مشاركة كشف الراتب"><span>📲 مشاركة التقرير</span></button>
+                        <button onclick="sharePayrollReportToWhatsApp('${escAttrJs(e.id)}')" class="btn-basma-holo-card" title="مشاركة كشف الراتب"><span>📲 مشاركة التقرير</span></button>
                     </div>
                 </td>
             </tr>`;
@@ -4854,7 +4854,7 @@
             const st = getStatus(e.endDate);
             const isStopped = st === "متوقف عن العمل";
             const stars = Number(e.starRating) || 0;
-            const starsBadge = stars > 0 ? `<span class="star-rating-badge" onclick="openEmpRatingModal('${e.id}')">⭐ ${stars}/5</span>` : "";
+            const starsBadge = stars > 0 ? `<span class="star-rating-badge" onclick="openEmpRatingModal('${escAttrJs(e.id)}')">⭐ ${stars}/5</span>` : "";
 
             return `
                 <div class="dept-emp-row ${isStopped ? 'is-stopped' : ''}">
@@ -4862,7 +4862,7 @@
                         <span class="px-2.5 py-1 rounded-lg border num-mono text-xs font-black" style="background: var(--card-elevated); border-color: var(--border-col);">#${e.id}</span>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span onclick="openDhEmployeeStandalonePage('${e.id}')" class="text-sm font-black cursor-pointer hover:underline">${e.name}</span>
+                                <span onclick="openDhEmployeeStandalonePage('${escAttrJs(e.id)}')" class="text-sm font-black cursor-pointer hover:underline">${e.name}</span>
                                 <span class="text-[11px] px-2 py-0.5 rounded border font-bold" style="background: var(--card-elevated); border-color: var(--border-col);">${e.subDept || ''}</span>
                                 ${starsBadge}
                             </div>
@@ -4873,9 +4873,9 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="openDhEmployeeStandalonePage('${e.id}')" class="btn-lux btn-azure-primary"><span>✏️ تعديل</span></button>
-                        <button type="button" onclick="openQuickFinanceModal('${e.id}')" class="btn-basma-advance"><span>💰 سلفة / خصم / مكافأة</span></button>
-                        <button type="button" onclick="openEmpRatingModal('${e.id}')" class="btn-basma-star"><span>⭐ تقييم</span></button>
+                        <button type="button" onclick="openDhEmployeeStandalonePage('${escAttrJs(e.id)}')" class="btn-lux btn-azure-primary"><span>✏️ تعديل</span></button>
+                        <button type="button" onclick="openQuickFinanceModal('${escAttrJs(e.id)}')" class="btn-basma-advance"><span>💰 سلفة / خصم / مكافأة</span></button>
+                        <button type="button" onclick="openEmpRatingModal('${escAttrJs(e.id)}')" class="btn-basma-star"><span>⭐ تقييم</span></button>
                         ${buildWhatsAppBadgeHTML(e)}
                     </div>
                 </div>
@@ -5311,8 +5311,8 @@
                         <div class="text-[10px] opacity-75 font-bold">${lg.note ? lg.note + ' | ' : ''}<span class="num-mono">${lg.time || ''}</span></div>
                     </div>
                     <div class="flex items-center gap-1">
-                        <button type="button" onclick="startEditFinanceLog('${emp.id}', ${idx})" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-extrabold">✏️ تعديل</button>
-                        <button type="button" onclick="deleteFinanceLogEntry('${emp.id}', ${idx})" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">🗑️ حذف</button>
+                        <button type="button" onclick="startEditFinanceLog('${escAttrJs(emp.id)}', ${idx})" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-extrabold">✏️ تعديل</button>
+                        <button type="button" onclick="deleteFinanceLogEntry('${escAttrJs(emp.id)}', ${idx})" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">🗑️ حذف</button>
                     </div>
                 </div>
             `;
@@ -6639,7 +6639,7 @@
                 }
             }
         }
-        const targetMonth = detectedMonth || document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const targetMonth = detectedMonth || document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const mInp = document.getElementById("pay_month");
         if (mInp && targetMonth) mInp.value = targetMonth;
 
@@ -6677,7 +6677,7 @@
                     mainDept: defMainDept,
                     subDept: defSubDept,
                     natId: "", dob: "", phone: "",
-                    hireDate: new Date().toISOString().slice(0, 10),
+                    hireDate: getBasmaLocalDateIso(),
                     endDate: "", shift: "دوام كامل", salary: 0,
                     gender: "ذكر", maritalStatus: "عازب", calcMode: "ساعات",
                     workHours: hasMovements ? row.totalHours : 208,
@@ -6752,7 +6752,7 @@
     function employeeHasAttendancePunches(empId) {
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp || !emp.monthlyAttendance || typeof emp.monthlyAttendance !== "object") return false;
-        const activeMonth = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const activeMonth = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const curRec = emp.monthlyAttendance[activeMonth];
         if (curRec && curRec.days && Object.keys(curRec.days).length > 0) return true;
         return false;
@@ -6878,8 +6878,8 @@
                     <td class="p-1.5">${statusText}</td>
                     <td class="p-1.5">
                         <div class="flex items-center justify-center gap-1">
-                            <button type="button" onclick="saveEmpManualPunchDay('${safeEmpId}','${ym}','${ds}')" class="btn-lux btn-azure-primary !py-0.5 !px-2.5 !text-[10.5px]"><span>💾 حفظ</span></button>
-                            ${dayRec ? `<button type="button" onclick="clearEmpManualPunchDay('${safeEmpId}','${ym}','${ds}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2 !text-[10.5px]" title="مسح بصمة هذا اليوم"><span>✕</span></button>` : ''}
+                            <button type="button" onclick="saveEmpManualPunchDay('${safeEmpId}','${escAttrJs(ym)}','${escAttrJs(ds)}')" class="btn-lux btn-azure-primary !py-0.5 !px-2.5 !text-[10.5px]"><span>💾 حفظ</span></button>
+                            ${dayRec ? `<button type="button" onclick="clearEmpManualPunchDay('${safeEmpId}','${escAttrJs(ym)}','${escAttrJs(ds)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2 !text-[10.5px]" title="مسح بصمة هذا اليوم"><span>✕</span></button>` : ''}
                         </div>
                     </td>
                 </tr>

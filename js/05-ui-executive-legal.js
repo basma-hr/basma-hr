@@ -313,7 +313,7 @@
         const depts = Object.keys(comp.departments || {});
         const alerts = comp.hrAlerts || [];
         const unreadAlerts = alerts.filter(a => !a.read).length;
-        const curMonth = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curMonth = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
 
         let activeEmps = [], stoppedEmps = [], minorsU18 = [], minorsU15 = [];
         let missingDocs = [], unregisteredBio = [], missingPunchEmps = [], leaveAlertEmps = [];
@@ -756,7 +756,7 @@
                                             ${(p.manualDed + p.shortageDed) > 0 ? `<span class="text-rose-600">-${(p.manualDed + p.shortageDed).toLocaleString()} سلف/حسم</span>` : ''}
                                         </div>
                                     </div>
-                                    <button type="button" onclick="openQuickFinanceModal('${emp.id}')" class="btn-basma-advance !py-1 !px-2.5 !text-[10.5px]"><span>💳 تعديل</span></button>
+                                    <button type="button" onclick="openQuickFinanceModal('${escAttrJs(emp.id)}')" class="btn-basma-advance !py-1 !px-2.5 !text-[10.5px]"><span>💳 تعديل</span></button>
                                 </div>
                             `).join("") : `<div class="text-center py-8 text-xs font-bold opacity-70">✅ لا توجد سلف أو حسميات أو إضافي مسجل حتى الآن.</div>`}
                         </div>
@@ -820,8 +820,8 @@
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="loadEmployeeToForm('${emp.id}')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[10.5px]"><span>✏️ استكمال</span></button>
-                                        <button type="button" onclick="if(typeof generateWorkDossierPdf==='function') generateWorkDossierPdf('${emp.id}')" class="btn-basma-dossier !py-1 !px-2.5 !text-[10.5px]"><span>📁 إضبارة PDF</span></button>
+                                        <button type="button" onclick="loadEmployeeToForm('${escAttrJs(emp.id)}')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[10.5px]"><span>✏️ استكمال</span></button>
+                                        <button type="button" onclick="if(typeof generateWorkDossierPdf==='function') generateWorkDossierPdf('${escAttrJs(emp.id)}')" class="btn-basma-dossier !py-1 !px-2.5 !text-[10.5px]"><span>📁 إضبارة PDF</span></button>
                                     </div>
                                 </div>
                             `).join("")}
@@ -989,7 +989,7 @@
                                     <span class="text-[11px] font-black text-emerald-700">مراسلة ⬅️</span>
                                 </a>
 
-                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.phone}', 'رقم الهاتف')">
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${escAttrJs(c.phone)}', 'رقم الهاتف')">
                                     <div class="flex items-center gap-2.5">
                                         <span class="v65-channel-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📞</span>
                                         <div>
@@ -999,7 +999,7 @@
                                     </div>
                                     <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                                         <a href="tel:+${c.whatsapp}" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-black no-underline">اتصال</a>
-                                        <button type="button" onclick="copyContactValueV65('${c.phone}', 'رقم الهاتف')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                        <button type="button" onclick="copyContactValueV65('${escAttrJs(c.phone)}', 'رقم الهاتف')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
                                     </div>
                                 </div>
 
@@ -1025,7 +1025,7 @@
                                     <span class="text-[11px] font-black text-blue-700">زيارة ⬅️</span>
                                 </a>
 
-                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.infoEmail}', 'البريد العام والاستفسارات')">
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${escAttrJs(c.infoEmail)}', 'البريد العام والاستفسارات')">
                                     <div class="flex items-center gap-2.5">
                                         <span class="v65-channel-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📩</span>
                                         <div>
@@ -1035,11 +1035,11 @@
                                     </div>
                                     <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                                         <a href="mailto:${c.infoEmail}" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
-                                        <button type="button" onclick="copyContactValueV65('${c.infoEmail}', 'بريد الاستفسارات')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                        <button type="button" onclick="copyContactValueV65('${escAttrJs(c.infoEmail)}', 'بريد الاستفسارات')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
                                     </div>
                                 </div>
 
-                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.supportEmail}', 'بريد الدعم الفني')">
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${escAttrJs(c.supportEmail)}', 'بريد الدعم الفني')">
                                     <div class="flex items-center gap-2.5">
                                         <span class="v65-channel-icon" style="background:linear-gradient(135deg,#10b981,#059669);">🛠️</span>
                                         <div>
@@ -1049,11 +1049,11 @@
                                     </div>
                                     <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                                         <a href="mailto:${c.supportEmail}" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
-                                        <button type="button" onclick="copyContactValueV65('${c.supportEmail}', 'بريد الدعم الفني')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                        <button type="button" onclick="copyContactValueV65('${escAttrJs(c.supportEmail)}', 'بريد الدعم الفني')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
                                     </div>
                                 </div>
 
-                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.email}', 'البريد المباشر للإدارة')">
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${escAttrJs(c.email)}', 'البريد المباشر للإدارة')">
                                     <div class="flex items-center gap-2.5">
                                         <span class="v65-channel-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">✉️</span>
                                         <div>
@@ -1063,7 +1063,7 @@
                                     </div>
                                     <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                                         <a href="mailto:${c.email}" class="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
-                                        <button type="button" onclick="copyContactValueV65('${c.email}', 'البريد المباشر للمؤسس')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                        <button type="button" onclick="copyContactValueV65('${escAttrJs(c.email)}', 'البريد المباشر للمؤسس')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
                                     </div>
                                 </div>
                             </div>
@@ -1480,7 +1480,7 @@
         const st = getStatus(emp.endDate);
         const srv = calcService(emp.hireDate, emp.endDate);
         const p = calculateEmployeePayroll(emp);
-        const curYm = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curYm = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const attRec = emp.monthlyAttendance?.[curYm] || { daysPresent: 0, totalHours: 0, missingOutDays: 0 };
 
         const checks = [
@@ -1496,7 +1496,7 @@
         const compPct = Math.round((checks.filter(Boolean).length / checks.length) * 100);
         const initials = String(emp.name || "م").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(" ");
         const stars = Number(emp.rating) || 0;
-        const starBadge = `<button type="button" onclick="if(typeof openEmpRatingModal==='function') openEmpRatingModal('${emp.id}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-black" style="background:rgba(251,191,36,0.22);border:1px solid rgba(251,191,36,0.55);color:#fde68a !important;">${stars > 0 ? '★'.repeat(stars) + ' ' + stars + '/5' : '☆ أضف تقييم'}</button>`;
+        const starBadge = `<button type="button" onclick="if(typeof openEmpRatingModal==='function') openEmpRatingModal('${escAttrJs(emp.id)}')" class="px-2.5 py-0.5 rounded-full text-[11px] font-black" style="background:rgba(251,191,36,0.22);border:1px solid rgba(251,191,36,0.55);color:#fde68a !important;">${stars > 0 ? '★'.repeat(stars) + ' ' + stars + '/5' : '☆ أضف تقييم'}</button>`;
 
         let tabBody = "";
         if (v70ProfileActiveTab === "admin") {
@@ -1529,8 +1529,8 @@
                         <div class="p-3 rounded-xl border border-sky-400/50 bg-sky-500/10"><span class="text-sky-400 font-bold block">صافي الراتب المستحق</span><b class="text-lg num-mono font-black text-sky-400 basma-fin-sensitive">${p.netSalary.toLocaleString()} ل.س</b></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openQuickFinanceModal('${emp.id}')" class="btn-basma-advance !py-1.5 !px-4"><span>💳 تسجيل سلفة / إضافي / خصم</span></button>
-                        <button type="button" onclick="if(typeof generateLuxuryPayslipCard==='function') generateLuxuryPayslipCard('${emp.id}')" class="btn-lux btn-ocean-royal !py-1.5 !px-4"><span>📄 بطاقة كشف الراتب PNG</span></button>
+                        <button type="button" onclick="openQuickFinanceModal('${escAttrJs(emp.id)}')" class="btn-basma-advance !py-1.5 !px-4"><span>💳 تسجيل سلفة / إضافي / خصم</span></button>
+                        <button type="button" onclick="if(typeof generateLuxuryPayslipCard==='function') generateLuxuryPayslipCard('${escAttrJs(emp.id)}')" class="btn-lux btn-ocean-royal !py-1.5 !px-4"><span>📄 بطاقة كشف الراتب PNG</span></button>
                     </div>
                     <div class="p-3.5 rounded-xl border space-y-2 text-xs" style="background:var(--card-elevated);border-color:var(--border-col);">
                         <div class="font-black">📋 أحدث الحركات المالية المسجلة</div>
@@ -1560,8 +1560,8 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openEmployeeAttendanceModal('${emp.id}')" class="btn-basma-att !py-1.5 !px-4"><span>🕒 فتح سجل حركات الدوام الشهري</span></button>
-                        <button type="button" onclick="openJustifiedLeaveModal('${emp.id}')" class="btn-basma-leave !py-1.5 !px-4"><span>🌴 تسجيل إجازة يومية / ساعية</span></button>
+                        <button type="button" onclick="openEmployeeAttendanceModal('${escAttrJs(emp.id)}')" class="btn-basma-att !py-1.5 !px-4"><span>🕒 فتح سجل حركات الدوام الشهري</span></button>
+                        <button type="button" onclick="openJustifiedLeaveModal('${escAttrJs(emp.id)}')" class="btn-basma-leave !py-1.5 !px-4"><span>🌴 تسجيل إجازة يومية / ساعية</span></button>
                     </div>
                     <div class="p-3.5 rounded-xl border space-y-2 text-xs" style="background:var(--card-elevated);border-color:var(--border-col);">
                         <div class="font-black">🌴 سجل الإجازات المبررة</div>
@@ -1578,10 +1578,10 @@
                         <div class="v70-p360-doc-box"><div class="font-black">🪪 الهوية — الوجه الخلفي</div><div id="v70_doc_back"><div class="py-10 opacity-60">جاري التحميل...</div></div></div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="if(typeof generateWorkDossierPdf==='function') generateWorkDossierPdf('${emp.id}')" class="btn-basma-dossier !py-2 !px-4"><span>📁 توليد إضبارة عمل رسمية PDF</span></button>
-                        <button type="button" onclick="exportEmployeeIdToPdf('${emp.id}', false)" class="btn-lux btn-azure-primary !py-2 !px-4"><span>🖨️ تصدير الهوية PDF (ملوّن HD)</span></button>
-                        <button type="button" onclick="exportEmployeeIdToPdf('${emp.id}', true)" class="btn-lux btn-dark-lux !py-2 !px-4"><span>🖨️ الهوية PDF أبيض وأسود</span></button>
-                        <button type="button" onclick="if(typeof openEmployeeIdCardViewer==='function') openEmployeeIdCardViewer('${emp.id}')" class="btn-lux btn-ocean-royal !py-2 !px-4"><span>🪪 عارض الهوية</span></button>
+                        <button type="button" onclick="if(typeof generateWorkDossierPdf==='function') generateWorkDossierPdf('${escAttrJs(emp.id)}')" class="btn-basma-dossier !py-2 !px-4"><span>📁 توليد إضبارة عمل رسمية PDF</span></button>
+                        <button type="button" onclick="exportEmployeeIdToPdf('${escAttrJs(emp.id)}', false)" class="btn-lux btn-azure-primary !py-2 !px-4"><span>🖨️ تصدير الهوية PDF (ملوّن HD)</span></button>
+                        <button type="button" onclick="exportEmployeeIdToPdf('${escAttrJs(emp.id)}', true)" class="btn-lux btn-dark-lux !py-2 !px-4"><span>🖨️ الهوية PDF أبيض وأسود</span></button>
+                        <button type="button" onclick="if(typeof openEmployeeIdCardViewer==='function') openEmployeeIdCardViewer('${escAttrJs(emp.id)}')" class="btn-lux btn-ocean-royal !py-2 !px-4"><span>🪪 عارض الهوية</span></button>
                     </div>
                 </div>
             `;
@@ -1608,7 +1608,7 @@
                     <div class="flex flex-col items-end gap-2.5 min-w-[200px]">
                         <div class="flex flex-wrap items-center gap-2">
                             ${buildWhatsAppBadgeHTML(emp)}
-                            <button type="button" onclick="loadEmployeeToForm('${emp.id}')" class="px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.35);color:#ffffff !important;">✏️ تعديل الملف</button>
+                            <button type="button" onclick="loadEmployeeToForm('${escAttrJs(emp.id)}')" class="px-3.5 py-1.5 rounded-full text-xs font-black cursor-pointer" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.35);color:#ffffff !important;">✏️ تعديل الملف</button>
                         </div>
                         <div class="w-full max-w-[220px]">
                             <div class="flex items-center justify-between text-[10.5px] font-bold mb-1"><span>اكتمال ملف الموظف</span><span class="num-mono">${compPct}%</span></div>
@@ -1766,7 +1766,7 @@
         const logs = emp.disciplinaryLogs || [];
         const warnCount = logs.filter(l => l.type.includes("إنذار") || l.type.includes("لفت")).length;
         const hasSecondWarn = logs.some(l => l.type.includes("ثان"));
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getBasmaLocalDateIso();
 
         document.getElementById("v71DisciplinaryDrawer")?.remove();
         document.body.insertAdjacentHTML("beforeend", `
@@ -1819,8 +1819,8 @@
                             <textarea id="v71_discDetails" rows="2" placeholder="تفاصيل الواقعة أو التوصية الإدارية..." class="w-full lux-input !p-2.5"></textarea>
                         </div>
                         <div class="flex flex-wrap justify-end gap-2 pt-1">
-                            <button type="button" onclick="saveDisciplinaryRecordV71('${emp.id}', false)" class="btn-lux btn-azure-primary !py-2 !px-4"><span>💾 حفظ في ملف الموظف</span></button>
-                            <button type="button" onclick="saveDisciplinaryRecordV71('${emp.id}', true)" class="btn-lux btn-ocean-royal !py-2 !px-4"><span>🖨️ حفظ وطباعة الكتاب الرسمي</span></button>
+                            <button type="button" onclick="saveDisciplinaryRecordV71('${escAttrJs(emp.id)}', false)" class="btn-lux btn-azure-primary !py-2 !px-4"><span>💾 حفظ في ملف الموظف</span></button>
+                            <button type="button" onclick="saveDisciplinaryRecordV71('${escAttrJs(emp.id)}', true)" class="btn-lux btn-ocean-royal !py-2 !px-4"><span>🖨️ حفظ وطباعة الكتاب الرسمي</span></button>
                         </div>
                     </div>
 
@@ -1842,8 +1842,8 @@
                                 <div class="flex items-center justify-between pt-1.5 border-t" style="border-color:var(--border-col);">
                                     <span class="text-[10.5px] opacity-70">صادر عن: ${l.issuer || OWNER_NAME}</span>
                                     <div class="flex items-center gap-1.5">
-                                        <button type="button" onclick="printDisciplinaryLetterV71('${emp.id}', ${idx})" class="btn-lux btn-ocean-royal !py-0.5 !px-3 !text-[10.5px]"><span>🖨️ طباعة / PDF</span></button>
-                                        <button type="button" onclick="deleteDisciplinaryRecordV71('${emp.id}', ${idx})" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[10.5px]"><span>حذف</span></button>
+                                        <button type="button" onclick="printDisciplinaryLetterV71('${escAttrJs(emp.id)}', ${idx})" class="btn-lux btn-ocean-royal !py-0.5 !px-3 !text-[10.5px]"><span>🖨️ طباعة / PDF</span></button>
+                                        <button type="button" onclick="deleteDisciplinaryRecordV71('${escAttrJs(emp.id)}', ${idx})" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[10.5px]"><span>حذف</span></button>
                                     </div>
                                 </div>
                             </div>`;
@@ -1858,7 +1858,7 @@
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp) return;
         const type = document.getElementById("v71_discType")?.value || "لفت نظر";
-        const date = document.getElementById("v71_discDate")?.value || new Date().toISOString().slice(0, 10);
+        const date = document.getElementById("v71_discDate")?.value || getBasmaLocalDateIso();
         const reason = (document.getElementById("v71_discReason")?.value || "").trim();
         const details = (document.getElementById("v71_discDetails")?.value || "").trim();
         if (!reason) { alert("⚠️ يرجى كتابة سبب أو موضوع الكتاب!"); return; }
@@ -1981,7 +1981,7 @@
 
         const p = calculateEmployeePayroll(emp);
         const dailyRate = Math.round((Number(emp.salary) || 0) / 30);
-        const endDateVal = emp.endDate || new Date().toISOString().slice(0, 10);
+        const endDateVal = emp.endDate || getBasmaLocalDateIso();
         const defaultDays = (() => {
             const parts = String(endDateVal).split("-");
             const d = parseInt(parts[2], 10);
@@ -2100,13 +2100,13 @@
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp) return;
 
-        const endDate = document.getElementById("v71_cl_endDate")?.value || new Date().toISOString().slice(0, 10);
+        const endDate = document.getElementById("v71_cl_endDate")?.value || getBasmaLocalDateIso();
         const calc = recalcClearanceTotalsV71();
         const checklist = Array.from(document.querySelectorAll(".v71-cl-chk:checked")).map(c => c.value);
         const notes = (document.getElementById("v71_cl_notes")?.value || "").trim();
 
         emp.clearanceRecord = {
-            date: new Date().toISOString().slice(0, 10),
+            date: getBasmaLocalDateIso(),
             endDate,
             workedDays: calc.days,
             leaveDaysPay: calc.lDays,
@@ -2200,7 +2200,7 @@
     window.quickUpdateHealthCardV71 = async function(empId) {
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp) return;
-        const nextVal = prompt(`🩺 أدخل تاريخ انتهاء البطاقة الصحية الجديد للموظف (${emp.name}) بصيغة YYYY-MM-DD:`, emp.healthCardExpiry || new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10));
+        const nextVal = prompt(`🩺 أدخل تاريخ انتهاء البطاقة الصحية الجديد للموظف (${emp.name}) بصيغة YYYY-MM-DD:`, emp.healthCardExpiry || getBasmaLocalDateIso(new Date(Date.now() + 180 * 86400000)));
         if (nextVal === null) return;
         emp.healthCardExpiry = nextVal.trim();
         if (typeof recordAuditLog === "function") {
@@ -2354,7 +2354,7 @@
         const photoSrc = await resolveEmpMedia(emp, "personal").catch(() => emp.personalImg || "");
         const initials = String(emp.name || "م").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join(" ");
         const pCfg = appData.platformConfig || {};
-        const issueDate = new Date().toISOString().slice(0, 10);
+        const issueDate = getBasmaLocalDateIso();
         const st = getStatus(emp.endDate);
 
         document.getElementById("v71EmpBadgeModal")?.remove();
@@ -2419,8 +2419,8 @@
                     </div>
 
                     <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
-                        <button type="button" onclick="downloadEmployeeBadgePngV71('${emp.name.replace(/'/g, '')}', '${emp.id}')" class="btn-lux btn-azure-primary !py-2 !px-5"><span>📥 تنزيل الباج PNG عالي الدقة</span></button>
-                        <button type="button" onclick="printEmployeeBadgeV71('${emp.name.replace(/'/g, '')}', '${emp.id}')" class="btn-lux btn-ocean-royal !py-2 !px-5"><span>🖨️ طباعة الباج</span></button>
+                        <button type="button" onclick="downloadEmployeeBadgePngV71('${escAttrJs(emp.name)}', '${escAttrJs(emp.id)}')" class="btn-lux btn-azure-primary !py-2 !px-5"><span>📥 تنزيل الباج PNG عالي الدقة</span></button>
+                        <button type="button" onclick="printEmployeeBadgeV71('${escAttrJs(emp.name)}', '${escAttrJs(emp.id)}')" class="btn-lux btn-ocean-royal !py-2 !px-5"><span>🖨️ طباعة الباج</span></button>
                         ${formatSyrianWhatsAppNumber(emp.phone) ? `<a href="https://wa.me/${formatSyrianWhatsAppNumber(emp.phone)}?text=${encodeURIComponent('مرحباً ' + emp.name + '، تم تجهيز بطاقة العمل الرقمية (ID Badge) الخاصة بك لدى ' + curComp().name)}" target="_blank" class="btn-lux btn-emerald-wa !py-2 !px-4"><span>💬 فتح واتساب الموظف</span></a>` : ''}
                     </div>
                 </div>
@@ -2472,7 +2472,7 @@
     function buildPayrollTrendChartHtmlV71() {
         ensureV71CompanyData();
         const archives = (curComp().monthlyArchives || []).slice();
-        const curYm = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curYm = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const st = computeDashboardPillarStatsV64();
 
         const pointsMap = {};
@@ -2608,7 +2608,7 @@
         const d = new Date();
         const diffToSat = (6 - d.getDay() + 7) % 7;
         d.setDate(d.getDate() - ((d.getDay() + 1) % 7));
-        return d.toISOString().slice(0, 10);
+        return getBasmaLocalDateIso(d);
     }
 
     window.openWeeklyRosterModalV71 = function(deptFilter = "الكل") {
@@ -2690,7 +2690,7 @@
             const cells = roster[e.id].map((shKey, dIdx) => {
                 if (shKey !== "off") dailyOnDuty[dIdx]++;
                 const meta = getShiftMetaV71(shKey);
-                return `<td class="p-1"><div class="v71-shift-cell ${meta.cls}" onclick="cycleRosterCellV71('${e.id}', ${dIdx})">${meta.label}</div></td>`;
+                return `<td class="p-1"><div class="v71-shift-cell ${meta.cls}" onclick="cycleRosterCellV71('${escAttrJs(e.id)}', ${dIdx})">${meta.label}</div></td>`;
             }).join("");
 
             return `
@@ -2863,10 +2863,10 @@
             hero.insertAdjacentHTML("afterend", `
                 <div id="v71P360QuickStrip" class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border text-xs no-print" style="background:var(--card-elevated);border-color:var(--border-col);">
                     <div class="flex flex-wrap items-center gap-2">
-                        <button type="button" onclick="openEmployeeBadgeModalV71('${emp.id}')" class="btn-lux btn-ocean-royal !py-1 !px-3.5 !text-[11px]"><span>🪪 باج الموظف QR</span></button>
-                        <button type="button" onclick="openDisciplinaryDrawerV71('${emp.id}')" class="btn-lux btn-basma-advance !py-1 !px-3.5 !text-[11px]"><span>⚖️ الإنذارات والشكر (${(emp.disciplinaryLogs||[]).length})</span></button>
-                        <button type="button" onclick="openClearanceDrawerV71('${emp.id}')" class="btn-lux btn-basma-leave !py-1 !px-3.5 !text-[11px]"><span>📑 تصفية وبراءة ذمة</span></button>
-                        <button type="button" onclick="quickUpdateHealthCardV71('${emp.id}')" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>🩺 البطاقة الصحية: ${emp.healthCardExpiry || 'غير محدد'}</span></button>
+                        <button type="button" onclick="openEmployeeBadgeModalV71('${escAttrJs(emp.id)}')" class="btn-lux btn-ocean-royal !py-1 !px-3.5 !text-[11px]"><span>🪪 باج الموظف QR</span></button>
+                        <button type="button" onclick="openDisciplinaryDrawerV71('${escAttrJs(emp.id)}')" class="btn-lux btn-basma-advance !py-1 !px-3.5 !text-[11px]"><span>⚖️ الإنذارات والشكر (${(emp.disciplinaryLogs||[]).length})</span></button>
+                        <button type="button" onclick="openClearanceDrawerV71('${escAttrJs(emp.id)}')" class="btn-lux btn-basma-leave !py-1 !px-3.5 !text-[11px]"><span>📑 تصفية وبراءة ذمة</span></button>
+                        <button type="button" onclick="quickUpdateHealthCardV71('${escAttrJs(emp.id)}')" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>🩺 البطاقة الصحية: ${emp.healthCardExpiry || 'غير محدد'}</span></button>
                     </div>
                     ${warnCnt >= 2 ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-600 font-black text-[10.5px]">🚨 لديه ${warnCnt} إنذار</span>` : ''}
                 </div>

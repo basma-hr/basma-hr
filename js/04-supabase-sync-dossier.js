@@ -926,7 +926,7 @@
     if (typeof _v43BuildBioHtml === "function") {
         window.buildBiometricCheckboxHTML = function(emp) {
             let out = _v43BuildBioHtml(emp);
-            const btnHtml = `<button type="button" onclick="generateWorkDossierPdf('${emp.id}')" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold btn-basma-dossier" title="معاينة وتعديل البيانات وتوليد إضبارة عمل PDF">📁 إضبارة</button>`;
+            const btnHtml = `<button type="button" onclick="generateWorkDossierPdf('${escAttrJs(emp.id)}')" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold btn-basma-dossier" title="معاينة وتعديل البيانات وتوليد إضبارة عمل PDF">📁 إضبارة</button>`;
             const idx = out.lastIndexOf("</div>");
             if (idx !== -1) return out.slice(0, idx) + btnHtml + out.slice(idx);
             return out + btnHtml;
@@ -1129,7 +1129,7 @@
         ensureDossierPreviewModal();
         window._basmaPendingDossierEmp = empData;
 
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getBasmaLocalDateIso();
         const startStr = empData.hireDate || todayStr;
         const sp = parseDatePartsDMY(startStr);
         const endStr = sp ? `${sp.y + 1}-${String(sp.m).padStart(2, "0")}-${String(sp.d).padStart(2, "0")}` : "";
@@ -1210,7 +1210,7 @@
     // الصفحة 1: غلاف إضبارة عمل رسمي (بدون شعار المنصة + بدون أي letter-spacing لمنع تقطع الحروف العربية)
     function buildDossierCoverHtml(emp, personalDataUrl, hasIdDoc, hasCivilDoc) {
         const compName = (curComp()?.name || "مطعم أورانتس").split("(")[0].trim();
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getBasmaLocalDateIso();
         const ageVal = calcAge(emp.dob);
         const jobTitle = emp.contractJob ? `${emp.contractWorkType || emp.mainDept || ''} — ${emp.contractJob}` : (emp.subDept ? `${emp.mainDept || ''} — ${emp.subDept}` : (emp.mainDept || '—'));
         const hasAnyId = hasIdDoc || hasCivilDoc;
@@ -1350,7 +1350,7 @@
         const jobTxt = emp.contractJob ? toArabicDigits(escDossierHtml(emp.contractJob)) : (emp.subDept ? toArabicDigits(escDossierHtml(emp.subDept)) : "....................................");
         const deptWorkTxt = emp.contractWorkType ? toArabicDigits(escDossierHtml(emp.contractWorkType)) : (emp.mainDept ? toArabicDigits(escDossierHtml(emp.mainDept)) : "....................................");
 
-        const startParts = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(new Date().toISOString().slice(0, 10));
+        const startParts = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(getBasmaLocalDateIso());
         const endParts = parseDatePartsDMY(emp.contractEndDate) || { d: startParts.d, m: startParts.m, y: startParts.y + 1 };
         const signParts = parseDatePartsDMY(emp.contractSignDate) || startParts;
 
@@ -1422,7 +1422,7 @@
     // الصفحة 3: صورة الهوية الشخصية (HD) بدون شعار المنصة
     function buildDossierIdPageHtml(emp, hasFront, hasBack) {
         const compName = (curComp()?.name || "مطعم أورانتس").split("(")[0].trim();
-        const issueDate = new Date().toISOString().slice(0, 10);
+        const issueDate = getBasmaLocalDateIso();
         return `
             <div dir="rtl" style="width:794px;height:1123px;padding:34px 42px;background:#ffffff;color:#0f172a;font-family:Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;border:1px solid #cbd5e1;letter-spacing:0;">
                 <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid #1e3a5f;padding-bottom:10px;">
@@ -2256,7 +2256,7 @@
         workbook.creator = `${OWNER_NAME} - ${OWNER_ROLE}`;
         const comp = curComp();
         const emps = comp.employees || [];
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
 
         // 1. ورقة السجل الشامل (بتنسيق المنصة المعتمد)
         addFormattedSheetToExcelJS(workbook, "السجل_الشامل", "السجل الشامل لكافة الموظفين", emps);
@@ -2483,7 +2483,7 @@
     };
 
 
-    // ==================== 60. حزمة الترقية v60: رابط المعاينة والتقييم الخصوصي لمدراء الموارد البشرية (?demo=hr) ====================
+    // ==================== 60. حزمة الترقية v60: رابط المعاينة والتقييم الخصوصي لمدراء الموارد البشرية (?demo=vip) ====================
     const _v60Params = new URLSearchParams(window.location.search);
     const IS_VIP_HR_DEMO = ["hr", "1", "true", "vip"].includes((_v60Params.get("demo") || _v60Params.get("preview") || "").trim().toLowerCase());
 
@@ -2515,8 +2515,8 @@
     }
 
     function createVipDemoStateV60() {
-        const curMonth = new Date().toISOString().slice(0, 7);
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const curMonth = getBasmaLocalMonthIso();
+        const todayStr = getBasmaLocalDateIso();
         const demoEmps = [
             {
                 id: "101", name: "طارق محمود الأحمد", mainDept: "الإدارة والموارد البشرية", subDept: "شؤون الموظفين",
@@ -2706,7 +2706,7 @@
 
         setTimeout(() => {
             const mInp = document.getElementById("pay_month");
-            if (mInp) mInp.value = new Date().toISOString().slice(0, 7);
+            if (mInp) mInp.value = getBasmaLocalMonthIso();
             document.getElementById("loginScreen")?.classList.add("hidden");
             switchTab("dashboard");
             showToast("🌟 أهلاً بك في نسخة المعاينة الخاصة لمنصة بصمة HR — يمكنك تجربة جميع الميزات بحرية");

@@ -391,7 +391,7 @@
         ensureDossierPreviewModalV72();
         window._basmaPendingDossierEmp = empData;
 
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getBasmaLocalDateIso();
         const startStr = empData.hireDate || todayStr;
         const sp = parseDatePartsDMY(startStr);
         const endStr = sp ? `${sp.y + 1}-${String(sp.m).padStart(2, "0")}-${String(sp.d).padStart(2, "0")}` : "";
@@ -453,7 +453,7 @@
         const compName = fp.facility || (curComp()?.name || "المنشأة").split("(")[0].trim();
         const facAddr = fp.facilityAddress || "حماة";
         const ownerDisplay = fp.name ? `السيد/ة ${fp.name} — منشأة ${compName}` : `إدارة منشأة ${compName}`;
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getBasmaLocalDateIso();
         const ageVal = calcAge(emp.dob);
         const jobTitle = emp.contractJob ? `${emp.contractWorkType || emp.mainDept || ''} — ${emp.contractJob}` : (emp.subDept ? `${emp.mainDept || ''} — ${emp.subDept}` : (emp.mainDept || '—'));
         const hasAnyId = hasIdDoc || hasCivilDoc;
@@ -603,7 +603,7 @@
         const jobTxt = emp.contractJob ? toArabicDigits(escDossierHtml(emp.contractJob)) : (emp.subDept ? toArabicDigits(escDossierHtml(emp.subDept)) : "....................................");
         const deptWorkTxt = emp.contractWorkType ? toArabicDigits(escDossierHtml(emp.contractWorkType)) : (emp.mainDept ? toArabicDigits(escDossierHtml(emp.mainDept)) : "....................................");
 
-        const startParts = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(new Date().toISOString().slice(0, 10));
+        const startParts = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(getBasmaLocalDateIso());
         const endParts = parseDatePartsDMY(emp.contractEndDate) || { d: startParts.d, m: startParts.m, y: startParts.y + 1 };
         const signParts = parseDatePartsDMY(emp.contractSignDate) || startParts;
 
@@ -865,7 +865,7 @@
         const compName = fp.facility || (curComp()?.name || "المنشأة").split("(")[0].trim();
         const facAddr = fp.facilityAddress || "حماة";
         const fpName = fp.name || `مدير منشأة ${compName}`;
-        const todayStr = new Date().toISOString().slice(0, 10);
+        const todayStr = getBasmaLocalDateIso();
         const startTxt = escDossierHtml(emp.contractStartDate || emp.hireDate || "........ / ........ / 202....");
         const endTxt = emp.resignDate ? `وحتى تاريخ ${escDossierHtml(emp.resignDate)}` : "ولا يزال على رأس عمله لدينا حتى تاريخه";
         const jobFull = emp.contractJob ? `${emp.contractJob} (${emp.contractWorkType || emp.mainDept || ''})` : (emp.subDept ? `${emp.subDept} (${emp.mainDept || ''})` : (emp.mainDept || '—'));
@@ -1518,7 +1518,7 @@
                     <span>${isIns ? '🛡️ مسجّل بالتأمينات' : '🛡️ غير مؤمّن'}</span>
                 </label>
                 ${isIns ? `
-                    <button type="button" onclick="editEmpSocialSecurityNumberV73('${emp.id}')" class="ss-num-pill num-mono" title="اضغط لتعديل الرقم التأميني">
+                    <button type="button" onclick="editEmpSocialSecurityNumberV73('${escAttrJs(emp.id)}')" class="ss-num-pill num-mono" title="اضغط لتعديل الرقم التأميني">
                         <span>${ssNum ? 'رقم: ' + ssNum : '+ رقم تأميني'}</span>
                     </button>
                     <span class="ss-fee-chip num-mono basma-fin-sensitive" title="للعرض فقط: ما ندفعه شهرياً للتأمينات (24.1% من الراتب الأساسي)">
@@ -1891,7 +1891,7 @@
                             <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 font-black num-mono basma-fin-sensitive">اشتراك المنشأة الشهري (24.1% للعرض): ${fee.toLocaleString()} ${cur}</span>
                         ` : ''}
                     </div>
-                    ${isIns ? `<button type="button" onclick="editEmpSocialSecurityNumberV73('${emp.id}')" class="btn-lux btn-dark-lux !py-0.5 !px-3 !text-[11px]"><span>✏️ تعديل الرقم التأميني</span></button>` : ''}
+                    ${isIns ? `<button type="button" onclick="editEmpSocialSecurityNumberV73('${escAttrJs(emp.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-3 !text-[11px]"><span>✏️ تعديل الرقم التأميني</span></button>` : ''}
                 </div>
             `);
         }
@@ -3127,7 +3127,7 @@
                             </div>
                             <div class="text-[11px] opacity-75 mt-0.5">${window.escapeHtmlV75(u.display_name || '')} • النطاق: <b>${window.escapeHtmlV75(compName)}</b></div>
                         </div>
-                        ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${u.user_id}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
+                        ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${escAttrJs(u.user_id)}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
                     </div>
                 `;
             }).join("");

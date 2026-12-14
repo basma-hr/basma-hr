@@ -611,7 +611,7 @@
         const retItems = items.filter(it => it.status === "مُعاد");
         const totalHeldVal = heldItems.reduce((s, it) => s + (Number(it.estimatedValue) || 0) * (Number(it.qty) || 1), 0);
         const editObj = editItemId ? items.find(it => String(it.id) === String(editItemId)) : null;
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getBasmaLocalDateIso();
         const cur = emp.currency || "ل.س قديم";
         const safeEmpId = esc(emp.id).replace(/'/g, "\\'");
 
@@ -771,7 +771,7 @@
             qty: Math.max(1, parseInt(document.getElementById("v89_cs_qty")?.value || "1", 10)),
             serialOrSpec: (document.getElementById("v89_cs_spec")?.value || "").trim(),
             condition: document.getElementById("v89_cs_cond")?.value || "جديد",
-            handoverDate: (document.getElementById("v89_cs_date")?.value || "").trim() || new Date().toISOString().slice(0, 10),
+            handoverDate: (document.getElementById("v89_cs_date")?.value || "").trim() || getBasmaLocalDateIso(),
             estimatedValue: Math.max(0, Number(document.getElementById("v89_cs_val")?.value) || 0),
             currency: emp.currency || "ل.س قديم",
             notes: (document.getElementById("v89_cs_notes")?.value || "").trim(),
@@ -813,13 +813,13 @@
             const condNote = prompt(`✅ تأكيد استرجاع العُهدة (${item.itemName}) من (${emp.name})\nاكتب حالة العُهدة عند الاسترجاع (اختياري):`, "سليمة وكاملة");
             if (condNote === null) return;
             item.status = "مُعاد";
-            item.returnDate = new Date().toISOString().slice(0, 10);
+            item.returnDate = getBasmaLocalDateIso();
             item.returnCondition = condNote.trim();
         } else if (newStatus === "تالف / مفقود") {
             const note = prompt(`⚠️ تسجيل العُهدة (${item.itemName}) كـ (تالف / مفقود) — اكتب السبب أو الملاحظة:`, "");
             if (note === null) return;
             item.status = "تالف / مفقود";
-            item.returnDate = new Date().toISOString().slice(0, 10);
+            item.returnDate = getBasmaLocalDateIso();
             item.returnCondition = note.trim() || "تالف / مفقود";
         } else {
             item.status = "مستلم";
@@ -1017,7 +1017,7 @@
         const jobFull = emp._strictEdited
             ? ([emp.contractWorkType, emp.contractJob].filter(Boolean).join(" — ") || "........................")
             : (emp.contractJob ? `${emp.contractWorkType || emp.mainDept || ''} — ${emp.contractJob}` : (emp.subDept ? `${emp.mainDept || ''} — ${emp.subDept}` : (emp.mainDept || '—')));
-        const rawSignDate = emp._strictEdited ? (emp.contractSignDate || emp.contractStartDate || "") : (emp.contractSignDate || emp.contractStartDate || new Date().toISOString().slice(0, 10));
+        const rawSignDate = emp._strictEdited ? (emp.contractSignDate || emp.contractStartDate || "") : (emp.contractSignDate || emp.contractStartDate || getBasmaLocalDateIso());
         const dateDisplay = rawSignDate ? escDossierHtml(rawSignDate) : "........ / ........ / 202....";
 
         const allCustody = Array.isArray(emp.custodyItems) ? emp.custodyItems : [];
@@ -1348,7 +1348,7 @@
             endFmtObj = formatContractDateStrictV89(emp.contractEndDate, true);
             signFmtObj = formatContractDateStrictV89(emp.contractSignDate, true);
         } else {
-            const sp = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(new Date().toISOString().slice(0, 10));
+            const sp = parseDatePartsDMY(emp.contractStartDate || emp.hireDate) || parseDatePartsDMY(getBasmaLocalDateIso());
             const ep = parseDatePartsDMY(emp.contractEndDate) || { d: sp.d, m: sp.m, y: sp.y + 1 };
             const gp = parseDatePartsDMY(emp.contractSignDate) || sp;
             startFmtObj = { d: toArabicDigits(sp.d), m: toArabicDigits(sp.m), y: toArabicDigits(sp.y) };

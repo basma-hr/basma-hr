@@ -376,7 +376,7 @@
                     ? new Date(c.subscriptionEnd + "T00:00:00")
                     : new Date();
                 base.setDate(base.getDate() + Number(days));
-                c.subscriptionEnd = base.toISOString().slice(0, 10);
+                c.subscriptionEnd = getBasmaLocalDateIso(base);
             }
             c.status = "active";
             await persistData();

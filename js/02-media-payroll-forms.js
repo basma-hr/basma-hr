@@ -1339,7 +1339,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }
 
         const pCfg = appData.platformConfig || {};
-        const issueDate = new Date().toISOString().slice(0, 10);
+        const issueDate = getBasmaLocalDateIso();
         const accent = blackAndWhite ? "#000000" : "#0369a1";
         const headerBg = blackAndWhite ? "#f8fafc" : "#f0f9ff";
 
@@ -1495,7 +1495,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                 <div class="font-extrabold text-xs">👤 الصورة الشخصية</div>
                 ${personal ? `<img src="${personal}" class="w-full h-52 object-contain rounded-lg bg-white border p-1">
                     <div class="flex justify-center gap-1.5">
-                        <button type="button" onclick="rotateSavedEmpPhoto('${emp.id}','personal')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير</button>
+                        <button type="button" onclick="rotateSavedEmpPhoto('${escAttrJs(emp.id)}','personal')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير</button>
                         <a href="${personal}" download="صورة_شخصية_${emp.name}.jpg" class="btn-lux btn-azure-primary !py-1 !px-2.5 !text-[11px]">📥 تحميل</a>
                     </div>` : `<div class="h-44 flex items-center justify-center text-xs font-bold opacity-60">لا توجد صورة شخصية</div>`}
             </div>
@@ -1503,7 +1503,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                 <div class="font-extrabold text-xs">🪪 الوجه الأول للهوية</div>
                 ${front ? `<img src="${front}" class="w-full h-52 object-contain rounded-lg bg-white border p-1">
                     <div class="flex justify-center gap-1.5">
-                        <button type="button" onclick="rotateSavedEmpPhoto('${emp.id}','front')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير 90°</button>
+                        <button type="button" onclick="rotateSavedEmpPhoto('${escAttrJs(emp.id)}','front')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير 90°</button>
                         <a href="${front}" download="هوية_وجه_${emp.name}.jpg" class="btn-lux btn-azure-primary !py-1 !px-2.5 !text-[11px]">📥 تحميل</a>
                     </div>` : `<div class="h-44 flex items-center justify-center text-xs font-bold opacity-60">لا توجد صورة وجه</div>`}
             </div>
@@ -1511,7 +1511,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                 <div class="font-extrabold text-xs">🪪 قفا الهوية الشخصية</div>
                 ${back ? `<img src="${back}" class="w-full h-52 object-contain rounded-lg bg-white border p-1">
                     <div class="flex justify-center gap-1.5">
-                        <button type="button" onclick="rotateSavedEmpPhoto('${emp.id}','back')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير 90°</button>
+                        <button type="button" onclick="rotateSavedEmpPhoto('${escAttrJs(emp.id)}','back')" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🔄 تدوير 90°</button>
                         <a href="${back}" download="هوية_قفا_${emp.name}.jpg" class="btn-lux btn-azure-primary !py-1 !px-2.5 !text-[11px]">📥 تحميل</a>
                     </div>` : `<div class="h-44 flex items-center justify-center text-xs font-bold opacity-60">لا توجد صورة قفا</div>`}
             </div>
@@ -1559,8 +1559,8 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     <input type="checkbox" class="fp-check-input" ${isReg ? 'checked' : ''} onchange="toggleEmpBiometricStatus('${emp.id}', this.checked)">
                     <span>${isReg ? '👆 مسجل بالبصمة' : 'غير مسجل'}</span>
                 </label>
-                <button type="button" onclick="openEmployeeIdCardViewer('${emp.id}')" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold border ${hasIdOrCivil ? 'bg-sky-500/20 border-sky-500' : 'bg-rose-600 text-white border-rose-700'}" ${hasIdOrCivil ? '' : 'style="background:#e11d48;color:#ffffff;border-color:#be123c;"'}>🪪 الهوية</button>
-                ${hasId ? `<button type="button" onclick="exportEmployeeIdToPdf('${emp.id}', false)" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold btn-pdf-id-unified">🖨️ PDF</button>` : ''}
+                <button type="button" onclick="openEmployeeIdCardViewer('${escAttrJs(emp.id)}')" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold border ${hasIdOrCivil ? 'bg-sky-500/20 border-sky-500' : 'bg-rose-600 text-white border-rose-700'}" ${hasIdOrCivil ? '' : 'style="background:#e11d48;color:#ffffff;border-color:#be123c;"'}>🪪 الهوية</button>
+                ${hasId ? `<button type="button" onclick="exportEmployeeIdToPdf('${escAttrJs(emp.id)}', false)" class="px-2 py-0.5 rounded text-[10.5px] font-extrabold btn-pdf-id-unified">🖨️ PDF</button>` : ''}
             </div>
         `;
     };
@@ -1570,7 +1570,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         const emp = (curComp().employees || []).find(e => String(e.id).trim() === String(empId).trim());
         if (!emp) return;
         const p = calculateEmployeePayroll(emp);
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const pCfg = appData.platformConfig;
 
         if (!document.getElementById("payslipHiddenStage")) {
@@ -1604,7 +1604,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     </div>
                     <div style="text-align:left;font-size:11.5px;font-weight:800;background:#fff;padding:6px 12px;border-radius:8px;border:1px solid #0284c7;">
                         <div>الرقم: <span style="color:#dc2626;font-size:16px;font-weight:900;">#${emp.id}</span></div>
-                        <div>${new Date().toISOString().slice(0, 10)}</div>
+                        <div>${getBasmaLocalDateIso()}</div>
                     </div>
                 </div>
                 <div style="background:#fff;border:1px solid #7dd3fc;border-radius:12px;padding:12px;margin-bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:8px;font-size:13px;">
@@ -1717,7 +1717,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                         <span class="px-2.5 py-1 rounded-lg border num-mono text-xs font-black" style="background: var(--card-elevated); border-color: var(--border-col);">#${e.id}</span>
                         <div>
                             <div class="flex flex-wrap items-center gap-2">
-                                <span onclick="openDhEmployeeStandalonePage('${e.id}')" class="text-sm md:text-base font-black cursor-pointer hover:underline">${e.name}</span>
+                                <span onclick="openDhEmployeeStandalonePage('${escAttrJs(e.id)}')" class="text-sm md:text-base font-black cursor-pointer hover:underline">${e.name}</span>
                                 <span class="text-[11px] px-2 py-0.5 rounded border font-bold" style="background: var(--card-elevated); border-color: var(--border-col);">${e.subDept}</span>
                                 <span class="text-[11px] px-2 py-0.5 rounded border font-bold">🌴 إجازات: ${p.usedLeaveDays}/15 يوم</span>
                             </div>
@@ -1730,11 +1730,11 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        ${perms.editEmp ? `<button type="button" onclick="openDhEmployeeStandalonePage('${e.id}')" class="btn-lux btn-azure-primary"><span>✏️ تعديل</span></button>` : ''}
-                        ${perms.finance ? `<button type="button" onclick="openQuickFinanceModal('${e.id}')" class="btn-basma-advance"><span>💰 سلفة / خصم</span></button>` : ''}
-                        ${perms.leaves ? `<button type="button" onclick="openJustifiedLeaveModal('${e.id}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>` : ''}
+                        ${perms.editEmp ? `<button type="button" onclick="openDhEmployeeStandalonePage('${escAttrJs(e.id)}')" class="btn-lux btn-azure-primary"><span>✏️ تعديل</span></button>` : ''}
+                        ${perms.finance ? `<button type="button" onclick="openQuickFinanceModal('${escAttrJs(e.id)}')" class="btn-basma-advance"><span>💰 سلفة / خصم</span></button>` : ''}
+                        ${perms.leaves ? `<button type="button" onclick="openJustifiedLeaveModal('${escAttrJs(e.id)}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>` : ''}
                         ${perms.whatsapp ? buildWhatsAppBadgeHTML(e) : ''}
-                        ${perms.deleteEmp ? `<button type="button" onclick="deleteEmployeeById('${e.id}')" class="btn-lux btn-crimson-lux"><span>🗑️ حذف</span></button>` : ''}
+                        ${perms.deleteEmp ? `<button type="button" onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux"><span>🗑️ حذف</span></button>` : ''}
                     </div>
                 </div>
             `;
@@ -1762,8 +1762,8 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
             const emp = curComp().employees.find(e => String(e.id).trim() === String(empId).trim());
             if (emp) {
                 document.getElementById("dhStandaloneQuickActions").innerHTML = `
-                    ${perms.finance ? `<button type="button" onclick="openQuickFinanceModal('${emp.id}')" class="btn-basma-advance"><span>💰 سلفة / خصم</span></button>` : ''}
-                    ${perms.leaves ? `<button type="button" onclick="openJustifiedLeaveModal('${emp.id}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>` : ''}
+                    ${perms.finance ? `<button type="button" onclick="openQuickFinanceModal('${escAttrJs(emp.id)}')" class="btn-basma-advance"><span>💰 سلفة / خصم</span></button>` : ''}
+                    ${perms.leaves ? `<button type="button" onclick="openJustifiedLeaveModal('${escAttrJs(emp.id)}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>` : ''}
                     ${perms.whatsapp ? buildWhatsAppBadgeHTML(emp) : ''}
                 `;
             }
@@ -1917,7 +1917,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }
         document.getElementById("pay_orgHeader").innerText = curComp().name;
         document.getElementById("pay_periodLabel").innerText = document.getElementById("pay_month")?.value || "2026-11";
-        document.getElementById("pay_issueDate").innerText = new Date().toISOString().slice(0, 10);
+        document.getElementById("pay_issueDate").innerText = getBasmaLocalDateIso();
 
         const headRow = document.querySelector("#payrollPaper thead tr");
         if (headRow) {
@@ -1976,10 +1976,10 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                 <td class="p-1.5 border num-mono font-black text-sm" style="background: rgba(251, 191, 36, 0.25);">${p.netSalary.toLocaleString()}</td>
                 <td class="p-1.5 border no-print">
                     <div class="inline-flex items-center justify-center gap-1 flex-nowrap">
-                        <button onclick="openQuickFinanceModal('${e.id}')" class="btn-basma-advance"><span>💰 سلفة</span></button>
-                        <button onclick="openJustifiedLeaveModal('${e.id}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>
+                        <button onclick="openQuickFinanceModal('${escAttrJs(e.id)}')" class="btn-basma-advance"><span>💰 سلفة</span></button>
+                        <button onclick="openJustifiedLeaveModal('${escAttrJs(e.id)}')" class="btn-basma-leave"><span>🌴 إجازة</span></button>
                         ${buildWhatsAppBadgeHTML(e)}
-                        <button onclick="sharePayrollReportToWhatsApp('${e.id}')" class="btn-basma-holo-card" title="فتح محادثة الموظف مع تقرير الراتب جاهز للإرسال"><span>📲 مشاركة التقرير</span></button>
+                        <button onclick="sharePayrollReportToWhatsApp('${escAttrJs(e.id)}')" class="btn-basma-holo-card" title="فتح محادثة الموظف مع تقرير الراتب جاهز للإرسال"><span>📲 مشاركة التقرير</span></button>
                     </div>
                 </td>
             </tr>`;
@@ -2376,7 +2376,9 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         document.getElementById("mc_deptPermissionsGrid").innerHTML = Object.keys(curComp().departments || {}).map(dept => {
             const p = curComp().deptPermissions[dept] || { ...defaultDeptPerms };
             const pass = curComp().deptPasswords[dept] || "dept2026";
-            const deptLink = `${baseUrl}?comp=${encodeURIComponent(curComp().id)}&dept=${encodeURIComponent(dept)}`;
+            const deptLink = (typeof window.buildBasmaPortalUrlV106 === "function")
+                ? window.buildBasmaPortalUrlV106("dept", { compId: curComp().id, deptName: dept })
+                : `${baseUrl}?${BASMA_CLIENT_SLUG ? "c=" + encodeURIComponent(BASMA_CLIENT_SLUG) + "&" : ""}comp=${encodeURIComponent(curComp().id)}&dept=${encodeURIComponent(dept)}`;
             return `
                 <div class="p-3 rounded-xl border space-y-2" style="background: var(--card-bg); border-color: var(--border-col);">
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-col);">
@@ -2404,7 +2406,9 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }).join("");
 
         document.getElementById("mc_facilitiesList").innerHTML = Object.values(appData.companies).map(c => {
-            const facLink = `${baseUrl}?comp=${encodeURIComponent(c.id)}`;
+            const facLink = (typeof window.buildBasmaPortalUrlV106 === "function")
+                ? window.buildBasmaPortalUrlV106("facility", { compId: c.id })
+                : `${baseUrl}?${BASMA_CLIENT_SLUG ? "c=" + encodeURIComponent(BASMA_CLIENT_SLUG) + "&" : ""}comp=${encodeURIComponent(c.id)}`;
             return `
                 <div class="p-3 rounded-xl border space-y-2" style="background: var(--card-bg); border-color: var(--border-col);">
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -2416,7 +2420,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                         <input type="text" readonly value="${facLink}" class="flex-1 lux-input !h-7 !text-[11px] num-mono" dir="ltr">
                         <div class="flex items-center gap-1.5">
                             <button type="button" onclick="copyDeptLink('${facLink.replace(/'/g, "\\'")}')" class="btn-basma-advance !py-1 !px-3"><span>📋 نسخ الرابط</span></button>
-                            <button type="button" onclick="switchCompany('${c.id}'); closeBasmaMasterControl();" class="btn-lux btn-azure-primary !py-1 !px-3"><span>فتح المنشأة</span></button>
+                            <button type="button" onclick="switchCompany('${escAttrJs(c.id)}'); closeBasmaMasterControl();" class="btn-lux btn-azure-primary !py-1 !px-3"><span>فتح المنشأة</span></button>
                         </div>
                     </div>
                 </div>
@@ -2476,7 +2480,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url; a.download = `نسخة_احتياطية_منصة_بصمة_${new Date().toISOString().slice(0, 10)}.json`;
+        a.href = url; a.download = `نسخة_احتياطية_منصة_بصمة_${getBasmaLocalDateIso()}.json`;
         a.click(); URL.revokeObjectURL(url);
         showToast("📥 تم تحميل النسخة الاحتياطية الكاملة");
     };
@@ -2821,7 +2825,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }
 
         const pCfg = appData.platformConfig || {};
-        const issueDate = new Date().toISOString().slice(0, 10);
+        const issueDate = getBasmaLocalDateIso();
         const accent = blackAndWhite ? "#000000" : "#0369a1";
         const headerBg = blackAndWhite ? "#f8fafc" : "#f0f9ff";
 
@@ -2909,8 +2913,8 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color: var(--border-col);">
                         <span class="font-extrabold text-xs">📜 صورة إخراج القيد (فردي / عائلي)</span>
                         ${civil ? `<div class="flex gap-1.5">
-                            <button type="button" onclick="exportEmployeeCivilRegToPdf('${emp.id}', false)" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]">🖨️ تصدير إخراج القيد PDF (A4)</button>
-                            <button type="button" onclick="exportEmployeeCivilRegToPdf('${emp.id}', true)" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🖨️ أبيض وأسود</button>
+                            <button type="button" onclick="exportEmployeeCivilRegToPdf('${escAttrJs(emp.id)}', false)" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]">🖨️ تصدير إخراج القيد PDF (A4)</button>
+                            <button type="button" onclick="exportEmployeeCivilRegToPdf('${escAttrJs(emp.id)}', true)" class="btn-lux btn-dark-lux !py-1 !px-2.5 !text-[11px]">🖨️ أبيض وأسود</button>
                         </div>` : ''}
                     </div>
                     ${civil ? `<img src="${civil}" class="w-full max-h-72 object-contain rounded-lg bg-white border p-1">` : `<div class="py-6 text-xs font-bold opacity-60">لم يتم رفع صورة إخراج القيد لهذا الموظف</div>`}
@@ -3244,7 +3248,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
             return;
         }
         const p = calculateEmployeePayroll(emp);
-        const period = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const period = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const pCfg = appData.platformConfig || {};
 
         const reportMsg =

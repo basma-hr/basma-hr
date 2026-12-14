@@ -19,6 +19,7 @@
             demoUrl: "index.html?demo=vip",
             loginUrl: "index.html",
             apkUrl: "",
+            winExeUrl: "",
             facebookUrl: "",
             instagramUrl: "",
             announcement: {
@@ -258,6 +259,7 @@
                 d.demoUrl = val("p98_demoUrl").trim() || "index.html?demo=vip";
                 d.loginUrl = val("p98_loginUrl").trim() || "index.html";
                 d.apkUrl = val("p98_apkUrl").trim();
+                d.winExeUrl = val("p98_winExeUrl").trim();
                 d.facebookUrl = val("p98_facebookUrl").trim();
                 d.instagramUrl = val("p98_instagramUrl").trim();
 
@@ -580,6 +582,7 @@
                             <div><label class="block font-bold mb-1">🛠️ بريد الدعم الفني (Support):</label><input type="email" id="p98_supportEmail" value="${esc98(d.supportEmail || "support@basma-hr.com")}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">✉️ بريد المؤسّس (Alaa):</label><input type="email" id="p98_founderEmail" value="${esc98(d.founderEmail || "alaa@basma-hr.com")}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط تحميل تطبيق الأندرويد (APK):</label><input type="text" id="p98_apkUrl" value="${esc98(d.apkUrl || "")}" dir="ltr" placeholder="مثال: BasmaHR.apk أو رابط Google Drive" class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">💻 رابط تحميل برنامج الكمبيوتر (Windows EXE):</label><input type="text" id="p98_winExeUrl" value="${esc98(d.winExeUrl || "")}" dir="ltr" placeholder="مثال: Basma-HR-Setup-1.0.8.exe أو رابط GitHub Release / Drive" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط الديمو الحي:</label><input type="text" id="p98_demoUrl" value="${esc98(d.demoUrl)}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط دخول المشتركين:</label><input type="text" id="p98_loginUrl" value="${esc98(d.loginUrl)}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط صفحة فيسبوك:</label><input type="text" id="p98_facebookUrl" value="${esc98(d.facebookUrl || "")}" dir="ltr" placeholder="https://facebook.com/..." class="w-full lux-input num-mono"></div>
@@ -709,7 +712,7 @@
                     { k: "announcement", lbl: "📣 الشريط الإعلاني العلوي" },
                     { k: "video", lbl: "🎬 نافذة الفيديو الاحترافية" },
                     { k: "features", lbl: "⚙️ شبكة الميزات (Bento Grid)" },
-                    { k: "mobileApp", lbl: "📲 قسم تطبيق الأندرويد" },
+                    { k: "mobileApp", lbl: "💻 قسم برنامج الكمبيوتر والأندرويد" },
                     { k: "sectors", lbl: "🏢 شريط القطاعات المستهدفة" },
                     { k: "pricing", lbl: "💎 قسم الباقات والأسعار" },
                     { k: "faq", lbl: "❓ قسم الأسئلة الشائعة" },

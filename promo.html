@@ -1771,7 +1771,7 @@
             <nav class="nav-links" aria-label="أقسام الصفحة">
                 <a href="#videoShowcase">العرض المرئي</a>
                 <a href="#features">وحدات المنظومة</a>
-                <a href="#mobileApp">تطبيق الأندرويد</a>
+                <a href="#mobileApp">الكمبيوتر والأندرويد</a>
                 <a href="#pricing">الباقات والأسعار</a>
                 <a href="#faq">الأسئلة الشائعة</a>
             </nav>
@@ -1791,7 +1791,7 @@
         <div id="mobileDrawer" class="mobile-drawer">
             <a class="m-link" href="#videoShowcase" onclick="closeMobileDrawer()">🎬 العرض المرئي الرسمي</a>
             <a class="m-link" href="#features" onclick="closeMobileDrawer()">⚙️ وحدات المنظومة</a>
-            <a class="m-link" href="#mobileApp" onclick="closeMobileDrawer()">📲 تطبيق الأندرويد والويب</a>
+            <a class="m-link" href="#mobileApp" onclick="closeMobileDrawer()">💻 برنامج الكمبيوتر والأندرويد</a>
             <a class="m-link" href="#pricing" onclick="closeMobileDrawer()">💎 الباقات والأسعار</a>
             <a class="m-link" href="#faq" onclick="closeMobileDrawer()">❓ الأسئلة الشائعة</a>
             <div style="display:flex;gap:8px;margin-top:6px;">
@@ -1838,7 +1838,7 @@
 
                             <div class="hero-trust-row">
                                 <span class="hero-trust-pill">☁️ مزامنة سحابية آمنة RLS</span>
-                                <span class="hero-trust-pill">📲 ويب + تطبيق أندرويد</span>
+                                <span class="hero-trust-pill">💻 ويندوز أوفلاين + 📲 أندرويد + 🌐 ويب</span>
                                 <span class="hero-trust-pill">🖨️ عقود وسندات رسمية A4</span>
                                 <span class="hero-trust-pill">⚡ تهيئة وتدريب مباشر</span>
                             </div>
@@ -1930,18 +1930,21 @@
             <div class="container">
                 <div class="split-showcase-shell reveal">
                     <div class="split-light-pane">
-                        <span class="section-kicker" style="align-self:flex-start;">📲 ويب + تطبيق أندرويد مخصّص</span>
-                        <h2 id="appSecTitle">منشأتك في جيبك.. بمزامنة سحابية لحظية</h2>
+                        <span class="section-kicker" style="align-self:flex-start;">💻 برنامج ويندوز + 📲 أندرويد + 🌐 ويب</span>
+                        <h2 id="appSecTitle">منشأتك في جيبك وعلى حاسوبك.. أونلاين وأوفلاين</h2>
                         <p id="appSecDesc">
-                            واجهة هاتف مصمّمة خصيصاً لشاشات الأندرويد تحوّل الجداول العريضة (السجل الشامل ومسيّر الرواتب) إلى بطاقات ذكية واضحة، مع شريط تنقّل سفلي ومزامنة فورية مع الحاسوب.
+                            برنامج كمبيوتر متكامل لنظام Windows يعمل أوفلاين بقاعدة بيانات محلية وسحب مباشر من أجهزة ZKTeco عبر الشبكة مع مزامنة سحابية تلقائية، بجانب تطبيق أندرويد مخصّص وواجهة ويب سحابية.
                         </p>
                         <div class="app-checks-grid">
+                            <div class="app-check-pill">💻 برنامج Windows أوفلاين + قاعدة محلية</div>
+                            <div class="app-check-pill">🔌 سحب مباشر من ZKTeco عبر الشبكة</div>
                             <div class="app-check-pill">✅ بطاقات هاتف للرواتب والسجل</div>
                             <div class="app-check-pill">📷 ماسح دوام QR بكاميرا الهاتف</div>
                             <div class="app-check-pill">🔒 بوابات معزولة لرؤساء الأقسام</div>
                             <div class="app-check-pill">💬 قسائم رواتب بضغطة واتساب</div>
                         </div>
                         <div style="display:flex;flex-wrap:wrap;gap:12px;">
+                            <a id="appWinExeBtn" href="#" class="btn-lux btn-ocean-royal"><span>💻 تحميل برنامج الكمبيوتر (Windows EXE)</span></a>
                             <a id="appApkBtn" href="#" class="btn-lux btn-basma-advance"><span>📲 تحميل تطبيق الأندرويد (APK)</span></a>
                             <a id="appDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary"><span>👁️ افتح الديمو الآن</span></a>
                         </div>
@@ -1949,7 +1952,7 @@
 
                     <div class="basma-split-showcase-pane">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:18px;">
-                            <span style="padding:4px 12px;border-radius:9999px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;font-size:11px;font-weight:800;">WEB + ANDROID APP</span>
+                            <span style="padding:4px 12px;border-radius:9999px;background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.55);color:#fde68a;font-size:11px;font-weight:800;">WINDOWS EXE + ANDROID + WEB</span>
                             <span class="num-mono" style="font-size:11.5px;color:#7dd3fc;">Live Cloud Sync</span>
                         </div>
                         <div class="devices-composition">
@@ -2114,6 +2117,7 @@
             demoUrl: "index.html?demo=vip",
             loginUrl: "index.html",
             apkUrl: "",
+            winExeUrl: "",
             facebookUrl: "",
             instagramUrl: "",
             announcement: {
@@ -2632,12 +2636,41 @@
 
             const apkBtn = document.getElementById("appApkBtn");
             if (apkBtn) {
-                if (cfg.apkUrl && String(cfg.apkUrl).trim()) {
-                    apkBtn.href = cfg.apkUrl.trim();
+                const rawApk = String(cfg.apkUrl || "").trim();
+                if (rawApk) {
+                    apkBtn.href = rawApk;
                     apkBtn.setAttribute("download", "");
+                    if (/^https?:\/\//i.test(rawApk)) {
+                        apkBtn.target = "_blank";
+                        apkBtn.rel = "noopener noreferrer";
+                    } else {
+                        apkBtn.removeAttribute("target");
+                    }
                 } else {
+                    apkBtn.removeAttribute("download");
                     apkBtn.href = buildWaLink("مرحباً، أود الحصول على رابط تحميل تطبيق بصمة HR للأندرويد (APK).");
                     apkBtn.target = "_blank";
+                    apkBtn.rel = "noopener noreferrer";
+                }
+            }
+
+            const winExeBtn = document.getElementById("appWinExeBtn");
+            if (winExeBtn) {
+                const rawWin = String(cfg.winExeUrl || "").trim();
+                if (rawWin) {
+                    winExeBtn.href = rawWin;
+                    winExeBtn.setAttribute("download", "Basma-HR-Setup-1.0.8.exe");
+                    if (/^https?:\/\//i.test(rawWin)) {
+                        winExeBtn.target = "_blank";
+                        winExeBtn.rel = "noopener noreferrer";
+                    } else {
+                        winExeBtn.removeAttribute("target");
+                    }
+                } else {
+                    winExeBtn.removeAttribute("download");
+                    winExeBtn.href = buildWaLink("مرحباً، أود الحصول على رابط تحميل برنامج بصمة HR للكمبيوتر لنظام Windows (Basma-HR-Setup-1.0.8.exe).");
+                    winExeBtn.target = "_blank";
+                    winExeBtn.rel = "noopener noreferrer";
                 }
             }
 

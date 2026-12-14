@@ -1,3 +1,24 @@
+// v107: دوال التاريخ المحلي (تمنع خطأ انحراف منتصف الليل UTC) وتعقيم معاملات الأزرار
+window.getBasmaLocalDateIso = function(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    if (isNaN(d.getTime())) return "";
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+window.getBasmaLocalMonthIso = function(dateObj) {
+    const d = dateObj instanceof Date ? dateObj : new Date();
+    if (isNaN(d.getTime())) return "";
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
+};
+window.escAttrJs = function(val) {
+    return String(val ?? "")
+        .replace(/\\/g, "\\\\")
+        .replace(/'/g, "\\'")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\r|\n/g, " ");
+};
+
 // ==================== 01. النواة الأساسية، المتغيرات العامة، والجداول والرواتب الأولية ====================
 const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") || "").trim().toLowerCase().replace(/[^a-z0-9_\-]/g, "");
         const BASMA_STORAGE_KEY = BASMA_CLIENT_SLUG ? ("hr_royal_os_v26_c_" + BASMA_CLIENT_SLUG) : "hr_royal_os_v26";
@@ -446,8 +467,8 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                     <td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td>
                     <td class="p-2 border" style="border-color: var(--border-subtle);">
                         <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="loadEmployeeToForm('${e.id}')" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>تعديل</span></button>
-                            <button onclick="deleteEmployeeById('${e.id}')" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>حذف</span></button>
+                            <button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>تعديل</span></button>
+                            <button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>حذف</span></button>
                         </div>
                     </td>
                 </tr>`;
@@ -551,7 +572,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
 
             document.getElementById("pay_orgHeader").innerText = curComp().name;
             document.getElementById("pay_periodLabel").innerText = document.getElementById("pay_month")?.value || "2026-11";
-            document.getElementById("pay_issueDate").innerText = new Date().toISOString().slice(0, 10);
+            document.getElementById("pay_issueDate").innerText = getBasmaLocalDateIso();
 
             const list = getFilteredPayrollEmployees();
             let sumBase = 0, sumHours = 0, sumOtHours = 0, sumOtPay = 0, sumShortHours = 0, sumShortDed = 0, sumBonus = 0, sumManualDed = 0, sumNet = 0;
@@ -830,7 +851,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             if (!name) { alert("يرجى إدخال اسم المنشأة الجديدة!"); return; }
             const compId = "comp_" + Date.now(), deptList = deptsRaw.split(/[،,|]/).map(s => s.trim()).filter(Boolean), deptObj = {}, deptPasses = {};
             (deptList.length ? deptList : ["الإدارة العامة", "المحاسبة", "التشغيل"]).forEach((d, idx) => { deptObj[d] = [`موظف رئيسي - ${d}`, `مساعد - ${d}`]; deptPasses[d] = `dept${idx + 1}2026`; });
-            appData.companies[compId] = { id: compId, name: name, cloudUrl: "sync.php", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [{ id: "1001", name: OWNER_NAME, mainDept: Object.keys(deptObj)[0], subDept: Object.values(deptObj)[0][0], natId: "07220015406", dob: "1989-03-15", phone: OWNER_PHONE, hireDate: new Date().toISOString().slice(0,10), endDate: "", shift: "دوام كامل", salary: 2500000, workHours: 208, bonus: 0, deductions: 0, custom: "B+", notes: OWNER_ROLE }] };
+            appData.companies[compId] = { id: compId, name: name, cloudUrl: "sync.php", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [{ id: "1001", name: OWNER_NAME, mainDept: Object.keys(deptObj)[0], subDept: Object.values(deptObj)[0][0], natId: "07220015406", dob: "1989-03-15", phone: OWNER_PHONE, hireDate: getBasmaLocalDateIso(), endDate: "", shift: "دوام كامل", salary: 2500000, workHours: 208, bonus: 0, deductions: 0, custom: "B+", notes: OWNER_ROLE }] };
             appData.activeCompanyId = compId; activeMasterFilter = "الكل"; closeNewCompanyModal(); await persistData(); showToast(`تم إنشاء منشأة (${name}) بنجاح`);
         }
 
@@ -992,12 +1013,12 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("kpi-payroll").innerText = payroll.toLocaleString();
             document.getElementById("deptCardsGrid").innerHTML = Object.keys(curComp().departments).map(dept => {
                 const list = emps.filter(e => e.mainDept === dept), act = list.filter(e => getStatus(e.endDate) === "على رأس عمله").length, minors = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a < 18; }).length;
-                return `<div onclick="openDeptArchive('${dept}')" class="lux-card lux-card-hover p-3.5 cursor-pointer"><div class="flex items-center justify-between mb-2"><span class="font-title font-bold text-xs">${dept}</span><span class="px-2.5 py-0.5 rounded-full text-xs num-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">${list.length}</span></div><p class="text-[11px] text-slate-400 font-semibold">نشط: <b class="text-cyan-400 num-mono">${act}</b> | متوقف: <b class="text-rose-400 num-mono">${list.length - act}</b> | قاصر: <b class="text-amber-400 num-mono">${minors}</b></p></div>`;
+                return `<div onclick="openDeptArchive('${escAttrJs(dept)}')" class="lux-card lux-card-hover p-3.5 cursor-pointer"><div class="flex items-center justify-between mb-2"><span class="font-title font-bold text-xs">${dept}</span><span class="px-2.5 py-0.5 rounded-full text-xs num-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">${list.length}</span></div><p class="text-[11px] text-slate-400 font-semibold">نشط: <b class="text-cyan-400 num-mono">${act}</b> | متوقف: <b class="text-rose-400 num-mono">${list.length - act}</b> | قاصر: <b class="text-amber-400 num-mono">${minors}</b></p></div>`;
             }).join("");
             if (document.body.classList.contains("v90-smart-dash-active")) return;
             document.getElementById("dashboardQuickTable").innerHTML = emps.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate);
-                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "-"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "-"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${e.id}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${e.id}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
+                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "-"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "-"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
             }).join("");
         }
 
@@ -1071,7 +1092,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
 
         function renderQuickEmployeeChips() {
             const container = document.getElementById("quickEmployeeChips"); if (!container) return;
-            container.innerHTML = curComp().employees.slice(0, 12).map(e => `<button type="button" onclick="selectEmployeeFromChip('${e.id}')" class="date-chip"><span class="num-mono font-bold">${e.id}</span> — ${e.name}</button>`).join("");
+            container.innerHTML = curComp().employees.slice(0, 12).map(e => `<button type="button" onclick="selectEmployeeFromChip('${escAttrJs(e.id)}')" class="date-chip"><span class="num-mono font-bold">${e.id}</span> — ${e.name}</button>`).join("");
         }
         function selectEmployeeFromChip(empId) { document.getElementById("smartSearchInput").value = empId; currentSearchedEmpId = empId; runSmartSearch(); }
         function triggerExplicitSearch() { const inputEl = document.getElementById("smartSearchInput"); if (!inputEl.value.trim() && curComp().employees[0]) inputEl.value = curComp().employees[0].id; runSmartSearch(); inputEl.focus(); }
@@ -1093,12 +1114,12 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
 
         function renderMasterTable() {
             const emps = curComp().employees, depts = ["الكل", ...Object.keys(curComp().departments)];
-            document.getElementById("sheetTabsBar").innerHTML = depts.map(d => { const cnt = d === "الكل" ? emps.length : emps.filter(e => e.mainDept === d).length; return `<button onclick="activeMasterFilter='${d}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${d === 'الكل' ? 'السجل الشامل' : d} (${cnt})</span></button>`; }).join("");
+            document.getElementById("sheetTabsBar").innerHTML = depts.map(d => { const cnt = d === "الكل" ? emps.length : emps.filter(e => e.mainDept === d).length; return `<button onclick="activeMasterFilter='${escAttrJs(d)}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${d === 'الكل' ? 'السجل الشامل' : d} (${cnt})</span></button>`; }).join("");
             const q = (document.getElementById("masterQuickFilter")?.value || "").trim().toLowerCase();
             const list = emps.filter(e => { if (activeMasterFilter !== "الكل" && e.mainDept !== activeMasterFilter) return false; if (q) { const blob = `${e.id} ${e.name} ${e.subDept} ${e.natId} ${e.phone} ${e.notes}`.toLowerCase(); if (!blob.includes(q)) return false; } return true; });
             document.getElementById("masterTableBody").innerHTML = list.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate), srv = calcService(e.hireDate, e.endDate);
-                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.natId || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.dob || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.phone || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.endDate || "—"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${srv}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${e.custom || "—"}</td><td class="p-2 border text-right" style="border-color: var(--border-subtle);">${e.notes || "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${e.id}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${e.id}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
+                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.natId || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.dob || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.phone || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.endDate || "—"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${srv}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${e.custom || "—"}</td><td class="p-2 border text-right" style="border-color: var(--border-subtle);">${e.notes || "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
             }).join("");
         }
 
@@ -1128,7 +1149,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             if (fMain !== "الكل") title += ` — قسم ${fMain}`; if (fSub !== "الكل") title += ` (${fSub})`; if (fStat !== "الكل") title += ` — ${fStat}`;
             if (extraTitle) title += ` (${extraTitle})`;
             if (title === "تقرير الموظفين") title = "التقرير الشامل المعتمد لكافة موظفي المنشأة";
-            const nowStr = new Date().toISOString().slice(0, 10);
+            const nowStr = getBasmaLocalDateIso();
             document.getElementById("reportDynamicTitle").innerText = title; document.getElementById("reportDateSub").innerText = nowStr;
             document.getElementById("rep_refNo").innerText = `REF-HR-${nowStr.replace(/-/g,"")}-${filtered.length}`;
             document.getElementById("rep_appliedFiltersBar").innerHTML = `<span><b>المنشأة:</b> ${curComp().name} | <b>القسم:</b> (${fMain}) | <b>الحالة:</b> (${fStat})</span><span><b>${OWNER_ROLE}:</b> ${OWNER_NAME} (<span dir="ltr" class="num-mono">${OWNER_PHONE}</span>)</span>`;

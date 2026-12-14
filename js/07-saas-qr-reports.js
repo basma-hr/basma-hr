@@ -39,7 +39,7 @@
             if (c.ownerPhone === undefined) c.ownerPhone = "";
             if (c.subscriptionEnd === undefined) c.subscriptionEnd = "";
             if (c.saasNotes === undefined) c.saasNotes = "";
-            if (!c.createdAt) c.createdAt = new Date().toISOString().slice(0, 10);
+            if (!c.createdAt) c.createdAt = getBasmaLocalDateIso();
         });
     }
     ensureV76CompanySchemas();
@@ -57,7 +57,7 @@
     function addDaysIsoV76(days) {
         const d = new Date();
         d.setDate(d.getDate() + Number(days || 0));
-        return d.toISOString().slice(0, 10);
+        return getBasmaLocalDateIso(d);
     }
 
     function calcDaysLeftV76(dateStr) {
@@ -383,7 +383,7 @@
                     maxEmployees,
                     subscriptionEnd,
                     saasNotes,
-                    createdAt: new Date().toISOString().slice(0, 10),
+                    createdAt: getBasmaLocalDateIso(),
                     cloudUrl: "sync.php",
                     autoSync: true,
                     deptPermissions: deptPerms,
@@ -753,12 +753,12 @@
 
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-col);">
                         <div class="flex flex-wrap items-center gap-1.5">
-                            <button type="button" onclick="switchCompany('${c.id}'); document.getElementById('v76FacilitiesConsoleModal')?.remove();" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>👁️ فتح المنشأة</span></button>
-                            <button type="button" onclick="openFacilityEditorModalV76('${c.id}')" class="btn-lux btn-ocean-royal !py-1 !px-3.5 !text-[11px]"><span>✏️ تعديل / ربط إيميل</span></button>
-                            <button type="button" onclick="toggleFacilityStatusV76('${c.id}')" class="btn-lux ${isSusp ? 'btn-emerald-wa' : 'btn-basma-advance'} !py-1 !px-3.5 !text-[11px]"><span>${isSusp ? '▶️ تفعيل الاشتراك' : '⏸️ تعليق مؤقت'}</span></button>
-                            <button type="button" onclick="sendFacilityWelcomeWhatsAppV76('${c.id}')" class="btn-lux btn-emerald-wa !py-1 !px-3.5 !text-[11px]"><span>💬 ترحيب واتساب</span></button>
+                            <button type="button" onclick="switchCompany('${escAttrJs(c.id)}'); document.getElementById('v76FacilitiesConsoleModal')?.remove();" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>👁️ فتح المنشأة</span></button>
+                            <button type="button" onclick="openFacilityEditorModalV76('${escAttrJs(c.id)}')" class="btn-lux btn-ocean-royal !py-1 !px-3.5 !text-[11px]"><span>✏️ تعديل / ربط إيميل</span></button>
+                            <button type="button" onclick="toggleFacilityStatusV76('${escAttrJs(c.id)}')" class="btn-lux ${isSusp ? 'btn-emerald-wa' : 'btn-basma-advance'} !py-1 !px-3.5 !text-[11px]"><span>${isSusp ? '▶️ تفعيل الاشتراك' : '⏸️ تعليق مؤقت'}</span></button>
+                            <button type="button" onclick="sendFacilityWelcomeWhatsAppV76('${escAttrJs(c.id)}')" class="btn-lux btn-emerald-wa !py-1 !px-3.5 !text-[11px]"><span>💬 ترحيب واتساب</span></button>
                         </div>
-                        <button type="button" ${delDisabled} onclick="deleteCompanyEntityV76('${c.id}')" class="btn-lux btn-crimson-lux !py-1 !px-3.5 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
+                        <button type="button" ${delDisabled} onclick="deleteCompanyEntityV76('${escAttrJs(c.id)}')" class="btn-lux btn-crimson-lux !py-1 !px-3.5 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
                     </div>
                 </div>
             `;
@@ -898,9 +898,9 @@
                                         <div class="text-[11px] opacity-80 num-mono" dir="ltr">📧 ${window.escapeHtmlV75(c.ownerEmail || 'بدون إيميل')} | ${c.status === 'suspended' ? '🔴 موقوفة' : '🟢 نشطة'}</div>
                                     </div>
                                     <div class="flex flex-wrap items-center gap-1.5">
-                                        <button type="button" onclick="openFacilityEditorModalV76('${c.id}')" class="btn-lux btn-ocean-royal !py-1 !px-3 !text-[11px]"><span>✏️ تعديل وربط إيميل</span></button>
-                                        <button type="button" onclick="switchCompany('${c.id}'); closeBasmaMasterControl();" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>فتح</span></button>
-                                        <button type="button" ${delDis} onclick="deleteCompanyEntityV76('${c.id}')" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
+                                        <button type="button" onclick="openFacilityEditorModalV76('${escAttrJs(c.id)}')" class="btn-lux btn-ocean-royal !py-1 !px-3 !text-[11px]"><span>✏️ تعديل وربط إيميل</span></button>
+                                        <button type="button" onclick="switchCompany('${escAttrJs(c.id)}'); closeBasmaMasterControl();" class="btn-lux btn-azure-primary !py-1 !px-3 !text-[11px]"><span>فتح</span></button>
+                                        <button type="button" ${delDis} onclick="deleteCompanyEntityV76('${escAttrJs(c.id)}')" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-[11px]"><span>🗑️ حذف المنشأة</span></button>
                                     </div>
                                 </div>
                             `;
@@ -966,7 +966,7 @@
                         </div>
                         <div class="text-[11px] opacity-75 mt-0.5">${window.escapeHtmlV75(u.display_name || '')} • المنشأة: <b>${window.escapeHtmlV75(compName)}</b></div>
                     </div>
-                    ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${u.user_id}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
+                    ${!isSelf ? `<button type="button" onclick="revokeServerUserRoleV75('${escAttrJs(u.user_id)}', '${window.escapeHtmlV75(u.email)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-3 !text-[10.5px]"><span>سحب الصلاحية</span></button>` : ''}
                 </div>
             `;
         }).join("");
@@ -1879,7 +1879,7 @@
                     <div class="font-bold opacity-85">${window.escapeHtmlV75(detailLabel)} • مجموع الشهر (${ym}): <b class="num-mono">${emp.monthlyAttendance[ym].totalHours} س</b></div>
                     ${saveNote}
                     <div class="pt-1">
-                        <button type="button" onclick="closeQrAttendanceScannerV77(); openEmployeeAttendanceModal('${safeEid}', '${ym}');" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>🕒 عرض سجل حركات (${window.escapeHtmlV75(emp.name)}) لشهر ${ym}</span></button>
+                        <button type="button" onclick="closeQrAttendanceScannerV77(); openEmployeeAttendanceModal('${safeEid}', '${escAttrJs(ym)}');" class="btn-lux btn-azure-primary !py-1 !px-3.5 !text-[11px]"><span>🕒 عرض سجل حركات (${window.escapeHtmlV75(emp.name)}) لشهر ${ym}</span></button>
                     </div>
                 </div>
             `;
@@ -2422,7 +2422,7 @@
         if (fSS === "uninsured") title += " — غير المسجّلين بالتأمينات";
         if (extraTitle) title += ` (${extraTitle})`;
 
-        const nowStr = new Date().toISOString().slice(0, 10);
+        const nowStr = getBasmaLocalDateIso();
         const refNo = `REF-HR-${nowStr.replace(/-/g, "")}-${filtered.length}`;
 
         const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.innerText = v; };
@@ -3459,7 +3459,7 @@
                 </div>
                 <div style="text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
-                    <div>عدد الموظفين: ${count} | تاريخ الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                    <div>عدد الموظفين: ${count} | تاريخ الطباعة: ${getBasmaLocalDateIso()}</div>
                 </div>
             </div>
         `;
@@ -4872,7 +4872,7 @@
                 bar.innerHTML = depts.map(d => {
                     const cnt = d === "الكل" ? targetSubset.length : targetSubset.filter(e => e.mainDept === d).length;
                     const lbl = d === "الكل" ? (isAct ? "كل الشغالين" : "كل المتوقفين") : d;
-                    return `<button onclick="activeMasterFilter='${d}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${lbl} (${cnt})</span></button>`;
+                    return `<button onclick="activeMasterFilter='${escAttrJs(d)}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${lbl} (${cnt})</span></button>`;
                 }).join("");
             }
         }
@@ -5338,7 +5338,7 @@
                 </div>
                 <div style="flex:1;text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
-                    <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                    <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${getBasmaLocalDateIso()}</div>
                 </div>
             </div>
             `;
@@ -6721,7 +6721,7 @@
                 </div>
                 <div style="flex:1;text-align:left;font-size:9.5px;font-weight:800;">
                     <div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)} — ${esc(pCfg.ownerPhone || OWNER_PHONE)}</div>
-                    <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${new Date().toISOString().slice(0, 10)}</div>
+                    <div>عدد الموظفين: ${count} | أيام الشهر: ${daysCount} | الطباعة: ${getBasmaLocalDateIso()}</div>
                 </div>
             </div>
             `;

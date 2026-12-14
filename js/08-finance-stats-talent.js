@@ -85,7 +85,7 @@
                 loanHost.innerHTML = `
                     <div class="v85-loan-warn-box">
                         <span>📅 يوجد <b>قسط سلفة مقسّطة</b> بقيمة <b class="num-mono">${loanInst.toLocaleString()} ${c}</b> يُجمع تلقائياً في عمود السلف بالمسير.</span>
-                        <button type="button" onclick="if(typeof switchFinDrawerTabV86==='function'){ switchFinDrawerTabV86('loan'); } else { closeDeptActiveFinanceModal(); openLoanInstallmentModal('${emp.id}'); }" class="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10px] font-black">إدارة / حذف القسط</button>
+                        <button type="button" onclick="if(typeof switchFinDrawerTabV86==='function'){ switchFinDrawerTabV86('loan'); } else { closeDeptActiveFinanceModal(); openLoanInstallmentModal('${escAttrJs(emp.id)}'); }" class="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10px] font-black">إدارة / حذف القسط</button>
                     </div>
                 `;
             } else {
@@ -121,8 +121,8 @@
                                 <div class="text-[10px] opacity-75 font-bold">${lg.note ? esc(lg.note) + ' | ' : ''}<span class="num-mono">${esc(lg.time || '')}</span></div>
                             </div>
                             <div class="flex items-center gap-1">
-                                <button type="button" onclick="startEditFinanceLog('${emp.id}', ${idx})" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-extrabold">✏️ تعديل</button>
-                                <button type="button" onclick="deleteFinanceLogEntry('${emp.id}', ${idx})" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">🗑️ حذف</button>
+                                <button type="button" onclick="startEditFinanceLog('${escAttrJs(emp.id)}', ${idx})" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-extrabold">✏️ تعديل</button>
+                                <button type="button" onclick="deleteFinanceLogEntry('${escAttrJs(emp.id)}', ${idx})" class="px-2.5 py-1 rounded-full bg-rose-600 text-white text-[10.5px] font-extrabold">🗑️ حذف</button>
                             </div>
                         </div>
                     `;
@@ -215,7 +215,7 @@
 
         if (!Array.isArray(emp.financeLogs)) emp.financeLogs = [];
         const c = emp.currency || "ل.س قديم";
-        const activePeriod = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const activePeriod = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
 
         if (editingFinanceLogIndex >= 0 && emp.financeLogs[editingFinanceLogIndex]) {
             const oldLg = emp.financeLogs[editingFinanceLogIndex];
@@ -639,7 +639,7 @@
 
     function applyQuickFilterToTablesV86() {
         const qf = window.v86BarQuickFilter || "الكل";
-        const curYm = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curYm = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const empMap = new Map((curComp()?.employees || []).map(e => [String(e.id || "").trim(), e]));
 
         ["dashboardQuickTable", "masterTableBody", "payrollTableBody"].forEach(tbId => {
@@ -935,8 +935,8 @@
                 <input type="text" id="v86_lvReason" placeholder="مثال: إجازة مبررة / ظرف عائلي..." class="w-full lux-input">
             </div>
             <div class="flex items-center justify-between gap-2 pt-1">
-                <button type="button" onclick="resetEmbeddedLeaveV86('${emp.id}')" class="btn-lux btn-crimson-lux !py-1.5 !px-3 !text-[11px]">🧹 تصفير الإجازات</button>
-                <button type="button" onclick="saveEmbeddedLeaveV86('${emp.id}')" class="btn-basma-leave !py-1.5 !px-5">💾 تسجيل الإجازة</button>
+                <button type="button" onclick="resetEmbeddedLeaveV86('${escAttrJs(emp.id)}')" class="btn-lux btn-crimson-lux !py-1.5 !px-3 !text-[11px]">🧹 تصفير الإجازات</button>
+                <button type="button" onclick="saveEmbeddedLeaveV86('${escAttrJs(emp.id)}')" class="btn-basma-leave !py-1.5 !px-5">💾 تسجيل الإجازة</button>
             </div>
             <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-col);">
                 <div class="font-black text-purple-700">📋 سجل إجازات الموظف (${logs.length}):</div>
@@ -948,7 +948,7 @@
                                 <div class="font-black text-xs">🌴 ${esc(lg.mode || 'يومي')}: ${esc(lg.amount)} (${esc(lg.equivDays)} يوم)</div>
                                 <div class="text-[10px] opacity-75">${esc(lg.reason || '—')} | <span class="num-mono">${esc(lg.time || '')}</span></div>
                             </div>
-                            <button type="button" onclick="deleteEmbeddedLeaveLogV86('${emp.id}', ${idx})" class="px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black">🗑️ حذف</button>
+                            <button type="button" onclick="deleteEmbeddedLeaveLogV86('${escAttrJs(emp.id)}', ${idx})" class="px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black">🗑️ حذف</button>
                         </div>
                     `).join("")}</div>`
                 }
@@ -1030,7 +1030,7 @@
                 <input type="text" id="v86_lnNote" placeholder="مثال: سلفة سكن / علاج..." class="w-full lux-input">
             </div>
             <div class="flex justify-end">
-                <button type="button" onclick="saveEmbeddedLoanPlanV86('${emp.id}')" class="btn-basma-advance !py-1.5 !px-5">💾 اعتماد خطة التقسيط</button>
+                <button type="button" onclick="saveEmbeddedLoanPlanV86('${escAttrJs(emp.id)}')" class="btn-basma-advance !py-1.5 !px-5">💾 اعتماد خطة التقسيط</button>
             </div>
             <div class="pt-2 border-t space-y-1.5" style="border-color: var(--border-col);">
                 <div class="font-black text-amber-800">📋 خطط التقسيط الحالية (${plans.length}):</div>
@@ -1042,7 +1042,7 @@
                                 <div class="font-black text-xs">📅 قسط: ${(Number(ln.monthlyInstallment)||0).toLocaleString()} ${esc(c)}/شهر</div>
                                 <div class="text-[10px] opacity-75">الأصل: ${(Number(ln.totalAmount)||0).toLocaleString()} | المتبقي: <b>${(Number(ln.remainingAmount)||0).toLocaleString()}</b>${ln.note ? ' | ' + esc(ln.note) : ''}</div>
                             </div>
-                            <button type="button" onclick="deleteEmbeddedLoanPlanV86('${emp.id}', '${esc(ln.id)}')" class="px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black">🗑️ حذف</button>
+                            <button type="button" onclick="deleteEmbeddedLoanPlanV86('${escAttrJs(emp.id)}', '${esc(ln.id)}')" class="px-2 py-1 rounded-full bg-rose-600 text-white text-[10px] font-black">🗑️ حذف</button>
                         </div>
                     `).join("")}</div>`
                 }
@@ -1061,7 +1061,7 @@
         if (!Array.isArray(emp.loanPlans)) emp.loanPlans = [];
         emp.loanPlans.push({
             id: "ln_" + Date.now(),
-            createdAt: new Date().toISOString().slice(0, 10),
+            createdAt: getBasmaLocalDateIso(),
             totalAmount: amt,
             remainingAmount: amt,
             months,
@@ -1541,7 +1541,7 @@
             <div class="doc-hdr">
                 <div style="flex:1;">
                     <h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(s.compName)}</h1>
-                    <div class="sub">التقرير التنفيذي للتحليل الإحصائي والمالي ودورة الموظفين (${new Date().toISOString().slice(0, 10)})</div>
+                    <div class="sub">التقرير التنفيذي للتحليل الإحصائي والمالي ودورة الموظفين (${getBasmaLocalDateIso()})</div>
                 </div>
                 <div class="doc-hdr-dept-hero">
                     <span class="doc-hdr-dept-kicker">نطاق التحليل</span>
@@ -1595,7 +1595,7 @@
             { width: 13 }, { width: 12 }, { width: 12 }, { width: 13 },
             { width: 10 }, { width: 13 }, { width: 13 }, { width: 16 }, { width: 16 }
         ];
-        const r1 = ws.addRow([`${s.compName} — التحليل الإحصائي والمالي ودورة الموظفين (${new Date().toISOString().slice(0, 10)})`]);
+        const r1 = ws.addRow([`${s.compName} — التحليل الإحصائي والمالي ودورة الموظفين (${getBasmaLocalDateIso()})`]);
         r1.height = 28; ws.mergeCells("A1:M1");
         r1.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF0F294A" } };
         r1.getCell(1).font = { name: "Arial", size: 12, bold: true, color: { argb: "FFBAE6FD" } };
@@ -1813,7 +1813,7 @@
 
     // ---- (ب) حساب الدرجة الموضوعية الآلية للموظف (40 نقطة من بيانات المنصة الفعلية) ----
     function computeObjectivePerfScoreV87(emp) {
-        const ym = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const ym = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const p = calculateEmployeePayroll(emp);
         let attScore = 20;
         if (p.calcMode === "ساعات") {
@@ -2064,7 +2064,7 @@
 
         req.status = approve ? "معتمد" : "مرفوض";
         req.hrNote = note.trim() || (approve ? "معتمد" : "مرفوض");
-        req.resolvedAt = new Date().toISOString().slice(0, 10);
+        req.resolvedAt = getBasmaLocalDateIso();
 
         if (approve && emp) {
             if (req.type === "إجازة") {
@@ -2357,7 +2357,7 @@
             mainDept: emp.mainDept,
             subDept: emp.subDept || "",
             cycleType: document.getElementById("v87_pfCycle")?.value || "تقييم ربع سنوي",
-            period: document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7),
+            period: document.getElementById("pay_month")?.value || getBasmaLocalMonthIso(),
             autoScore: auto.totalAuto,
             qualityScore: q, speedScore: sp, teamworkScore: tm, safetyScore: sf,
             totalScore,
@@ -2367,7 +2367,7 @@
             newSubDept: (document.getElementById("v87_pfNewSub")?.value || "").trim(),
             notes: (document.getElementById("v87_pfNote")?.value || "").trim(),
             applied: false,
-            createdAt: new Date().toISOString().slice(0, 10),
+            createdAt: getBasmaLocalDateIso(),
             reviewedBy: OWNER_NAME
         };
         comp.performanceReviews.unshift(rev);
@@ -2391,7 +2391,7 @@
         if (!skipConfirm && !confirm(`هل تريد تنفيذ قرار (${rev.decision}) على ملف الموظف (${emp.name}) الآن؟`)) return;
 
         if (!Array.isArray(emp.promotionHistory)) emp.promotionHistory = [];
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getBasmaLocalDateIso();
         if (rev.decision === "زيادة راتب") {
             const oldSal = Number(emp.salary) || 0;
             const addAmt = rev.salaryRaisePct > 0 ? Math.round(oldSal * (rev.salaryRaisePct / 100)) : (Number(rev.salaryRaiseAmt) || 0);
@@ -2649,7 +2649,7 @@
                 id: "job_" + Date.now(),
                 ...payload,
                 status: "مفتوح",
-                createdAt: new Date().toISOString().slice(0, 10)
+                createdAt: getBasmaLocalDateIso()
             });
         }
         document.getElementById("v87JobModal")?.remove();
@@ -2812,7 +2812,7 @@
             stage: "جديد",
             interviewScore: 0,
             interviewNote: "",
-            appliedAt: new Date().toISOString().slice(0, 10),
+            appliedAt: getBasmaLocalDateIso(),
             convertedEmpId: ""
         });
         document.getElementById("v87AppModal")?.remove();
@@ -2869,7 +2869,7 @@
             gender: ap.gender || "ذكر",
             maritalStatus: ap.maritalStatus || "عازب",
             phone: ap.phone || "",
-            hireDate: new Date().toISOString().slice(0, 10),
+            hireDate: getBasmaLocalDateIso(),
             endDate: "",
             shift: job?.shift || (ap.preferredShift && ap.preferredShift !== "مرن / أي وردية" ? ap.preferredShift : "دوام كامل"),
             salary: salNum,
@@ -2911,7 +2911,7 @@
         const fDept = window.v87LndDeptFilter || "الكل";
         const depts = Object.keys(comp.departments || {});
         const filteredRecs = recs.filter(r => fDept === "الكل" || r.mainDept === fDept);
-        const nowStr = new Date().toISOString().slice(0, 10);
+        const nowStr = getBasmaLocalDateIso();
 
         return `
             ${expList.length ? `
@@ -3041,7 +3041,7 @@
         const courses = comp.trainingCatalog || [];
         if (!emps.length) { alert("لا يوجد موظفون مسجّلون بعد!"); return; }
         const esc = window.escapeHtmlV75 || (s => String(s ?? ""));
-        const today = new Date().toISOString().slice(0, 10);
+        const today = getBasmaLocalDateIso();
         document.getElementById("v87TrRecModal")?.remove();
         document.body.insertAdjacentHTML("beforeend", `
             <div id="v87TrRecModal" class="fixed inset-0 z-[9996] bg-slate-950/75 flex items-center justify-center p-4" onclick="if(event.target===this) this.remove()">
@@ -3077,13 +3077,13 @@
         const emp = comp.employees.find(e => String(e.id) === String(document.getElementById("v87_trEmp")?.value));
         const crs = comp.trainingCatalog.find(c => String(c.id) === String(document.getElementById("v87_trCourse")?.value));
         if (!emp || !crs) return;
-        const doneDate = document.getElementById("v87_trDate")?.value || new Date().toISOString().slice(0, 10);
+        const doneDate = document.getElementById("v87_trDate")?.value || getBasmaLocalDateIso();
         let expDate = "";
         if ((Number(crs.validMonths) || 0) > 0) {
-            const d = new Date(doneDate);
+            const d = /^\d{4}-\d{2}-\d{2}$/.test(doneDate) ? new Date(doneDate + "T00:00:00") : new Date(doneDate);
             if (!isNaN(d)) {
                 d.setMonth(d.getMonth() + Number(crs.validMonths));
-                expDate = d.toISOString().slice(0, 10);
+                expDate = getBasmaLocalDateIso(d);
             }
         }
         comp.trainingRecords.unshift({
@@ -3156,7 +3156,7 @@
     window.v88EssSelectedMonth = window.v88EssSelectedMonth || "";
 
     function getEmpEssAttendanceDetailsV88(emp, requestedYm = "") {
-        const curYm = document.getElementById("pay_month")?.value || new Date().toISOString().slice(0, 7);
+        const curYm = document.getElementById("pay_month")?.value || getBasmaLocalMonthIso();
         const archivedMonths = Object.keys(emp?.monthlyAttendance || {}).sort().reverse();
         const allMonths = Array.from(new Set([curYm, ...archivedMonths])).sort().reverse();
         const activeMonth = requestedYm && allMonths.includes(requestedYm)
@@ -3464,7 +3464,7 @@
                             <input type="number" id="v87_essAdvAmt" min="1" step="1000" placeholder="أدخل المبلغ..." class="w-full lux-input num-mono text-center font-black">
                         </div>
                         <div id="v87_essPunchFields" class="hidden grid grid-cols-2 gap-2">
-                            <div><label class="block font-bold mb-1">تاريخ البصمة الناقصة:</label><input type="date" id="v87_essPunchDate" value="${att.missingDaysList[0]?.date || new Date().toISOString().slice(0,10)}" class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">تاريخ البصمة الناقصة:</label><input type="date" id="v87_essPunchDate" value="${att.missingDaysList[0]?.date || getBasmaLocalDateIso()}" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">الوقت الفعلي (دخول/خروج):</label><input type="text" id="v87_essPunchTime" placeholder="مثال: خروج 17:00" class="w-full lux-input text-center font-bold"></div>
                         </div>
                         <div>
@@ -3648,7 +3648,7 @@
             status: "بانتظار توصية القسم",
             deptNote: "",
             hrNote: "",
-            createdAt: new Date().toISOString().slice(0, 10),
+            createdAt: getBasmaLocalDateIso(),
             resolvedAt: ""
         });
         await persistData();
@@ -3839,7 +3839,7 @@
             stage: "جديد",
             interviewScore: 0,
             interviewNote: "",
-            appliedAt: new Date().toISOString().slice(0, 10),
+            appliedAt: getBasmaLocalDateIso(),
             convertedEmpId: ""
         });
         await pushToCloud(true);
@@ -3965,7 +3965,7 @@
         }
         const bodyHtml = `
             <div class="doc-hdr">
-                <div style="flex:1;"><h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(comp.name)}</h1><div class="sub">${esc(title)} (${new Date().toISOString().slice(0,10)})</div></div>
+                <div style="flex:1;"><h1>${esc(pCfg.platformName || 'منصة بصمة')} — ${esc(comp.name)}</h1><div class="sub">${esc(title)} (${getBasmaLocalDateIso()})</div></div>
                 <div class="doc-hdr-dept-hero"><span class="doc-hdr-dept-kicker">التقرير</span><span class="doc-hdr-dept-name">${esc(title)}</span></div>
                 <div style="flex:1;text-align:left;font-size:9.5px;font-weight:800;"><div>إعداد: ${esc(pCfg.ownerName || OWNER_NAME)}</div><div>عدد السجلات: ${rows.length}</div></div>
             </div>

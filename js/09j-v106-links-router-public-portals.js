@@ -550,7 +550,9 @@
                 name: payload.company_name || "منصة بصمة",
                 departments: appData.companies[cid]?.departments || { [payload.employee?.mainDept || "عام"]: [payload.employee?.subDept || "عام"] },
                 employees: [payload.employee],
-                essRequests: Array.isArray(payload.ess_requests) ? payload.ess_requests : []
+                essRequests: Array.isArray(payload.ess_requests) ? payload.ess_requests : [],
+                trainingRecords: Array.isArray(payload.training_records) ? payload.training_records : [],
+                performanceReviews: Array.isArray(payload.performance_reviews) ? payload.performance_reviews : []
             };
             appData.activeCompanyId = cid;
         }

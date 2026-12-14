@@ -411,7 +411,7 @@
                             <button type="button" class="v97-sheet-item" onclick="v97GoTab('stats')"><span>📊</span><span>التحليل الإحصائي</span></button>
                             <button type="button" class="v97-sheet-item" onclick="v97GoTab('radars')"><span>📡</span><span>الرادارات والتنبيهات</span></button>
                             <button type="button" class="v97-sheet-item" onclick="v97GoTab('talent')"><span>🎯</span><span>المواهب والخدمة الذاتية</span></button>
-                            <button type="button" class="v97-sheet-item" onclick="closeV97MobileMoreSheet(); if(typeof openQrAttendanceScannerModalV77==='function') openQrAttendanceScannerModalV77(); else v97GoTab('dashboard');"><span>📷</span><span>ماسح دوام QR</span></button>
+                            <button type="button" class="v97-sheet-item" onclick="closeV97MobileMoreSheet(); if(typeof openQrAttendanceScannerV77==='function') openQrAttendanceScannerV77(); else v97GoTab('dashboard');"><span>📷</span><span>ماسح دوام QR</span></button>
                         </div>
 
                         <div class="v97-sheet-sec-title">الإدارة والأمان والنسخ الاحتياطي</div>
