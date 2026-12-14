@@ -3285,8 +3285,9 @@
     // ==================== (10) استعادة الجلسة التلقائية عند فتح الصفحة (بدون أي سحب قبل المصادقة) ====================
     (async function bootSupabaseAuthV75() {
         if (IS_VIP_HR_DEMO) return;
-        if (new URLSearchParams(window.location.search).get("dept")) {
-            // v89: روابط رؤساء الأقسام تعمل بدخول مستقل بكلمة مرور القسم فقط
+        const _bootParamsV106 = new URLSearchParams(window.location.search);
+        if (_bootParamsV106.get("dept") || _bootParamsV106.get("apply") === "1" || _bootParamsV106.get("ess") === "1") {
+            // v106: عزل تام لروابط الأقسام والتوظيف وبوابة الموظف عن جلسة مدير الـ HR
             return;
         }
         const stored = loadStoredAuthSessionV75();

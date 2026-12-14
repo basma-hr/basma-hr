@@ -2059,6 +2059,16 @@
                     <a id="footerIgLink" href="#" target="_blank" class="hidden">إنستغرام</a>
                 </div>
             </div>
+            <div id="footerEmailsRow" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;margin-top:10px;border-top:1px solid rgba(125,211,252,0.14);font-size:12.5px;">
+                <span style="color:#93c5fd;font-weight:700;">✉️ البريد الإلكتروني الرسمي للتواصل:</span>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:14px;" dir="ltr">
+                    <a id="footerInfoEmail" href="mailto:info@basma-hr.com" class="num-mono" style="color:#e0f2fe;text-decoration:none;font-weight:700;" title="الاستفسارات والمبيعات">info@basma-hr.com</a>
+                    <span style="color:rgba(148,163,184,0.45);">•</span>
+                    <a id="footerSupportEmail" href="mailto:support@basma-hr.com" class="num-mono" style="color:#a7f3d0;text-decoration:none;font-weight:700;" title="الدعم الفني">support@basma-hr.com</a>
+                    <span style="color:rgba(148,163,184,0.45);">•</span>
+                    <a id="footerFounderEmail" href="mailto:alaa@basma-hr.com" class="num-mono" style="color:#fde68a;text-decoration:none;font-weight:700;" title="الإدارة والمؤسّس">alaa@basma-hr.com</a>
+                </div>
+            </div>
             <div class="footer-bottom">
                 <span id="footerCopyright">© 2026 منصة بصمة HR — جميع الحقوق محفوظة.</span>
                 <span class="num-mono" id="footerContactNum" dir="ltr">0997811005 • basma-hr.com</span>
@@ -2098,6 +2108,9 @@
             founderLine: "إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية",
             whatsappPhone: "963997811005",
             displayPhone: "0997811005",
+            infoEmail: "info@basma-hr.com",
+            supportEmail: "support@basma-hr.com",
+            founderEmail: "alaa@basma-hr.com",
             demoUrl: "index.html?demo=vip",
             loginUrl: "index.html",
             apkUrl: "",
@@ -2589,6 +2602,16 @@
             document.getElementById("footerFounderLine").textContent = cfg.founderLine || "";
             document.getElementById("footerCopyright").textContent = `© ${new Date().getFullYear()} ${cfg.brandName || "منصة بصمة HR"} — جميع الحقوق محفوظة.`;
             document.getElementById("footerContactNum").textContent = `${cfg.displayPhone || "0997811005"} • basma-hr.com`;
+            const _bindEmailEl = (id, em) => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                const cleanEm = String(em || "").trim();
+                if (cleanEm) { el.textContent = cleanEm; el.href = "mailto:" + cleanEm; el.style.display = ""; }
+                else { el.style.display = "none"; }
+            };
+            _bindEmailEl("footerInfoEmail", cfg.infoEmail || "info@basma-hr.com");
+            _bindEmailEl("footerSupportEmail", cfg.supportEmail || "support@basma-hr.com");
+            _bindEmailEl("footerFounderEmail", cfg.founderEmail || "alaa@basma-hr.com");
 
             const demoUrl = cfg.demoUrl || "index.html?demo=vip";
             const loginUrl = cfg.loginUrl || "index.html";

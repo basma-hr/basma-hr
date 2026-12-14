@@ -2716,7 +2716,7 @@
 
     // ==================== 61. دوال نسخ ومشاركة رابط المعاينة الخصوصي من الإعدادات ====================
     window.copyVipDemoLinkV61 = function() {
-        const url = document.getElementById("mc_vipDemoLinkInput")?.value || (window.location.origin + window.location.pathname + "?demo=hr");
+        const url = document.getElementById("mc_vipDemoLinkInput")?.value || (window.location.origin + window.location.pathname + "?demo=vip");
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(url).then(() => showToast("📋 تم نسخ رابط المعاينة الخصوصي (VIP Demo) بنجاح")).catch(() => {
                 prompt("انسخ الرابط:", url);
@@ -2727,7 +2727,7 @@
     };
 
     window.shareVipDemoWhatsAppV61 = function() {
-        const url = document.getElementById("mc_vipDemoLinkInput")?.value || (window.location.origin + window.location.pathname + "?demo=hr");
+        const url = document.getElementById("mc_vipDemoLinkInput")?.value || (window.location.origin + window.location.pathname + "?demo=vip");
         const msg = `السلام عليكم، يسعد أوقاتك بكل خير.\nطوّرت منظومة متكاملة لإدارة الموارد البشرية والرواتب والبصمة باسم *«منصة بصمة HR»* (معالجة بصمات ZKTeco والورديات الليلية، مسير رواتب مزدوج 208 ساعة / 30 يوم، أرشفة الهويات وتوليد إضبارة العمل PDF، صلاحيات رؤساء الأقسام، ومزامنة Excel).\n\nجهزت لك *رابط معاينة خصوصي (VIP Demo)* ببيانات افتراضية ودخول مباشر بدون كلمة سر لتجربة كافة الميزات بحرية، ويسعدني جداً سماع رأيك وملاحظاتك:\n\n🔗 ${url}\n\nعلاء الدين العبود — 0997811005`;
         window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
     };

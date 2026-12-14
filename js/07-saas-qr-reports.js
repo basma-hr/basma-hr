@@ -604,7 +604,7 @@
             `📅 *${subTxt}*\n` +
             `🌐 *رابط المنصة المباشر:* ${baseUrl}\n\n` +
             `🔒 بيانات منشأتكم وصور الوثائق معزولة ومحمية بالكامل على السيرفر، ويمكنكم أيضاً استخدام أداة النسخ الاحتياطي والمزامنة مع Excel بنفس بريدكم الإلكتروني.\n` +
-            `للدعم الفني: علاء الدين العبود — 0997811005`;
+            `للدعم الفني: support@basma-hr.com | الاستفسارات: info@basma-hr.com | الإدارة: alaa@basma-hr.com | هاتف: 0997811005`;
 
         if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
         const phone = typeof formatSyrianWhatsAppNumber === "function" ? formatSyrianWhatsAppNumber(c.ownerPhone || "") : "";

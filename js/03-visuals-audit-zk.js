@@ -107,6 +107,11 @@
                         <div class="text-lg founder-dual-shimmer">${oName}</div>
                         <div class="text-xs font-bold opacity-85">${oRole}</div>
                         <div class="num-mono text-sm font-black px-3 py-1 rounded-lg border" style="background: var(--card-elevated); border-color: var(--border-col);" dir="ltr">${oPhone}</div>
+                        <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-[11px] num-mono font-bold" dir="ltr">
+                            <a href="mailto:alaa@basma-hr.com" class="px-2.5 py-0.5 rounded-full border no-underline text-amber-700" style="background:var(--card-elevated);border-color:var(--border-col);" title="الإدارة والمؤسّس">alaa@basma-hr.com</a>
+                            <a href="mailto:info@basma-hr.com" class="px-2.5 py-0.5 rounded-full border no-underline text-sky-700" style="background:var(--card-elevated);border-color:var(--border-col);" title="الاستفسارات">info@basma-hr.com</a>
+                            <a href="mailto:support@basma-hr.com" class="px-2.5 py-0.5 rounded-full border no-underline text-emerald-700" style="background:var(--card-elevated);border-color:var(--border-col);" title="الدعم الفني">support@basma-hr.com</a>
+                        </div>
                     </div>
 
                     <div class="p-3 rounded-xl border inline-block bg-white shadow-sm" style="border-color: var(--border-col);">

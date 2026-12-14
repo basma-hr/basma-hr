@@ -851,6 +851,12 @@
                 deletedEmpIds: mergedDeleted,
                 deletedEmpArchive: { ...(remoteComp.deletedEmpArchive || {}), ...(localComp.deletedEmpArchive || {}) },
                 hrAlerts: mergedAlerts,
+                deletedJobIds: { ...(remoteComp.deletedJobIds || {}), ...(localComp.deletedJobIds || {}) },
+                atsJobs: mergeById(localComp.atsJobs, remoteComp.atsJobs, 200).filter(j => {
+                    const delMap = { ...(remoteComp.deletedJobIds || {}), ...(localComp.deletedJobIds || {}) };
+                    return !delMap[String(j?.id || "")];
+                }),
+                atsApplicants: mergeById(localComp.atsApplicants, remoteComp.atsApplicants, 500),
                 essRequests: mergeById(localComp.essRequests, remoteComp.essRequests, 200),
                 auditLogs: mergeById(localComp.auditLogs, remoteComp.auditLogs, 300),
                 performanceReviews: mergeById(localComp.performanceReviews, remoteComp.performanceReviews, 200),
@@ -900,7 +906,7 @@
         // ==================== 7) محرك المزامنة الفورية (كل 2.5 ثانية) بين المدير ورؤساء الأقسام ====================
         let v101PingInFlight = false;
         async function checkInstantServerVersionV101() {
-            if (!isLoggedIn || IS_VIP_HR_DEMO || !navigator.onLine) return;
+            if (!isLoggedIn || IS_VIP_HR_DEMO || window.__BASMA_ISOLATED_PUBLIC_PORTAL__ || !navigator.onLine) return;
             if (v101PingInFlight || basmaSbPushing || window._basmaPullInFlight) return;
             if (window._basmaLastScrollTs && (Date.now() - window._basmaLastScrollTs) < 1800) return;
 

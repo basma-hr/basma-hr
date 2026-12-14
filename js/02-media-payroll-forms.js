@@ -2296,10 +2296,10 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                         </div>
                         <p class="text-xs font-bold opacity-85">شارك هذا الرابط مع أي مدير موارد بشرية أو عميل محتمل ليجرب كافة ميزات المنصة ببيانات نموذجية آمنة:</p>
                         <div class="flex flex-wrap items-center gap-2">
-                            <input type="text" id="mc_vipDemoLinkInput" readonly value="${window.location.origin + window.location.pathname}?demo=hr" class="flex-1 min-w-[220px] lux-input num-mono text-left text-xs font-bold" dir="ltr">
+                            <input type="text" id="mc_vipDemoLinkInput" readonly value="${window.location.origin + window.location.pathname}?demo=vip" class="flex-1 min-w-[220px] lux-input num-mono text-left text-xs font-bold" dir="ltr">
                             <button type="button" onclick="copyVipDemoLinkV61()" class="btn-lux btn-azure-primary !py-1.5 !px-3.5"><span>📋 نسخ الرابط</span></button>
                             <button type="button" onclick="shareVipDemoWhatsAppV61()" class="btn-lux btn-emerald-wa !py-1.5 !px-3.5"><span>💬 إرسال واتساب</span></button>
-                            <a href="${window.location.origin + window.location.pathname}?demo=hr" target="_blank" rel="noopener noreferrer" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>👁️ معاينة</span></a>
+                            <a href="${window.location.origin + window.location.pathname}?demo=vip" target="_blank" rel="noopener noreferrer" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>👁️ معاينة</span></a>
                         </div>
                     </div>
 
@@ -2514,6 +2514,14 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     <div class="flex flex-wrap items-center gap-2">
                         <span>تصميم وإدارة وملكية: <b class="owner-shimmer-name">${pCfg.ownerName || 'علاء الدين العبود'}</b> (${pCfg.ownerRole || 'مدير الموارد البشرية HR'})</span>
                         <span>| هاتف: <b class="num-mono owner-shimmer-phone" dir="ltr">${pCfg.ownerPhone || '0997811005'}</b></span>
+                        <span class="hidden sm:inline">|</span>
+                        <span class="inline-flex flex-wrap items-center gap-1.5 num-mono text-[11px]" dir="ltr">
+                            <a href="mailto:info@basma-hr.com" class="hover:underline text-sky-300 no-underline">info@basma-hr.com</a>
+                            <span>•</span>
+                            <a href="mailto:support@basma-hr.com" class="hover:underline text-emerald-300 no-underline">support@basma-hr.com</a>
+                            <span>•</span>
+                            <a href="mailto:alaa@basma-hr.com" class="hover:underline text-amber-300 no-underline">alaa@basma-hr.com</a>
+                        </span>
                     </div>
                 </div>
             </footer>

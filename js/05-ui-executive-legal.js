@@ -907,7 +907,9 @@
         location: "حماة — الجمهورية العربية السورية",
         phone: "0997811005",
         whatsapp: "963997811005",
-        email: "alaabr354@gmail.com",
+        email: "alaa@basma-hr.com",
+        infoEmail: "info@basma-hr.com",
+        supportEmail: "support@basma-hr.com",
         telegramHandle: "@Alaaalaboud",
         telegramUrl: "https://t.me/Alaaalaboud",
         facebookUrl: "https://www.facebook.com/share/14wfmrJ8p65/"
@@ -1023,17 +1025,45 @@
                                     <span class="text-[11px] font-black text-blue-700">زيارة ⬅️</span>
                                 </a>
 
-                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.email}', 'البريد الإلكتروني')">
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.infoEmail}', 'البريد العام والاستفسارات')">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="v65-channel-icon" style="background:linear-gradient(135deg,#0ea5e9,#0284c7);">📩</span>
+                                        <div>
+                                            <div class="font-black text-slate-900">الاستفسارات والمبيعات</div>
+                                            <div class="text-[11px] num-mono text-sky-800" dir="ltr">${c.infoEmail}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                                        <a href="mailto:${c.infoEmail}" class="px-2.5 py-1 rounded-full bg-sky-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
+                                        <button type="button" onclick="copyContactValueV65('${c.infoEmail}', 'بريد الاستفسارات')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                    </div>
+                                </div>
+
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.supportEmail}', 'بريد الدعم الفني')">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="v65-channel-icon" style="background:linear-gradient(135deg,#10b981,#059669);">🛠️</span>
+                                        <div>
+                                            <div class="font-black text-slate-900">الدعم الفني للعملاء</div>
+                                            <div class="text-[11px] num-mono text-emerald-800" dir="ltr">${c.supportEmail}</div>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+                                        <a href="mailto:${c.supportEmail}" class="px-2.5 py-1 rounded-full bg-emerald-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
+                                        <button type="button" onclick="copyContactValueV65('${c.supportEmail}', 'بريد الدعم الفني')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                    </div>
+                                </div>
+
+                                <div class="v65-channel-btn" onclick="copyContactValueV65('${c.email}', 'البريد المباشر للإدارة')">
                                     <div class="flex items-center gap-2.5">
                                         <span class="v65-channel-icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);">✉️</span>
                                         <div>
-                                            <div class="font-black text-slate-900">البريد الإلكتروني</div>
+                                            <div class="font-black text-slate-900">الإدارة والمؤسّس مباشرة</div>
                                             <div class="text-[11px] num-mono text-amber-800" dir="ltr">${c.email}</div>
                                         </div>
                                     </div>
                                     <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
                                         <a href="mailto:${c.email}" class="px-2.5 py-1 rounded-full bg-amber-600 text-white text-[10.5px] font-black no-underline">إرسال</a>
-                                        <button type="button" onclick="copyContactValueV65('${c.email}', 'البريد الإلكتروني')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
+                                        <button type="button" onclick="copyContactValueV65('${c.email}', 'البريد المباشر للمؤسس')" class="px-2 py-1 rounded-full bg-slate-200 text-slate-800 text-[10.5px] font-black border-0 cursor-pointer">نسخ</button>
                                     </div>
                                 </div>
                             </div>
@@ -1059,6 +1089,14 @@
                                             <option value="استفسار عام / استشارة">استفسار عام / استشارة</option>
                                         </select>
                                     </div>
+                                </div>
+                                <div class="text-xs">
+                                    <label class="block font-extrabold text-slate-700 mb-1">وجهة البريد عند الإرسال بالإيميل:</label>
+                                    <select id="c65_emailTarget" class="w-full lux-input font-bold" dir="ltr">
+                                        <option value="info@basma-hr.com">info@basma-hr.com — الاستفسارات والمبيعات</option>
+                                        <option value="support@basma-hr.com">support@basma-hr.com — الدعم الفني</option>
+                                        <option value="alaa@basma-hr.com">alaa@basma-hr.com — المؤسّس والإدارة مباشرة</option>
+                                    </select>
                                 </div>
                                 <div class="text-xs">
                                     <label class="block font-extrabold text-slate-700 mb-1">الرسالة أو المطلوب *:</label>
@@ -1107,8 +1145,9 @@
         const fullText = `السلام عليكم أستاذ علاء الدين،\nتواصلت معك من صفحة (اتصل بنا) في «منصة بصمة HR»:\n━━━━━━━━━━━━━━\n• الاسم / المنشأة: ${org}\n• حجم الكادر: ${size}\n• الرسالة: ${msg}\n━━━━━━━━━━━━━━`;
 
         if (channel === "email") {
+            const targetEmail = (document.getElementById("c65_emailTarget")?.value || c.infoEmail || c.email).trim();
             const subj = `استفسار عبر منصة بصمة HR — ${org}`;
-            window.location.href = `mailto:${c.email}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(fullText)}`;
+            window.location.href = `mailto:${targetEmail}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(fullText)}`;
         } else {
             window.open(`https://wa.me/${c.whatsapp}?text=${encodeURIComponent(fullText)}`, "_blank", "noopener,noreferrer");
         }

@@ -2435,7 +2435,8 @@
         if (!job) return true;
         if (job.status !== "مفتوح") return true;
         if (job.deadline && /^\d{4}-\d{2}-\d{2}$/.test(job.deadline)) {
-            const today = new Date().toISOString().slice(0, 10);
+            const _d = new Date();
+            const today = `${_d.getFullYear()}-${String(_d.getMonth() + 1).padStart(2, "0")}-${String(_d.getDate()).padStart(2, "0")}`;
             if (today > job.deadline) return true;
         }
         return false;
@@ -2670,6 +2671,8 @@
     window.deleteV87Job = async function(jobId) {
         const comp = ensureV87StrategicData();
         if (!confirm("هل تريد حذف هذا الشاغر؟")) return;
+        if (!comp.deletedJobIds || typeof comp.deletedJobIds !== "object") comp.deletedJobIds = {};
+        comp.deletedJobIds[String(jobId)] = Date.now();
         comp.atsJobs = comp.atsJobs.filter(x => String(x.id) !== String(jobId));
         await persistData();
         window.renderTalentHubV87();
@@ -3912,7 +3915,29 @@
 
     // -------------------- (ح) تقارير المواهب والخدمة الذاتية الموحّدة (طباعة A4 + تصدير Excel) --------------------
     window.copyTextV87 = function(txt, toastMsg) {
-        if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
+        const cleanTxt = String(txt || "").trim();
+        if (!cleanTxt) return;
+        const fallbackCopy = () => {
+            try {
+                const ta = document.createElement("textarea");
+                ta.value = cleanTxt;
+                ta.style.position = "fixed";
+                ta.style.opacity = "0";
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand("copy");
+                ta.remove();
+                if (!ok) prompt("انسخ الرابط:", cleanTxt);
+            } catch (e) {
+                prompt("انسخ الرابط:", cleanTxt);
+            }
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(cleanTxt).catch(fallbackCopy);
+        } else {
+            fallbackCopy();
+        }
         showToast(toastMsg || "✅ تم النسخ");
     };
 
@@ -4040,15 +4065,9 @@
         const reqJob = (params.get("job") || "").trim();
 
         if (wantEss || wantApply) {
-            try { await pullFromCloud(false); } catch (e) {}
-            if (reqComp && appData.companies?.[reqComp]) {
-                appData.activeCompanyId = reqComp;
-            } else if (wantApply && reqJob) {
-                const foundComp = Object.values(appData.companies || {}).find(c => (c.atsJobs || []).some(j => String(j.id) === reqJob));
-                if (foundComp) appData.activeCompanyId = foundComp.id;
+            // v106: تتم معالجة روابط التوظيف (?apply=1) وبوابة الموظف (?ess=1) عبر المحرك المعزول js/09j-v106
+            if (typeof window.bootIsolatedPublicPortalV106 === "function") {
+                return;
             }
-            ensureV87StrategicData();
-            if (wantEss) window.openV87EssLoginModal();
-            else if (wantApply) window.openV87PublicApplyScreen(reqJob);
         }
     }, 350);

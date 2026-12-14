@@ -13,6 +13,9 @@
             founderLine: "إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية",
             whatsappPhone: "963997811005",
             displayPhone: "0997811005",
+            infoEmail: "info@basma-hr.com",
+            supportEmail: "support@basma-hr.com",
+            founderEmail: "alaa@basma-hr.com",
             demoUrl: "index.html?demo=vip",
             loginUrl: "index.html",
             apkUrl: "",
@@ -249,6 +252,9 @@
                 d.founderLine = val("p98_founderLine").trim();
                 d.whatsappPhone = val("p98_whatsappPhone").trim();
                 d.displayPhone = val("p98_displayPhone").trim();
+                d.infoEmail = val("p98_infoEmail").trim() || "info@basma-hr.com";
+                d.supportEmail = val("p98_supportEmail").trim() || "support@basma-hr.com";
+                d.founderEmail = val("p98_founderEmail").trim() || "alaa@basma-hr.com";
                 d.demoUrl = val("p98_demoUrl").trim() || "index.html?demo=vip";
                 d.loginUrl = val("p98_loginUrl").trim() || "index.html";
                 d.apkUrl = val("p98_apkUrl").trim();
@@ -570,6 +576,9 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                             <div><label class="block font-bold mb-1">رقم واتساب الدولي (بدون +):</label><input type="text" id="p98_whatsappPhone" value="${esc98(d.whatsappPhone)}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">الرقم الظاهر في الفوتر:</label><input type="text" id="p98_displayPhone" value="${esc98(d.displayPhone)}" dir="ltr" class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">📩 بريد الاستفسارات (Info):</label><input type="email" id="p98_infoEmail" value="${esc98(d.infoEmail || "info@basma-hr.com")}" dir="ltr" class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">🛠️ بريد الدعم الفني (Support):</label><input type="email" id="p98_supportEmail" value="${esc98(d.supportEmail || "support@basma-hr.com")}" dir="ltr" class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">✉️ بريد المؤسّس (Alaa):</label><input type="email" id="p98_founderEmail" value="${esc98(d.founderEmail || "alaa@basma-hr.com")}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط تحميل تطبيق الأندرويد (APK):</label><input type="text" id="p98_apkUrl" value="${esc98(d.apkUrl || "")}" dir="ltr" placeholder="مثال: BasmaHR.apk أو رابط Google Drive" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط الديمو الحي:</label><input type="text" id="p98_demoUrl" value="${esc98(d.demoUrl)}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط دخول المشتركين:</label><input type="text" id="p98_loginUrl" value="${esc98(d.loginUrl)}" dir="ltr" class="w-full lux-input num-mono"></div>
