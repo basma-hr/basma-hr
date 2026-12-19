@@ -1783,7 +1783,7 @@
                     <option value="deep-sapphire">💎 ياقوتي ملكي</option>
                 </select>
                 <a id="navLoginBtn" href="index.html" class="btn-lux btn-dark-lux btn-lux-sm hide-sm"><span>🔐 دخول المشتركين</span></a>
-                <a id="navDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-sm"><span>🚀 جرّب الديمو الحي</span></a>
+                <a id="navDemoBtn" href="demo.html" class="btn-lux btn-azure-primary btn-lux-sm"><span>🚀 جرّب الديمو الحي</span></a>
                 <button type="button" class="mobile-menu-btn" aria-label="القائمة" onclick="document.getElementById('mobileDrawer').classList.toggle('open')">☰</button>
             </div>
         </div>
@@ -1831,7 +1831,7 @@
                             </p>
 
                             <div class="hero-cta-group">
-                                <a id="heroPrimaryBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
+                                <a id="heroPrimaryBtn" href="demo.html" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
                                 <a id="heroVideoBtn" href="#videoShowcase" class="btn-lux btn-basma-advance btn-lux-lg"><span>▶ شاهد الفيديو التعريفي</span></a>
                                 <a id="heroWaBtn" href="#" target="_blank" class="btn-lux btn-emerald-wa btn-lux-lg"><span>💬 استشارة واتساب</span></a>
                             </div>
@@ -1946,7 +1946,7 @@
                         <div style="display:flex;flex-wrap:wrap;gap:12px;">
                             <a id="appWinExeBtn" href="#" class="btn-lux btn-ocean-royal"><span>💻 تحميل برنامج الكمبيوتر (Windows EXE)</span></a>
                             <a id="appApkBtn" href="#" class="btn-lux btn-basma-advance"><span>📲 تحميل تطبيق الأندرويد (APK)</span></a>
-                            <a id="appDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary"><span>👁️ افتح الديمو الآن</span></a>
+                            <a id="appDemoBtn" href="demo.html" class="btn-lux btn-azure-primary"><span>👁️ افتح الديمو الآن</span></a>
                         </div>
                     </div>
 
@@ -2037,7 +2037,7 @@
                     <h2 id="finalCtaTitle">جاهز لنقل إدارة منشأتك إلى مستوى احترافي جديد؟</h2>
                     <p id="finalCtaDesc">جرّب النسخة الحية الآن أو تواصل معنا مباشرة عبر واتساب لتفعيل حساب منشأتك مع تهيئة وتدريب كامل.</p>
                     <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px;">
-                        <a id="finalDemoBtn" href="index.html?demo=vip" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
+                        <a id="finalDemoBtn" href="demo.html" class="btn-lux btn-azure-primary btn-lux-lg"><span>🚀 جرّب النسخة الحية مجاناً</span></a>
                         <a id="finalWaBtn" href="#" target="_blank" class="btn-lux btn-emerald-wa btn-lux-lg"><span>💬 تواصل واتساب للتفعيل</span></a>
                         <a id="finalLoginBtn" href="index.html" class="btn-lux btn-hero-glass btn-lux-lg"><span>🔐 دخول المشتركين</span></a>
                     </div>
@@ -2055,7 +2055,7 @@
                     <p id="footerFounderLine" style="font-size:13.5px;color:#cbd5e1;margin-top:4px;">إدارة وتطوير: علاء الدين العبود — منظومة الموارد البشرية والرواتب السحابية</p>
                 </div>
                 <div class="footer-links">
-                    <a id="footerDemoLink" href="index.html?demo=vip">التجربة الحية</a>
+                    <a id="footerDemoLink" href="demo.html">التجربة الحية</a>
                     <a id="footerLoginLink" href="index.html">دخول المشتركين</a>
                     <a id="footerWaLink" href="#" target="_blank">واتساب مباشر</a>
                     <a id="footerFbLink" href="#" target="_blank" class="hidden">فيسبوك</a>
@@ -2114,7 +2114,7 @@
             infoEmail: "info@basma-hr.com",
             supportEmail: "support@basma-hr.com",
             founderEmail: "alaa@basma-hr.com",
-            demoUrl: "index.html?demo=vip",
+            demoUrl: "demo.html",
             loginUrl: "index.html",
             apkUrl: "",
             winExeUrl: "",
@@ -2290,6 +2290,15 @@
             return `https://wa.me/${clean}?text=${encodeURIComponent(msg)}`;
         }
 
+        function resolveDemoUrl(rawUrl) {
+            const clean = String(rawUrl || "").trim();
+            if (!clean) return "demo.html";
+            if (/^(\.\/|\/)?(index\.html)?\?demo=vip$/i.test(clean) || /^https?:\/\/(www\.)?basma-hr\.com\/(index\.html)?\?demo=vip$/i.test(clean)) {
+                return "demo.html";
+            }
+            return clean;
+        }
+
         window.setPromoTheme = function(themeName, userChosen = false) {
             const valid = ["mist-sky", "midnight-azure", "deep-sapphire"].includes(themeName) ? themeName : "mist-sky";
             document.documentElement.setAttribute("data-theme", valid);
@@ -2380,7 +2389,7 @@
                                 `).join("")}
                             </div>
                             <div style="display:flex;flex-wrap:wrap;gap:10px;">
-                                <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn-lux btn-azure-primary"><span>🚀 جرّب النسخة الحية</span></a>
+                                <a href="${esc(resolveDemoUrl(cfg.demoUrl))}" class="btn-lux btn-azure-primary"><span>🚀 جرّب النسخة الحية</span></a>
                                 <a href="${esc(buildWaLink('مرحباً، شاهدت العرض المرئي وأود الاستفسار عن منصة بصمة HR'))}" target="_blank" class="btn-lux btn-emerald-wa"><span>💬 اطلب التفعيل الآن</span></a>
                             </div>
                         </div>
@@ -2442,7 +2451,7 @@
                                 </button>
                             `).join("")}
                         </div>
-                        <a href="${esc(cfg.demoUrl || 'index.html?demo=vip')}" class="btn-lux btn-basma-advance btn-lux-sm"><span>🚀 جرّب بنفسك الآن</span></a>
+                        <a href="${esc(resolveDemoUrl(cfg.demoUrl))}" class="btn-lux btn-basma-advance btn-lux-sm"><span>🚀 جرّب بنفسك الآن</span></a>
                     </div>` : ""}
                 </div>
             `;
@@ -2617,7 +2626,7 @@
             _bindEmailEl("footerSupportEmail", cfg.supportEmail || "support@basma-hr.com");
             _bindEmailEl("footerFounderEmail", cfg.founderEmail || "alaa@basma-hr.com");
 
-            const demoUrl = cfg.demoUrl || "index.html?demo=vip";
+            const demoUrl = resolveDemoUrl(cfg.demoUrl);
             const loginUrl = cfg.loginUrl || "index.html";
             const waGeneral = buildWaLink("مرحباً، أود الاستفسار عن منصة بصمة HR وطلب التفعيل لمنشأتي.");
 

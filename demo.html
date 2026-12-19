@@ -1,0 +1,1267 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="mist-sky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#07101e">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بصمة HR">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link id="pwaManifestLink" rel="manifest" href="manifest.json">
+    <title>النسخة التجريبية الحية (Demo) — منصة بصمة HR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.3.0/exceljs.min.js"></script>
+        <link rel="stylesheet" href="css/01-base-themes.css?v=108">
+    <link rel="stylesheet" href="css/02-platform-ui.css?v=108">
+    <link rel="stylesheet" href="css/03-executive-saas-qr.css?v=108">
+    <link rel="stylesheet" href="css/04-reports-talent-custody.css?v=108">
+    <link rel="stylesheet" href="css/05-v90-executive-hub.css?v=108">
+    <link rel="stylesheet" href="css/06-v97-mobile-app.css?v=108">
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;700;800&family=Almarai:wght@400;700;800&family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&family=Changa:wght@400;600;700;800&family=El+Messiri:wght@400;600;700&family=Noto+Kufi+Arabic:wght@400;600;700;800&family=Rubik:wght@400;500;700;800&family=Tajawal:wght@400;500;700;800;900&family=Vazirmatn:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+    <style id="basmaAntiFlashStyle">
+        /* v89 Anti-Flash: إخفاء واجهة المدير والأقسام بالكامل قبل تسجيل الدخول الفعلي لمنع أي ومضة */
+        body:not(.basma-authenticated) header,
+        body:not(.basma-authenticated) nav,
+        body:not(.basma-authenticated) main,
+        body:not(.basma-authenticated) #basmaOfficialFooter,
+        body:not(.basma-authenticated) #basma3dAiMascot,
+        body:not(.basma-authenticated) #basmaCornerExitBtn,
+        body:not(.basma-authenticated) #basmaBackToTop,
+        body:not(.basma-authenticated) #deptHeadSupportFab,
+        body:not(.basma-authenticated) #basmaBgWatermark {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        body:not(.basma-authenticated) #loginScreen {
+            display: flex !important;
+            opacity: 1 !important;
+            visibility: visible !important;
+            z-index: 9990 !important;
+        }
+        body.basma-authenticated #loginScreen {
+            display: none !important;
+        }
+        /* إخفاء محتوى بطاقة الدخول للحظة وجيزة فقط أثناء بنائها */
+        body:not(.basma-ready) #loginScreen > .lux-card {
+            opacity: 0 !important;
+        }
+        body.basma-ready #loginScreen > .lux-card {
+            opacity: 1 !important;
+            transition: opacity 0.18s ease;
+        }
+    </style>
+    <style id="basmaPublicPortalIsolationStyle">
+        /* v106: عزل تام للروابط الخارجية (?apply=1 و ?ess=1) لمنع ظهور شاشة دخول الإدارة أو الموقع الأساسي نهائياً */
+        html.basma-public-portal-mode #loginScreen,
+        html.basma-public-portal-mode header,
+        html.basma-public-portal-mode nav,
+        html.basma-public-portal-mode main,
+        html.basma-public-portal-mode #v97MobileTopBar,
+        html.basma-public-portal-mode #v97MobileBottomNav,
+        html.basma-public-portal-mode #v97MobileMoreSheet,
+        html.basma-public-portal-mode #basmaOfficialFooter,
+        html.basma-public-portal-mode #basma3dAiMascot,
+        html.basma-public-portal-mode #basmaCornerExitBtn,
+        html.basma-public-portal-mode #basmaBackToTop,
+        html.basma-public-portal-mode #deptHeadSupportFab,
+        html.basma-public-portal-mode #basmaSplashIntro,
+        html.basma-public-portal-mode #basmaScrollProgress {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+    </style>
+    <script>
+        (function(){
+            try {
+                var p = new URLSearchParams(window.location.search);
+                if (p.get("apply") === "1" || p.get("ess") === "1") {
+                    document.documentElement.classList.add("basma-public-portal-mode");
+                    window.__BASMA_ISOLATED_PUBLIC_PORTAL__ = p.get("apply") === "1" ? "apply" : "ess";
+                }
+            } catch (e) {}
+        })();
+    </script>
+    
+
+    <style id="basmaDemoSandboxStyle">
+        /* ==================== عزل بصري تام لوضع التجربة (Demo Sandbox) ==================== */
+        #loginScreen,
+        #basmaSplashIntro,
+        #deptHeadsModal,
+        #cloudModal,
+        #fieldLabelsModal,
+        #changePasswordModal,
+        #newCompanyModal,
+        #factoryResetModal,
+        #v90AdminControlModal,
+        #v95SyncCenterModal,
+        #v106AllLinksModal,
+        #v95QuickBackupBtn,
+        #btnResetFactoryNav,
+        #btnEditLabelsForm,
+        #pwaInstallBtn,
+        #excelStatusBadge,
+        #basmaSupabaseStatusBadge,
+        #basmaHeaderSyncBadge,
+        .basma-demo-hidden-el {
+            display: none !important;
+            visibility: hidden !important;
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+        /* إخفاء أزرار الإدارة والمنشآت والسحابة والربط في الهيدر والشريط العلوي */
+        #hrHeaderControls > div:first-child,
+        #hrHeaderControls button[onclick*="openDeptHeadsModal"],
+        #hrHeaderControls button[onclick*="openCloudModal"],
+        #hrHeaderControls button[onclick*="openFieldLabelsModal"],
+        #hrHeaderControls button[onclick*="openChangePasswordModal"],
+        #hrHeaderControls button[onclick*="openNewCompanyModal"],
+        #hrHeaderControls button[onclick*="openV90Admin"],
+        #hrExcelControls button[onclick*="connectLiveExcelFile"],
+        #hrExcelControls label:has(#importExcelInput),
+        nav button[onclick*="pullFromCloud"],
+        nav button[onclick*="openFactoryResetModal"],
+        /* إخفاء زر لوحة الإدارة ومزامنة السحابة في لوحة القيادة */
+        button[onclick*="openV90AdminControlCenter"],
+        button[onclick*="openV90AdminControlPanel"],
+        button[onclick*="openDeptHeadsModal"],
+        button[onclick*="openBasmaFacilitiesConsole"],
+        button[onclick*="openNewCompanyModal"],
+        button[onclick*="openCloudModal"],
+        button[onclick*="openV95SyncCenterModal"],
+        button[onclick*="openChangePasswordModal"],
+        button[onclick*="openFactoryResetModal"],
+        button[onclick*="openFieldLabelsModal"],
+        button[onclick*="openV106AllLinksDirectoryModal"],
+        button[onclick*="openV87ModulesConfigModal"],
+        button[onclick*="openV87EssPinsModal"],
+        button[onclick*="downloadInstantJsonBackupV95"],
+        button[onclick*="pullFromCloud"],
+        /* إخفاء قسم الإدارة والمزامنة في القائمة السفلية للهاتف */
+        #v97MobileTopBar button[onclick*="openV95SyncCenterModal"],
+        #v97MobileMoreSheet #v97SheetCompSelect,
+        #v97MobileMoreSheet .basma-demo-hide-mobile {
+            display: none !important;
+        }
+    </style>
+    <script id="basmaDemoPreBootFirewall">
+    (function initBasmaZeroPrivilegeDemoFirewall() {
+        "use strict";
+
+        // 1) تفعيل معرّف الديمو في الرابط تلقائياً بدون إعادة تحميل (حتى يفتح demo.html مباشرةً)
+        try {
+            var curParams = new URLSearchParams(window.location.search);
+            if (!curParams.has("demo")) {
+                var targetUrl = window.location.pathname + "?demo=vip";
+                window.history.replaceState(null, "", targetUrl);
+            }
+        } catch (e) {}
+
+        window.__BASMA_ISOLATED_DEMO_SANDBOX__ = true;
+
+        // 2) عزل localStorage و sessionStorage بالكامل داخل ذاكرة مؤقتة في الصفحة فقط
+        //    (يمنع قراءة جلسة المالك الحقيقية أو كلمات المرور أو تعديل أي بيانات حقيقية بالمتصفح)
+        function createMemoryStorage() {
+            var store = new Map();
+            return {
+                get length() { return store.size; },
+                clear: function() { store.clear(); },
+                getItem: function(k) { var key = String(k); return store.has(key) ? store.get(key) : null; },
+                key: function(i) { return Array.from(store.keys())[Number(i)] ?? null; },
+                removeItem: function(k) { store.delete(String(k)); },
+                setItem: function(k, v) { store.set(String(k), String(v)); }
+            };
+        }
+        try {
+            var memLocal = createMemoryStorage();
+            var memSession = createMemoryStorage();
+            // تخطي شاشة الإقلاع البيومترية لتفتح التجربة فوراً
+            memSession.setItem("basma_splash_shown", "1");
+            Object.defineProperty(window, "localStorage", { value: memLocal, configurable: false, writable: false });
+            Object.defineProperty(window, "sessionStorage", { value: memSession, configurable: false, writable: false });
+        } catch (e) {}
+
+        // 3) تعطيل IndexedDB داخل صفحة الديمو حتى لا تقرأ أو تكتب صور المنشآت الحقيقية
+        try {
+            Object.defineProperty(window, "indexedDB", { value: null, configurable: false, writable: false });
+        } catch (e) {}
+
+        // 4) جدار ناري شبكي صارم (Network Firewall): يمنع 100% أي اتصال بـ Supabase أو API أو خادم خارجي
+        function isBlockedBackendUrl(urlLike) {
+            try {
+                var raw = typeof urlLike === "string" ? urlLike : (urlLike && urlLike.url ? urlLike.url : String(urlLike || ""));
+                var low = raw.toLowerCase();
+                if (!low) return false;
+                if (
+                    low.includes("supabase.co") ||
+                    low.includes("supabase.in") ||
+                    low.includes("/rest/v1/") ||
+                    low.includes("/auth/v1/") ||
+                    low.includes("/storage/v1/") ||
+                    low.includes("/functions/v1/") ||
+                    low.includes("sync.php") ||
+                    low.includes("basma_save_") ||
+                    low.includes("basma_get_") ||
+                    low.includes("basma_rename_")
+                ) {
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        if (typeof window.fetch === "function") {
+            var _origFetch = window.fetch.bind(window);
+            window.fetch = function(input, init) {
+                var method = String((init && init.method) || (input && input.method) || "GET").toUpperCase();
+                if (isBlockedBackendUrl(input) || (method !== "GET" && method !== "HEAD")) {
+                    return Promise.resolve(new Response(
+                        JSON.stringify({ ok: false, blocked: true, demoSandbox: true, message: "Blocked in Demo Sandbox" }),
+                        { status: 403, headers: { "Content-Type": "application/json" } }
+                    ));
+                }
+                return _origFetch(input, init);
+            };
+        }
+
+        if (window.XMLHttpRequest && XMLHttpRequest.prototype) {
+            var _origXhrOpen = XMLHttpRequest.prototype.open;
+            var _origXhrSend = XMLHttpRequest.prototype.send;
+            XMLHttpRequest.prototype.open = function(method, url) {
+                this._basmaDemoBlocked = isBlockedBackendUrl(url) || String(method || "GET").toUpperCase() !== "GET";
+                if (this._basmaDemoBlocked) return;
+                return _origXhrOpen.apply(this, arguments);
+            };
+            XMLHttpRequest.prototype.send = function() {
+                if (this._basmaDemoBlocked) return;
+                return _origXhrSend.apply(this, arguments);
+            };
+        }
+
+        if (navigator && typeof navigator.sendBeacon === "function") {
+            navigator.sendBeacon = function() { return false; };
+        }
+    })();
+    </script>
+
+</head>
+<body class="flex flex-col min-h-screen basma-authenticated basma-ready">
+
+    <!-- ==================== 1. بوابة الدخول الذكية ==================== -->
+    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 backdrop-blur-xl" style="background: radial-gradient(circle at center, rgba(14, 28, 50, 0.94) 0%, rgba(5, 11, 22, 0.98) 100%);">
+        <div class="lux-card w-full max-w-md p-9 text-center" style="background-color: rgba(12, 24, 44, 0.92); color: #e8f1fc;">
+            <div class="mb-6">
+                <span id="loginRolePill" class="inline-block px-3.5 py-1 rounded-full text-[11px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/30 mb-3">
+                    بوابة الدخول الذكية (HR / رؤساء الأقسام)
+                </span>
+                <h1 id="loginMainTitle" class="font-title text-3xl brand-wordmark">علاء الدين العبود</h1>
+                <div class="brand-underline-glow max-w-[220px] mx-auto"></div>
+                <p id="loginSubTitle" class="text-sky-300 text-xs font-semibold mt-3">🌟 وضع التجربة الحية (معزول)</p>
+                <p class="text-slate-400 text-xs num-mono font-semibold mt-1" dir="ltr">0997811005</p>
+            </div>
+            
+            <div class="text-right mb-6">
+                <label id="loginPassLabel" class="block text-slate-300 text-xs font-semibold mb-2">🔒 كلمة المرور (مدير HR أو كلمة سر القسم):</label>
+                <input type="password" id="loginPass" placeholder="أدخل كلمة المرور السرية..." autocomplete="off"
+                    style="background-color: #060d19; color: #e8f1fc;"
+                    class="w-full px-4 py-3.5 lux-input num-mono font-bold text-center text-lg tracking-widest"
+                    onkeydown="if(event.key==='Enter') attemptLogin()">
+                <p id="loginError" class="text-rose-400 text-xs font-semibold mt-2 hidden text-center">❌ كلمة المرور غير صحيحة! يرجى المحاولة مرة أخرى.</p>
+            </div>
+
+            <div class="space-y-2.5">
+                <button onclick="attemptLogin()" class="w-full py-3.5 btn-lux btn-azure-primary text-sm">
+                    <span>تسجيل الدخول إلى المنظومة</span>
+                </button>
+                <button onclick="installPWAApp()" class="w-full py-2.5 btn-lux btn-dark-lux text-xs">
+                    <span>📲 تثبيت المنظومة كتطبيق على الجهاز</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2. الهيدر العلوي ==================== -->
+    <header style="background-color: var(--glass-header); backdrop-filter: blur(22px);" class="text-white px-6 py-3 flex flex-wrap items-center justify-between gap-3 z-20 no-print border-b border-sky-400/15">
+        <div class="brand-wordmark-wrap">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span class="font-title text-lg md:text-xl brand-wordmark">علاء الدين العبود</span>
+                <span id="headerRoleBadge" class="px-3 py-0.5 rounded-full font-semibold text-[11px] bg-sky-500/20 text-sky-200 border border-sky-400/30">
+                    🌟 وضع التجربة الحية (معزول)
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full num-mono font-semibold text-[11px] bg-white/5 text-cyan-200 border border-white/10" dir="ltr">
+                    0997811005
+                </span>
+            </div>
+            <div class="flex items-center gap-2 mt-0.5">
+                <span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span>
+                <h2 id="headerCompanyTitle" class="font-medium text-xs md:text-sm text-slate-300">شركة الأفق الذكي (نسخة تجريبية معزولة)</h2>
+            </div>
+        </div>
+
+        <div id="hrHeaderControls" class="flex flex-wrap items-center gap-2">
+            <div class="flex items-center gap-1.5 bg-white/5 p-1 rounded-full border border-sky-400/20">
+                <span class="text-xs font-semibold text-sky-300 px-2.5">المنشأة:</span>
+                <select id="companySelector" onchange="switchCompany(this.value)" class="px-3 py-1 rounded-full bg-slate-900 text-white font-semibold text-xs border border-white/10 focus:outline-none"></select>
+                <button onclick="openNewCompanyModal()" class="btn-lux btn-azure-primary !py-1 !px-3 !text-xs"><span>+ منشأة</span></button>
+            </div>
+            <button onclick="openDeptHeadsModal()" class="btn-lux btn-ocean-royal !py-1.5 !px-3.5" title="التحكم بكلمات سر وروابط رؤساء الأقسام"><span>👥 رؤساء الأقسام</span></button>
+            <button onclick="openAlertsModal()" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5" title="سجل تنبيهات الأقسام">
+                <span>🔔 تنبيهات الأقسام</span>
+                <span id="hrUnreadBadge" class="px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] num-mono font-bold">0</span>
+            </button>
+            <button onclick="openCloudModal()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>☁️ السحابة</span></button>
+            <button onclick="openFieldLabelsModal()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>✏️ الحقول</span></button>
+            <button onclick="openChangePasswordModal()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>🔐 الرمز</span></button>
+            <select id="themeSelector" onchange="changeTheme(this.value)" class="px-3 py-1.5 rounded-full bg-slate-900 text-sky-200 font-semibold text-xs border border-sky-400/25 focus:outline-none cursor-pointer">
+                <option value="midnight-azure">🌊 أزرق منتصف الليل</option>
+                <option value="mist-sky">☁️ الأزرق السماوي الضبابي</option>
+                <option value="deep-sapphire">💎 الأزرق الياقوتي الملكي</option>
+            </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+            <button id="pwaInstallBtn" onclick="installPWAApp()" class="btn-lux btn-azure-primary !py-1.5 !px-3.5" title="تثبيت المنظومة كتطبيق على الهاتف أو الحاسوب">
+                <span>📲 تثبيت التطبيق</span>
+            </button>
+            <div id="hrExcelControls" class="flex flex-wrap items-center gap-1.5">
+                <span id="excelStatusBadge" class="text-[11px] px-3 py-1.5 rounded-full bg-white/5 text-sky-200 border border-white/10 font-medium">حفظ تلقائي</span>
+                <button onclick="connectLiveExcelFile()" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5"><span>🔗 ربط Excel</span></button>
+                <label class="btn-lux btn-dark-lux !py-1.5 !px-3.5 cursor-pointer">
+                    <span>📂 استيراد</span>
+                    <input type="file" id="importExcelInput" accept=".xlsx,.xls" class="hidden" onchange="importFromExcel(event)">
+                </label>
+                <button onclick="exportStyledDatabaseExcel()" class="btn-lux btn-ocean-royal !py-1.5 !px-3.5"><span>📥 تصدير Excel</span></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== 3. شريط التنقل ==================== -->
+    <nav style="background-color: var(--glass-nav); backdrop-filter: blur(18px);" class="px-6 py-2 flex flex-wrap items-center justify-between gap-2 z-20 no-print border-b border-sky-400/10">
+        <div id="hrNavTabs" class="flex flex-wrap items-center gap-1.5">
+            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active">لوحة القيادة</button>
+            <button onclick="switchTab('form')" id="tab-form" class="nav-tab">إضافة وتعديل موظف</button>
+            <button onclick="switchTab('payroll')" id="tab-payroll" class="nav-tab">💰 الرواتب والساعات (208 س)</button>
+            <button onclick="switchTab('search')" id="tab-search" class="nav-tab">🔍 الاستعلام والبطاقة الذكية</button>
+            <button onclick="switchTab('reports')" id="tab-reports" class="nav-tab">التقارير الرسمية والطباعة</button>
+            <button onclick="switchTab('master')" id="tab-master" class="nav-tab">السجل الشامل والأقسام</button>
+            <button onclick="switchTab('stats')" id="tab-stats" class="nav-tab">التحليل الإحصائي والمالي</button>
+            <button type="button" onclick="openBasmaContactAboutModal()" id="tab-contact-v65" class="nav-tab">📞 عن المطور واتصل بنا</button>
+        </div>
+        <div id="deptHeadNavInfo" class="hidden flex items-center gap-2 text-xs">
+            <span class="px-3.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/30 font-semibold">
+                🔒 وضع رئيس قسم: <b id="activeDeptHeadName" class="text-white"></b> — مسموح بإضافة وتعديل عمال هذا القسم فقط
+            </span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="pullFromCloud(true)" class="btn-lux btn-dark-lux !py-1.5 !px-3.5" title="تحديث فوري من السيرفر"><span>🔄 مزامنة الآن</span></button>
+            <button onclick="openFactoryResetModal()" id="btnResetFactoryNav" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>تصفير المنشأة</span></button>
+            <button onclick="lockSystem()" class="btn-lux btn-crimson-lux !py-1.5 !px-4"><span>خروج / قفل</span></button>
+        </div>
+    </nav>
+
+    <!-- ==================== 4. منطقة العمل الرئيسية ==================== -->
+    <main class="flex-1 p-5 app-scroll">
+
+        <!-- 4.1 لوحة القيادة -->
+        <section id="view-dashboard" class="space-y-5">
+            <div class="lux-card p-4 border-r-4 border-r-sky-400 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 text-xs">
+                    <span class="px-2.5 py-1 rounded-full bg-sky-500/20 text-sky-300 font-bold">🔔 أحدث تنبيهات رؤساء الأقسام</span>
+                    <span id="dashLatestAlertText" class="text-slate-300 font-medium">لا توجد تنبيهات جديدة حتى الآن</span>
+                </div>
+                <button onclick="openAlertsModal()" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs">
+                    <span>فتح سجل التنبيهات (<span id="dashAlertCount" class="num-mono">0</span> غير مقروء)</span>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-6 gap-4">
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-sky-400"><span class="text-xs font-semibold text-slate-400 block">إجمالي الكادر المسجل</span><p id="kpi-total" class="text-3xl num-mono font-bold mt-1 text-sky-400">0</p><p id="kpi-depts-sub" class="text-[11px] font-medium text-sky-300 mt-1">في 6 أقسام</p></div>
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-cyan-400"><span class="text-xs font-semibold text-slate-400 block">نشطون على رأس عملهم</span><p id="kpi-active" class="text-3xl num-mono font-bold text-cyan-400 mt-1">0</p><p id="kpi-ret-sub" class="text-[11px] font-medium text-cyan-300 mt-1">الاستقرار: 0%</p></div>
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-rose-500"><span class="text-xs font-semibold text-slate-400 block">متوقفون عن العمل</span><p id="kpi-inactive" class="text-3xl num-mono font-bold text-rose-400 mt-1">0</p><p class="text-[11px] font-medium text-rose-400 mt-1">مميزون بالأحمر</p></div>
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-amber-400"><span class="text-xs font-semibold text-slate-400 block">قاصرون (15 - 17 سنة)</span><p id="kpi-u18" class="text-3xl num-mono font-bold text-amber-400 mt-1">0</p><p class="text-[11px] font-medium text-amber-400 mt-1">مميزون بالبرتقالي</p></div>
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-emerald-400"><span class="text-xs font-semibold text-slate-400 block">تحت 15 سنة</span><p id="kpi-u15" class="text-3xl num-mono font-bold text-emerald-400 mt-1">0</p><p class="text-[11px] font-medium text-emerald-400 mt-1">مميزون بالأخضر</p></div>
+                <div class="lux-card lux-card-hover p-4 border-r-4 border-r-blue-500"><span class="text-xs font-semibold text-slate-400 block">كتلة الرواتب النشطة</span><p id="kpi-payroll" class="text-xl num-mono font-bold text-sky-300 mt-1.5">0</p><p class="text-[11px] font-medium text-slate-400 mt-1">ل.س شهرياً</p></div>
+            </div>
+
+            <div class="lux-card p-5">
+                <div class="flex flex-wrap items-center justify-between mb-4 pb-3 border-b" style="border-color: var(--border-subtle);">
+                    <h3 class="font-title font-bold text-sm text-sky-400">أقسام المنشأة الحالية</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openDeptHeadsModal()" class="btn-lux btn-cyan-glass !py-1.5 !px-4"><span>👥 التحكم بكلمات سر وروابط الأقسام</span></button>
+                        <button onclick="switchTab('payroll')" class="btn-lux btn-ocean-royal !py-1.5 !px-4"><span>💰 مسير الرواتب والساعات (208 س)</span></button>
+                        <button onclick="switchTab('form')" class="btn-lux btn-azure-primary !py-1.5 !px-4"><span>+ إضافة موظف جديد</span></button>
+                    </div>
+                </div>
+                <div id="deptCardsGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
+            </div>
+
+            <div class="lux-card p-5">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="font-title font-bold text-sm">أحدث سجلات السجل الشامل للمنشأة</h3>
+                    <button onclick="switchTab('master')" class="text-xs font-semibold text-sky-400 hover:underline">فتح الأرشيف الكامل ⬅️</button>
+                </div>
+                <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+                    <table class="w-full text-xs text-center border-collapse">
+                        <thead><tr class="soft-table-head" id="dashTableHeadRow"></tr></thead>
+                        <tbody id="dashboardQuickTable" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.2 صفحة الإدخال والتعديل -->
+        <section id="view-form" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 space-y-4">
+                <div class="lux-card p-5 space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style="border-color: var(--border-subtle);">
+                        <div>
+                            <h3 id="formSectionTitle" class="font-title font-bold text-base text-sky-400">بطاقة بيانات الموظف الذكية</h3>
+                            <p class="text-xs text-slate-400 mt-0.5">إضافة وتعديل بيانات العمال مع المزامنة الفورية وإشعار الإدارة</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openFieldLabelsModal()" id="btnEditLabelsForm" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs"><span>✏️ تخصيص الحقول</span></button>
+                            <span id="formModeBadge" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-400 border border-sky-400/30">وضع إضافة موظف جديد</span>
+                        </div>
+                    </div>
+                    <div id="liveFormPreview" class="grid grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-2xl border text-xs" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);">
+                        <div class="flex items-center justify-between md:justify-center gap-2"><span class="text-slate-400">التسلسل:</span><b id="prev_seq" class="num-mono text-sm text-sky-400">#1</b></div>
+                        <div class="flex items-center justify-between md:justify-center gap-2"><span class="text-slate-400">العمر المحسوب:</span><b id="prev_age" class="num-mono text-sm text-cyan-400">—</b></div>
+                        <div class="flex items-center justify-between md:justify-center gap-2"><span class="text-slate-400">مدة الخدمة:</span><b id="prev_srv" class="text-sm text-sky-300">—</b></div>
+                        <div class="flex items-center justify-between md:justify-center gap-2"><span class="text-slate-400">التصنيف:</span><b id="prev_status" class="px-3 py-0.5 rounded-full bg-sky-600 text-white text-[11px]">جاهز للإدخال</b></div>
+                    </div>
+                </div>
+
+                <!-- المجموعة الأولى: الهوية -->
+                <div class="lux-card p-5">
+                    <h4 class="font-title text-sm font-bold text-sky-400 mb-4 pb-2 border-b" style="border-color: var(--border-subtle);">أولاً: الهوية والبيانات الشخصية</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-4">
+                            <div class="field-label">
+                                <span><span class="kbd-badge">1</span> <span id="lbl_id">رقم الموظف (ID)</span></span>
+                                <button type="button" onclick="generateNextEmpId()" class="text-[11px] text-sky-400 hover:underline font-semibold">توليد تلقائي</button>
+                            </div>
+                            <input type="text" id="f_id" oninput="updateLiveFormPreview()" placeholder="مثال: 1015" class="kbd-field w-full lux-input num-mono text-center font-bold">
+                        </div>
+                        <div class="md:col-span-8">
+                            <div class="field-label"><span><span class="kbd-badge">2</span> <span id="lbl_name">الاسم الكامل للموظف</span></span></div>
+                            <input type="text" id="f_name" oninput="updateLiveFormPreview()" placeholder="اكتب الاسم الثلاثي الكامل..." class="kbd-field w-full lux-input">
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">3</span> <span id="lbl_natId">الرقم الوطني</span></span></div>
+                            <input type="text" id="f_natId" placeholder="11 رقماً..." class="kbd-field w-full lux-input num-mono text-center">
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">4</span> <span id="lbl_phone">رقم الهاتف</span></span></div>
+                            <input type="text" id="f_phone" placeholder="09XXXXXXXX" class="kbd-field w-full lux-input num-mono text-center">
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">5</span> <span id="lbl_dob">تاريخ الميلاد</span> / العمر</span></div>
+                            <div class="flex items-center gap-1.5">
+                                <div class="relative flex-1">
+                                    <input type="text" id="f_dob" placeholder="1995-05-14" onblur="smartFormatDateInput(this); updateLiveFormPreview();" oninput="autoSlashDate(this); updateLiveFormPreview();" class="kbd-field w-full lux-input num-mono text-center !pl-7">
+                                    <button type="button" onclick="document.getElementById('picker_dob').showPicker()" class="absolute left-2 top-2.5 text-slate-400 hover:text-sky-400 text-xs">📅</button>
+                                    <input type="date" id="picker_dob" class="sr-only" onchange="document.getElementById('f_dob').value=this.value; updateLiveFormPreview();">
+                                </div>
+                                <input type="number" id="f_quickAge" placeholder="العمر" oninput="calcDobFromQuickAge(this.value)" class="kbd-field w-20 lux-input num-mono text-center">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المجموعة الثانية: القسم والدوام -->
+                <div class="lux-card p-5">
+                    <h4 class="font-title text-sm font-bold text-sky-400 mb-4 pb-2 border-b" style="border-color: var(--border-subtle);">ثانياً: الهيكل الوظيفي ونظام الوردية</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <div class="field-label"><span><span class="kbd-badge">6</span> <span id="lbl_mainDept">القسم الرئيسي</span></span></div>
+                            <select id="f_mainDept" onchange="populateSubDeptDropdown('f_mainDept','f_subDept',false)" class="kbd-field w-full lux-input"></select>
+                        </div>
+                        <div>
+                            <div class="field-label"><span><span class="kbd-badge">7</span> <span id="lbl_subDept">القسم الفرعي</span></span></div>
+                            <select id="f_subDept" class="kbd-field w-full lux-input"></select>
+                        </div>
+                        <div>
+                            <div class="field-label"><span><span class="kbd-badge">8</span> <span id="lbl_shift">نظام الوردية</span></span></div>
+                            <select id="f_shift" class="kbd-field w-full lux-input">
+                                <option value="دوام كامل">دوام كامل</option>
+                                <option value="وردية صباحية">وردية صباحية</option>
+                                <option value="وردية مسائية">وردية مسائية</option>
+                                <option value="مناوبات">مناوبات</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- المجموعة الثالثة: التواريخ والراتب -->
+                <div class="lux-card p-5">
+                    <h4 class="font-title text-sm font-bold text-sky-400 mb-4 pb-2 border-b" style="border-color: var(--border-subtle);">ثالثاً: التواريخ الذكية، الراتب، والملاحظات</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">9</span> <span id="lbl_hireDate">تاريخ التعيين</span></span></div>
+                            <div class="relative">
+                                <input type="text" id="f_hireDate" placeholder="YYYY-MM-DD" onblur="smartFormatDateInput(this); updateLiveFormPreview();" oninput="autoSlashDate(this); updateLiveFormPreview();" class="kbd-field w-full lux-input num-mono text-center !pl-7">
+                                <button type="button" onclick="document.getElementById('picker_hire').showPicker()" class="absolute left-2 top-2.5 text-slate-400 hover:text-sky-400 text-xs">📅</button>
+                                <input type="date" id="picker_hire" class="sr-only" onchange="document.getElementById('f_hireDate').value=this.value; updateLiveFormPreview();">
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="setQuickDate('f_hireDate','today')" class="date-chip">اليوم</button>
+                                <button type="button" onclick="setQuickDate('f_hireDate','monthStart')" class="date-chip">أول الشهر</button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span class="text-rose-400"><span class="kbd-badge">10</span> <span id="lbl_endDate">تاريخ الانتهاء</span></span></div>
+                            <div class="relative">
+                                <input type="text" id="f_endDate" placeholder="فارغ = نشط" onblur="smartFormatDateInput(this); updateLiveFormPreview();" oninput="autoSlashDate(this); updateLiveFormPreview();" class="kbd-field w-full lux-input num-mono text-center !pl-7">
+                                <button type="button" onclick="document.getElementById('picker_end').showPicker()" class="absolute left-2 top-2.5 text-slate-400 hover:text-sky-400 text-xs">📅</button>
+                                <input type="date" id="picker_end" class="sr-only" onchange="document.getElementById('f_endDate').value=this.value; updateLiveFormPreview();">
+                            </div>
+                            <div class="flex flex-wrap gap-1.5 mt-2">
+                                <button type="button" onclick="setQuickDate('f_endDate','clear')" class="date-chip !text-sky-400">مستمر ✕</button>
+                                <button type="button" onclick="setQuickDate('f_endDate','today')" class="date-chip !text-rose-400">توقف اليوم</button>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">11</span> <span id="lbl_salary">الراتب الأساسي (عن 208 ساعات)</span></span><span id="f_salaryEquivHint" class="text-[10px] text-emerald-600 font-extrabold"></span></div>
+                            <div class="flex items-center gap-1.5">
+                                <input type="number" step="any" id="f_salary" oninput="updateFormSalaryEquivHint()" placeholder="مثال: 1500000" class="kbd-field flex-1 min-w-0 lux-input num-mono text-center font-bold text-sky-300">
+                                <select id="f_currency" onchange="handleFormCurrencyChange(this)" data-prev-curr="ل.س قديم" class="lux-input !px-2 !text-xs font-extrabold w-28 shrink-0 text-center" title="اختر نوع العملة (ليرة سورية قديمة أو جديدة)">
+                                    <option value="ل.س قديم">ل.س قديم</option>
+                                    <option value="ل.س جديد">ل.س جديد</option>
+                                    <option value="$">$ دولار</option>
+                                    <option value="€">€ يورو</option>
+                                    <option value="₺">₺ تركي</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="md:col-span-4">
+                            <div class="field-label"><span><span class="kbd-badge">12</span> <span id="lbl_custom">زمرة الدم</span></span></div>
+                            <input type="text" id="f_custom" list="customSuggestions" placeholder="O+ / A+ / B+" class="kbd-field w-full lux-input text-center">
+                            <datalist id="customSuggestions"><option value="O+"><option value="A+"><option value="B+"><option value="AB+"><option value="O-"><option value="A-"><option value="B-"><option value="AB-"></datalist>
+                        </div>
+                        <div class="md:col-span-8">
+                            <div class="field-label"><span><span class="kbd-badge">13</span> <span id="lbl_notes">ملاحظات إضافية</span></span></div>
+                            <input type="text" id="f_notes" placeholder="اكتب الملاحظة ثم اضغط Enter للحفظ الفوري..." class="kbd-field w-full lux-input">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-3 pt-5 mt-5 border-t" style="border-color: var(--border-subtle);">
+                        <button onclick="saveNewEmployee()" class="btn-lux btn-azure-primary !px-7 !py-3"><span>➕ إضافة وحفظ العامل (Ctrl+S)</span></button>
+                        <button onclick="updateExistingEmployee()" class="btn-lux btn-ocean-royal !px-7 !py-3"><span>💾 حفظ التعديلات</span></button>
+                        <button onclick="deleteEmployeeFromForm()" class="btn-lux btn-crimson-lux !px-6 !py-3"><span>🗑️ حذف الموظف</span></button>
+                        <button onclick="clearEmployeeForm()" class="btn-lux btn-dark-lux !px-6 !py-3"><span>تفريغ الحقول (Esc)</span></button>
+                    </div>
+                </div>
+
+                <!-- جدول عمال القسم الخاص برئيس القسم (مع واتساب وتلوين أحمر عند الانتهاء) -->
+                <div id="deptHeadRosterCard" class="hidden lux-card p-5 space-y-3">
+                    <div class="flex items-center justify-between pb-2.5 border-b" style="border-color: var(--border-subtle);">
+                        <h4 class="font-title text-sm font-bold text-sky-400">قائمة عمال قسمك الحالي (تواصل واتساب مباشر + تلوين أحمر للمتوقف)</h4>
+                        <span id="deptHeadCountBadge" class="px-3 py-0.5 rounded-full text-xs num-mono bg-sky-500/20 text-sky-300">0</span>
+                    </div>
+                    <div class="overflow-x-auto rounded-xl border" style="border-color: var(--border-subtle);">
+                        <table class="w-full text-xs text-center border-collapse">
+                            <thead>
+                                <tr class="soft-table-head">
+                                    <th class="p-2">ID</th>
+                                    <th class="p-2 text-right">الاسم والتواصل واتساب</th>
+                                    <th class="p-2">القسم الفرعي</th>
+                                    <th class="p-2">الهاتف</th>
+                                    <th class="p-2">تاريخ التعيين</th>
+                                    <th class="p-2">تاريخ الانتهاء</th>
+                                    <th class="p-2">الحالة</th>
+                                    <th class="p-2">إجراءات القسم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="deptHeadRosterBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- العمود الجانبي -->
+            <div class="lg:col-span-4 space-y-4">
+                <div id="deptAddBoxCard" class="lux-card p-5">
+                    <h4 class="font-title font-bold text-sm text-sky-400 mb-3 pb-2.5 border-b" style="border-color: var(--border-subtle);">إضافة قسم فرعي للمنشأة</h4>
+                    <div class="space-y-3.5 text-xs">
+                        <div><label class="block font-semibold mb-1.5 text-slate-400">اسم القسم الرئيسي:</label><input type="text" id="new_mainDept" list="existingDeptsList" class="w-full lux-input"><datalist id="existingDeptsList"></datalist></div>
+                        <div><label class="block font-semibold mb-1.5 text-slate-400">اسم القسم الفرعي الجديد:</label><input type="text" id="new_subDept" class="w-full lux-input"></div>
+                        <button onclick="addNewDepartment()" class="w-full btn-lux btn-azure-primary !py-2.5"><span>اعتماد القسم وتوليد ورقة Excel له</span></button>
+                    </div>
+                </div>
+
+                <div class="lux-card p-5 text-xs space-y-2.5">
+                    <h4 class="font-title font-bold text-sm text-sky-400 pb-2 border-b" style="border-color: var(--border-subtle);">دليل العمل السريع</h4>
+                    <p class="text-slate-400">• اضغط على شعار واتساب الأخضر بجانب اسم أي موظف لمراسلته فوراً مع رسالة تعريفية جاهزة.</p>
+                    <p class="text-slate-400">• يُصدر حساب الأدمن نغمة إنذار صوتية تلقائية عند قيام رئيس القسم بأي إضافة أو تعديل أو حذف.</p>
+                    <div id="hrSidebarShortcuts" class="space-y-2 pt-2">
+                        <button onclick="openDeptHeadsModal()" class="w-full btn-lux btn-ocean-royal !justify-between"><span>👥 التحكم بكلمات سر وروابط الأقسام</span><span>⬅️</span></button>
+                        <button onclick="openCloudModal()" class="w-full btn-lux btn-cyan-glass !justify-between"><span>☁️ إعداد رابط المزامنة السحابية</span><span>⬅️</span></button>
+                        <button onclick="installPWAApp()" class="w-full btn-lux btn-azure-primary !justify-between"><span>📲 تثبيت الموقع كتطبيق</span><span>⬅️</span></button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 4.2.B تبويب مسير الرواتب والساعات (قاعدة 208 ساعات + إضافي 1.5x) ==================== -->
+        <section id="view-payroll" class="hidden space-y-4">
+            <!-- شريط التحكم العلوي للرواتب -->
+            <div class="lux-card p-4 no-print space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b" style="border-color: var(--border-subtle);">
+                    <div>
+                        <h3 class="font-title font-bold text-base text-sky-400">💰 منظومة حساب الرواتب الشهرية والساعات والإضافي (معيار 208 ساعات)</h3>
+                        <p class="text-xs text-slate-400 mt-0.5">أدخل عدد ساعات الدوام الفعلي لكل موظف؛ الساعات فوق 208 تُحسب تلقائياً بأجر ساعة ونصف (1.5x)، والساعات الأقل من 208 يُحسم نقصها تلقائياً</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="resetAllPayrollHoursTo208()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs"><span>⏱️ ضبط 208 ساعات للجميع</span></button>
+                        <button onclick="window.print()" class="btn-lux btn-ocean-royal !py-1.5 !px-4"><span>🖨️ طباعة تقرير الرواتب الرسمي</span></button>
+                        <button onclick="exportPayrollExcel()" class="btn-lux btn-cyan-glass !py-1.5 !px-4"><span>📥 تصدير مسير الرواتب Excel</span></button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 md:grid-cols-6 gap-3 text-xs">
+                    <div>
+                        <label class="font-semibold block mb-1">شهر / دورة الرواتب:</label>
+                        <input type="month" id="pay_month" value="" onchange="renderPayrollView()" class="w-full lux-input num-mono !py-1.5">
+                    </div>
+                    <div>
+                        <label class="font-semibold block mb-1">تصفية حسب القسم الرئيسي:</label>
+                        <select id="pay_deptFilter" onchange="populateSubDeptDropdown('pay_deptFilter','pay_subDeptFilter',true); renderPayrollView();" class="w-full lux-input !py-1.5"></select>
+                    </div>
+                    <div>
+                        <label class="font-semibold block mb-1">تصفية حسب القسم الفرعي:</label>
+                        <select id="pay_subDeptFilter" onchange="renderPayrollView()" class="w-full lux-input !py-1.5"><option value="الكل">الكل</option></select>
+                    </div>
+                    <div>
+                        <label class="font-semibold block mb-1">حالة الموظفين:</label>
+                        <select id="pay_statusFilter" onchange="renderPayrollView()" class="w-full lux-input !py-1.5">
+                            <option value="على رأس عمله">النشطون على رأس عملهم فقط</option>
+                            <option value="الكل">الكل (نشط + متوقف)</option>
+                            <option value="متوقف عن العمل">المتوقفون فقط</option>
+                        </select>
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="font-semibold block mb-1">بحث سريع بالاسم أو الرقم:</label>
+                        <input type="text" id="pay_search" oninput="renderPayrollView()" placeholder="ابحث عن موظف في مسير الرواتب..." class="w-full lux-input !py-1.5">
+                    </div>
+                </div>
+            </div>
+
+            <!-- وثيقة مسير الرواتب (تفاعلية على الشاشة وجاهزة للطباعة الرسمية A4) -->
+            <div id="payrollPaper" class="rounded-2xl shadow-xl border-2 border-slate-300 p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between pb-4 border-b-4 border-sky-900 gap-4">
+                    <div class="border-r-4 border-sky-700 pr-4">
+                        <h4 id="pay_orgHeader" class="text-sm font-bold text-sky-800">شركة الأفق الذكي (نسخة تجريبية معزولة)</h4>
+                        <h2 id="pay_docTitle" class="font-title text-lg md:text-xl font-black text-slate-950 mt-0.5">مسير الرواتب الشهرية وساعات الدوام والإضافي والحسميات</h2>
+                        <p class="text-xs font-bold text-slate-700 mt-1">إعداد واعتماد: <span class="text-slate-950 font-black">علاء الدين العبود</span> — <span class="text-sky-800 font-extrabold">🌟 وضع التجربة الحية (معزول)</span> | معيار الاستحقاق الشهري: <b class="num-mono">208</b> ساعات (الإضافي × 1.5)</p>
+                    </div>
+                    <div class="text-left text-xs space-y-1 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900">
+                        <div><span class="text-slate-600 font-semibold">دورة الرواتب:</span> <b id="pay_periodLabel" class="num-mono font-bold text-sky-800">2026-11</b></div>
+                        <div><span class="text-slate-600 font-semibold">تاريخ الإصدار:</span> <b id="pay_issueDate" class="num-mono font-bold"></b></div>
+                    </div>
+                </div>
+
+                <!-- ملخص مؤشرات الرواتب -->
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-center text-slate-900">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-300">
+                        <span class="text-[11px] font-semibold text-slate-600 block">عدد الموظفين بالمسير</span>
+                        <b id="pay_kpiCount" class="text-lg num-mono font-extrabold text-slate-950">0</b>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-300">
+                        <span class="text-[11px] font-semibold text-sky-900 block">إجمالي الرواتب الأساسية</span>
+                        <b id="pay_kpiBase" class="text-sm num-mono font-extrabold text-sky-900">0</b>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300">
+                        <span class="text-[11px] font-semibold text-emerald-900 block">إجمالي استحقاق الإضافي (1.5x) والمكافآت</span>
+                        <b id="pay_kpiOvertime" class="text-sm num-mono font-extrabold text-emerald-800">0</b>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300">
+                        <span class="text-[11px] font-semibold text-rose-900 block">إجمالي حسم الساعات والسلف</span>
+                        <b id="pay_kpiDeduct" class="text-sm num-mono font-extrabold text-rose-800">0</b>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-400">
+                        <span class="text-[11px] font-semibold text-amber-900 block">صافي الرواتب المستحقة للدفع</span>
+                        <b id="pay_kpiNet" class="text-base num-mono font-extrabold text-amber-900">0</b>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-[11.5px] text-center border-collapse border border-slate-500 text-slate-950">
+                        <thead>
+                            <tr class="bg-slate-900 text-white">
+                                <th class="p-2 border border-slate-600">م</th>
+                                <th class="p-2 border border-slate-600">ID</th>
+                                <th class="p-2 border border-slate-600 text-right">الاسم والتواصل</th>
+                                <th class="p-2 border border-slate-600">القسم</th>
+                                <th class="p-2 border border-slate-600">الراتب الأساسي<br><span class="text-[10px] text-sky-300">(208 ساعة)</span></th>
+                                <th class="p-2 border border-slate-600">أجر الساعة<br><span class="text-[10px] text-slate-300">العادية</span></th>
+                                <th class="p-2 border border-slate-600 bg-sky-950 text-sky-200">ساعات الدوام<br><span class="text-[10px]">الفعلي</span></th>
+                                <th class="p-2 border border-slate-600 bg-emerald-950 text-emerald-200">ساعات الإضافي<br><span class="text-[10px]">(فوق 208)</span></th>
+                                <th class="p-2 border border-slate-600 bg-emerald-950 text-emerald-200">مبلغ الإضافي<br><span class="text-[10px]">(ساعة × 1.5)</span></th>
+                                <th class="p-2 border border-slate-600 bg-rose-950 text-rose-200">نقص الساعات<br><span class="text-[10px]">(تحت 208)</span></th>
+                                <th class="p-2 border border-slate-600 bg-rose-950 text-rose-200">حسم نقص<br><span class="text-[10px]">الساعات</span></th>
+                                <th class="p-2 border border-slate-600">مكافآت<br><span class="text-[10px]">إضافية</span></th>
+                                <th class="p-2 border border-slate-600">سلف / حسميات<br><span class="text-[10px]">أخرى</span></th>
+                                <th class="p-2 border border-slate-600 bg-amber-500 text-slate-950 font-black">صافي الراتب<br><span class="text-[10px]">المستحق (ل.س)</span></th>
+                                <th class="p-2 border border-slate-600 no-print">كشف واتساب</th>
+                            </tr>
+                        </thead>
+                        <tbody id="payrollTableBody"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-bold text-xs">
+                                <td colspan="4" class="p-2.5 border border-slate-600 text-left">المجموع الكلي لمسير الرواتب:</td>
+                                <td id="pay_footBase" class="p-2.5 border border-slate-600 num-mono">0</td>
+                                <td class="p-2.5 border border-slate-600">—</td>
+                                <td id="pay_footHours" class="p-2.5 border border-slate-600 num-mono text-sky-300">0</td>
+                                <td id="pay_footOtHours" class="p-2.5 border border-slate-600 num-mono text-emerald-300">0</td>
+                                <td id="pay_footOtPay" class="p-2.5 border border-slate-600 num-mono text-emerald-300">0</td>
+                                <td id="pay_footShortHours" class="p-2.5 border border-slate-600 num-mono text-rose-300">0</td>
+                                <td id="pay_footShortDed" class="p-2.5 border border-slate-600 num-mono text-rose-300">0</td>
+                                <td id="pay_footBonus" class="p-2.5 border border-slate-600 num-mono text-emerald-300">0</td>
+                                <td id="pay_footManualDed" class="p-2.5 border border-slate-600 num-mono text-rose-300">0</td>
+                                <td id="pay_footNet" class="p-2.5 border border-slate-600 num-mono text-amber-300 text-sm">0</td>
+                                <td class="p-2.5 border border-slate-600 no-print">ل.س</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="grid grid-cols-3 gap-6 pt-5 mt-4 border-t-2 border-dashed border-slate-400 text-center text-xs text-slate-900">
+                    <div class="space-y-2"><p class="font-bold">🌟 وضع التجربة الحية (معزول)</p><p class="font-black text-sky-900 text-sm">علاء الدين العبود</p></div>
+                    <div class="space-y-6"><p class="font-bold">المحاسبة والصندوق</p><p class="text-slate-500 font-semibold border-t border-slate-400 pt-2 w-44 mx-auto">الاسم والتوقيع</p></div>
+                    <div class="space-y-6"><p class="font-bold">اعتماد الإدارة العامة</p><p class="text-slate-500 font-semibold border-t border-slate-400 pt-2 w-44 mx-auto">الختم والتوقيع الرسمي</p></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.3 البحث -->
+        <section id="view-search" class="hidden space-y-4">
+            <div class="lux-card p-5 space-y-3">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div class="flex-1 min-w-[260px]">
+                        <label class="block text-xs font-bold text-sky-400 mb-1.5">🔍 ابحث برقم الموظف (ID) أو الاسم أو الرقم الوطني أو الهاتف:</label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="smartSearchInput" list="empNamesList" oninput="runSmartSearch()" onkeydown="if(event.key==='Enter'){ event.preventDefault(); triggerExplicitSearch(); }" placeholder="اكتب رقم الموظف أو اسمه أو هاتفه ثم اضغط زر بحث..." class="flex-1 lux-input !text-sm">
+                            <button type="button" onclick="triggerExplicitSearch()" class="btn-lux btn-azure-primary !py-2.5 !px-5"><span>🔍 بحث</span></button>
+                            <button type="button" onclick="clearSmartSearch()" class="btn-lux btn-dark-lux !py-2.5 !px-3.5"><span>✕</span></button>
+                        </div>
+                        <datalist id="empNamesList"></datalist>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="transferSearchedToEdit()" class="btn-lux btn-ocean-royal"><span>نقل الموظف للتعديل</span></button>
+                        <button onclick="deleteSearchedEmployee()" class="btn-lux btn-crimson-lux"><span>🗑️ حذف سجل الموظف</span></button>
+                    </div>
+                </div>
+                <div class="pt-2 border-t flex flex-wrap items-center gap-1.5" style="border-color: var(--border-subtle);">
+                    <span class="text-[11px] text-slate-400 font-semibold ml-1">اختيار سريع:</span>
+                    <div id="quickEmployeeChips" class="flex flex-wrap items-center gap-1.5"></div>
+                </div>
+            </div>
+            <div id="employeeProfileCard" class="lux-card p-6"></div>
+        </section>
+
+        <!-- 4.4 التقارير -->
+        <section id="view-reports" class="hidden space-y-4">
+            <div class="lux-card p-4 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b" style="border-color: var(--border-subtle);">
+                    <div>
+                        <h3 class="font-title font-bold text-sm text-sky-400">محرك إصدار التقارير الرسمية — علاء الدين العبود (مدير الموارد البشرية HR)</h3>
+                        <p class="text-[11px] text-slate-400">ترويسة رسمية باسم 🌟 وضع التجربة الحية (معزول) ورقم الهاتف (0997811005)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="generateCustomReport()" class="btn-lux btn-azure-primary"><span>🔍 تحديث التقرير</span></button>
+                        <button onclick="printOfficialReportV78()" class="btn-lux btn-ocean-royal"><span>🖨️ طباعة / PDF احترافي</span></button>
+                        <button onclick="exportOfficialReportExcelV78()" class="btn-lux btn-cyan-glass"><span>📥 تصدير Excel احترافي</span></button>
+                        <button onclick="resetReportFilters()" class="btn-lux btn-dark-lux"><span>إعادة ضبط</span></button>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-2.5 text-xs">
+                    <div><label class="font-semibold block mb-1">القسم الرئيسي:</label><select id="rep_mainDept" onchange="populateSubDeptDropdown('rep_mainDept','rep_subDept',true); generateCustomReport();" class="w-full lux-input !py-1.5"></select></div>
+                    <div><label class="font-semibold block mb-1">القسم الفرعي:</label><select id="rep_subDept" onchange="generateCustomReport()" class="w-full lux-input !py-1.5"></select></div>
+                    <div><label class="font-semibold block mb-1">حالة العمل:</label><select id="rep_status" onchange="generateCustomReport()" class="w-full lux-input !py-1.5"><option value="الكل">الكل</option><option value="على رأس عمله">على رأس عمله</option><option value="متوقف عن العمل">متوقف عن العمل</option></select></div>
+                    <div><label class="font-semibold block mb-1">الفئة العمرية:</label><select id="rep_ageCat" onchange="generateCustomReport()" class="w-full lux-input !py-1.5"><option value="الكل">الكل</option><option value="u15">تحت 15 سنة</option><option value="u18">تحت 18 سنة</option><option value="all_minors">جميع القاصرين</option><option value="adults">البالغين</option></select></div>
+                    <div><label class="font-semibold block mb-1">نظام الوردية:</label><select id="rep_shift" onchange="generateCustomReport()" class="w-full lux-input !py-1.5"><option value="الكل">الكل</option><option value="دوام كامل">دوام كامل</option><option value="وردية صباحية">وردية صباحية</option><option value="وردية مسائية">وردية مسائية</option><option value="مناوبات">مناوبات</option></select></div>
+                    <div><label class="font-semibold block mb-1">الراتب من:</label><input type="number" id="rep_minSal" oninput="generateCustomReport()" class="w-full lux-input num-mono !py-1.5"></div>
+                    <div><label class="font-semibold block mb-1">بحث نصي:</label><input type="text" id="rep_text" oninput="generateCustomReport()" class="w-full lux-input !py-1.5"></div>
+                    <div><label class="font-semibold block mb-1">عنوان إضافي:</label><input type="text" id="rep_extraTitle" oninput="generateCustomReport()" class="w-full lux-input !py-1.5"></div>
+                </div>
+            </div>
+            <div id="reportPaper" class="rounded-2xl shadow-xl border-2 border-slate-300 p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between pb-4 border-b-4 border-sky-900 gap-4">
+                    <div class="border-r-4 border-sky-700 pr-4">
+                        <h4 id="rep_orgHeader" class="text-sm font-bold text-sky-800">شركة الأفق الذكي (نسخة تجريبية معزولة)</h4>
+                        <h2 id="reportDynamicTitle" class="font-title text-lg md:text-xl font-black text-slate-950 mt-0.5">التقرير الشامل المعتمد لكافة موظفي المنشأة</h2>
+                        <p class="text-xs font-bold text-slate-700 mt-1">إعداد واعتماد: <span class="text-slate-950 font-black">علاء الدين العبود</span> — <span class="text-sky-800 font-extrabold">🌟 وضع التجربة الحية (معزول)</span> | هاتف: <span dir="ltr" class="num-mono font-extrabold">0997811005</span></p>
+                    </div>
+                    <div class="text-left text-xs space-y-1 bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-300 text-slate-900">
+                        <div><span class="text-slate-600 font-semibold">الرقم المرجعي:</span> <b id="rep_refNo" class="num-mono font-bold">REF-HR-2026</b></div>
+                        <div><span class="text-slate-600 font-semibold">تاريخ الإصدار:</span> <b id="reportDateSub" class="num-mono font-bold text-sky-800"></b></div>
+                    </div>
+                </div>
+                <div id="rep_appliedFiltersBar" class="bg-slate-100 px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-800 flex flex-wrap items-center justify-between gap-2"></div>
+                <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5 text-center text-slate-900">
+                    <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-300"><span class="text-[11px] font-semibold text-slate-600 block">عدد السجلات</span><b id="rep_count" class="text-lg num-mono font-extrabold">0</b></div>
+                    <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-300"><span class="text-[11px] font-semibold text-emerald-900 block">نشطون</span><b id="rep_activeCount" class="text-lg num-mono font-extrabold text-emerald-800">0</b></div>
+                    <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-300"><span class="text-[11px] font-semibold text-rose-900 block">متوقفون</span><b id="rep_inactiveCount" class="text-lg num-mono font-extrabold text-rose-800">0</b></div>
+                    <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-300"><span class="text-[11px] font-semibold text-amber-900 block">قاصر &lt;18 | &lt;15</span><b class="text-sm num-mono font-extrabold text-amber-900"><span id="rep_u18">0</span> | <span id="rep_u15">0</span></b></div>
+                    <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-300"><span class="text-[11px] font-semibold text-sky-900 block">إجمالي الرواتب</span><b id="rep_payroll" class="text-base num-mono font-extrabold text-sky-900">0</b></div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table id="officialReportTable" class="w-full text-xs text-center border-collapse border border-slate-500 text-slate-950">
+                        <thead><tr class="bg-slate-900 text-white" id="reportTableHeadRow"></tr></thead>
+                        <tbody id="reportTableBody"></tbody>
+                        <tfoot>
+                            <tr class="bg-slate-900 text-white font-bold text-xs">
+                                <td colspan="13" class="p-2.5 border border-slate-600 text-left">الإجمالي العام للرواتب:</td>
+                                <td id="rep_footerTotalSal" class="p-2.5 border border-slate-600 num-mono text-sky-300 text-sm">0</td>
+                                <td class="p-2.5 border border-slate-600">ل.س</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.5 السجل الشامل -->
+        <section id="view-master" class="hidden space-y-3">
+            <div class="lux-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+                <div id="sheetTabsBar" class="flex flex-wrap items-center gap-2"></div>
+                <div class="flex items-center gap-2">
+                    <input type="text" id="masterQuickFilter" oninput="renderMasterTable()" placeholder="فلترة سريعة داخل القسم..." class="lux-input !py-1.5 !text-xs">
+                    <button onclick="exportStyledDatabaseExcel()" class="btn-lux btn-ocean-royal !py-1.5 !px-4"><span>📥 تصدير Excel المنشأة</span></button>
+                </div>
+            </div>
+            <div class="lux-card p-4 overflow-x-auto">
+                <table class="w-full text-xs text-center border-collapse">
+                    <thead><tr class="soft-table-head" id="masterTableHeadRow"></tr></thead>
+                    <tbody id="masterTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4.6 الإحصائيات -->
+        <section id="view-stats" class="hidden space-y-4">
+            <div class="lux-card p-5">
+                <h3 class="font-title font-bold text-base text-sky-400 mb-4 pb-2 border-b" style="border-color: var(--border-subtle);">التحليل التنفيذي لأقسام المنشأة — علاء الدين العبود (مدير الموارد البشرية HR)</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-xs text-center border-collapse">
+                        <thead>
+                            <tr class="soft-table-head">
+                                <th class="p-2.5 border border-slate-700/60">القسم الرئيسي</th><th class="p-2.5 border border-slate-700/60">إجمالي الكادر</th>
+                                <th class="p-2.5 border border-slate-700/60">نشط</th><th class="p-2.5 border border-slate-700/60">متوقف</th>
+                                <th class="p-2.5 border border-slate-700/60">نسبة الاستقرار</th><th class="p-2.5 border border-slate-700/60">قاصرون (15-17)</th>
+                                <th class="p-2.5 border border-slate-700/60">تحت 15 سنة</th><th class="p-2.5 border border-slate-700/60">إجمالي الرواتب النشطة</th>
+                                <th class="p-2.5 border border-slate-700/60">التمثيل البصري</th>
+                            </tr>
+                        </thead>
+                        <tbody id="statsTableBody" class="divide-y" style="border-color: var(--border-subtle);"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- إشعار عائم -->
+    <div id="futuristicToast" class="lux-card px-5 py-3 flex items-center gap-3 border border-sky-400/40 shadow-2xl">
+        <span class="w-2.5 h-2.5 rounded-full bg-sky-400 animate-ping"></span>
+        <span id="toastText" class="text-xs font-semibold">تم تنفيذ العملية بنجاح</span>
+    </div>
+
+    <!-- Modal: التحكم بكلمات سر وروابط رؤساء الأقسام -->
+    <div id="deptHeadsModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-3xl w-full p-6 text-right max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border-subtle);">
+                <div>
+                    <h3 class="font-title text-base font-bold text-sky-400">👥 التحكم بكلمات سر وروابط رؤساء الأقسام</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">عدّل كلمة السر لأي قسم من هنا مباشرة واضغط حفظ ليتم اعتمادها على السيرفر وجميع الأجهزة فوراً</p>
+                </div>
+                <button onclick="closeDeptHeadsModal()" class="btn-lux btn-dark-lux !py-1.5 !px-3.5"><span>إغلاق</span></button>
+            </div>
+            <div id="deptHeadsList" class="space-y-3 text-xs"></div>
+            <div class="flex justify-end gap-2 mt-5 pt-3 border-t" style="border-color: var(--border-subtle);">
+                <button onclick="saveDeptHeadsConfig()" class="btn-lux btn-azure-primary"><span>💾 حفظ ومزامنة كلمات سر الأقسام</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: سجل تنبيهات رؤساء الأقسام + تجربة الصوت -->
+    <div id="alertsModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-2xl w-full p-6 text-right max-h-[90vh] overflow-y-auto">
+            <div class="flex flex-wrap items-center justify-between pb-3 mb-4 border-b gap-2" style="border-color: var(--border-subtle);">
+                <div>
+                    <h3 class="font-title text-base font-bold text-sky-400">🔔 سجل تنبيهات رؤساء الأقسام (مع إنذار صوتي)</h3>
+                    <p class="text-xs text-slate-400 mt-0.5">يُطلق النظام نغمة إنذار صوتية تلقائياً عند وصول أي تعديل أو إضافة أو حذف من الأقسام</p>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="playAlertAlarmSound()" class="btn-lux btn-cyan-glass !py-1 !px-3 !text-xs"><span>🔊 تجربة صوت الإنذار</span></button>
+                    <button onclick="markAllAlertsRead()" class="btn-lux btn-dark-lux !py-1 !px-3 !text-xs"><span>تحديد كمقروء</span></button>
+                    <button onclick="clearAllAlerts()" class="btn-lux btn-crimson-lux !py-1 !px-3 !text-xs"><span>مسح السجل</span></button>
+                </div>
+            </div>
+            <div id="alertsListContainer" class="space-y-2.5 text-xs"></div>
+            <div class="flex justify-end mt-5 pt-3 border-t" style="border-color: var(--border-subtle);">
+                <button onclick="closeAlertsModal()" class="btn-lux btn-azure-primary"><span>إغلاق</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: الربط السحابي -->
+    <div id="cloudModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-xl w-full p-6 text-right">
+            <h3 class="font-title text-base font-bold text-sky-400 mb-1">☁️ إعداد رابط المزامنة السحابية</h3>
+            <p class="text-xs text-slate-400 mb-4">النظام مضبوط افتراضياً على ملف <code class="text-sky-300">sync.php</code> على استضافتك، أو يمكنك وضع رابط Google Apps Script.</p>
+            <div class="space-y-3 text-xs">
+                <div><label class="block font-semibold mb-1 text-sky-300">رابط المزامنة (sync.php أو Web App URL):</label><input type="text" id="cloud_scriptUrl" placeholder="sync.php" class="w-full lux-input num-mono text-left" dir="ltr"></div>
+                <div class="flex items-center justify-between p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="font-semibold">مزامنة تلقائية فورية</span><input type="checkbox" id="cloud_autoSync" checked class="w-4 h-4 accent-sky-500"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mt-5 pt-3 border-t" style="border-color: var(--border-subtle);">
+                <button onclick="pullFromCloud(true)" class="btn-lux btn-dark-lux"><span>🔄 سحب أحدث البيانات الآن</span></button>
+                <div class="flex items-center gap-2">
+                    <button onclick="closeCloudModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                    <button onclick="saveCloudConfig()" class="btn-lux btn-azure-primary"><span>💾 حفظ ورفع البيانات للسيرفر</span></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals أخرى -->
+    <div id="fieldLabelsModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-2xl w-full p-6 text-right max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 mb-4 border-b" style="border-color: var(--border-subtle);">
+                <h3 class="font-title text-base font-bold text-sky-400">✏️ تخصيص أسماء حقول البيانات</h3>
+                <button onclick="resetFieldLabelsToDefault()" class="text-xs text-sky-400 hover:underline font-semibold">استعادة الافتراضي</button>
+            </div>
+            <div id="fieldLabelsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+            <div class="flex justify-end gap-2.5 mt-5 pt-3 border-t" style="border-color: var(--border-subtle);">
+                <button onclick="closeFieldLabelsModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                <button onclick="saveFieldLabelsFromModal()" class="btn-lux btn-azure-primary"><span>💾 حفظ المسميات</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="changePasswordModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-md w-full p-6 text-right">
+            <h3 class="font-title text-base font-bold text-sky-400 mb-1">🔐 تغيير كلمة مرور مدير الموارد البشرية</h3>
+            <div class="space-y-3 text-xs mt-4">
+                <div><label class="block font-semibold mb-1">كلمة المرور الحالية *</label><input type="password" id="cp_oldPass" class="w-full lux-input text-center num-mono"></div>
+                <div><label class="block font-semibold mb-1">كلمة المرور الجديدة *</label><input type="password" id="cp_newPass" class="w-full lux-input text-center num-mono"></div>
+                <div><label class="block font-semibold mb-1">تأكيد كلمة المرور الجديدة *</label><input type="password" id="cp_confPass" class="w-full lux-input text-center num-mono" onkeydown="if(event.key==='Enter') saveNewPassword()"></div>
+                <p id="cp_msg" class="text-xs font-semibold hidden text-center"></p>
+            </div>
+            <div class="flex justify-end gap-2.5 mt-5">
+                <button onclick="closeChangePasswordModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                <button onclick="saveNewPassword()" class="btn-lux btn-azure-primary"><span>حفظ كلمة المرور</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="newCompanyModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-md w-full p-6 text-right">
+            <h3 class="font-title text-base font-bold text-sky-400 mb-1">🏢 إنشاء منشأة / شركة جديدة</h3>
+            <div class="space-y-3 text-xs mt-4">
+                <div><label class="block font-semibold mb-1">اسم المنشأة الجديدة *</label><input type="text" id="modal_compName" class="w-full lux-input"></div>
+                <div><label class="block font-semibold mb-1">الأقسام الرئيسية (مفصولة بفاصلة)</label><input type="text" id="modal_compDepts" value="الإدارة والمحاسبة، الإنتاج، المبيعات، المستودعات، الأمن والسلامة" class="w-full lux-input"></div>
+            </div>
+            <div class="flex justify-end gap-2.5 mt-5">
+                <button onclick="closeNewCompanyModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+                <button onclick="createNewCompanyEntity()" class="btn-lux btn-azure-primary"><span>إنشاء المنشأة</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="factoryResetModal" class="fixed inset-0 z-50 bg-slate-950/80 hidden items-center justify-center p-4 backdrop-blur-sm">
+        <div class="lux-card max-w-md w-full p-6 border-t-4 border-t-rose-600 text-center">
+            <h3 class="font-title text-base font-bold">⚠️ تأكيد تصفير قاعدة بيانات المنشأة الحالية</h3>
+            <input type="password" id="resetPassInput" placeholder="أدخل كلمة المرور السرية..." autocomplete="off" class="w-full lux-input num-mono text-center font-bold text-base my-4" onkeydown="if(event.key==='Enter') executeFactoryReset()">
+            <p id="resetErrorMsg" class="text-xs font-semibold text-rose-500 mb-3 hidden">❌ كلمة المرور غير صحيحة!</p>
+            <div class="flex justify-center gap-3">
+                <button onclick="executeFactoryReset()" class="btn-lux btn-crimson-lux"><span>تأكيد المسح الشامل</span></button>
+                <button onclick="closeFactoryResetModal()" class="btn-lux btn-dark-lux"><span>إلغاء</span></button>
+            </div>
+        </div>
+    </div>
+
+    
+
+
+    <!-- ==================== وحدات منصة بصمة HR المعيارية (v89 Modular) ==================== -->
+    <script src="js/01-core-base.js?v=108"></script>
+    <script src="js/02-media-payroll-forms.js?v=108"></script>
+    <script src="js/03-visuals-audit-zk.js?v=108"></script>
+    <script src="js/04-supabase-sync-dossier.js?v=108"></script>
+    <script src="js/05-ui-executive-legal.js?v=108"></script>
+    <script src="js/06-dossier-insurance-auth.js?v=108"></script>
+    <script src="js/07-saas-qr-reports.js?v=108"></script>
+    <script src="js/08-finance-stats-talent.js?v=108"></script>
+    <script src="js/09-v89-custody-deptpass.js?v=108"></script>
+    <script src="js/09b-v90-dashboard-radars-admin.js?v=108"></script>
+    <script src="js/09c-v92-smart-robot.js?v=108"></script>
+    <script src="js/09d-v93-sync-security-vault.js?v=108"></script>
+    <script src="js/09e-v95-safe-sync-ui-backup.js?v=108"></script>
+    <script src="js/09f-v97-mobile-app-experience.js?v=108"></script>
+    <script src="js/09g-v98-promo-cms-admin.js?v=108"></script>
+    <script src="js/09h-v100-edit-id-sync-shield.js?v=108"></script>
+    <script src="js/09i-v104-super-admin-facilities-passwords.js?v=108"></script>
+    <script src="js/09j-v106-links-router-public-portals.js?v=108"></script>
+    <script src="js/10-app-boot.js?v=108"></script>
+
+
+    <script id="basmaDemoPostBootLockdown">
+    (function initBasmaDemoLockdownAndCuration() {
+        "use strict";
+
+        const DEMO_LOCK_MSG = "🔒 هذه الصلاحية الإدارية مقفلة في النسخة التجريبية — متاحة للمشتركين فقط";
+        function blockDemoAction() {
+            if (typeof window.showToast === "function") window.showToast(DEMO_LOCK_MSG);
+            return false;
+        }
+        async function blockDemoActionAsync() {
+            return blockDemoAction();
+        }
+
+        // 1) إبطال وقفل جميع الدوال الإدارية والحساسة والتخريبية والسحابية نهائياً
+        const BLOCKED_SYNC_FNS = [
+            "openV90AdminControlCenter",
+            "openV90AdminControlPanel",
+            "setV90AdminTab",
+            "openDeptHeadsModal",
+            "saveDeptPasswords",
+            "saveDeptPasswordsV93",
+            "copyDeptLink",
+            "openNewCompanyModal",
+            "createNewCompanyEntity",
+            "deleteCompany",
+            "deleteCompanyV73",
+            "switchCompany",
+            "openBasmaFacilitiesConsoleV76",
+            "openSaasCompaniesModal",
+            "openCloudModal",
+            "saveCloudConfig",
+            "openV95SyncCenterModal",
+            "downloadInstantJsonBackupV95",
+            "triggerRestoreJsonBackupV95",
+            "openChangePasswordModal",
+            "saveNewPassword",
+            "openFactoryResetModal",
+            "executeFactoryReset",
+            "openFieldLabelsModal",
+            "saveFieldLabelsFromModal",
+            "resetFieldLabelsToDefault",
+            "openV106AllLinksDirectoryModal",
+            "connectLiveExcelFile",
+            "importFromExcel",
+            "installPWAApp",
+            "openV87ModulesConfigModal",
+            "openV87EssPinsModal",
+            "openV98PromoCmsTab",
+            "saveV98PromoCmsConfig",
+            "upgradeLoginScreenV62"
+        ];
+        BLOCKED_SYNC_FNS.forEach(fnName => {
+            window[fnName] = blockDemoAction;
+        });
+
+        const BLOCKED_ASYNC_FNS = [
+            "pushToCloud",
+            "pullFromCloud",
+            "basmaBackupToSupabase",
+            "signInWithSupabaseAuthV75",
+            "verifyCurrentAuthPasswordV75",
+            "uploadImageToSupabaseStorage"
+        ];
+        BLOCKED_ASYNC_FNS.forEach(fnName => {
+            window[fnName] = blockDemoActionAsync;
+        });
+
+        // تعطيل حفظ البيانات خارج الذاكرة المؤقتة (تبقى التعديلات حية للتجربة فقط دون تخزين دائم أو رفع)
+        window.persistData = async function() {
+            if (typeof appData !== "undefined" && appData) appData.updatedAt = Date.now();
+            if (typeof window.renderAllViews === "function") window.renderAllViews();
+            return true;
+        };
+
+        // زر الخروج يعيد الزائر إلى الصفحة التعريفية promo.html فقط (ولا يفتح شاشة دخول المالك أبداً)
+        window.lockSystem = function() {
+            window.location.href = "./promo.html";
+        };
+
+        // منع نسخ روابط بوابات حقيقية من شاشة المواهب (يبقى زر «👁️ معاينة» مفتوحاً للتجربة الفورية!)
+        const _origCopyV87 = window.copyTextV87;
+        window.copyTextV87 = function(txt, toastMsg) {
+            const s = String(txt || "");
+            if (s.includes("apply=1") || s.includes("ess=1") || s.includes("dept=")) {
+                if (typeof window.showToast === "function") {
+                    window.showToast("ℹ️ في النسخة التجريبية استخدم زر «👁️ معاينة» لتجربة البوابة مباشرة — الروابط الخاصة تتفعّل للمنشآت المشتركة");
+                }
+                return;
+            }
+            if (typeof _origCopyV87 === "function") return _origCopyV87.apply(this, arguments);
+        };
+
+        // 2) تنظيف واجهة الديمو لتعرض فقط ما يحتاجه الزائر للتجربة
+        function curateDemoUI() {
+            try {
+                // إبقاء الجلسة مفعّلة كديمو معزول وإزالة أي ومضة دخول
+                document.body.classList.add("basma-authenticated", "basma-ready");
+                document.getElementById("loginScreen")?.classList.add("hidden");
+                document.getElementById("basmaSplashIntro")?.remove();
+
+                // تحديث شارة الدور والعنوان في الهيدر
+                const roleBadge = document.getElementById("headerRoleBadge");
+                if (roleBadge) roleBadge.textContent = "🌟 وضع التجربة الحية (معزول)";
+                const topRoleSub = document.getElementById("v97TopRoleSub");
+                if (topRoleSub) topRoleSub.textContent = "نسخة تجريبية معزولة (Demo)";
+
+                // تحديث عنوان زر الخروج ليكون واضحاً للزائر
+                document.querySelectorAll('nav button[onclick*="lockSystem"], #basmaCornerExitBtn').forEach(btn => {
+                    btn.title = "العودة إلى الصفحة التعريفية لمنصة بصمة HR";
+                    const sp = btn.querySelector("span");
+                    if (sp) sp.textContent = "🌐 صفحة المنصة";
+                });
+
+                // تنظيف بطاقات الإدارة العليا من الفهرس الذكي في لوحة القيادة (إبقاء بطاقة المواهب والخدمة الذاتية فقط)
+                const cardsHost = document.getElementById("v91CardsHost");
+                if (cardsHost) {
+                    cardsHost.querySelectorAll(".v90-index-card, [onclick]").forEach(el => {
+                        const oc = el.getAttribute("onclick") || "";
+                        if (
+                            oc.includes("openV90AdminControlCenter") ||
+                            oc.includes("openDeptHeadsModal") ||
+                            oc.includes("openBasmaFacilitiesConsole") ||
+                            oc.includes("openNewCompanyModal") ||
+                            oc.includes("openCloudModal")
+                        ) {
+                            el.remove();
+                        }
+                    });
+                    // تعديل عنوان الفئة الثالثة بعد إزالة بطاقات الإدارة العليا
+                    cardsHost.querySelectorAll(".v90-cat-title").forEach(el => {
+                        if (el.textContent.includes("الإدارة العليا")) {
+                            el.textContent = "🌟 المواهب، التوظيف، والخدمة الذاتية";
+                        }
+                    });
+                }
+
+                // تعديل شارات البانر الرئيسي في لوحة القيادة (إزالة عبارة متزامن مع Supabase)
+                document.querySelectorAll("#view-dashboard .v91-hero-actions-col span").forEach(sp => {
+                    if (sp.textContent.includes("Supabase")) {
+                        sp.textContent = "🛡️ بيئة تجريبية معزولة 100%";
+                    }
+                    if (sp.textContent.includes("الإصدار v")) {
+                        sp.textContent = "✨ إصدار العرض v108";
+                    }
+                });
+
+                // إزالة قسم «الإدارة والأمان والنسخ الاحتياطي» بالكامل من قائمة الهاتف السفلية
+                const mobSheet = document.getElementById("v97MobileMoreSheet");
+                if (mobSheet) {
+                    mobSheet.querySelectorAll(".v97-sheet-sec-title").forEach(titleEl => {
+                        if (titleEl.textContent.includes("الإدارة والأمان")) {
+                            const nextGrid = titleEl.nextElementSibling;
+                            titleEl.classList.add("basma-demo-hide-mobile");
+                            if (nextGrid && nextGrid.classList.contains("v97-sheet-grid")) {
+                                nextGrid.classList.add("basma-demo-hide-mobile");
+                            }
+                        }
+                    });
+                    // إخفاء صف تبديل المنشأة وإضافة منشأة في الهاتف
+                    const compSel = mobSheet.querySelector("#v97SheetCompSelect");
+                    if (compSel && compSel.parentElement) {
+                        compSel.parentElement.classList.add("basma-demo-hide-mobile");
+                    }
+                }
+
+                // ترقية شريط الديمو العلوي ليكون أوضح وأكثر احترافية مع زر صفحة المنصة وواتساب الملاحظات
+                const bar = document.getElementById("vipDemoBannerBar");
+                if (bar && !bar.dataset.demoCurated) {
+                    bar.dataset.demoCurated = "1";
+                    const waMsg = encodeURIComponent("السلام عليكم أستاذ علاء، جربت النسخة التجريبية لمنصة بصمة HR وهذه ملاحظاتي:");
+                    bar.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <span style="background:#fbbf24;color:#061326;padding:3px 11px;border-radius:999px;font-weight:900;font-size:11px;">🌟 نسخة تجريبية حية (بيانات افتراضية معزولة)</span>
+                            <span style="color:#e0f2fe;font-size:11.5px;">جرّب لوحة القيادة، الموظفين، الرواتب (208 س)، حركات البصمة، الإضبارة القانونية، والتقارير بحرية — بدون صلاحيات إدارية أو اتصال بقاعدة بيانات حقيقية.</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;">
+                            <button type="button" onclick="resetVipDemoDataV60()" style="background:rgba(255,255,255,0.16);color:#ffffff;border:1px solid rgba(255,255,255,0.45);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;cursor:pointer;">🔄 إعادة ضبط التجربة</button>
+                            <a href="./promo.html" style="background:rgba(15,23,42,0.55);color:#fde68a;border:1px solid rgba(251,191,36,0.55);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:800;text-decoration:none;">🌐 تفاصيل المنصة</a>
+                            <a href="https://wa.me/963997811005?text=${waMsg}" target="_blank" rel="noopener noreferrer" style="background:linear-gradient(135deg,#22c55e,#16a34a);color:#ffffff;border:1px solid #bbf7d0;padding:4px 13px;border-radius:999px;font-size:11px;font-weight:900;text-decoration:none;">💬 أرسل ملاحظاتك واتساب</a>
+                        </div>
+                    `;
+                }
+
+                // إزالة أي نافذة إدارة لو حاول شيء فتحها
+                ["v90AdminControlModal", "v95SyncCenterModal", "v106AllLinksModal"].forEach(id => {
+                    document.getElementById(id)?.remove();
+                });
+            } catch (e) {}
+        }
+
+        // ربط التنقية التلقائية مع كل إعادة رسم للواجهة وتبديل للتبويبات
+        const _demoOrigRenderAll = window.renderAllViews;
+        if (typeof _demoOrigRenderAll === "function") {
+            window.renderAllViews = function() {
+                const res = _demoOrigRenderAll.apply(this, arguments);
+                curateDemoUI();
+                return res;
+            };
+        }
+        const _demoOrigSwitchTab = window.switchTab;
+        if (typeof _demoOrigSwitchTab === "function") {
+            window.switchTab = function(tabName) {
+                const res = _demoOrigSwitchTab.apply(this, arguments);
+                setTimeout(curateDemoUI, 30);
+                return res;
+            };
+        }
+
+        // مسح أي كلمات مرور أو روابط سحابة من ذاكرة الديمو وتأمين زر إعادة الضبط
+        function stripDemoSecrets() {
+            try {
+                if (typeof appData !== "undefined" && appData?.companies) {
+                    Object.values(appData.companies).forEach(c => {
+                        c.deptPasswords = {};
+                        c.cloudUrl = "";
+                        c.autoSync = false;
+                    });
+                    appData.adminPass = "";
+                    appData.cloudUrl = "";
+                    appData.autoSync = false;
+                }
+            } catch (e) {}
+        }
+        stripDemoSecrets();
+
+        const _demoOrigReset = window.resetVipDemoDataV60;
+        if (typeof _demoOrigReset === "function") {
+            window.resetVipDemoDataV60 = function() {
+                const res = _demoOrigReset.apply(this, arguments);
+                stripDemoSecrets();
+                curateDemoUI();
+                return res;
+            };
+        }
+
+        // تفعيل فوري وتأكيد بعد استقرار DOM
+        curateDemoUI();
+        setTimeout(curateDemoUI, 300);
+        setTimeout(curateDemoUI, 900);
+    })();
+    </script>
+
+</body>
+</html>
