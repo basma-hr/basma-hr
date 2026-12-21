@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="mist-sky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بصمة HR">
+    <meta name="theme-color" content="#07101e">
+    <meta name="description" content="سجّل حساب منشأتك الآن واحصل على تفعيل فوري مجاني بـ 10 موظفين لمدة 15 يوماً على منصة بصمة HR.">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>التسجيل المجاني (15 يوماً) — منصة بصمة للموارد البشرية (Basma HR)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+</head>
+<body data-page="register">
+    <div id="portalHeaderHost"></div>
+    <main>
+        <section class="auth-stage">
+            <div class="container">
+                <div class="crystal-card auth-split">
+                    <aside class="auth-aside">
+                        <div>
+                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span class="en-eyebrow">INSTANT PROVISIONING  •  15-DAY FREE TRIAL</span></div>
+                            <h2>ابدأ تجربتك المجانية <span class="gold-shimmer-ink">خلال 30 ثانية</span></h2>
+                            <p>تحصل فوراً على مساحة عمل خاصة ومعزولة 100% لمنشأتك بكامل الميزات التشغيلية بدون أي بطاقة بنكية.</p>
+                            <ul class="auth-perks">
+                                <li><span>👥</span><span>إدارة حتى <b>10 موظفين</b> حقيقيين ورواتبهم</span></li>
+                                <li><span>📅</span><span>صلاحية كاملة لمدة <b>15 يوماً</b> من لحظة التسجيل</span></li>
+                                <li><span>⚡</span><span>دخول تلقائي مباشر إلى لوحة التحكم فور الإنشاء</span></li>
+                                <li><span>🔒</span><span>حماية سحابية معزولة بالكامل بسياسات RLS</span></li>
+                            </ul>
+                        </div>
+                        <div style="padding-top:16px;border-top:1px solid rgba(125,211,252,0.22);font-size:13.5px;color:#cbd5e1;">
+                            لديك حساب فعّال مسبقاً؟
+                            <a href="./login.html" style="color:#fde68a;font-weight:800;margin-right:6px;">انتقل إلى دخول المشتركين ←</a>
+                        </div>
+                    </aside>
+
+                    <div class="auth-form-pane">
+                        <div class="en-sub" style="color:var(--brand-azure);margin-bottom:6px;">Create Your Isolated Free Workspace</div>
+                        <h1>التسجيل بالنسخة المجانية</h1>
+                        <p class="sub">أدخل بيانات منشأتك لإنشاء مساحتك المعزولة وتفعيل الـ 15 يوماً فوراً:</p>
+
+                        <form id="freeSignupForm" onsubmit="submitFreeTrialRegistration(event)">
+                            <div class="form-grid-2">
+                                <div>
+                                    <label class="f-label" for="su_facilityName">اسم المنشأة / الشركة *</label>
+                                    <input type="text" id="su_facilityName" class="f-input" placeholder="مثال: شركة النور التجارية" required>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="su_sector">قطاع النشاط *</label>
+                                    <select id="su_sector" class="f-input">
+                                        <option value="company">🏢 شركة / مكتب إداري</option>
+                                        <option value="restaurant">🍽️ مطعم / كافيه / ضيافة</option>
+                                        <option value="factory">🏭 معمل / مصنع / ورشة إنتاج</option>
+                                        <option value="medical">🏥 عيادة / مركز طبي</option>
+                                        <option value="retail">🛍️ متجر / مستودع / توزيع</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="su_ownerName">الاسم الكامل للمدير *</label>
+                                    <input type="text" id="su_ownerName" class="f-input" placeholder="الاسم الثلاثي أو الكامل" required>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="su_ownerPhone">رقم الهاتف / واتساب *</label>
+                                    <input type="tel" id="su_ownerPhone" class="f-input num-mono" dir="ltr" placeholder="09XXXXXXXX" required>
+                                </div>
+                                <div class="form-full">
+                                    <label class="f-label" for="su_email">البريد الإلكتروني (للدخول لاحقاً) *</label>
+                                    <input type="email" id="su_email" class="f-input num-mono" dir="ltr" placeholder="name@company.com" autocomplete="email" required>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="su_password">كلمة المرور (6 أحرف فأكثر) *</label>
+                                    <input type="password" id="su_password" class="f-input num-mono" dir="ltr" placeholder="••••••••" minlength="6" autocomplete="new-password" required>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="su_passwordConf">تأكيد كلمة المرور *</label>
+                                    <input type="password" id="su_passwordConf" class="f-input num-mono" dir="ltr" placeholder="••••••••" minlength="6" autocomplete="new-password" required>
+                                </div>
+                            </div>
+
+                            <div id="su_status" class="status-box"></div>
+
+                            <div style="margin-top:20px;">
+                                <button type="submit" id="su_btn" class="btn-crystal btn-gold lg" style="width:100%;">
+                                    <span>🚀 إنشاء وتفعيل حسابي المجاني الآن (10 موظفين • 15 يوماً)</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="portalFooterHost"></div>
+    <script src="js/portal-shared.js?v=115"></script>
+    <script>
+        function showSuMsg(type, html) {
+            const box = document.getElementById("su_status");
+            if (!box) return;
+            box.className = "status-box " + (type === "ok" ? "ok" : "err");
+            box.innerHTML = html;
+        }
+
+        window.submitFreeTrialRegistration = async function(ev) {
+            ev.preventDefault();
+            const facilityName = (document.getElementById("su_facilityName")?.value || "").trim();
+            const sector = document.getElementById("su_sector")?.value || "company";
+            const ownerName = (document.getElementById("su_ownerName")?.value || "").trim();
+            const ownerPhone = (document.getElementById("su_ownerPhone")?.value || "").trim();
+            const email = (document.getElementById("su_email")?.value || "").trim().toLowerCase();
+            const password = document.getElementById("su_password")?.value || "";
+            const passwordConf = document.getElementById("su_passwordConf")?.value || "";
+            const btn = document.getElementById("su_btn");
+
+            if (facilityName.length < 2) return showSuMsg("err", "⚠️ يرجى إدخال اسم المنشأة بشكل صحيح.");
+            if (ownerName.length < 2) return showSuMsg("err", "⚠️ يرجى إدخال الاسم الكامل للمدير.");
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showSuMsg("err", "⚠️ صيغة البريد الإلكتروني غير صحيحة.");
+            if (password.length < 6) return showSuMsg("err", "⚠️ كلمة المرور يجب أن تكون 6 أحرف أو أرقام على الأقل.");
+            if (password !== passwordConf) return showSuMsg("err", "⚠️ كلمتا المرور غير متطابقتين.");
+
+            if (btn) { btn.disabled = true; btn.innerHTML = "<span>⏳ جاري إنشاء مساحتك المعزولة وتفعيل الـ 15 يوماً...</span>"; }
+            document.getElementById("su_status").className = "status-box";
+
+            try {
+                const suRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/signup`, {
+                    method: "POST",
+                    headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password, data: { display_name: ownerName, facility_name: facilityName, phone: ownerPhone } })
+                });
+                const suJson = await suRes.json().catch(() => ({}));
+                if (!suRes.ok) {
+                    const errTxt = String(suJson.msg || suJson.error_description || suJson.message || "").toLowerCase();
+                    if (errTxt.includes("already registered") || errTxt.includes("already exists")) {
+                        showSuMsg("err", `⚠️ هذا البريد مسجّل مسبقاً — <a href="./login.html" style="color:inherit;text-decoration:underline;">انتقل إلى صفحة دخول المشتركين</a>.`);
+                    } else {
+                        showSuMsg("err", "❌ تعذّر إنشاء الحساب: " + BasmaPortal.esc(suJson.msg || suJson.error_description || "تحقق من البيانات"));
+                    }
+                    return;
+                }
+
+                let activeAuth = suJson.access_token ? suJson : null;
+                let rpcJson = null;
+
+                if (activeAuth && activeAuth.access_token) {
+                    const r1 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_register_free_trial`, {
+                        method: "POST",
+                        headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Authorization": "Bearer " + activeAuth.access_token, "Content-Type": "application/json" },
+                        body: JSON.stringify({ p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
+                    });
+                    if (r1.status === 404) { showSuMsg("err", "⚠️ يلزم تفعيل ملف SQL (10_basma_v109_free_trial_signup_rpc.sql) في Supabase."); return; }
+                    rpcJson = await r1.json().catch(() => ({}));
+                } else {
+                    const r2 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_activate_unconfirmed_trial_signup`, {
+                        method: "POST",
+                        headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                        body: JSON.stringify({ p_email: email, p_password: password, p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
+                    });
+                    if (r2.status === 404) { showSuMsg("err", "⚠️ يلزم تفعيل ملف SQL (10_basma_v109_free_trial_signup_rpc.sql) في Supabase."); return; }
+                    rpcJson = await r2.json().catch(() => ({}));
+                    if (r2.ok && rpcJson?.ok) {
+                        const tRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                            method: "POST",
+                            headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                            body: JSON.stringify({ email, password })
+                        });
+                        const tJson = await tRes.json().catch(() => ({}));
+                        if (tRes.ok && tJson.access_token) activeAuth = tJson;
+                    }
+                }
+
+                if (!rpcJson || !rpcJson.ok) {
+                    showSuMsg("err", "❌ " + BasmaPortal.esc(rpcJson?.error || "تعذّر تفعيل المنشأة التجريبية — تواصل عبر واتساب 0997811005"));
+                    return;
+                }
+
+                if (activeAuth && activeAuth.access_token) BasmaPortal.persistAuthSessionForApp(activeAuth, true);
+                const expTxt = rpcJson.subscription_end ? `حتى <b dir="ltr">${BasmaPortal.esc(rpcJson.subscription_end)}</b>` : "لمدة 15 يوماً";
+                showSuMsg("ok", `🎉 تم تفعيل حساب منشأة «<b>${BasmaPortal.esc(facilityName)}</b>» بنجاح! (10 موظفين مجاناً ${expTxt}).<br>جاري نقلك تلقائياً إلى لوحة التحكم... <a href="./app.html" style="color:inherit;text-decoration:underline;">دخول الآن</a>`);
+                setTimeout(() => { window.location.href = "./app.html"; }, 1200);
+            } catch (e) {
+                showSuMsg("err", "⚠️ تعذّر الاتصال بالخادم — تأكد من الإنترنت ثم أعد المحاولة.");
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = "<span>🚀 إنشاء وتفعيل حسابي المجاني الآن (10 موظفين • 15 يوماً)</span>"; }
+            }
+        };
+    </script>
+</body>
+</html>

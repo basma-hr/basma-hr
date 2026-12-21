@@ -45,7 +45,7 @@
         window.getBasmaCleanBaseUrlV106 = function() {
             try {
                 if (window.location.protocol === "file:") {
-                    return window.location.href.split("?")[0].split("#")[0];
+                    return "https://basma-hr.com/app.html";
                 }
                 const dirPath = (window.location.pathname || "/").replace(/\/(index|app|promo|demo)\.html$/i, "/");
                 return window.location.origin + dirPath.replace(/\/?$/, "/") + "app.html";

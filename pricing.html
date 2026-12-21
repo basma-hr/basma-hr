@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="mist-sky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بصمة HR">
+    <meta name="theme-color" content="#07101e">
+    <meta name="description" content="قارن بين التجربة المجانية والباقات الشهرية والسنوية لمنصة بصمة HR.">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>الأسعار والباقات — منصة بصمة للموارد البشرية (Basma HR)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+</head>
+<body data-page="pricing">
+    <div id="portalHeaderHost"></div>
+    <main>
+        <section class="subpage-hero">
+            <div class="container">
+                <span class="sec-kicker en-eyebrow">FLEXIBLE LICENSING  •  PLANS &amp; PRICING</span>
+                <h1>الأسعار والباقات</h1>
+                <span class="en-sub">Start free for 15 days with up to 10 employees — upgrade seamlessly anytime</span>
+                <p>باقات واضحة ومرنة تناسب جميع أحجام المنشآت مع حفظ كامل لبياناتك عند الترقية.</p>
+            </div>
+        </section>
+
+        <section style="padding-bottom:60px;">
+            <div class="container">
+                <div class="pricing-controls">
+                    <div class="cycle-switch" role="tablist">
+                        <button type="button" id="billM" class="cycle-btn active" onclick="setPricingCycle('monthly')">اشتراك شهري</button>
+                        <button type="button" id="billY" class="cycle-btn" onclick="setPricingCycle('yearly')">
+                            <span>اشتراك سنوي</span>
+                            <span id="savePctBadge" class="save-pill">وفّر 20%</span>
+                        </button>
+                    </div>
+                    <div class="coupon-box">
+                        <input type="text" id="couponInp" placeholder="PROMO CODE" dir="ltr" onkeydown="if(event.key==='Enter') applyPricingCoupon()">
+                        <button type="button" class="btn-crystal btn-sky sm" onclick="applyPricingCoupon()"><span>تطبيق</span></button>
+                    </div>
+                </div>
+
+                <div id="couponBanner" class="coupon-banner"></div>
+                <div id="plansGrid" class="plans-grid"></div>
+
+                <div class="crystal-card compare-wrap">
+                    <table class="compare-tbl">
+                        <thead>
+                            <tr>
+                                <th>الميزة / Feature</th>
+                                <th>التجريبية • Free Trial</th>
+                                <th>الأساسية • Starter</th>
+                                <th>الاحترافية • Pro ⭐</th>
+                                <th>المؤسسات • Enterprise</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>الحد الأقصى للموظفين</td><td class="num-mono">10 موظفين</td><td class="num-mono">حتى 25</td><td class="num-mono">حتى 100</td><td>غير محدود</td></tr>
+                            <tr><td>المدة والتفعيل</td><td>15 يوماً (فوري)</td><td>شهري / سنوي</td><td>شهري / سنوي</td><td>شهري / سنوي</td></tr>
+                            <tr><td>مسيّر الرواتب (208 س + إضافي ×1.5) والسُلف</td><td>✅ كامل</td><td>✅ كامل</td><td>✅ كامل</td><td>✅ كامل</td></tr>
+                            <tr><td>بطاقات وماسح دوام QR عبر الهاتف</td><td>✅ متاح</td><td>✅ متاح</td><td>✅ متاح</td><td>✅ متاح</td></tr>
+                            <tr><td>الربط المباشر مع أجهزة ZKTeco بالشبكة</td><td>✅ متاح</td><td>استيراد ملفات</td><td>✅ ربط مباشر</td><td>✅ عدة أجهزة</td></tr>
+                            <tr><td>الإضبارة القانونية A4 والعُهد والتأمينات</td><td>✅ متاح</td><td>أساسي</td><td>✅ شامل</td><td>✅ شامل ومخصّص</td></tr>
+                            <tr><td>بوابات الأقسام + الخدمة الذاتية + التوظيف</td><td>✅ متاح</td><td>بوابة الموظف</td><td>✅ جميع البوابات</td><td>✅ غير محدود</td></tr>
+                            <tr><td>برنامج الكمبيوتر Windows (أوفلاين + سحابة)</td><td>تجريبي</td><td>اختياري</td><td>✅ مشمول</td><td>✅ عدة أجهزة</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="portalFooterHost"></div>
+    <script src="js/portal-shared.js?v=115"></script>
+    <script>
+        let curCycle = "monthly";
+        let activeCpn = null;
+        const TIER_EN = { starter: "STARTER EDITION", pro: "PROFESSIONAL SUITE", enterprise: "ENTERPRISE & MULTI-BRANCH" };
+
+        function fmtPrice(num, cur) {
+            const n = Math.round(Number(num) || 0);
+            const c = String(cur || "$").trim();
+            return c === "$" ? `$${n.toLocaleString()}` : `${n.toLocaleString()} ${c}`;
+        }
+
+        function renderPricingPage() {
+            const cfg = BasmaPortal.getConfig();
+            const pr = cfg.pricing || {};
+            const plans = Array.isArray(pr.plans) ? pr.plans : [];
+            const disc = activeCpn ? (Number(activeCpn.percent) || 0) : 0;
+
+            document.getElementById("billM")?.classList.toggle("active", curCycle === "monthly");
+            document.getElementById("billY")?.classList.toggle("active", curCycle === "yearly");
+            const sb = document.getElementById("savePctBadge");
+            if (sb) sb.textContent = `وفّر ${Number(pr.yearlyDiscountPct) || 20}%`;
+
+            const freeHtml = `
+                <div class="crystal-card is-interactive plan-card is-free">
+                    <div class="plan-ribbon free">🎁 تفعيل فوري تلقائي</div>
+                    <span class="plan-tier-en en-tag" style="color:#059669;">FREE TRIAL • 15 DAYS</span>
+                    <h3>التجربة المجانية</h3>
+                    <p class="plan-sub">ابدأ العمل الفعلي فوراً بدون بطاقة بنكية</p>
+                    <div class="plan-price-row">
+                        <div><span class="plan-price num-mono" style="color:#059669;">$0</span> <span class="plan-per">/ 15 يوماً</span></div>
+                        <span class="plan-cap" style="background:rgba(16,185,129,0.12);border-color:#10b981;color:#047857;">👥 حتى 10 موظفين</span>
+                    </div>
+                    <ul class="plan-list">
+                        <li>مساحة عمل حقيقية ومعزولة لمنشأتك</li>
+                        <li>مسيّر الرواتب (208 س) وبصمة QR وZKTeco</li>
+                        <li>الإضبارة القانونية A4 وبوابات الأقسام</li>
+                        <li>تفعيل فوري خلال 30 ثانية</li>
+                        <li>حفظ كامل بياناتك عند الترقية لاحقاً</li>
+                    </ul>
+                    <a href="./register.html" class="btn-crystal btn-emerald" style="width:100%;"><span>سجّل وفعّل مجاناً</span></a>
+                </div>
+            `;
+
+            const paidHtml = plans.map((pl, idx) => {
+                const base = curCycle === "yearly" ? (Number(pl.yearlyPrice) || 0) : (Number(pl.monthlyPrice) || 0);
+                const finalP = disc > 0 ? Math.max(0, Math.round(base * (1 - disc / 100))) : base;
+                const per = curCycle === "yearly" ? "/ سنوياً" : "/ شهرياً";
+                const tierLbl = TIER_EN[pl.id] || ["STARTER EDITION", "PROFESSIONAL SUITE", "ENTERPRISE EDITION"][idx] || "BUSINESS PLAN";
+                const waTxt = `مرحباً، أرغب بالاشتراك في (${pl.name}) — ${curCycle === "yearly" ? "سنوي" : "شهري"}${activeCpn ? ` مع كود (${activeCpn.code})` : ""} لمنشأتي.`;
+                return `
+                    <div class="crystal-card is-interactive plan-card ${pl.popular ? "is-popular" : ""}">
+                        ${pl.badge ? `<div class="plan-ribbon">${BasmaPortal.esc(pl.badge)}</div>` : ""}
+                        <span class="plan-tier-en en-tag">${tierLbl}</span>
+                        <h3>${BasmaPortal.esc(pl.name)}</h3>
+                        <p class="plan-sub">${BasmaPortal.esc(pl.sub || "")}</p>
+                        <div class="plan-price-row">
+                            ${pr.showPrices !== false ? `
+                                ${disc > 0 && base > 0 ? `<span class="plan-old num-mono">${fmtPrice(base, pr.currency)}</span>` : ""}
+                                <div><span class="plan-price num-mono">${fmtPrice(finalP, pr.currency)}</span> <span class="plan-per">${per}</span></div>
+                            ` : `<div class="plan-price" style="font-size:22px;">عرض مخصّص</div>`}
+                            ${pl.empLimit ? `<span class="plan-cap">👥 ${BasmaPortal.esc(pl.empLimit)}</span>` : ""}
+                        </div>
+                        <ul class="plan-list">${(pl.features || []).map(f => `<li>${BasmaPortal.esc(f)}</li>`).join("")}</ul>
+                        <a href="${BasmaPortal.esc(BasmaPortal.buildWaLink(waTxt))}" target="_blank" rel="noopener noreferrer" class="btn-crystal ${pl.popular ? "btn-gold" : "btn-sky"}" style="width:100%;">
+                            <span>${BasmaPortal.esc(pl.ctaText || "اطلب الباقة عبر واتساب")}</span>
+                        </a>
+                    </div>
+                `;
+            }).join("");
+
+            const grid = document.getElementById("plansGrid");
+            if (grid) grid.innerHTML = freeHtml + paidHtml;
+        }
+
+        window.setPricingCycle = function(c) { curCycle = c === "yearly" ? "yearly" : "monthly"; renderPricingPage(); };
+        window.applyPricingCoupon = function(rawOverride, silent = false) {
+            const inp = document.getElementById("couponInp");
+            const code = String(rawOverride !== undefined ? rawOverride : (inp?.value || "")).trim().toUpperCase();
+            if (inp) inp.value = code;
+            const banner = document.getElementById("couponBanner");
+            if (!code) { activeCpn = null; if (banner) banner.className = "coupon-banner"; renderPricingPage(); return; }
+            const list = BasmaPortal.getConfig().pricing?.coupons || [];
+            const found = list.find(c => String(c.code || "").trim().toUpperCase() === code);
+            if (found) {
+                activeCpn = found;
+                if (banner) { banner.className = "coupon-banner ok"; banner.textContent = `✅ تم تفعيل كود الخصم (${found.code}) — خصم ${found.percent}% مطبّق على الباقات المدفوعة!`; }
+            } else if (!silent) {
+                activeCpn = null;
+                if (banner) { banner.className = "coupon-banner err"; banner.textContent = `⚠️ كود الخصم (${code}) غير صالح أو منتهي.`; }
+            }
+            renderPricingPage();
+        };
+
+        BasmaPortal.onConfig(function() {
+            const qCode = new URLSearchParams(window.location.search).get("code");
+            if (qCode && !activeCpn) window.applyPricingCoupon(qCode, true);
+            else renderPricingPage();
+        });
+    </script>
+</body>
+</html>

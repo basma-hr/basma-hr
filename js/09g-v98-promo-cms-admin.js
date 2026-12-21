@@ -405,7 +405,7 @@
 
         window.copyV98CouponShareLink = function(code) {
             const clean = String(code || "").trim().toUpperCase();
-            const base = window.location.origin + window.location.pathname.replace(/(index|app)\.html$/i, "");
+            const base = (window.location.protocol === "file:") ? "https://basma-hr.com/" : (window.location.origin + window.location.pathname.replace(/(index|app)\.html$/i, ""));
             const link = clean ? `${base}?code=${encodeURIComponent(clean)}` : base;
             navigator.clipboard?.writeText(link).then(() => {
                 if (typeof showToast === "function") showToast(`📋 تم نسخ رابط العرض: ${link}`);

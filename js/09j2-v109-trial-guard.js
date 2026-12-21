@@ -78,7 +78,7 @@
                                     <button type="button" onclick="if(typeof downloadInstantJsonBackupV95==='function') downloadInstantJsonBackupV95();" class="btn-lux btn-cyan-glass !py-2.5 !px-4"><span>💾 تنزيل نسخة احتياطية من بياناتي</span></button>
                                 </div>
                                 <div style="display:flex;justify-content:center;gap:12px;font-size:12px;margin-top:10px;">
-                                    <a href="./index.html#pricing" style="color:#7dd3fc;font-weight:800;text-decoration:none;">💎 عرض الباقات والأسعار</a>
+                                    <a href="${window.location.protocol === 'file:' ? 'https://basma-hr.com/pricing.html' : './pricing.html'}" ${window.location.protocol === 'file:' ? 'target="_blank" rel="noopener noreferrer"' : ''} style="color:#7dd3fc;font-weight:800;text-decoration:none;">💎 عرض الباقات والأسعار</a>
                                     <span style="opacity:0.4;">•</span>
                                     <button type="button" onclick="if(typeof lockSystem==='function') lockSystem();" style="background:transparent;border:0;color:#fda4af;font-weight:800;cursor:pointer;">🔒 تسجيل الخروج</button>
                                 </div>
@@ -111,7 +111,7 @@
                         <span class="num-mono" style="background:rgba(255,255,255,0.14);padding:2px 9px;border-radius:999px;">👥 ${esc109(capTxt)}</span>
                     </div>
                     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-                        <a href="./index.html#pricing" style="color:#fde68a;font-size:11.5px;text-decoration:none;font-weight:800;">عرض الباقات</a>
+                        <a href="${window.location.protocol === 'file:' ? 'https://basma-hr.com/pricing.html' : './pricing.html'}" ${window.location.protocol === 'file:' ? 'target="_blank" rel="noopener noreferrer"' : ''} style="color:#fde68a;font-size:11.5px;text-decoration:none;font-weight:800;">عرض الباقات</a>
                         <a href="${waUrl}" target="_blank" rel="noopener noreferrer" style="background:#16a34a;color:#ffffff;padding:3px 12px;border-radius:999px;font-size:11px;font-weight:900;text-decoration:none;border:1px solid #bbf7d0;">⚡ ترقية الاشتراك الآن</a>
                     </div>
                 </div>
@@ -149,7 +149,7 @@
             if (!formArea) return;
             formArea.insertAdjacentHTML("beforeend", `
                 <div id="v109BackToHomePortalLink" class="pt-3 mt-2 border-t text-center text-xs" style="border-color:rgba(148,163,184,0.22);">
-                    <a href="./index.html" class="font-bold text-sky-400 hover:underline no-underline">🌐 العودة إلى الصفحة الرئيسية والتسجيل المجاني (15 يوماً)</a>
+                    <a href="${window.location.protocol === 'file:' ? 'https://basma-hr.com/' : './index.html'}" ${window.location.protocol === 'file:' ? 'target="_blank" rel="noopener noreferrer"' : ''} class="font-bold text-sky-400 hover:underline no-underline">🌐 العودة إلى الصفحة الرئيسية والتسجيل المجاني (15 يوماً)</a>
                 </div>
             `);
         }

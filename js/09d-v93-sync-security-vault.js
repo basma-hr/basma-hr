@@ -150,6 +150,10 @@
         return false;
     };
 
+    window.hidePendingSyncBannerV111 = function() {
+        document.getElementById("v111PendingSyncBanner")?.remove();
+    };
+
     function updatePendingSyncBannerV111(show, msgText = "") {
         let bar = document.getElementById("v111PendingSyncBanner");
         if (!show || IS_VIP_HR_DEMO || !isLoggedIn) {
@@ -210,6 +214,10 @@
             if (ok) {
                 await window.clearPendingDraftFromIdbV111();
                 updatePendingSyncBannerV111(false);
+            } else if (window._v77QueuedPush) {
+                if (typeof setSupabaseBadgeStatus === "function") {
+                    setSupabaseBadgeStatus(true, "⏳ جاري مزامنة التعديل...");
+                }
             } else {
                 updatePendingSyncBannerV111(true, navigator.onLine
                     ? "تعذّر تأكيد الحفظ السحابي — تعديلاتك محفوظة محلياً بأمان وستُعاد المحاولة تلقائياً."

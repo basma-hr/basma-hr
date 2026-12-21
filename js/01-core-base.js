@@ -1124,7 +1124,8 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         function openFactoryResetModal() { document.getElementById("factoryResetModal").classList.remove("hidden"); document.getElementById("factoryResetModal").classList.add("flex"); document.getElementById("resetPassInput").value = ""; document.getElementById("resetErrorMsg").classList.add("hidden"); document.getElementById("resetPassInput").focus(); }
         function closeFactoryResetModal() { document.getElementById("factoryResetModal").classList.add("hidden"); document.getElementById("factoryResetModal").classList.remove("flex"); }
         async function executeFactoryReset() {
-            if (typeof window.verifyCurrentAuthPasswordV75 !== "function") { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
+            const entered = document.getElementById("resetPassInput")?.value || "";
+            if (typeof window.verifyCurrentAuthPasswordV75 !== "function" || !(await window.verifyCurrentAuthPasswordV75(entered))) { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
             curComp().employees = []; closeFactoryResetModal(); clearEmployeeForm(); await persistData(); showToast("تم تصفير ومزامنة سجلات المنشأة الحالية");
         }
 

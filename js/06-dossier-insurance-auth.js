@@ -2412,6 +2412,9 @@
                                 appData.companies = smartMergeAllCompanies(appData.companies, preJson.data.companies);
                                 ensureDataIntegrity();
                             }
+                            if (preJson?.updated_at) {
+                                window._basmaLastServerTs = Math.max(Number(window._basmaLastServerTs) || 0, Number(preJson.updated_at) || 0);
+                            }
                         }
                     } catch (e) {}
                 }
@@ -2511,6 +2514,8 @@
                 if (!window._v77QueuedPush) {
                     basmaPendingPush = false;
                     if (typeof window.clearBasmaAutoRetryV93 === "function") window.clearBasmaAutoRetryV93();
+                    if (typeof window.clearPendingDraftFromIdbV111 === "function") window.clearPendingDraftFromIdbV111();
+                    if (typeof window.hidePendingSyncBannerV111 === "function") window.hidePendingSyncBannerV111();
                 }
                 window.basmaCloudLoadedOnce = true;
                 if (typeof snapshotCurrentEmployeeHashes === "function") snapshotCurrentEmployeeHashes();

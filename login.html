@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="mist-sky">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="بصمة HR">
+    <meta name="theme-color" content="#07101e">
+    <meta name="description" content="تسجيل الدخول الآمن للحسابات الفعّالة والتجريبية على منصة بصمة HR.">
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <title>دخول المشتركين — منصة بصمة للموارد البشرية (Basma HR)</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+</head>
+<body data-page="login">
+    <div id="portalHeaderHost"></div>
+    <main>
+        <section class="auth-stage">
+            <div class="container">
+                <div class="crystal-card auth-split">
+                    <aside class="auth-aside">
+                        <div>
+                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span class="en-eyebrow">SECURE SUBSCRIBER PORTAL  •  RLS PROTECTED</span></div>
+                            <h2>أهلاً بعودتك إلى <span class="gold-shimmer-ink">منصة بصمة HR</span></h2>
+                            <p>سجّل الدخول ببريدك الإلكتروني وكلمة المرور للانتقال مباشرة إلى لوحة قيادة منشأتك وموظفيك ورواتبك.</p>
+                            <ul class="auth-perks">
+                                <li><span>🛡️</span><span>مصادقة مشفّرة بالكامل عبر Supabase Auth</span></li>
+                                <li><span>☁️</span><span>مزامنة لحظية مع تطبيق الأندرويد وبرنامج Windows</span></li>
+                                <li><span>👥</span><span>لرؤساء الأقسام والموظفين: افتح الرابط المخصّص من مدير HR</span></li>
+                            </ul>
+                        </div>
+                        <div style="padding-top:16px;border-top:1px solid rgba(125,211,252,0.22);font-size:13.5px;color:#cbd5e1;">
+                            ليس لديك حساب بعد؟
+                            <a href="./register.html" style="color:#6ee7b7;font-weight:800;margin-right:6px;">سجّل مجاناً لمدة 15 يوماً ←</a>
+                        </div>
+                    </aside>
+
+                    <div class="auth-form-pane">
+                        <div id="activeSessBox" class="session-banner hidden">
+                            <div>
+                                <div style="font-weight:900;color:#047857;font-size:14px;">✅ لديك جلسة دخول فعّالة على هذا الجهاز</div>
+                                <div id="activeSessEmail" class="num-mono" dir="ltr" style="font-size:12.5px;color:var(--ink-2);"></div>
+                            </div>
+                            <a href="./app.html" class="btn-crystal btn-emerald sm"><span>⚡ الدخول فوراً</span></a>
+                        </div>
+
+                        <div class="en-sub" style="color:var(--brand-azure);margin-bottom:6px;">Sign In to Basma HR Console</div>
+                        <h1>دخول المشتركين</h1>
+                        <p class="sub">مخصّص لمدراء الموارد البشرية وأصحاب المنشآت المفعّلة (الباقات المدفوعة والتجريبية):</p>
+
+                        <form id="subLoginForm" onsubmit="submitSubscriberLogin(event)">
+                            <div style="display:flex;flex-direction:column;gap:15px;">
+                                <div>
+                                    <label class="f-label" for="lg_email">البريد الإلكتروني للحساب *</label>
+                                    <input type="email" id="lg_email" class="f-input num-mono" dir="ltr" placeholder="email@company.com" autocomplete="email" required>
+                                </div>
+                                <div>
+                                    <label class="f-label" for="lg_password">كلمة المرور *</label>
+                                    <input type="password" id="lg_password" class="f-input num-mono" dir="ltr" placeholder="••••••••" autocomplete="current-password" required>
+                                </div>
+                                <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;">
+                                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-weight:700;color:var(--ink-2);">
+                                        <input type="checkbox" id="lg_remember" checked style="width:16px;height:16px;accent-color:#0284c7;">
+                                        <span>تذكرني على هذا الجهاز</span>
+                                    </label>
+                                    <a id="lg_forgot" href="#" target="_blank" rel="noopener noreferrer" style="color:var(--brand-primary);font-weight:800;text-decoration:none;">نسيت كلمة المرور؟</a>
+                                </div>
+                            </div>
+
+                            <div id="lg_status" class="status-box"></div>
+
+                            <div style="margin-top:20px;display:flex;flex-direction:column;gap:10px;">
+                                <button type="submit" id="lg_btn" class="btn-crystal btn-sky lg" style="width:100%;">
+                                    <span>🔐 تسجيل الدخول إلى لوحة التحكم</span>
+                                </button>
+                                <a href="./demo.html" class="btn-crystal btn-glass-light" style="width:100%;">
+                                    <span>👁️ أو جرّب الديمو الفوري بدون تسجيل</span>
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div id="portalFooterHost"></div>
+    <script src="js/portal-shared.js?v=115"></script>
+    <script>
+        (function initLoginView() {
+            const sess = BasmaPortal.getActiveSession();
+            if (sess) {
+                document.getElementById("activeSessBox")?.classList.remove("hidden");
+                const em = document.getElementById("activeSessEmail");
+                if (em) em.textContent = sess.user?.email || "حساب مشترك فعّال";
+            }
+            try {
+                const last = localStorage.getItem(BasmaPortal.V75_LAST_EMAIL_KEY) || "";
+                const inp = document.getElementById("lg_email");
+                if (inp && !inp.value && last) inp.value = last;
+            } catch (e) {}
+            BasmaPortal.onConfig(() => {
+                const fg = document.getElementById("lg_forgot");
+                if (fg) fg.href = BasmaPortal.buildWaLink("مرحباً، نسيت كلمة مرور حسابي على منصة بصمة HR وأرغب بإعادة تعيينها.");
+            });
+        })();
+
+        function showLgMsg(type, html) {
+            const box = document.getElementById("lg_status");
+            if (!box) return;
+            box.className = "status-box " + (type === "ok" ? "ok" : "err");
+            box.innerHTML = html;
+        }
+
+        window.submitSubscriberLogin = async function(ev) {
+            ev.preventDefault();
+            const email = (document.getElementById("lg_email")?.value || "").trim().toLowerCase();
+            const password = document.getElementById("lg_password")?.value || "";
+            const remember = Boolean(document.getElementById("lg_remember")?.checked);
+            const btn = document.getElementById("lg_btn");
+            if (!email || !password) return showLgMsg("err", "⚠️ يرجى إدخال البريد الإلكتروني وكلمة المرور.");
+
+            if (btn) { btn.disabled = true; btn.innerHTML = "<span>⏳ جاري التحقق من الحساب والدخول...</span>"; }
+            document.getElementById("lg_status").className = "status-box";
+
+            try {
+                const res = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                    method: "POST",
+                    headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+                const json = await res.json().catch(() => ({}));
+                if (!res.ok || !json.access_token) {
+                    const errTxt = String(json.error_description || json.msg || json.message || "").toLowerCase();
+                    if (errTxt.includes("invalid login")) showLgMsg("err", "❌ البريد الإلكتروني أو كلمة المرور غير صحيحة.");
+                    else if (errTxt.includes("email not confirmed")) showLgMsg("err", "⚠️ الحساب بانتظار التفعيل — تواصل عبر واتساب 0997811005.");
+                    else showLgMsg("err", "❌ تعذّر تسجيل الدخول: " + BasmaPortal.esc(json.error_description || json.msg || "خطأ غير متوقع"));
+                    return;
+                }
+                BasmaPortal.persistAuthSessionForApp(json, remember);
+                showLgMsg("ok", "✅ تم تسجيل الدخول بنجاح — جاري فتح لوحة التحكم...");
+                setTimeout(() => { window.location.href = "./app.html"; }, 450);
+            } catch (e) {
+                showLgMsg("err", "⚠️ تعذّر الاتصال بالخادم — تحقق من اتصال الإنترنت.");
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerHTML = "<span>🔐 تسجيل الدخول إلى لوحة التحكم</span>"; }
+            }
+        };
+    </script>
+</body>
+</html>
