@@ -409,7 +409,7 @@
 
             // حذف قسري لأي عنصر خاص بالمالك إذا كان المستخدم ليس المالك!
             if (!isOwner) {
-                ["btnOwnerCommandStudioV116", "btnOwnerHeroV116", "btnOwnerMobV116", "btnOpenFacilitiesConsoleV76", "v98QuickPromoAdminBtn", "v98MobPromoBtn"].forEach(id => {
+                ["btnOwnerCommandStudioV116", "btnOwnerHeroV116", "btnOwnerMobV116", "btnOwnerMobTopV116", "btnOpenFacilitiesConsoleV76", "v98QuickPromoAdminBtn", "v98MobPromoBtn"].forEach(id => {
                     document.getElementById(id)?.remove();
                 });
                 document.getElementById("basmaOwnerStudioModalV116")?.classList.remove("open");
@@ -437,7 +437,15 @@
                 `);
             }
 
-            // 3) زر في قائمة المزيد للهاتف والأندرويد للمالك فقط
+            // 3) زر أيقونة ذهبي في الشريط العلوي للهاتف والأندرويد للمالك فقط (ظاهر فوراً بدون فتح القائمة)
+            const mobTopAlert = document.getElementById("v97TopAlertsBtn");
+            if (mobTopAlert && !document.getElementById("btnOwnerMobTopV116")) {
+                mobTopAlert.insertAdjacentHTML("beforebegin", `
+                    <button type="button" id="btnOwnerMobTopV116" class="v97-icon-btn" style="border-color:#fbbf24;background:linear-gradient(135deg,#07172e,#b45309);color:#fef08a;" title="👑 لوحة المالك الشاملة" onclick="openBasmaOwnerStudioV116('facilities')">👑</button>
+                `);
+            }
+
+            // 4) زر في قائمة المزيد للهاتف والأندرويد للمالك فقط
             const mobGrids = document.querySelectorAll("#v97MobileMoreSheet .v97-sheet-grid");
             if (mobGrids.length >= 1 && !document.getElementById("btnOwnerMobV116")) {
                 mobGrids[0].insertAdjacentHTML("afterbegin", `
@@ -1449,7 +1457,31 @@
             }
         });
 
-        // ربط التحديث التلقائي للزر الحصري مع renderAllViews و completeUnifiedLogin و lockSystem
+        // ربط التحديث التلقائي للزر الحصري مع جميع دوال العرض والداشبورد والتبديل والمزامنة (حتى لا يُمسح الزر أبداً)
+        const _v116OrigRenderDash = window.renderSmartIndexDashboardV90;
+        if (typeof _v116OrigRenderDash === "function") {
+            window.renderSmartIndexDashboardV90 = function() {
+                const res = _v116OrigRenderDash.apply(this, arguments);
+                syncOwnerExclusiveEntryButtonsV116();
+                return res;
+            };
+        }
+        const _v116OrigSwitchTab = window.switchTab;
+        if (typeof _v116OrigSwitchTab === "function") {
+            window.switchTab = function() {
+                const res = _v116OrigSwitchTab.apply(this, arguments);
+                syncOwnerExclusiveEntryButtonsV116();
+                return res;
+            };
+        }
+        const _v116OrigMobSheet = window.openV97MobileMoreSheet;
+        if (typeof _v116OrigMobSheet === "function") {
+            window.openV97MobileMoreSheet = function() {
+                const res = _v116OrigMobSheet.apply(this, arguments);
+                syncOwnerExclusiveEntryButtonsV116();
+                return res;
+            };
+        }
         const _v116OrigRenderAll = window.renderAllViews;
         if (typeof _v116OrigRenderAll === "function") {
             window.renderAllViews = function() {
@@ -1464,7 +1496,19 @@
                 const res = _v116OrigComplete.apply(this, arguments);
                 ownerServerVerified = null;
                 syncOwnerExclusiveEntryButtonsV116();
+                setTimeout(syncOwnerExclusiveEntryButtonsV116, 120);
                 verifyOwnerWithServerV116();
+                return res;
+            };
+        }
+        const _v116OrigPull = window.pullFromCloud;
+        if (typeof _v116OrigPull === "function") {
+            window.pullFromCloud = async function() {
+                const res = await _v116OrigPull.apply(this, arguments);
+                if (res === true && typeof isLoggedIn !== "undefined" && isLoggedIn) {
+                    syncOwnerExclusiveEntryButtonsV116();
+                    if (ownerServerVerified === null) verifyOwnerWithServerV116();
+                }
                 return res;
             };
         }
@@ -1477,10 +1521,15 @@
             };
         }
 
-        setTimeout(() => {
-            syncOwnerExclusiveEntryButtonsV116();
-            if (typeof isLoggedIn !== "undefined" && isLoggedIn) verifyOwnerWithServerV116();
-        }, 650);
+        // فحص دوري خفيف خلال الثواني الأولى للاتصالات البطيئة (يتوقف فور ظهور الزر أو التحقق الخادمي)
+        [600, 1600, 3200].forEach(ms => {
+            setTimeout(() => {
+                syncOwnerExclusiveEntryButtonsV116();
+                if (typeof isLoggedIn !== "undefined" && isLoggedIn && ownerServerVerified === null) {
+                    verifyOwnerWithServerV116();
+                }
+            }, ms);
+        });
     } catch (err) {
         console.error("[Basma v116 Owner Command Studio warning]", err);
     }

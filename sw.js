@@ -1,7 +1,7 @@
 // منصة بصمة HR — Service Worker الرسمي لتطبيق الأندرويد و PWA (v111 Full Offline Shell)
 // • يتجاوز تماماً جميع طلبات Supabase و API و Auth لضمان المزامنة الحية وعدم تخزين بيانات حساسة مؤقتاً
 // • يخزّن مسبقاً كامل واجهة التشغيل (HTML + CSS + جميع ملفات JS + الأيقونات) لضمان الإقلاع أوفلاين من أول تثبيت
-const BASMA_CACHE_NAME = "basma-hr-shell-v1161";
+const BASMA_CACHE_NAME = "basma-hr-shell-v1162";
 const CORE_SHELL_ASSETS = [
     "./",
     "./index.html",
@@ -43,7 +43,7 @@ const CORE_SHELL_ASSETS = [
     "./js/09i-v104-super-admin-facilities-passwords.js?v=1161",
     "./js/09j-v106-links-router-public-portals.js?v=1161",
     "./js/09j2-v109-trial-guard.js?v=1161",
-    "./js/09k-v116-owner-command-studio.js?v=1161",
+    "./js/09k-v116-owner-command-studio.js?v=1162",
     "./js/10-app-boot.js?v=1161"
 ];
 
