@@ -760,7 +760,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("cp_oldPass").focus();
         }
         function closeChangePasswordModal() { document.getElementById("changePasswordModal").classList.add("hidden"); document.getElementById("changePasswordModal").classList.remove("flex"); }
-        async async function saveNewPassword() {
+        async function saveNewPassword() {
             const oldP = document.getElementById("cp_oldPass").value.trim(), newP = document.getElementById("cp_newPass").value.trim(), confP = document.getElementById("cp_confPass").value.trim(), msg = document.getElementById("cp_msg");
             msg.classList.remove("hidden");
             if (typeof window.verifyCurrentAuthPasswordV75 !== "function" || !(await window.verifyCurrentAuthPasswordV75(oldP))) { msg.innerText = "❌ كلمة المرور القديمة غير صحيحة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
