@@ -273,7 +273,7 @@
                 headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
                 body: JSON.stringify({
                     p_state_id: SUPABASE_STATE_ID,
-                    p_company_id: compId || appData.activeCompanyId || "orontes",
+                    p_company_id: compId || appData.activeCompanyId || "",
                     p_dept_name: deptName,
                     p_password: rawPassword
                 }),
@@ -306,7 +306,7 @@
                 const rows = await fbRes.json();
                 if (Array.isArray(rows) && rows[0]?.data?.companies) {
                     const remote = rows[0].data;
-                    const cId = (compId && remote.companies[compId]) ? compId : (Object.keys(remote.companies)[0] || "orontes");
+                    const cId = (compId && remote.companies[compId]) ? compId : (Object.keys(remote.companies)[0] || "");
                     const comp = remote.companies[cId];
                     const dKey = (typeof findMatchingDeptKey === "function" && findMatchingDeptKey(comp, deptName)) || deptName;
                     const expectedNorm = typeof normalizeAuthPassword === "function"
@@ -333,7 +333,7 @@
 
     window.handleV89DeptPasswordLogin = async function() {
         const deptParam = getUrlDeptParamV89();
-        const compParam = getUrlCompParamV89() || appData.activeCompanyId || "orontes";
+        const compParam = getUrlCompParamV89() || appData.activeCompanyId || "";
         const passInp = document.getElementById("loginPass");
         const errEl = document.getElementById("loginError");
         const btn = document.getElementById("v89DeptLoginBtn");

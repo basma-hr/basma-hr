@@ -47,30 +47,31 @@
                 if (window.location.protocol === "file:") {
                     return window.location.href.split("?")[0].split("#")[0];
                 }
-                const cleanPath = (window.location.pathname || "/").replace(/\/index\.html$/i, "/");
-                return window.location.origin + cleanPath;
+                const dirPath = (window.location.pathname || "/").replace(/\/(index|app|promo|demo)\.html$/i, "/");
+                return window.location.origin + dirPath.replace(/\/?$/, "/") + "app.html";
             } catch (e) {
                 return window.location.origin + window.location.pathname;
             }
         };
 
         window.buildBasmaPortalUrlV106 = function(kind, opts = {}) {
-            const base = window.getBasmaCleanBaseUrlV106();
+            const appBase = window.getBasmaCleanBaseUrlV106();
+            const rootDir = appBase.replace(/(index|app|promo|demo)\.html$/i, "").replace(/\/?$/, "/");
+            const base = appBase;
             const slug = (typeof BASMA_CLIENT_SLUG !== "undefined" && BASMA_CLIENT_SLUG) ? BASMA_CLIENT_SLUG : "";
             const cid = String(opts.compId || (typeof curComp === "function" ? curComp()?.id : "") || "").trim();
             const q = new URLSearchParams();
 
             if (kind === "promo") {
-                const promoBase = base.replace(/index\.html$/i, "").replace(/\/?$/, "/") + "promo.html";
                 if (opts.code) q.set("code", String(opts.code).trim().toUpperCase());
                 const qs = q.toString();
-                return qs ? `${promoBase}?${qs}` : promoBase;
+                return qs ? `${rootDir}?${qs}` : rootDir;
             }
             if (kind === "demo") {
-                return `${base}?demo=vip`;
+                return `${rootDir}demo.html`;
             }
             if (kind === "main") {
-                return slug ? `${base}?c=${encodeURIComponent(slug)}` : base;
+                return slug ? `${appBase}?c=${encodeURIComponent(slug)}` : appBase;
             }
 
             if (slug) q.set("c", slug);

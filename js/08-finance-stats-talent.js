@@ -20,7 +20,7 @@
     // وسم الموظف كـ «أولوية محلية محمية» حتى لا تعيد السحابة السلفة المحذوفة عند التزامن السريع
     window.markEmpFinanceLocalPriorityV85 = function(emp) {
         if (!emp || !emp.id) return;
-        const cid = appData.activeCompanyId || "orontes";
+        const cid = appData.activeCompanyId || "default_facility";
         const key = cid + "::" + String(emp.id).trim();
         const nextTs = Math.max(Date.now() + 2000, (Number(emp._empUpdatedAt) || 0) + 2000);
         emp._empUpdatedAt = nextTs;

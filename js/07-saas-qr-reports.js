@@ -2,7 +2,7 @@
 // ==================== 76. حزمة الترقية v76: مركز إدارة المنشآت والاشتراكات الاحترافي (SaaS) + ربط إيميل المالك + إصلاح جذري لحذف المنشأة ====================
 
     const V76_PLANS = {
-        trial:   { label: "تجريبي (Trial)",   pill: "v76-pill-amber", defaultMax: 25,  defaultDays: 14 },
+        trial:   { label: "تجريبي مجاني (10 موظفين • 15 يوم)", pill: "v76-pill-amber", defaultMax: 10, defaultDays: 15 },
         starter: { label: "أساسي (Starter)",  pill: "v76-pill-blue",  defaultMax: 50,  defaultDays: 365 },
         pro:     { label: "احترافي (Pro)",    pill: "v76-pill-green", defaultMax: 150, defaultDays: 365 },
         vip:     { label: "مؤسسي (VIP)",      pill: "v76-pill-vip",   defaultMax: 0,   defaultDays: 365 }

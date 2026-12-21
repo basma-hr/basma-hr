@@ -16,12 +16,15 @@
             infoEmail: "info@basma-hr.com",
             supportEmail: "support@basma-hr.com",
             founderEmail: "alaa@basma-hr.com",
-            demoUrl: "index.html?demo=vip",
-            loginUrl: "index.html",
+            demoUrl: "demo.html",
+            loginUrl: "app.html",
             apkUrl: "",
             winExeUrl: "",
             facebookUrl: "",
             instagramUrl: "",
+            youtubeUrl: "",
+            telegramUrl: "",
+            linkedinUrl: "",
             announcement: {
                 enabled: true,
                 text: "✨ عرض الإطلاق الرسمي: فعّل منصة بصمة HR لمنشأتك واحصل على خصم فوري شامل التهيئة وتطبيق الأندرويد",
@@ -256,12 +259,15 @@
                 d.infoEmail = val("p98_infoEmail").trim() || "info@basma-hr.com";
                 d.supportEmail = val("p98_supportEmail").trim() || "support@basma-hr.com";
                 d.founderEmail = val("p98_founderEmail").trim() || "alaa@basma-hr.com";
-                d.demoUrl = val("p98_demoUrl").trim() || "index.html?demo=vip";
-                d.loginUrl = val("p98_loginUrl").trim() || "index.html";
+                d.demoUrl = val("p98_demoUrl").trim() || "demo.html";
+                d.loginUrl = val("p98_loginUrl").trim() || "app.html";
                 d.apkUrl = val("p98_apkUrl").trim();
                 d.winExeUrl = val("p98_winExeUrl").trim();
                 d.facebookUrl = val("p98_facebookUrl").trim();
                 d.instagramUrl = val("p98_instagramUrl").trim();
+                d.youtubeUrl = val("p98_youtubeUrl").trim();
+                d.telegramUrl = val("p98_telegramUrl").trim();
+                d.linkedinUrl = val("p98_linkedinUrl").trim();
 
                 d.announcement.enabled = chk("p98_annEnabled");
                 d.announcement.text = val("p98_annText").trim();
@@ -399,7 +405,7 @@
 
         window.copyV98CouponShareLink = function(code) {
             const clean = String(code || "").trim().toUpperCase();
-            const base = window.location.origin + window.location.pathname.replace(/index\.html$/i, "") + "promo.html";
+            const base = window.location.origin + window.location.pathname.replace(/(index|app)\.html$/i, "");
             const link = clean ? `${base}?code=${encodeURIComponent(clean)}` : base;
             navigator.clipboard?.writeText(link).then(() => {
                 if (typeof showToast === "function") showToast(`📋 تم نسخ رابط العرض: ${link}`);
@@ -587,6 +593,9 @@
                             <div><label class="block font-bold mb-1">رابط دخول المشتركين:</label><input type="text" id="p98_loginUrl" value="${esc98(d.loginUrl)}" dir="ltr" class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط صفحة فيسبوك:</label><input type="text" id="p98_facebookUrl" value="${esc98(d.facebookUrl || "")}" dir="ltr" placeholder="https://facebook.com/..." class="w-full lux-input num-mono"></div>
                             <div><label class="block font-bold mb-1">رابط إنستغرام (اختياري):</label><input type="text" id="p98_instagramUrl" value="${esc98(d.instagramUrl || "")}" dir="ltr" placeholder="https://instagram.com/..." class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">▶️ رابط قناة يوتيوب:</label><input type="text" id="p98_youtubeUrl" value="${esc98(d.youtubeUrl || "")}" dir="ltr" placeholder="https://youtube.com/@..." class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">✈️ رابط تيليغرام:</label><input type="text" id="p98_telegramUrl" value="${esc98(d.telegramUrl || "")}" dir="ltr" placeholder="https://t.me/..." class="w-full lux-input num-mono"></div>
+                            <div><label class="block font-bold mb-1">💼 رابط لينكدإن:</label><input type="text" id="p98_linkedinUrl" value="${esc98(d.linkedinUrl || "")}" dir="ltr" placeholder="https://linkedin.com/company/..." class="w-full lux-input num-mono"></div>
                             <div class="md:col-span-2"><label class="block font-bold mb-1">سطر التعريف بالمؤسس في الفوتر:</label><input type="text" id="p98_founderLine" value="${esc98(d.founderLine || "")}" class="w-full lux-input"></div>
                             <div><label class="block font-bold mb-1">عنوان البانر الختامي:</label><input type="text" id="p98_finalTitle" value="${esc98(d.finalCta?.title || "")}" class="w-full lux-input"></div>
                             <div class="md:col-span-2"><label class="block font-bold mb-1">وصف البانر الختامي:</label><input type="text" id="p98_finalDesc" value="${esc98(d.finalCta?.desc || "")}" class="w-full lux-input"></div>
@@ -788,7 +797,7 @@
                         <div class="text-[11.5px] opacity-75">آخر نشر سحابي: <b class="num-mono">${esc98(lastStr)}</b></div>
                         <div class="flex flex-wrap gap-2 pt-2">
                             <button type="button" onclick="saveAndPublishPromoConfigV98()" class="btn-lux btn-azure-primary !py-2.5 !px-5"><span>☁️ حفظ ونشر التعديلات الآن</span></button>
-                            <a href="promo.html" target="_blank" class="btn-lux btn-ocean-royal !py-2.5 !px-5 no-underline"><span>👁️ فتح ومعاينة promo.html</span></a>
+                            <a href="index.html" target="_blank" class="btn-lux btn-ocean-royal !py-2.5 !px-5 no-underline"><span>👁️ فتح ومعاينة promo.html</span></a>
                             <button type="button" onclick="exportV98PromoJsonFile()" class="btn-lux btn-cyan-glass !py-2.5 !px-4"><span>📥 تصدير promo-config.json</span></button>
                             <button type="button" onclick="resetV98PromoDefaults()" class="btn-lux btn-crimson-lux !py-2.5 !px-4"><span>↺ استعادة الافتراضي</span></button>
                         </div>
@@ -802,7 +811,7 @@
                         🌐 <b>التحكم الكامل بواجهة promo.html</b> — عدّل الهوية، نافذة الفيديو، الباقات، الكوبونات، والأقسام من هنا دون أي أزرار إعداد ظاهرة للزوار.
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <a href="promo.html" target="_blank" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs no-underline"><span>👁️ معاينة الصفحة</span></a>
+                        <a href="index.html" target="_blank" class="btn-lux btn-dark-lux !py-1.5 !px-3.5 !text-xs no-underline"><span>👁️ معاينة الصفحة</span></a>
                         <button type="button" onclick="saveAndPublishPromoConfigV98()" class="btn-lux btn-azure-primary !py-1.5 !px-4 !text-xs"><span>☁️ حفظ ونشر فوري</span></button>
                     </div>
                 </div>

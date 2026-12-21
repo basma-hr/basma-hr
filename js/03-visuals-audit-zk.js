@@ -603,8 +603,7 @@
                 // حساب بصمة سريعة لأكواد وصلاحيات الأقسام والثيم والخط لتطبيقها فوراً حتى لو اختلفت ساعة الجهازين
                 const cfgDigest = JSON.stringify({
                     t: json.theme,
-                    p: json.adminPass,
-                    f: json.platformConfig?.fontFamily,
+                                        f: json.platformConfig?.fontFamily,
                     dp: Object.fromEntries(Object.entries(json.companies).map(([k, c]) => [k, { pw: c.deptPasswords, pr: c.deptPermissions }]))
                 });
                 const configChanged = (cfgDigest !== lastRemoteConfigDigest);
@@ -629,8 +628,7 @@
                     }
 
                     if (json.theme) appData.theme = json.theme;
-                    if (json.adminPass) appData.adminPass = json.adminPass;
-                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
                     if (json.platformConfig) appData.platformConfig = json.platformConfig;
                     if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
                     if (remoteTime > localTime) appData.updatedAt = remoteTime;
@@ -1021,9 +1019,10 @@
     };
 
     window.clearAuditTrailSecure = async function() {
-        const pass = prompt("🔒 لتصفير سجل التدقيق السري، أدخل كلمة مرور المدير:");
+        const pass = prompt("🔒 لتصفير سجل التدقيق السري، أدخل كلمة مرور حسابك (Supabase Auth):");
         if (pass === null) return;
-        if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
+        const okAuth = (typeof window.verifyCurrentAuthPasswordV75 === "function") ? await window.verifyCurrentAuthPasswordV75(pass) : false;
+        if (!okAuth) { alert("❌ كلمة المرور غير صحيحة!"); return; }
         curComp().auditLogs = [];
         await persistData();
         renderAuditTrailRows();
@@ -3991,7 +3990,7 @@
                     // تهيئة أولى نظيفة للشركة الجديدة بدون بيانات تجريبية لشركات أخرى
                     const cleanCompId = BASMA_CLIENT_SLUG;
                     appData.activeCompanyId = cleanCompId;
-                    appData.adminPass = meta.adminPass || "2026";
+                    /* Auth handled via Supabase Auth */
                     appData.platformConfig = {
                         ...(appData.platformConfig || {}),
                         platformName: meta.clientName,
@@ -4006,7 +4005,7 @@
                         name: meta.clientName,
                         cloudUrl: `sync.php?c=${encodeURIComponent(BASMA_CLIENT_SLUG)}`,
                         autoSync: true,
-                        deptPasswords: { "الإدارة": "admin2026", "التشغيل": "ops2026" },
+                        deptPasswords: {},
                         deptPermissions: {},
                         hrAlerts: [],
                         auditLogs: [],
@@ -4022,8 +4021,6 @@
                     ensureV10AttendanceFields();
                     ensureV12Fields();
                     safeSaveAppDataToLocalStorage();
-                } else if (meta.adminPass) {
-                    appData.adminPass = meta.adminPass;
                 }
             }
 
@@ -4112,8 +4109,7 @@
             isDefaultSeed: Boolean(appData.isDefaultSeed),
             forceSave: Boolean(forceSave),
             theme: appData.theme,
-            adminPass: appData.adminPass,
-            fieldLabels: appData.fieldLabels,
+                        fieldLabels: appData.fieldLabels,
             platformConfig: appData.platformConfig,
             customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
             companies: cloneCompanies,
@@ -4211,8 +4207,7 @@
                     const prevUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
                     appData.companies = json.companies;
                     if (json.theme) appData.theme = json.theme;
-                    if (json.adminPass) appData.adminPass = json.adminPass;
-                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
                     if (json.platformConfig) appData.platformConfig = json.platformConfig;
                     if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
                     appData.updatedAt = remoteTs;
@@ -6133,8 +6128,7 @@
                 if (shouldAcceptServer) {
                     const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
                     appData.companies = json.companies;
-                    if (json.adminPass) appData.adminPass = json.adminPass;
-                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
                     if (json.platformConfig) appData.platformConfig = json.platformConfig;
                     if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
                     appData.theme = "mist-sky";
@@ -6191,7 +6185,7 @@
         const norm = (str) => String(str || "").trim().toLowerCase().replace(/\s+/g, " ");
         const uNorm = norm(userInp);
         const pCfg = appData.platformConfig || {};
-        const adminPassNorm = normalizeAuthPassword(appData.adminPass || "2026");
+        const adminPassNorm = "";
 
         let matchedCompany = null;
         if (uNorm) {
@@ -6210,7 +6204,7 @@
             const targetComp = matchedCompany || curComp();
             const deptKey = findMatchingDeptKey(targetComp, activeLockedDept) || activeLockedDept.trim();
             const expectedPassNorm = normalizeAuthPassword(targetComp.deptPasswords?.[deptKey] || "");
-            if ((expectedPassNorm && passNorm === expectedPassNorm) || passNorm === adminPassNorm) {
+            if (expectedPassNorm && passNorm === expectedPassNorm) {
                 appData.activeCompanyId = targetComp.id;
                 sessionRole = "dept_head";
                 sessionDept = deptKey;
@@ -6226,7 +6220,7 @@
         }
 
         // 2. دخول مالك المنصة (بكلمة سر المدير)
-        if (isOwnerAlias && passNorm === adminPassNorm) {
+        if (false) { /* Supabase Auth only */
             sessionRole = "hr";
             sessionDept = null;
             isMasterOwnerSession = true;
@@ -6249,12 +6243,12 @@
                 completeUnifiedLogin(`مرحباً بك، رئيس قسم (${matchedDept}) — ${matchedCompany.name}`);
                 return;
             }
-            const facPassNorm = normalizeAuthPassword(matchedCompany.facilityPass || appData.adminPass || "2026");
-            if (passNorm === adminPassNorm || passNorm === facPassNorm) {
+            const facPassNorm = "";
+            if (false) { /* Supabase Auth only */
                 appData.activeCompanyId = matchedCompany.id;
                 sessionRole = "hr";
                 sessionDept = null;
-                isMasterOwnerSession = (passNorm === adminPassNorm);
+                isMasterOwnerSession = false;
                 completeUnifiedLogin(`تم الدخول إلى (${matchedCompany.name})`);
                 return;
             }

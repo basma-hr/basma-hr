@@ -1,21 +1,43 @@
-// منصة بصمة HR — Service Worker الرسمي لتطبيق الأندرويد و PWA (v96)
+// منصة بصمة HR — Service Worker الرسمي لتطبيق الأندرويد و PWA (v111 Full Offline Shell)
 // • يتجاوز تماماً جميع طلبات Supabase و API و Auth لضمان المزامنة الحية وعدم تخزين بيانات حساسة مؤقتاً
-// • يعتمد استراتيجية Network-First لملفات الواجهة حتى تصل تحديثاتك للعملاء فوراً
-const BASMA_CACHE_NAME = "basma-hr-shell-v108";
+// • يخزّن مسبقاً كامل واجهة التشغيل (HTML + CSS + جميع ملفات JS + الأيقونات) لضمان الإقلاع أوفلاين من أول تثبيت
+const BASMA_CACHE_NAME = "basma-hr-shell-v111";
 const CORE_SHELL_ASSETS = [
     "./",
     "./index.html",
+    "./app.html",
+    "./demo.html",
     "./manifest.json",
     "./offline.html",
     "./favicon.ico",
     "./icons/icon-192.png",
     "./icons/icon-512.png",
-    "./css/01-base-themes.css?v=108",
-    "./css/02-platform-ui.css?v=108",
-    "./css/03-executive-saas-qr.css?v=108",
-    "./css/04-reports-talent-custody.css?v=108",
-    "./css/05-v90-executive-hub.css?v=108",
-    "./css/06-v97-mobile-app.css?v=108"
+    "./css/01-base-themes.css?v=111",
+    "./css/02-platform-ui.css?v=111",
+    "./css/03-executive-saas-qr.css?v=111",
+    "./css/04-reports-talent-custody.css?v=111",
+    "./css/05-v90-executive-hub.css?v=111",
+    "./css/06-v97-mobile-app.css?v=111",
+    "./js/01-core-base.js?v=111",
+    "./js/02-media-payroll-forms.js?v=111",
+    "./js/03-visuals-audit-zk.js?v=111",
+    "./js/04-supabase-sync-dossier.js?v=111",
+    "./js/05-ui-executive-legal.js?v=111",
+    "./js/06-dossier-insurance-auth.js?v=111",
+    "./js/07-saas-qr-reports.js?v=111",
+    "./js/08-finance-stats-talent.js?v=111",
+    "./js/09-v89-custody-deptpass.js?v=111",
+    "./js/09b-v90-dashboard-radars-admin.js?v=111",
+    "./js/09c-v92-smart-robot.js?v=111",
+    "./js/09d-v93-sync-security-vault.js?v=111",
+    "./js/09e-v95-safe-sync-ui-backup.js?v=111",
+    "./js/09f-v97-mobile-app-experience.js?v=111",
+    "./js/09g-v98-promo-cms-admin.js?v=111",
+    "./js/09h-v100-edit-id-sync-shield.js?v=111",
+    "./js/09i-v104-super-admin-facilities-passwords.js?v=111",
+    "./js/09j-v106-links-router-public-portals.js?v=111",
+    "./js/09j2-v109-trial-guard.js?v=111",
+    "./js/10-app-boot.js?v=111"
 ];
 
 self.addEventListener("install", (event) => {
@@ -68,6 +90,10 @@ self.addEventListener("fetch", (event) => {
                 .catch(async () => {
                     const cached = await caches.match(req);
                     if (cached) return cached;
+                    if (url.pathname.endsWith("app.html")) {
+                        const cachedApp = await caches.match("./app.html");
+                        if (cachedApp) return cachedApp;
+                    }
                     const cachedIdx = await caches.match("./index.html");
                     if (cachedIdx) return cachedIdx;
                     return caches.match("./offline.html");
@@ -76,7 +102,7 @@ self.addEventListener("fetch", (event) => {
         return;
     }
 
-    // 3) ملفات المنصة المحلية (CSS / JS / Icons): الشبكة أولاً لضمان وصول التحديثات فوراً مع دعم الكاش
+    // 3) ملفات المنصة المحلية (CSS / JS / Icons): الشبكة أولاً مع fallback فوري من الكاش عند انقطاع الإنترنت
     if (url.origin === self.location.origin) {
         event.respondWith(
             fetch(req)

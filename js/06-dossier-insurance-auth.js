@@ -3,40 +3,22 @@
 
     function getDefaultFirstPartyV72() {
         const comp = curComp() || {};
-        const compId = comp.id || "orontes";
-        const cleanCompName = String(comp.name || "اورانتس").split("(")[0].trim();
-        const isOrontes = (compId === "orontes" || cleanCompName.includes("أورانتس") || cleanCompName.includes("اورانتس"));
+        const cleanCompName = String(comp.name || "المنشأة").split("(")[0].trim();
 
-        const baseDef = isOrontes ? {
-            name: "عزام طربين",
-            facility: "اورانتس",
-            facilityAddress: "حماة – حي الطوافرة",
-            repName: "",
-            repGeneralNo: "",
-            repSpecialNo: "",
-            repRegNo: "",
-            nationality: "عربي سوري",
-            idRegistry: "حماة",
-            khana: "شرقية ٥٤",
-            idIssueDate: "2005-09-25",
-            natId: "05010057011",
-            birthPlace: "حماة",
-            dob: "1957-08-10",
-            address: "حماة – حي الطوافرة"
-        } : {
-            name: "",
+        const baseDef = {
+            name: String(comp.ownerName || "").trim(),
             facility: cleanCompName,
-            facilityAddress: "حماة",
+            facilityAddress: "",
             repName: "",
             repGeneralNo: "",
             repSpecialNo: "",
             repRegNo: "",
             nationality: "عربي سوري",
-            idRegistry: "حماة",
+            idRegistry: "",
             khana: "",
             idIssueDate: "",
             natId: "",
-            birthPlace: "حماة",
+            birthPlace: "",
             dob: "",
             address: ""
         };
@@ -1303,9 +1285,8 @@
 
         const entered = prompt(`🔐 لتأكيد حذف منشأة «${target.name}» نهائياً، أدخل كلمة مرور المدير الرئيسية:`);
         if (entered === null) return;
-        const normIn = typeof normalizeAuthPassword === "function" ? normalizeAuthPassword(entered) : String(entered).trim();
-        const normAdmin = typeof normalizeAuthPassword === "function" ? normalizeAuthPassword(appData.adminPass) : String(appData.adminPass).trim();
-        if (normIn !== normAdmin) {
+        const okDeleteAuth = (typeof window.verifyCurrentAuthPasswordV75 === "function") ? await window.verifyCurrentAuthPasswordV75(entered) : false;
+        if (!okDeleteAuth) {
             alert("❌ كلمة المرور غير صحيحة! تم إلغاء حذف المنشأة.");
             return;
         }
@@ -2442,26 +2423,79 @@
                 appData.isDefaultSeed = false;
 
                 let res;
+                let saveJsonV101 = null;
                 if (basmaServerRpcActiveV75) {
+                    // v111: قفل تفاؤلي على الإصدار (Optimistic Locking) لمنع الكتابة فوق تعديل متزامن من جهاز آخر
+                    const expectedTs = Number(window._basmaLastServerTs) || null;
+                    const rpcBody = {
+                        p_state_id: SUPABASE_STATE_ID,
+                        p_data: payload,
+                        p_updated_at: nowTs,
+                        p_expected_updated_at: expectedTs
+                    };
                     res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_state`, {
                         method: "POST",
                         headers: getSupabaseHeaders(),
-                        body: JSON.stringify({
-                            p_state_id: SUPABASE_STATE_ID,
-                            p_data: payload,
-                            p_updated_at: nowTs
-                        })
+                        body: JSON.stringify(rpcBody)
                     });
+                    // توافق خلفي: إذا كانت قاعدة البيانات لم تُحدّث بعد لـ SQL v111 (3 معاملات فقط)
+                    if (res.status === 404) {
+                        res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_state`, {
+                            method: "POST",
+                            headers: getSupabaseHeaders(),
+                            body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID, p_data: payload, p_updated_at: nowTs })
+                        });
+                    }
+                    try { saveJsonV101 = await res.clone().json(); } catch (e) {}
+
+                    // في حال تعارض كتابة متزامن (conflict: true): نسحب أحدث نسخة، ندمج ذكياً، ونعيد المحاولة مرة ذرياً!
+                    if (saveJsonV101 && saveJsonV101.conflict === true && !window._v111ConflictRetryInProgress) {
+                        window._v111ConflictRetryInProgress = true;
+                        try {
+                            const cPull = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_get_state`, {
+                                method: "POST",
+                                headers: getSupabaseHeaders(),
+                                body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID }),
+                                cache: "no-store"
+                            });
+                            if (cPull.ok) {
+                                const cJson = await cPull.json();
+                                if (cJson?.data?.companies && typeof smartMergeAllCompanies === "function") {
+                                    appData.companies = smartMergeAllCompanies(appData.companies, cJson.data.companies);
+                                    ensureDataIntegrity();
+                                }
+                                const srvTs = Number(cJson?.updated_at || saveJsonV101.server_updated_at) || 0;
+                                if (srvTs) window._basmaLastServerTs = srvTs;
+                                const retryPayload = buildBasmaStatePayload();
+                                const retryTs = Math.max(Date.now(), srvTs + 10);
+                                retryPayload.updatedAt = retryTs;
+                                appData.updatedAt = retryTs;
+                                res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_save_state`, {
+                                    method: "POST",
+                                    headers: getSupabaseHeaders(),
+                                    body: JSON.stringify({
+                                        p_state_id: SUPABASE_STATE_ID,
+                                        p_data: retryPayload,
+                                        p_updated_at: retryTs,
+                                        p_expected_updated_at: srvTs || null
+                                    })
+                                });
+                                saveJsonV101 = null;
+                                try { saveJsonV101 = await res.clone().json(); } catch (e) {}
+                            }
+                        } finally {
+                            window._v111ConflictRetryInProgress = false;
+                        }
+                    }
                 } else {
                     res = await fetch(`${SUPABASE_URL}/rest/v1/basma_state`, {
                         method: "POST",
                         headers: getSupabaseHeaders({ "Prefer": "resolution=merge-duplicates,return=minimal" }),
                         body: JSON.stringify({ id: SUPABASE_STATE_ID, data: payload, updated_at: nowTs })
                     });
+                    try { saveJsonV101 = await res.clone().json(); } catch (e) {}
                 }
 
-                let saveJsonV101 = null;
-                try { saveJsonV101 = await res.clone().json(); } catch (e) {}
                 if (!res.ok || (saveJsonV101 && saveJsonV101.ok === false)) {
                     basmaPendingPush = true;
                     const errCode = saveJsonV101?.error || res.status;
@@ -2624,7 +2658,7 @@
                 if (!info) return dataUrl;
 
                 const safeSlug = sanitizeStorageSegment(SUPABASE_STATE_ID);
-                const safeComp = sanitizeStorageSegment(compId || curComp()?.id || "orontes");
+                const safeComp = sanitizeStorageSegment(compId || curComp()?.id || "default_facility");
                 const safeEmp = sanitizeStorageSegment(empId || "emp");
                 const safeType = sanitizeStorageSegment(type || "img");
                 const objectPath = `${safeSlug}/${safeComp}/${safeEmp}/${safeType}.${info.ext}`;
@@ -3232,7 +3266,7 @@
                         <div class="p-3 rounded-xl border space-y-2.5" style="background:var(--card-bg);border-color:var(--border-col);">
                             <div class="font-black text-sky-700">➕ ربط حساب مستخدم جديد بدور وصلاحية (أنشئ الحساب أولاً في Supabase -> Authentication -> Users)</div>
                             <div class="grid grid-cols-1 md:grid-cols-12 gap-2">
-                                <input type="email" id="v75_u_email" placeholder="البريد الإلكتروني (مثال: kitchen@orontes.com)" dir="ltr" class="md:col-span-4 lux-input !h-9 num-mono text-xs">
+                                <input type="email" id="v75_u_email" placeholder="البريد الإلكتروني (مثال: hr@company.com)" dir="ltr" class="md:col-span-4 lux-input !h-9 num-mono text-xs">
                                 <input type="text" id="v75_u_name" placeholder="الاسم الظاهر (اختياري)" class="md:col-span-2 lux-input !h-9 text-xs">
                                 <select id="v75_u_role" onchange="document.getElementById('v75_u_dept').disabled=(this.value!=='dept_head')" class="md:col-span-2 lux-input !h-9 text-xs font-bold">
                                     <option value="dept_head">👥 رئيس قسم</option>

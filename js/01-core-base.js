@@ -9,6 +9,14 @@ window.getBasmaLocalMonthIso = function(dateObj) {
     if (isNaN(d.getTime())) return "";
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
 };
+window.escHtml = function(val) {
+    return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+};
 window.escAttrJs = function(val) {
     return String(val ?? "")
         .replace(/\\/g, "\\\\")
@@ -135,34 +143,24 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         const defaultMultiState = {
             isDefaultSeed: true,
             updatedAt: 0,
-            activeCompanyId: "orontes",
+            activeCompanyId: "default_facility",
             theme: "mist-sky",
-            adminPass: "2026",
             cloudUrl: "sync.php",
             autoSync: true,
             fieldLabels: { ...defaultFieldLabels },
             companies: {
-                "orontes": {
-                    id: "orontes",
-                    name: "مطعم أورانتس (Orontes Restaurant)",
+                "default_facility": {
+                    id: "default_facility",
+                    name: "المنشأة الرئيسية",
                     cloudUrl: "sync.php",
                     autoSync: true,
-                    deptPasswords: {
-                        "المطبخ": "kitchen2026",
-                        "الصالة": "hall2026",
-                        "البار": "bar2026",
-                        "الاراكيل": "shisha2026",
-                        "التنظيف": "clean2026",
-                        "المحاسبة": "acc2026"
-                    },
+                    deptPasswords: {},
                     hrAlerts: [],
                     departments: {
-                        "المطبخ": ["موظفين رئيسيين", "عمال جلي", "عمال نظافة"],
-                        "الصالة": ["الكابتن", "الكوميك"],
-                        "البار": ["باريستا", "تحضير مشروبات وعصائر", "موظف بار", "مشرف بار"],
-                        "الاراكيل": ["معلم أراكيل", "مساعد أراكيل", "موظف أراكيل"],
-                        "التنظيف": ["عمال نظافة صالات", "عمال نظافة مرافق", "موظف تنظيف", "نظافة عامة"],
-                        "المحاسبة": ["محاسب", "كاشير"]
+                        "الإدارة العامة": ["مدير عام", "إداري"],
+                        "الموارد البشرية": ["مسؤول موارد بشرية", "شؤون موظفين"],
+                        "المحاسبة والمالية": ["محاسب", "أمين صندوق"],
+                        "التشغيل": ["مشرف تشغيل", "موظف"]
                     },
                     employees: []
                 }
@@ -172,16 +170,11 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         try { localStorage.removeItem(BASMA_STORAGE_KEY); } catch(e) {}
         let appData = JSON.parse(JSON.stringify(defaultMultiState));
         if (!appData.fieldLabels) appData.fieldLabels = { ...defaultFieldLabels };
-        if (!appData.adminPass) appData.adminPass = "2026";
         if (!appData.cloudUrl) appData.cloudUrl = "sync.php";
         Object.values(appData.companies).forEach(c => {
             if (!c.cloudUrl) c.cloudUrl = "sync.php";
             if (c.autoSync === undefined) c.autoSync = true;
             if (!c.deptPasswords) c.deptPasswords = {};
-            const defaultDepts = defaultMultiState.companies[c.id]?.deptPasswords || {};
-            Object.keys(c.departments).forEach((d, idx) => {
-                if (!c.deptPasswords[d]) c.deptPasswords[d] = defaultDepts[d] || `dept${idx + 1}2026`;
-            });
             if (!c.hrAlerts) c.hrAlerts = [];
             (c.employees || []).forEach(emp => {
                 if (emp.workHours === undefined) emp.workHours = STANDARD_MONTHLY_HOURS;
@@ -216,6 +209,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         async function pushToCloud(silent = true) {
+            if (!isLoggedIn && !window.__BASMA_ALLOW_LEGACY_SYNC__) return false;
             const url = getActiveCloudEndpoint();
             if (!url || curComp().autoSync === false) return;
             try {
@@ -226,8 +220,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
                         updatedAt: Date.now(),
-                        adminPass: appData.adminPass,
-                        fieldLabels: appData.fieldLabels,
+                                                fieldLabels: appData.fieldLabels,
                         companies: appData.companies,
                         companyId: curComp().id,
                         employees: curComp().employees,
@@ -242,6 +235,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         async function pullFromCloud(showFeedback = false) {
+            if (!isLoggedIn && !window.__BASMA_ALLOW_LEGACY_SYNC__) return false;
             const url = getActiveCloudEndpoint();
             if (!url) return;
             try {
@@ -257,8 +251,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 if (json.companies) {
                     const prevUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
                     appData.companies = json.companies;
-                    if (json.adminPass) appData.adminPass = json.adminPass;
-                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
                     /* cloud-only: no localStorage */
                     const newUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
                     if (isLoggedIn) {
@@ -319,7 +312,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             if (latestText) {
                 if (alerts.length > 0) {
                     const top = alerts[0];
-                    latestText.innerHTML = `رئيس قسم <b>(${top.dept})</b> قام بـ <b class="text-sky-400">${top.action}</b> العامل: <b>${top.empName}</b> (ID: <span class="num-mono">${top.empId}</span>) — <span class="text-slate-400 num-mono">${top.time}</span>`;
+                    latestText.innerHTML = `رئيس قسم <b>(${escHtml(top.dept)})</b> قام بـ <b class="text-sky-400">${escHtml(top.action)}</b> العامل: <b>${escHtml(top.empName)}</b> (ID: <span class="num-mono">${escHtml(top.empId)}</span>) — <span class="text-slate-400 num-mono">${escHtml(top.time)}</span>`;
                 } else {
                     latestText.innerText = "لا توجد تنبيهات جديدة من رؤساء الأقسام حتى الآن";
                 }
@@ -335,10 +328,10 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                     <div class="p-3.5 rounded-xl border flex flex-wrap items-center justify-between gap-2 ${a.read ? 'opacity-75' : 'border-sky-400/50 bg-sky-500/10'}" style="border-color: var(--border-subtle);">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${a.action === 'حذف' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">${a.action} عامل</span>
-                                <b class="text-sky-300">رئيس قسم (${a.dept})</b><span>—</span><b>${a.empName}</b><span class="num-mono text-slate-400">(ID: ${a.empId})</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${a.action === 'حذف' ? 'bg-rose-500/20 text-rose-300' : 'bg-sky-500/20 text-sky-300'}">${escHtml(a.action)} عامل</span>
+                                <b class="text-sky-300">رئيس قسم (${escHtml(a.dept)})</b><span>—</span><b>${escHtml(a.empName)}</b><span class="num-mono text-slate-400">(ID: ${escHtml(a.empId)})</span>
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">القسم الفرعي: ${a.subDept || '—'} | الوقت: <span class="num-mono">${a.time}</span></p>
+                            <p class="text-[11px] text-slate-400 mt-1">القسم الفرعي: ${escHtml(a.subDept || '—')} | الوقت: <span class="num-mono">${escHtml(a.time)}</span></p>
                         </div>
                         ${!a.read ? `<span class="px-2 py-0.5 rounded bg-sky-500 text-slate-950 text-[10px] font-bold">جديد</span>` : ''}
                     </div>
@@ -371,15 +364,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 return `
                 <div class="p-4 rounded-xl border space-y-2.5" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <b class="text-sm text-sky-300 font-title">قسم: ${dept}</b>
+                        <b class="text-sm text-sky-300 font-title">قسم: ${escHtml(dept)}</b>
                         <div class="flex items-center gap-2">
                             <span class="text-slate-400">كلمة سر رئيس القسم:</span>
-                            <input type="text" data-dept-pass="${dept}" value="${pass}" placeholder="ضع كلمة سر..." class="lux-input !py-1.5 !px-3 num-mono text-center w-40">
+                            <input type="text" data-dept-pass="${escHtml(dept)}" value="${escHtml(pass)}" placeholder="ضع كلمة سر..." class="lux-input !py-1.5 !px-3 num-mono text-center w-40">
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
-                        <input type="text" readonly value="${shareLink}" class="flex-1 lux-input !py-1.5 !px-3 num-mono text-[11px] text-slate-300" dir="ltr">
-                        <button type="button" onclick="copyDeptLink('${shareLink.replace(/'/g, "\\'")}')" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>📋 نسخ رابط القسم</span></button>
+                        <input type="text" readonly value="${escHtml(shareLink)}" class="flex-1 lux-input !py-1.5 !px-3 num-mono text-[11px] text-slate-300" dir="ltr">
+                        <button type="button" onclick="copyDeptLink('${escAttrJs(shareLink)}')" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>📋 نسخ رابط القسم</span></button>
                     </div>
                 </div>`;
             }).join("");
@@ -453,17 +446,17 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 const st = getStatus(e.endDate);
                 return `
                 <tr class="${getRowColorClass(age, st)}">
-                    <td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td>
+                    <td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${escHtml(e.id)}</td>
                     <td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);">
                         <div class="flex items-center justify-between gap-2">
-                            <span>${e.name}</span>
+                            <span>${escHtml(e.name)}</span>
                             ${buildWhatsAppBadgeHTML(e)}
                         </div>
                     </td>
-                    <td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td>
-                    <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.phone || '—'}</td>
-                    <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || '—'}</td>
-                    <td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${e.endDate || '—'}</td>
+                    <td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(e.subDept)}</td>
+                    <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.phone || '—')}</td>
+                    <td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.hireDate || '—')}</td>
+                    <td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${escHtml(e.endDate || '—')}</td>
                     <td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td>
                     <td class="p-2 border" style="border-color: var(--border-subtle);">
                         <div class="flex items-center justify-center gap-1.5">
@@ -488,8 +481,8 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             recordDeptHeadAlert("حذف", emp);
             if (document.getElementById("f_id").value.trim() === empId) clearEmployeeForm();
             if (currentSearchedEmpId === empId) currentSearchedEmpId = curComp().employees[0]?.id || null;
-            await persistData();
-            showToast(`🗑️ تم حذف سجل الموظف (${emp.name}) بنجاح`);
+            const saved = await persistData();
+            showToast(saved === false ? `⚠️ تم حذف (${emp.name}) مؤقتاً — تعذّر الحفظ السحابي وستُعاد المحاولة تلقائياً` : `🗑️ تم حذف سجل الموظف (${emp.name}) بنجاح`);
         }
 
         async function deleteEmployeeFromForm() {
@@ -566,7 +559,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const deptSel = document.getElementById("pay_deptFilter");
             if (deptSel) {
                 const curVal = deptSel.value || "الكل";
-                deptSel.innerHTML = `<option value="الكل">كل الأقسام</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+                deptSel.innerHTML = `<option value="الكل">كل الأقسام</option>` + depts.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
                 if (depts.includes(curVal) || curVal === "الكل") deptSel.value = curVal;
             }
 
@@ -600,19 +593,19 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 return `
                 <tr class="${getRowColorClass(age, st)} border-b border-slate-300">
                     <td class="p-2 border border-slate-300 num-mono font-bold">${idx + 1}</td>
-                    <td class="p-2 border border-slate-300 num-mono font-extrabold text-sky-900">${e.id}</td>
+                    <td class="p-2 border border-slate-300 num-mono font-extrabold text-sky-900">${escHtml(e.id)}</td>
                     <td class="p-2 border border-slate-300 text-right font-bold">
                         <div class="flex items-center justify-between gap-1.5">
-                            <span>${e.name}</span>
+                            <span>${escHtml(e.name)}</span>
                             ${buildWhatsAppBadgeHTML(e)}
                         </div>
                     </td>
-                    <td class="p-2 border border-slate-300 font-semibold">${e.mainDept}</td>
+                    <td class="p-2 border border-slate-300 font-semibold">${escHtml(e.mainDept)}</td>
                     <td class="p-2 border border-slate-300 num-mono font-bold">${p.base.toLocaleString()}</td>
                     <td class="p-2 border border-slate-300 num-mono text-slate-600">${p.hourlyRate.toLocaleString()}</td>
                     <td class="p-1.5 border border-slate-300 bg-sky-50">
                         <input type="number" step="0.5" min="0" value="${p.workedHours}"
-                            onchange="updateEmpPayrollField('${e.id}', 'workHours', this.value)"
+                            onchange="updateEmpPayrollField('${escAttrJs(e.id)}', 'workHours', this.value)"
                             class="pay-live-input print-input-val w-20 px-2 py-1 rounded-lg border border-sky-400 bg-white text-slate-950 num-mono font-extrabold text-center">
                     </td>
                     <td class="p-2 border border-slate-300 num-mono font-bold text-emerald-700 bg-emerald-50/60">${p.overtimeHours > 0 ? '+' + p.overtimeHours : '0'}</td>
@@ -621,12 +614,12 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                     <td class="p-2 border border-slate-300 num-mono font-extrabold text-rose-800 bg-rose-50/60">${p.shortageDed > 0 ? '-' + p.shortageDed.toLocaleString() : '0'}</td>
                     <td class="p-1.5 border border-slate-300">
                         <input type="number" step="1000" min="0" value="${p.bonus}"
-                            onchange="updateEmpPayrollField('${e.id}', 'bonus', this.value)"
+                            onchange="updateEmpPayrollField('${escAttrJs(e.id)}', 'bonus', this.value)"
                             class="pay-live-input print-input-val w-24 px-2 py-1 rounded-lg border border-emerald-400 bg-white text-emerald-900 num-mono font-bold text-center">
                     </td>
                     <td class="p-1.5 border border-slate-300">
                         <input type="number" step="1000" min="0" value="${p.manualDed}"
-                            onchange="updateEmpPayrollField('${e.id}', 'deductions', this.value)"
+                            onchange="updateEmpPayrollField('${escAttrJs(e.id)}', 'deductions', this.value)"
                             class="pay-live-input print-input-val w-24 px-2 py-1 rounded-lg border border-rose-400 bg-white text-rose-900 num-mono font-bold text-center">
                     </td>
                     <td class="p-2 border border-slate-300 num-mono font-black text-sm bg-amber-100 text-slate-950">${p.netSalary.toLocaleString()}</td>
@@ -657,8 +650,8 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const emp = curComp().employees.find(e => e.id === empId);
             if (!emp) return;
             emp[fieldName] = Number(rawVal) || 0;
-            await persistData();
-            showToast(`💰 تم تحديث مسير راتب الموظف (${emp.name})`);
+            const saved = await persistData();
+            showToast(saved === false ? `⚠️ تم تحديث راتب (${emp.name}) محلياً — تعذّر الرفع للسحابة وستُعاد المحاولة` : `💰 تم تحديث مسير راتب الموظف (${emp.name})`);
         }
 
         async function resetAllPayrollHoursTo208() {
@@ -668,8 +661,8 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 e.bonus = 0;
                 e.deductions = 0;
             });
-            await persistData();
-            showToast("⏱️ تم ضبط 208 ساعات قياسية لكافة الموظفين");
+            const saved = await persistData();
+            showToast(saved === false ? "⚠️ تم ضبط الساعات محلياً — بانتظار المزامنة السحابية" : "⏱️ تم ضبط 208 ساعات قياسية لكافة الموظفين");
         }
 
         async function exportPayrollExcel() {
@@ -767,14 +760,13 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("cp_oldPass").focus();
         }
         function closeChangePasswordModal() { document.getElementById("changePasswordModal").classList.add("hidden"); document.getElementById("changePasswordModal").classList.remove("flex"); }
-        async function saveNewPassword() {
+        async async function saveNewPassword() {
             const oldP = document.getElementById("cp_oldPass").value.trim(), newP = document.getElementById("cp_newPass").value.trim(), confP = document.getElementById("cp_confPass").value.trim(), msg = document.getElementById("cp_msg");
             msg.classList.remove("hidden");
-            if (oldP !== appData.adminPass) { msg.innerText = "❌ كلمة المرور القديمة غير صحيحة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
+            if (typeof window.verifyCurrentAuthPasswordV75 !== "function" || !(await window.verifyCurrentAuthPasswordV75(oldP))) { msg.innerText = "❌ كلمة المرور القديمة غير صحيحة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
             if (!newP || newP.length < 3) { msg.innerText = "⚠️ يرجى إدخال كلمة مرور جديدة صالحة."; msg.className = "text-xs font-semibold text-amber-500 text-center"; return; }
             if (newP !== confP) { msg.innerText = "❌ كلمة المرور الجديدة غير متطابقة!"; msg.className = "text-xs font-semibold text-rose-500 text-center"; return; }
-            appData.adminPass = newP;
-            closeChangePasswordModal();
+                        closeChangePasswordModal();
             await persistData();
             showToast("✅ تم تغيير ومزامنة كلمة المرور السرية بنجاح");
         }
@@ -819,21 +811,20 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
         }
 
         async function persistData() {
-            /* cloud-only: no localStorage */
             renderAllViews();
             const activeHandle = excelHandles[appData.activeCompanyId];
             if (activeHandle) await syncStyledWorkbookToHandle(activeHandle);
-            await pushToCloud(true);
+            return await pushToCloud(true);
         }
 
         function renderCompanySelector() {
             const sel = document.getElementById("companySelector");
-            sel.innerHTML = Object.values(appData.companies).map(c => `<option value="${c.id}" ${c.id === appData.activeCompanyId ? 'selected' : ''}>${c.name} (${c.employees.length})</option>`).join("");
+            sel.innerHTML = Object.values(appData.companies).map(c => `<option value="${escHtml(c.id)}" ${c.id === appData.activeCompanyId ? 'selected' : ''}>${escHtml(c.name)} (${c.employees.length})</option>`).join("");
             document.getElementById("headerCompanyTitle").innerText = curComp().name;
             document.getElementById("rep_orgHeader").innerText = curComp().name;
             const badge = document.getElementById("excelStatusBadge"), handle = excelHandles[appData.activeCompanyId];
             if (getActiveCloudEndpoint()) { badge.innerHTML = `<span class="basma-live-dot"></span><span>☁️ متصل بالسيرفر</span>`; }
-            else if (handle) { badge.innerHTML = `<span class="basma-live-dot"></span><span>متزامن: ${handle.name}</span>`; }
+            else if (handle) { badge.innerHTML = `<span class="basma-live-dot"></span><span>متزامن: ${escHtml(handle.name)}</span>`; }
             else { badge.innerHTML = `<span class="basma-live-dot"></span><span>حفظ تلقائي</span>`; }
         }
         async function switchCompany(compId) {
@@ -850,62 +841,16 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const name = document.getElementById("modal_compName").value.trim(), deptsRaw = document.getElementById("modal_compDepts").value.trim();
             if (!name) { alert("يرجى إدخال اسم المنشأة الجديدة!"); return; }
             const compId = "comp_" + Date.now(), deptList = deptsRaw.split(/[،,|]/).map(s => s.trim()).filter(Boolean), deptObj = {}, deptPasses = {};
-            (deptList.length ? deptList : ["الإدارة العامة", "المحاسبة", "التشغيل"]).forEach((d, idx) => { deptObj[d] = [`موظف رئيسي - ${d}`, `مساعد - ${d}`]; deptPasses[d] = `dept${idx + 1}2026`; });
-            appData.companies[compId] = { id: compId, name: name, cloudUrl: "sync.php", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [{ id: "1001", name: OWNER_NAME, mainDept: Object.keys(deptObj)[0], subDept: Object.values(deptObj)[0][0], natId: "07220015406", dob: "1989-03-15", phone: OWNER_PHONE, hireDate: getBasmaLocalDateIso(), endDate: "", shift: "دوام كامل", salary: 2500000, workHours: 208, bonus: 0, deductions: 0, custom: "B+", notes: OWNER_ROLE }] };
+            (deptList.length ? deptList : ["الإدارة العامة", "المحاسبة", "التشغيل"]).forEach((d) => { deptObj[d] = [`موظف رئيسي - ${d}`, `مساعد - ${d}`]; });
+            appData.companies[compId] = { id: compId, name: name, cloudUrl: "sync.php", autoSync: true, deptPasswords: deptPasses, hrAlerts: [], departments: deptObj, employees: [] };
             appData.activeCompanyId = compId; activeMasterFilter = "الكل"; closeNewCompanyModal(); await persistData(); showToast(`تم إنشاء منشأة (${name}) بنجاح`);
         }
 
         async function attemptLogin() {
-            const val = document.getElementById("loginPass").value.trim();
-            if (!val) return;
-
-            await pullFromCloud(false);
-
-            if (urlLockedDept) {
-                const expectedPass = curComp().deptPasswords?.[urlLockedDept] || "dept2026";
-                if (val === expectedPass) {
-                    sessionRole = "dept_head";
-                    sessionDept = urlLockedDept;
-                    isLoggedIn = true;
-                    document.getElementById("loginScreen").classList.add("hidden");
-                    document.getElementById("loginPass").value = "";
-                    document.getElementById("loginError").classList.add("hidden");
-                    renderAllViews();
-                    switchTab("form");
-                    showToast(`مرحباً بك، رئيس قسم (${sessionDept})`);
-                    return;
-                }
-            } else {
-                if (val === appData.adminPass) {
-                    sessionRole = "hr";
-                    sessionDept = null;
-                    isLoggedIn = true;
-                    document.getElementById("loginScreen").classList.add("hidden");
-                    document.getElementById("loginPass").value = "";
-                    document.getElementById("loginError").classList.add("hidden");
-                    renderAllViews();
-                    switchTab("dashboard");
-                    showToast("أهلاً بك، علاء الدين العبود (مدير الموارد البشرية)");
-                    return;
-                }
-                const matchedDept = Object.keys(curComp().departments).find(d => curComp().deptPasswords?.[d] === val);
-                if (matchedDept) {
-                    sessionRole = "dept_head";
-                    sessionDept = matchedDept;
-                    isLoggedIn = true;
-                    document.getElementById("loginScreen").classList.add("hidden");
-                    document.getElementById("loginPass").value = "";
-                    document.getElementById("loginError").classList.add("hidden");
-                    renderAllViews();
-                    switchTab("form");
-                    showToast(`مرحباً بك، رئيس قسم (${sessionDept})`);
-                    return;
-                }
-            }
-
-            document.getElementById("loginError").classList.remove("hidden");
-            document.getElementById("loginPass").value = "";
-            document.getElementById("loginPass").focus();
+            // Authentication is enforced exclusively server-side via Supabase Auth (js/06) and Dept RPC (js/09)
+            if (typeof window.handleV75LoginClick === "function") return await window.handleV75LoginClick();
+            const errEl = document.getElementById("loginError");
+            if (errEl) { errEl.innerText = "🔐 يرجى استخدام نموذج الدخول المؤمّن عبر Supabase Auth."; errEl.classList.remove("hidden"); }
         }
 
         function lockSystem() {
@@ -934,17 +879,17 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const depts = Object.keys(curComp().departments), fMain = document.getElementById("f_mainDept"), rMain = document.getElementById("rep_mainDept");
             const curF = fMain.value, curR = rMain.value || "الكل";
             if (sessionRole === "dept_head" && sessionDept) {
-                fMain.innerHTML = `<option value="${sessionDept}">${sessionDept}</option>`;
+                fMain.innerHTML = `<option value="${escHtml(sessionDept)}">${escHtml(sessionDept)}</option>`;
                 fMain.value = sessionDept; fMain.disabled = true;
             } else {
                 fMain.disabled = false;
-                fMain.innerHTML = depts.map(d => `<option value="${d}">${d}</option>`).join("");
+                fMain.innerHTML = depts.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
                 if (depts.includes(curF)) fMain.value = curF;
             }
-            rMain.innerHTML = `<option value="الكل">الكل</option>` + depts.map(d => `<option value="${d}">${d}</option>`).join("");
+            rMain.innerHTML = `<option value="الكل">الكل</option>` + depts.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join("");
             if (depts.includes(curR) || curR === "الكل") rMain.value = curR;
-            document.getElementById("existingDeptsList").innerHTML = depts.map(d => `<option value="${d}">`).join("");
-            document.getElementById("empNamesList").innerHTML = curComp().employees.map(e => `<option value="${e.id}">${e.name}</option>`).join("");
+            document.getElementById("existingDeptsList").innerHTML = depts.map(d => `<option value="${escHtml(d)}">`).join("");
+            document.getElementById("empNamesList").innerHTML = curComp().employees.map(e => `<option value="${escHtml(e.id)}">${escHtml(e.name)}</option>`).join("");
             populateSubDeptDropdown("f_mainDept", "f_subDept", false);
             populateSubDeptDropdown("rep_mainDept", "rep_subDept", true);
         }
@@ -960,7 +905,7 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const prefix = includeAll
                 ? `<option value="الكل">الكل</option><option value="__EXCLUDE__">🚫 كل الأقسام الفرعية باستثناء... (اختيار متعدد)</option>`
                 : "";
-            subSel.innerHTML = prefix + subs.map(s => `<option value="${s}">${s}</option>`).join("");
+            subSel.innerHTML = prefix + subs.map(s => `<option value="${escHtml(s)}">${escHtml(s)}</option>`).join("");
             if (subs.includes(curSub) || (includeAll && (curSub === "الكل" || curSub === "__EXCLUDE__"))) subSel.value = curSub;
         }
         function generateNextEmpId() {
@@ -1013,12 +958,12 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             document.getElementById("kpi-payroll").innerText = payroll.toLocaleString();
             document.getElementById("deptCardsGrid").innerHTML = Object.keys(curComp().departments).map(dept => {
                 const list = emps.filter(e => e.mainDept === dept), act = list.filter(e => getStatus(e.endDate) === "على رأس عمله").length, minors = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a < 18; }).length;
-                return `<div onclick="openDeptArchive('${escAttrJs(dept)}')" class="lux-card lux-card-hover p-3.5 cursor-pointer"><div class="flex items-center justify-between mb-2"><span class="font-title font-bold text-xs">${dept}</span><span class="px-2.5 py-0.5 rounded-full text-xs num-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">${list.length}</span></div><p class="text-[11px] text-slate-400 font-semibold">نشط: <b class="text-cyan-400 num-mono">${act}</b> | متوقف: <b class="text-rose-400 num-mono">${list.length - act}</b> | قاصر: <b class="text-amber-400 num-mono">${minors}</b></p></div>`;
+                return `<div onclick="openDeptArchive('${escAttrJs(dept)}')" class="lux-card lux-card-hover p-3.5 cursor-pointer"><div class="flex items-center justify-between mb-2"><span class="font-title font-bold text-xs">${escHtml(dept)}</span><span class="px-2.5 py-0.5 rounded-full text-xs num-mono font-bold bg-sky-500/20 text-sky-400 border border-sky-400/30">${list.length}</span></div><p class="text-[11px] text-slate-400 font-semibold">نشط: <b class="text-cyan-400 num-mono">${act}</b> | متوقف: <b class="text-rose-400 num-mono">${list.length - act}</b> | قاصر: <b class="text-amber-400 num-mono">${minors}</b></p></div>`;
             }).join("");
             if (document.body.classList.contains("v90-smart-dash-active")) return;
             document.getElementById("dashboardQuickTable").innerHTML = emps.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate);
-                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "-"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "-"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
+                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${escHtml(e.id)}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${escHtml(e.name)}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${escHtml(e.mainDept)}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(e.subDept)}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "-"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.hireDate || "-")}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${escHtml(st)}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(e.shift)}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
             }).join("");
         }
 
@@ -1053,15 +998,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                 }
                 return;
             }
-            emps.push(emp); recordDeptHeadAlert("إضافة", emp); await persistData(); clearEmployeeForm(); document.getElementById("f_id").focus();
-            if (sessionRole === "hr") showToast(`تمت إضافة الموظف (${emp.name}) بنجاح`);
+            emps.push(emp); recordDeptHeadAlert("إضافة", emp); const saved = await persistData(); clearEmployeeForm(); document.getElementById("f_id").focus();
+            if (sessionRole === "hr") showToast(saved === false ? `⚠️ تمت إضافة (${emp.name}) مؤقتاً — تعذّر الحفظ السحابي وستُعاد المحاولة تلقائياً` : `تمت إضافة الموظف (${emp.name}) بنجاح`);
         }
         async function updateExistingEmployee() {
             const emp = readFormObject(), emps = curComp().employees, idx = emps.findIndex(e => e.id === emp.id);
             if (idx === -1) { await saveNewEmployee(); return; }
             if (sessionRole === "dept_head" && emps[idx].mainDept !== sessionDept) { alert("لا يمكنك تعديل موظف يتبع لقسم آخر!"); return; }
-            emps[idx] = emp; recordDeptHeadAlert("تعديل", emp); await persistData(); clearEmployeeForm();
-            if (sessionRole === "hr") showToast(`تم حفظ التعديلات للموظف (${emp.name})`);
+            emps[idx] = emp; recordDeptHeadAlert("تعديل", emp); const saved = await persistData(); clearEmployeeForm();
+            if (sessionRole === "hr") showToast(saved === false ? `⚠️ تم تعديل (${emp.name}) مؤقتاً — تعذّر الحفظ السحابي وستُعاد المحاولة تلقائياً` : `تم حفظ التعديلات للموظف (${emp.name})`);
         }
         function loadEmployeeToForm(empId) {
             const emp = curComp().employees.find(e => e.id === empId); if (!emp) return;
@@ -1084,15 +1029,15 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const mainD = document.getElementById("new_mainDept").value.trim(), subD = document.getElementById("new_subDept").value.trim();
             if (!mainD) { alert("يرجى كتابة اسم القسم الرئيسي أولاً!"); return; }
             const depts = curComp().departments;
-            if (!depts[mainD]) { depts[mainD] = subD ? [subD] : [`عام - ${mainD}`]; curComp().deptPasswords[mainD] = "dept2026"; }
+            if (!depts[mainD]) { depts[mainD] = subD ? [subD] : [`عام - ${mainD}`]; }
             else if (subD && !depts[mainD].includes(subD)) depts[mainD].push(subD);
             document.getElementById("new_mainDept").value = ""; document.getElementById("new_subDept").value = "";
-            await persistData(); showToast(`تم اعتماد قسم (${mainD}) بنجاح`);
+            const saved = await persistData(); showToast(saved === false ? `⚠️ تم اعتماد قسم (${mainD}) مؤقتاً — بانتظار المزامنة السحابية` : `تم اعتماد قسم (${mainD}) بنجاح`);
         }
 
         function renderQuickEmployeeChips() {
             const container = document.getElementById("quickEmployeeChips"); if (!container) return;
-            container.innerHTML = curComp().employees.slice(0, 12).map(e => `<button type="button" onclick="selectEmployeeFromChip('${escAttrJs(e.id)}')" class="date-chip"><span class="num-mono font-bold">${e.id}</span> — ${e.name}</button>`).join("");
+            container.innerHTML = curComp().employees.slice(0, 12).map(e => `<button type="button" onclick="selectEmployeeFromChip('${escAttrJs(e.id)}')" class="date-chip"><span class="num-mono font-bold">${escHtml(e.id)}</span> — ${escHtml(e.name)}</button>`).join("");
         }
         function selectEmployeeFromChip(empId) { document.getElementById("smartSearchInput").value = empId; currentSearchedEmpId = empId; runSmartSearch(); }
         function triggerExplicitSearch() { const inputEl = document.getElementById("smartSearchInput"); if (!inputEl.value.trim() && curComp().employees[0]) inputEl.value = curComp().employees[0].id; runSmartSearch(); inputEl.focus(); }
@@ -1101,10 +1046,10 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const emps = curComp().employees, inputEl = document.getElementById("smartSearchInput"), rawInput = inputEl.value.trim().toLowerCase();
             const q = rawInput || (currentSearchedEmpId ? currentSearchedEmpId.toLowerCase() : (emps[0]?.id || "").toLowerCase()), card = document.getElementById("employeeProfileCard");
             const emp = emps.find(e => e.id.toLowerCase() === q || e.name.toLowerCase().includes(q) || (e.natId && e.natId.toLowerCase().includes(q)) || (e.phone && e.phone.toLowerCase().includes(q)));
-            if (!emp) { currentSearchedEmpId = null; card.innerHTML = `<p class="text-center text-rose-400 font-semibold text-sm py-4">لا يوجد موظف يطابق عبارة البحث (${rawInput}) في (${curComp().name})</p>`; return; }
+            if (!emp) { currentSearchedEmpId = null; card.innerHTML = `<p class="text-center text-rose-400 font-semibold text-sm py-4">لا يوجد موظف يطابق عبارة البحث (${escHtml(rawInput)}) في (${escHtml(curComp().name)})</p>`; return; }
             currentSearchedEmpId = emp.id; const age = calcAge(emp.dob), st = getStatus(emp.endDate), srv = calcService(emp.hireDate, emp.endDate);
             const p = calculateEmployeePayroll(emp);
-            card.innerHTML = `<div class="flex flex-wrap items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--border-subtle);"><div class="flex items-center gap-3"><span class="px-4 py-1.5 rounded-full num-mono font-bold text-sm bg-sky-500/20 text-sky-400 border border-sky-400/30">ID #${emp.id}</span><div class="flex items-center gap-2"><h3 class="font-title text-lg font-bold">${emp.name}</h3>${buildWhatsAppBadgeHTML(emp)}</div></div><span class="px-4 py-1.5 rounded-full text-xs font-semibold ${st === 'على رأس عمله' ? 'bg-sky-500/15 text-sky-400 border border-sky-400/30' : 'bg-rose-500/15 text-rose-400 border border-rose-400/30'}">${st}</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs"><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('mainDept')}:</span><b class="text-sm font-bold">${emp.mainDept}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('subDept')}:</span><b class="text-sm font-bold">${emp.subDept}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('natId')}:</span><b class="text-sm num-mono font-bold">${emp.natId || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('phone')}:</span><b class="text-sm num-mono font-bold text-sky-400">${emp.phone || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('dob')} والعمر:</span><b class="text-sm num-mono font-bold">${emp.dob || "—"} (${age !== "" ? age + " سنة" : "—"})</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('hireDate')}:</span><b class="text-sm num-mono font-bold">${emp.hireDate || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('endDate')}:</span><b class="text-sm num-mono font-bold">${emp.endDate || "مستمر على رأس عمله"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">مدة الخدمة الفعلية:</span><b class="text-sm font-bold text-cyan-400">${srv}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('shift')}:</span><b class="text-sm font-bold">${emp.shift}</b></div><div class="p-3 rounded-xl border bg-sky-500/10 border-sky-400/30"><span class="text-sky-400 block">الراتب الأساسي | الصافي (${p.workedHours} س):</span><b class="text-sm num-mono font-bold text-sky-300">${p.base.toLocaleString()} | ${p.netSalary.toLocaleString()} ل.س</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('custom')}:</span><b class="text-sm font-bold">${emp.custom || "—"}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${L('notes')}:</span><b class="text-sm font-bold">${emp.notes || "—"}</b></div></div>`;
+            card.innerHTML = `<div class="flex flex-wrap items-center justify-between pb-4 mb-4 border-b" style="border-color: var(--border-subtle);"><div class="flex items-center gap-3"><span class="px-4 py-1.5 rounded-full num-mono font-bold text-sm bg-sky-500/20 text-sky-400 border border-sky-400/30">ID #${escHtml(emp.id)}</span><div class="flex items-center gap-2"><h3 class="font-title text-lg font-bold">${escHtml(emp.name)}</h3>${buildWhatsAppBadgeHTML(emp)}</div></div><span class="px-4 py-1.5 rounded-full text-xs font-semibold ${st === 'على رأس عمله' ? 'bg-sky-500/15 text-sky-400 border border-sky-400/30' : 'bg-rose-500/15 text-rose-400 border border-rose-400/30'}">${escHtml(st)}</span></div><div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs"><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('mainDept'))}:</span><b class="text-sm font-bold">${escHtml(emp.mainDept)}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('subDept'))}:</span><b class="text-sm font-bold">${escHtml(emp.subDept)}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('natId'))}:</span><b class="text-sm num-mono font-bold">${escHtml(emp.natId || "—")}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('phone'))}:</span><b class="text-sm num-mono font-bold text-sky-400">${escHtml(emp.phone || "—")}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('dob'))} والعمر:</span><b class="text-sm num-mono font-bold">${escHtml(emp.dob || "—")} (${age !== "" ? age + " سنة" : "—"})</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('hireDate'))}:</span><b class="text-sm num-mono font-bold">${escHtml(emp.hireDate || "—")}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('endDate'))}:</span><b class="text-sm num-mono font-bold">${escHtml(emp.endDate || "مستمر على رأس عمله")}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">مدة الخدمة الفعلية:</span><b class="text-sm font-bold text-cyan-400">${escHtml(srv)}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('shift'))}:</span><b class="text-sm font-bold">${escHtml(emp.shift)}</b></div><div class="p-3 rounded-xl border bg-sky-500/10 border-sky-400/30"><span class="text-sky-400 block">الراتب الأساسي | الصافي (${p.workedHours} س):</span><b class="text-sm num-mono font-bold text-sky-300">${p.base.toLocaleString()} | ${p.netSalary.toLocaleString()} ل.س</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('custom'))}:</span><b class="text-sm font-bold">${escHtml(emp.custom || "—")}</b></div><div class="p-3 rounded-xl border" style="background-color: var(--glass-elevated); border-color: var(--border-subtle);"><span class="text-slate-400 block">${escHtml(L('notes'))}:</span><b class="text-sm font-bold">${escHtml(emp.notes || "—")}</b></div></div>`;
         }
         function transferSearchedToEdit() { if (currentSearchedEmpId) loadEmployeeToForm(currentSearchedEmpId); }
         async function deleteSearchedEmployee() {
@@ -1114,12 +1059,12 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
 
         function renderMasterTable() {
             const emps = curComp().employees, depts = ["الكل", ...Object.keys(curComp().departments)];
-            document.getElementById("sheetTabsBar").innerHTML = depts.map(d => { const cnt = d === "الكل" ? emps.length : emps.filter(e => e.mainDept === d).length; return `<button onclick="activeMasterFilter='${escAttrJs(d)}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${d === 'الكل' ? 'السجل الشامل' : d} (${cnt})</span></button>`; }).join("");
+            document.getElementById("sheetTabsBar").innerHTML = depts.map(d => { const cnt = d === "الكل" ? emps.length : emps.filter(e => e.mainDept === d).length; return `<button onclick="activeMasterFilter='${escAttrJs(d)}'; renderMasterTable();" class="btn-lux ${activeMasterFilter === d ? 'btn-azure-primary' : 'btn-dark-lux'} !py-1.5 !px-4 !text-xs"><span>${d === 'الكل' ? 'السجل الشامل' : escHtml(d)} (${cnt})</span></button>`; }).join("");
             const q = (document.getElementById("masterQuickFilter")?.value || "").trim().toLowerCase();
             const list = emps.filter(e => { if (activeMasterFilter !== "الكل" && e.mainDept !== activeMasterFilter) return false; if (q) { const blob = `${e.id} ${e.name} ${e.subDept} ${e.natId} ${e.phone} ${e.notes}`.toLowerCase(); if (!blob.includes(q)) return false; } return true; });
             document.getElementById("masterTableBody").innerHTML = list.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate), srv = calcService(e.hireDate, e.endDate);
-                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${e.id}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${e.name}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${e.mainDept}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.subDept}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.natId || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.dob || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.phone || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.hireDate || "—"}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${e.endDate || "—"}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${st}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${srv}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${e.shift}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${e.custom || "—"}</td><td class="p-2 border text-right" style="border-color: var(--border-subtle);">${e.notes || "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
+                return `<tr class="${getRowColorClass(age, st)}"><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${idx + 1}</td><td class="p-2 border num-mono font-bold text-sky-400" style="border-color: var(--border-subtle);">${escHtml(e.id)}</td><td class="p-2 border text-right font-bold" style="border-color: var(--border-subtle);"><div class="flex items-center justify-between gap-2"><span>${escHtml(e.name)}</span>${buildWhatsAppBadgeHTML(e)}</div></td><td class="p-2 border font-semibold" style="border-color: var(--border-subtle);">${escHtml(e.mainDept)}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(e.subDept)}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.natId || "—")}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.dob || "—")}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.phone || "—")}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.hireDate || "—")}</td><td class="p-2 border num-mono" style="border-color: var(--border-subtle);">${escHtml(e.endDate || "—")}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${escHtml(st)}</td><td class="p-2 border num-mono font-bold" style="border-color: var(--border-subtle);">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(srv)}</td><td class="p-2 border" style="border-color: var(--border-subtle);">${escHtml(e.shift)}</td><td class="p-2 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border font-bold" style="border-color: var(--border-subtle);">${escHtml(e.custom || "—")}</td><td class="p-2 border text-right" style="border-color: var(--border-subtle);">${escHtml(e.notes || "—")}</td><td class="p-2 border" style="border-color: var(--border-subtle);"><div class="flex items-center justify-center gap-1.5"><button onclick="loadEmployeeToForm('${escAttrJs(e.id)}')" class="btn-lux btn-dark-lux !py-0.5 !px-2.5 !text-[11px]"><span>تعديل</span></button><button onclick="deleteEmployeeById('${escAttrJs(e.id)}')" class="btn-lux btn-crimson-lux !py-0.5 !px-2.5 !text-[11px]"><span>حذف</span></button></div></td></tr>`;
             }).join("");
         }
 
@@ -1152,13 +1097,13 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const nowStr = getBasmaLocalDateIso();
             document.getElementById("reportDynamicTitle").innerText = title; document.getElementById("reportDateSub").innerText = nowStr;
             document.getElementById("rep_refNo").innerText = `REF-HR-${nowStr.replace(/-/g,"")}-${filtered.length}`;
-            document.getElementById("rep_appliedFiltersBar").innerHTML = `<span><b>المنشأة:</b> ${curComp().name} | <b>القسم:</b> (${fMain}) | <b>الحالة:</b> (${fStat})</span><span><b>${OWNER_ROLE}:</b> ${OWNER_NAME} (<span dir="ltr" class="num-mono">${OWNER_PHONE}</span>)</span>`;
+            document.getElementById("rep_appliedFiltersBar").innerHTML = `<span><b>المنشأة:</b> ${escHtml(curComp().name)} | <b>القسم:</b> (${escHtml(fMain)}) | <b>الحالة:</b> (${escHtml(fStat)})</span><span><b>${escHtml(OWNER_ROLE)}:</b> ${escHtml(OWNER_NAME)} (<span dir="ltr" class="num-mono">${escHtml(OWNER_PHONE)}</span>)</span>`;
             document.getElementById("rep_count").innerText = filtered.length; document.getElementById("rep_activeCount").innerText = actCnt; document.getElementById("rep_inactiveCount").innerText = inactCnt;
             document.getElementById("rep_u18").innerText = u18; document.getElementById("rep_u15").innerText = u15;
             document.getElementById("rep_payroll").innerText = payroll.toLocaleString() + " ل.س"; document.getElementById("rep_footerTotalSal").innerText = payroll.toLocaleString();
             document.getElementById("reportTableBody").innerHTML = filtered.map((e, idx) => {
                 const age = calcAge(e.dob), st = getStatus(e.endDate);
-                return `<tr class="${getRowColorClass(age, st)} border-b border-slate-400"><td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td><td class="p-2 border border-slate-400 num-mono font-extrabold">${e.id}</td><td class="p-2 border border-slate-400 text-right font-bold">${e.name}</td><td class="p-2 border border-slate-400 font-semibold">${e.mainDept}</td><td class="p-2 border border-slate-400">${e.subDept}</td><td class="p-2 border border-slate-400 num-mono">${e.natId || "—"}</td><td class="p-2 border border-slate-400 num-mono">${e.phone || "—"}</td><td class="p-2 border border-slate-400 num-mono">${e.dob || "—"}</td><td class="p-2 border border-slate-400 num-mono font-bold">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border border-slate-400 num-mono">${e.hireDate || "—"}</td><td class="p-2 border border-slate-400 num-mono">${e.endDate || "—"}</td><td class="p-2 border border-slate-400 font-bold">${st}</td><td class="p-2 border border-slate-400">${e.shift}</td><td class="p-2 border border-slate-400 num-mono font-extrabold">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border border-slate-400 font-bold">${e.custom || "—"}</td></tr>`;
+                return `<tr class="${getRowColorClass(age, st)} border-b border-slate-400"><td class="p-2 border border-slate-400 num-mono font-bold">${idx + 1}</td><td class="p-2 border border-slate-400 num-mono font-extrabold">${escHtml(e.id)}</td><td class="p-2 border border-slate-400 text-right font-bold">${escHtml(e.name)}</td><td class="p-2 border border-slate-400 font-semibold">${escHtml(e.mainDept)}</td><td class="p-2 border border-slate-400">${escHtml(e.subDept)}</td><td class="p-2 border border-slate-400 num-mono">${escHtml(e.natId || "—")}</td><td class="p-2 border border-slate-400 num-mono">${escHtml(e.phone || "—")}</td><td class="p-2 border border-slate-400 num-mono">${escHtml(e.dob || "—")}</td><td class="p-2 border border-slate-400 num-mono font-bold">${age !== "" ? age + " سنة" : "—"}</td><td class="p-2 border border-slate-400 num-mono">${escHtml(e.hireDate || "—")}</td><td class="p-2 border border-slate-400 num-mono">${escHtml(e.endDate || "—")}</td><td class="p-2 border border-slate-400 font-bold">${escHtml(st)}</td><td class="p-2 border border-slate-400">${escHtml(e.shift)}</td><td class="p-2 border border-slate-400 num-mono font-extrabold">${(Number(e.salary)||0).toLocaleString()}</td><td class="p-2 border border-slate-400 font-bold">${escHtml(e.custom || "—")}</td></tr>`;
             }).join("");
         }
         function resetReportFilters() {
@@ -1172,14 +1117,14 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
             const emps = curComp().employees, total = emps.length || 1;
             document.getElementById("statsTableBody").innerHTML = Object.keys(curComp().departments).map(dept => {
                 const list = emps.filter(e => e.mainDept === dept), act = list.filter(e => getStatus(e.endDate) === "على رأس عمله").length, inact = list.length - act, stab = list.length ? Math.round((act / list.length) * 100) : 0, u18 = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a >= 15 && a < 18; }).length, u15 = list.filter(e => { const a = calcAge(e.dob); return a !== "" && a < 15; }).length, sal = list.filter(e => getStatus(e.endDate) === "على رأس عمله").reduce((s, e) => s + calculateEmployeePayroll(e).netSalary, 0), pct = Math.round((list.length / total) * 100);
-                return `<tr class="font-semibold" style="border-color: var(--border-subtle);"><td class="p-2.5 border font-bold" style="border-color: var(--border-subtle);">${dept}</td><td class="p-2.5 border num-mono font-bold" style="border-color: var(--border-subtle);">${list.length}</td><td class="p-2.5 border num-mono text-cyan-400 font-bold" style="border-color: var(--border-subtle);">${act}</td><td class="p-2.5 border num-mono text-rose-400 font-bold" style="border-color: var(--border-subtle);">${inact}</td><td class="p-2.5 border num-mono text-sky-400 font-bold" style="border-color: var(--border-subtle);">${stab}%</td><td class="p-2.5 border num-mono text-amber-400 font-bold" style="border-color: var(--border-subtle);">${u18}</td><td class="p-2.5 border num-mono text-emerald-400 font-bold" style="border-color: var(--border-subtle);">${u15}</td><td class="p-2.5 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${sal.toLocaleString()} ل.س</td><td class="p-2.5 border w-48" style="border-color: var(--border-subtle);"><div class="w-full bg-slate-700/40 rounded-full h-2.5 overflow-hidden"><div class="bg-gradient-to-r from-sky-400 to-blue-600 h-2.5 rounded-full" style="width:${pct}%"></div></div><span class="text-[10px] num-mono text-slate-400">${pct}% من الكادر</span></td></tr>`;
+                return `<tr class="font-semibold" style="border-color: var(--border-subtle);"><td class="p-2.5 border font-bold" style="border-color: var(--border-subtle);">${escHtml(dept)}</td><td class="p-2.5 border num-mono font-bold" style="border-color: var(--border-subtle);">${list.length}</td><td class="p-2.5 border num-mono text-cyan-400 font-bold" style="border-color: var(--border-subtle);">${act}</td><td class="p-2.5 border num-mono text-rose-400 font-bold" style="border-color: var(--border-subtle);">${inact}</td><td class="p-2.5 border num-mono text-sky-400 font-bold" style="border-color: var(--border-subtle);">${stab}%</td><td class="p-2.5 border num-mono text-amber-400 font-bold" style="border-color: var(--border-subtle);">${u18}</td><td class="p-2.5 border num-mono text-emerald-400 font-bold" style="border-color: var(--border-subtle);">${u15}</td><td class="p-2.5 border num-mono font-bold text-sky-300" style="border-color: var(--border-subtle);">${sal.toLocaleString()} ل.س</td><td class="p-2.5 border w-48" style="border-color: var(--border-subtle);"><div class="w-full bg-slate-700/40 rounded-full h-2.5 overflow-hidden"><div class="bg-gradient-to-r from-sky-400 to-blue-600 h-2.5 rounded-full" style="width:${pct}%"></div></div><span class="text-[10px] num-mono text-slate-400">${pct}% من الكادر</span></td></tr>`;
             }).join("");
         }
 
         function openFactoryResetModal() { document.getElementById("factoryResetModal").classList.remove("hidden"); document.getElementById("factoryResetModal").classList.add("flex"); document.getElementById("resetPassInput").value = ""; document.getElementById("resetErrorMsg").classList.add("hidden"); document.getElementById("resetPassInput").focus(); }
         function closeFactoryResetModal() { document.getElementById("factoryResetModal").classList.add("hidden"); document.getElementById("factoryResetModal").classList.remove("flex"); }
         async function executeFactoryReset() {
-            if (document.getElementById("resetPassInput").value.trim() !== appData.adminPass) { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
+            if (typeof window.verifyCurrentAuthPasswordV75 !== "function") { document.getElementById("resetErrorMsg").classList.remove("hidden"); return; }
             curComp().employees = []; closeFactoryResetModal(); clearEmployeeForm(); await persistData(); showToast("تم تصفير ومزامنة سجلات المنشأة الحالية");
         }
 
@@ -1271,13 +1216,13 @@ const BASMA_CLIENT_SLUG = (new URLSearchParams(window.location.search).get("c") 
                     if (!curComp().departments[mDept]) curComp().departments[mDept] = [sDept]; else if (!curComp().departments[mDept].includes(sDept)) curComp().departments[mDept].push(sDept);
                     imported.push({ id: String(row[0 + o] || 1000 + imported.length + 1).trim(), name: nameVal, mainDept: mDept, subDept: sDept, natId: String(row[4 + o] || "").trim(), dob: String(row[5 + o] || "").slice(0, 10).trim(), phone: String(row[6 + o] || "").trim(), hireDate: String(row[7 + o] || "").slice(0, 10).trim(), endDate: String(row[8 + o] || "").slice(0, 10).trim(), shift: String(row[12 + o] || "دوام كامل").trim(), salary: Number(String(row[13 + o]).replace(/,/g, "")) || 0, workHours: 208, bonus: 0, deductions: 0, custom: String(row[14 + o] || "").trim(), notes: String(row[15 + o] || "").trim() });
                 }
-                if (imported.length > 0) { curComp().employees = imported; await persistData(); showToast(`تم استيراد (${imported.length}) موظف بنجاح`); }
+                if (imported.length > 0) { curComp().employees = imported; const saved = await persistData(); showToast(saved === false ? `⚠️ تم استيراد (${imported.length}) موظف محلياً — تعذّر الحفظ السحابي وستُعاد المحاولة` : `تم استيراد (${imported.length}) موظف بنجاح`); }
             };
             reader.readAsArrayBuffer(file);
         }
 
         window.onload = async () => {
-            await pullFromCloud(false);
+            // Cloud pull happens strictly AFTER Supabase Auth session verification in js/06
             detectUrlDeptParam();
             const kbdFields = Array.from(document.querySelectorAll(".kbd-field"));
             kbdFields.forEach((el, idx) => {

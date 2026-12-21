@@ -1,11 +1,11 @@
 {
-  "id": "./index.html",
+  "id": "./app.html",
   "name": "منصة بصمة HR — منظومة الموارد البشرية السحابية",
   "short_name": "بصمة HR",
   "description": "منظومة سحابية متكاملة لإدارة الموارد البشرية، البصمة وماسح دوام QR، الرواتب، التأمينات الاجتماعية، الإضبارة القانونية، العُهد، وبوابات رؤساء الأقسام.",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
+  "start_url": "./app.html",
   "scope": "./",
   "display": "standalone",
   "display_override": [
@@ -67,7 +67,7 @@
       "name": "فتح منصة بصمة HR",
       "short_name": "بصمة HR",
       "description": "الدخول السريع إلى منظومة الموارد البشرية",
-      "url": "./index.html",
+      "url": "./app.html",
       "icons": [
         {
           "src": "icons/icon-192.png",

@@ -266,7 +266,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
 
         Object.values(appData.companies || {}).forEach(comp => {
             if (!comp.loginUser) comp.loginUser = comp.name.split("(")[0].trim();
-            if (!comp.facilityPass) comp.facilityPass = appData.adminPass || "2026";
+            if (comp.facilityPass === undefined) comp.facilityPass = "";
             if (!comp.deptPermissions) comp.deptPermissions = {};
             if (!comp.deptPasswords) comp.deptPasswords = {};
             Object.keys(comp.departments || {}).forEach((d, idx) => {
@@ -549,8 +549,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     updatedAt: Number(appData.updatedAt) || 0,
             isDefaultSeed: Boolean(appData.isDefaultSeed),
                     theme: appData.theme,
-                    adminPass: appData.adminPass,
-                    fieldLabels: appData.fieldLabels,
+                                        fieldLabels: appData.fieldLabels,
                     platformConfig: appData.platformConfig,
                     customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
                     companies: appData.companies,
@@ -584,8 +583,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     const prevUnread = (curComp().hrAlerts || []).filter(a => !a.read).length;
                     appData.companies = json.companies;
                     if (json.theme) appData.theme = json.theme;
-                    if (json.adminPass) appData.adminPass = json.adminPass;
-                    if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
                     if (json.platformConfig) appData.platformConfig = json.platformConfig;
                     if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
                     appData.updatedAt = remoteTime || Date.now();
@@ -2033,8 +2031,8 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         // 1. دخول عبر رابط قسم مخصص (?dept=...)
         if (urlLockedDept) {
             const targetComp = matchedCompany || curComp();
-            const expectedPass = String(targetComp.deptPasswords?.[urlLockedDept] || "dept2026").trim();
-            if (passInp === expectedPass || passInp === String(appData.adminPass).trim()) {
+            const expectedPass = String(targetComp.deptPasswords?.[urlLockedDept] || "").trim();
+            if (expectedPass && passInp === expectedPass) {
                 appData.activeCompanyId = targetComp.id;
                 sessionRole = "dept_head";
                 sessionDept = urlLockedDept;
@@ -2046,7 +2044,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         }
 
         // 2. دخول رئيس قسم عبر كتابة كلمة السر فقط بدون اسم منشأة
-        if (!uNorm && passInp !== String(appData.adminPass).trim()) {
+        if (!uNorm) {
             for (const comp of Object.values(appData.companies)) {
                 const foundDept = Object.keys(comp.departments || {}).find(d => String(comp.deptPasswords?.[d] || "").trim() === passInp);
                 if (foundDept) {
@@ -2073,18 +2071,18 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                 completeUnifiedLogin(`مرحباً بك، رئيس قسم (${matchedDept}) — ${matchedCompany.name}`);
                 return;
             }
-            if (passInp === String(appData.adminPass).trim() || passInp === String(matchedCompany.facilityPass || appData.adminPass).trim()) {
+            if (false) { /* Supabase Auth only */
                 appData.activeCompanyId = matchedCompany.id;
                 sessionRole = "hr";
                 sessionDept = null;
-                isMasterOwnerSession = (passInp === String(appData.adminPass).trim());
+                isMasterOwnerSession = false;
                 completeUnifiedLogin(`تم الدخول إلى (${matchedCompany.name}) — ${pCfg.platformName}`);
                 return;
             }
         }
 
         // 4. دخول مالك المنصة
-        if (isOwnerAlias && passInp === String(appData.adminPass).trim()) {
+        if (false) { /* Supabase Auth only */
             sessionRole = "hr";
             sessionDept = null;
             isMasterOwnerSession = true;
@@ -2245,11 +2243,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
     }
 
     window.promptMasterControlFromLogin = function() {
-        const pass = prompt("🔒 أدخل كلمة المرور الخاصة بمالك المنصة (علاء الدين العبود):");
-        if (pass === null) return;
-        if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
-        isMasterOwnerSession = true;
-        openBasmaMasterControl(true);
+        alert("🔐 يرجى تسجيل الدخول أولاً بحساب المالك عبر نظام المصادقة الآمن (Supabase Auth).");
     };
 
     window.generateNewDeptCode = function(deptName) {
@@ -2264,11 +2258,9 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
     };
 
     window.openBasmaMasterControl = function(skipPrompt = false) {
-        if (!skipPrompt && !isMasterOwnerSession) {
-            const pass = prompt("🔒 هذه اللوحة خاصة بمالك المنصة. أدخل كلمة المرور الرئيسية:");
-            if (pass === null) return;
-            if (pass.trim() !== String(appData.adminPass).trim()) { alert("❌ كلمة المرور غير صحيحة!"); return; }
-            isMasterOwnerSession = true;
+        if (!isLoggedIn && !IS_VIP_HR_DEMO) {
+            alert("🔐 يرجى تسجيل الدخول أولاً بحساب المالك عبر Supabase Auth.");
+            return;
         }
         ensureDataIntegrity();
 
@@ -2322,7 +2314,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                             <div><label class="block font-extrabold mb-1">اسم المنصة:</label><input type="text" id="mc_platformName" class="w-full lux-input font-bold"></div>
                             <div><label class="block font-extrabold mb-1">اسم المالك:</label><input type="text" id="mc_ownerName" class="w-full lux-input font-bold"></div>
                             <div><label class="block font-extrabold mb-1">رقم الهاتف:</label><input type="text" id="mc_ownerPhone" class="w-full lux-input num-mono text-center font-bold" dir="ltr"></div>
-                            <div><label class="block font-extrabold mb-1">🔑 كلمة مرور المالك:</label><input type="text" id="mc_adminPass" class="w-full lux-input num-mono text-center font-bold"></div>
+                            <div class="hidden"><input type="hidden" id="mc_adminPass" value=""></div>
                             <div class="md:col-span-2">
                                 <label class="block font-extrabold mb-1">✒️ الخط الرسمي للمنصة والأقسام (12 خطاً احترافياً):</label>
                                 <select id="mc_fontFamily" onchange="document.documentElement.style.setProperty('--basma-font', this.value)" class="w-full lux-input font-bold">
@@ -2368,14 +2360,14 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
         document.getElementById("mc_platformName").value = pCfg.platformName || "منصة بصمة";
         document.getElementById("mc_ownerName").value = pCfg.ownerName || "علاء الدين العبود";
         document.getElementById("mc_ownerPhone").value = pCfg.ownerPhone || "0997811005";
-        document.getElementById("mc_adminPass").value = appData.adminPass || "2026";
+        /* Managed strictly via Supabase Auth */
         const fSel = document.getElementById("mc_fontFamily");
         if (fSel) fSel.value = pCfg.fontFamily || "'Tajawal', 'Almarai', sans-serif";
 
         const baseUrl = window.location.origin + window.location.pathname;
         document.getElementById("mc_deptPermissionsGrid").innerHTML = Object.keys(curComp().departments || {}).map(dept => {
             const p = curComp().deptPermissions[dept] || { ...defaultDeptPerms };
-            const pass = curComp().deptPasswords[dept] || "dept2026";
+            const pass = curComp().deptPasswords[dept] || "";
             const deptLink = (typeof window.buildBasmaPortalUrlV106 === "function")
                 ? window.buildBasmaPortalUrlV106("dept", { compId: curComp().id, deptName: dept })
                 : `${baseUrl}?${BASMA_CLIENT_SLUG ? "c=" + encodeURIComponent(BASMA_CLIENT_SLUG) + "&" : ""}comp=${encodeURIComponent(curComp().id)}&dept=${encodeURIComponent(dept)}`;
@@ -2414,7 +2406,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                         <div><label class="block font-extrabold mb-1">اسم المنشأة:</label><input type="text" data-mc-comp-name="${c.id}" value="${c.name}" class="w-full lux-input font-bold"></div>
                         <div><label class="block font-extrabold mb-1">اسم المستخدم:</label><input type="text" data-mc-comp-user="${c.id}" value="${c.loginUser || c.name}" class="w-full lux-input font-bold"></div>
-                        <div><label class="block font-extrabold mb-1">كلمة مرور المنشأة:</label><input type="text" data-mc-comp-pass="${c.id}" value="${c.facilityPass || appData.adminPass}" class="w-full lux-input num-mono text-center font-bold"></div>
+                        <div><label class="block font-extrabold mb-1">كلمة مرور المنشأة:</label><input type="text" data-mc-comp-pass="${c.id}" value="${c.facilityPass || ''}" class="w-full lux-input num-mono text-center font-bold"></div>
                     </div>
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color: var(--border-col);">
                         <input type="text" readonly value="${facLink}" class="flex-1 lux-input !h-7 !text-[11px] num-mono" dir="ltr">
@@ -2442,8 +2434,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
             pCfg.fontFamily = newFont;
             document.documentElement.style.setProperty("--basma-font", newFont);
         }
-        const newPass = document.getElementById("mc_adminPass").value.trim();
-        if (newPass) appData.adminPass = newPass;
+        /* Password changes are handled strictly via Supabase Auth */
 
         document.querySelectorAll("[data-mc-dept-pass]").forEach(inp => {
             const d = inp.getAttribute("data-mc-dept-pass");
@@ -3071,7 +3062,7 @@ const ANNUAL_PAID_LEAVE_DAYS = 15;
 
             if (!curComp().departments[mDept]) {
                 curComp().departments[mDept] = [sDept];
-                curComp().deptPasswords[mDept] = "dept2026";
+                curComp().deptPasswords[mDept] = "";
                 curComp().deptPermissions[mDept] = { ...defaultDeptPerms };
             } else if (!curComp().departments[mDept].includes(sDept)) {
                 curComp().departments[mDept].push(sDept);

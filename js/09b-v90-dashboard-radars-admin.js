@@ -848,7 +848,7 @@
         if (!comp.departments[m]) {
             comp.departments[m] = s ? [s] : [`عام - ${m}`];
             if (!comp.deptPasswords) comp.deptPasswords = {};
-            comp.deptPasswords[m] = "dept" + (Object.keys(comp.departments).length) + "2026";
+            comp.deptPasswords[m] = "";
         } else if (s && !comp.departments[m].includes(s)) {
             comp.departments[m].push(s);
         }

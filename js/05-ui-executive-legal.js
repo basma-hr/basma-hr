@@ -54,7 +54,7 @@
         const pCfg = appData.platformConfig || {};
         const params = new URLSearchParams(window.location.search);
         const deptParam = params.get("dept");
-        const compName = (curComp()?.name || "مطعم أورانتس (Orontes Restaurant)").trim();
+        const compName = (curComp()?.name || "منصة بصمة HR").trim();
         const depts = Object.keys(curComp()?.departments || {});
         const isLockedDept = Boolean(deptParam && (depts.includes(deptParam) || deptParam.trim().length > 0));
         v62SelectedLoginRole = isLockedDept ? "dept_head" : "hr";
@@ -254,11 +254,7 @@
                 const enteredP = typeof normalizeAuthPassword === "function"
                     ? normalizeAuthPassword(passVal)
                     : passVal;
-                const adminP = typeof normalizeAuthPassword === "function"
-                    ? normalizeAuthPassword(appData.adminPass || "2026")
-                    : String(appData.adminPass || "2026").trim();
-
-                if ((expectedP && enteredP === expectedP) || enteredP === adminP) {
+                if (expectedP && enteredP === expectedP) {
                     sessionRole = "dept_head";
                     sessionDept = selDept;
                     dhActiveSubView = "list";
@@ -2827,9 +2823,8 @@
     const _v71OrigSavePass = window.saveNewPassword;
     if (typeof _v71OrigSavePass === "function") {
         window.saveNewPassword = async function() {
-            const prevPass = appData.adminPass;
-            const res = await _v71OrigSavePass.apply(this, arguments);
-            if (appData.adminPass !== prevPass && typeof recordAuditLog === "function") {
+                        const res = await _v71OrigSavePass.apply(this, arguments);
+            if (false) {
                 recordAuditLog("الأمان والصلاحيات", "تغيير كلمة مرور المدير (HR)", OWNER_NAME, "ADMIN", "تم تحديث كلمة المرور السرية");
                 safeSaveAppDataToLocalStorage();
             }

@@ -35,11 +35,151 @@
             const ok = await window.pushToCloud(true, false);
             if (ok) {
                 window.clearBasmaAutoRetryV93();
+                await window.clearPendingDraftFromIdbV111();
+                updatePendingSyncBannerV111(false);
             } else {
                 retryStepV93 = Math.min(retryStepV93 + 1, RETRY_DELAYS_MS.length - 1);
                 window.scheduleBasmaAutoRetryV93(false);
             }
         }, delay);
+    };
+
+
+    // ==================== v111: طابور حفظ محلي متين في IndexedDB (بلا كلمات مرور) + شريط تنبيه فشل الحفظ ====================
+    const V111_DRAFT_DB = "BasmaHR_PendingSync_DB";
+    const V111_DRAFT_STORE = "pending_drafts";
+
+    function getDraftKeyV111() {
+        const uid = (typeof basmaAuthSessionV75 !== "undefined" && basmaAuthSessionV75?.user?.id) ? basmaAuthSessionV75.user.id : "";
+        const sid = (typeof SUPABASE_STATE_ID !== "undefined" && SUPABASE_STATE_ID) ? SUPABASE_STATE_ID : "main";
+        return uid ? `${sid}__${uid}` : "";
+    }
+
+    function openPendingDraftDbV111() {
+        return new Promise((resolve) => {
+            try {
+                if (!window.indexedDB) return resolve(null);
+                const req = indexedDB.open(V111_DRAFT_DB, 1);
+                req.onupgradeneeded = () => {
+                    const db = req.result;
+                    if (!db.objectStoreNames.contains(V111_DRAFT_STORE)) {
+                        db.createObjectStore(V111_DRAFT_STORE, { keyPath: "key" });
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => resolve(null);
+            } catch (e) { resolve(null); }
+        });
+    }
+
+    function buildSanitizedDraftSnapshotV111() {
+        const raw = typeof buildBasmaStatePayload === "function" ? buildBasmaStatePayload() : JSON.parse(JSON.stringify(appData));
+        delete raw.adminPass;
+        Object.values(raw.companies || {}).forEach(c => {
+            delete c.deptPasswords;
+            delete c.facilityPass;
+        });
+        return raw;
+    }
+
+    window.savePendingDraftToIdbV111 = async function() {
+        if (IS_VIP_HR_DEMO || !isLoggedIn) return;
+        const key = getDraftKeyV111();
+        if (!key) return;
+        const db = await openPendingDraftDbV111();
+        if (!db) return;
+        try {
+            const payload = buildSanitizedDraftSnapshotV111();
+            await new Promise((resolve) => {
+                const tx = db.transaction(V111_DRAFT_STORE, "readwrite");
+                tx.objectStore(V111_DRAFT_STORE).put({
+                    key,
+                    updatedAt: Number(appData.updatedAt) || Date.now(),
+                    savedAt: Date.now(),
+                    data: payload
+                });
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            });
+        } catch (e) {}
+    };
+
+    window.clearPendingDraftFromIdbV111 = async function() {
+        const key = getDraftKeyV111();
+        const db = await openPendingDraftDbV111();
+        if (!db) return;
+        try {
+            await new Promise((resolve) => {
+                const tx = db.transaction(V111_DRAFT_STORE, "readwrite");
+                const store = tx.objectStore(V111_DRAFT_STORE);
+                if (key) store.delete(key); else store.clear();
+                tx.oncomplete = () => resolve(true);
+                tx.onerror = () => resolve(false);
+            });
+        } catch (e) {}
+    };
+
+    window.recoverPendingDraftFromIdbV111 = async function() {
+        if (IS_VIP_HR_DEMO || !isLoggedIn) return false;
+        const key = getDraftKeyV111();
+        if (!key) return false;
+        const db = await openPendingDraftDbV111();
+        if (!db) return false;
+        try {
+            const rec = await new Promise((resolve) => {
+                const tx = db.transaction(V111_DRAFT_STORE, "readonly");
+                const req = tx.objectStore(V111_DRAFT_STORE).get(key);
+                req.onsuccess = () => resolve(req.result || null);
+                req.onerror = () => resolve(null);
+            });
+            if (rec && rec.data && rec.data.companies && Number(rec.updatedAt) > (Number(window._basmaLastServerTs) || 0)) {
+                if (typeof smartMergeAllCompanies === "function") {
+                    appData.companies = smartMergeAllCompanies(rec.data.companies, appData.companies);
+                } else {
+                    appData.companies = rec.data.companies;
+                }
+                appData.updatedAt = Math.max(Date.now(), Number(rec.updatedAt) || 0);
+                basmaPendingPush = true;
+                if (typeof ensureDataIntegrity === "function") ensureDataIntegrity();
+                if (typeof renderAllViews === "function") renderAllViews();
+                updatePendingSyncBannerV111(true, "تمت استعادة تعديلات محلية معلّقة من الجلسة السابقة — جاري رفعها للسحابة...");
+                window.scheduleBasmaAutoRetryV93(true);
+                return true;
+            }
+        } catch (e) {}
+        return false;
+    };
+
+    function updatePendingSyncBannerV111(show, msgText = "") {
+        let bar = document.getElementById("v111PendingSyncBanner");
+        if (!show || IS_VIP_HR_DEMO || !isLoggedIn) {
+            if (bar) bar.remove();
+            return;
+        }
+        const safeTxt = (typeof escHtml === "function" ? escHtml(msgText) : String(msgText || "")) || "تعذّر حفظ آخر تعديل على السحابة — تم حفظ نسخة محلية مؤقتة آمنة وستُرفع تلقائياً.";
+        if (!bar) {
+            bar = document.createElement("div");
+            bar.id = "v111PendingSyncBanner";
+            bar.className = "no-print";
+            bar.style.cssText = "position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:99995;background:linear-gradient(135deg,#9f1239,#be123c);color:#ffffff;padding:9px 16px;border-radius:999px;border:2px solid #fbbf24;box-shadow:0 14px 32px rgba(0,0,0,0.45);display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:12px;font-weight:800;max-width:94vw;";
+            document.body.appendChild(bar);
+        }
+        bar.innerHTML = `
+            <span>⚠️ ${safeTxt}</span>
+            <button type="button" onclick="window.retryPendingSyncNowV111()" style="background:#fbbf24;color:#061326;border:0;border-radius:999px;padding:4px 12px;font-size:11px;font-weight:900;cursor:pointer;">🔄 إعادة المحاولة الآن</button>
+        `;
+    }
+
+    window.retryPendingSyncNowV111 = async function() {
+        if (!isLoggedIn || IS_VIP_HR_DEMO) return;
+        updatePendingSyncBannerV111(true, "جاري إعادة محاولة الحفظ على السحابة...");
+        const ok = await window.pushToCloud(false, false);
+        if (ok) {
+            await window.clearPendingDraftFromIdbV111();
+            updatePendingSyncBannerV111(false);
+        } else {
+            updatePendingSyncBannerV111(true, "ما زال السيرفر غير متاح — تعديلاتك محفوظة محلياً بأمان.");
+        }
     };
 
     // 1) ترقية persistData لتكون ذرية وموثوقة مع حفظ تلقائي وإعادة محاولة مضمونة عند انقطاع الشبكة
@@ -64,8 +204,16 @@
                 }
             } catch (e) {}
 
+            // حفظ نسخة احتياطية فورية للتعديل المعلّق في IndexedDB (بدون كلمات مرور) قبل الرفع
+            await window.savePendingDraftToIdbV111();
             const ok = await window.pushToCloud(true, false);
-            if (!ok) {
+            if (ok) {
+                await window.clearPendingDraftFromIdbV111();
+                updatePendingSyncBannerV111(false);
+            } else {
+                updatePendingSyncBannerV111(true, navigator.onLine
+                    ? "تعذّر تأكيد الحفظ السحابي — تعديلاتك محفوظة محلياً بأمان وستُعاد المحاولة تلقائياً."
+                    : "لا يوجد اتصال بالإنترنت — تعديلاتك محفوظة محلياً بأمان وستُرفع فور عودة الاتصال.");
                 window.scheduleBasmaAutoRetryV93(false);
             }
             return ok;
@@ -171,4 +319,21 @@
             });
         } catch (e) {}
     };
+
+    const _v111OrigCompleteLogin = window.completeUnifiedLogin;
+    if (typeof _v111OrigCompleteLogin === "function") {
+        window.completeUnifiedLogin = function() {
+            const res = _v111OrigCompleteLogin.apply(this, arguments);
+            setTimeout(() => window.recoverPendingDraftFromIdbV111(), 450);
+            return res;
+        };
+    }
+    const _v111OrigLock = window.lockSystem;
+    if (typeof _v111OrigLock === "function") {
+        window.lockSystem = async function() {
+            updatePendingSyncBannerV111(false);
+            await window.clearPendingDraftFromIdbV111();
+            return await _v111OrigLock.apply(this, arguments);
+        };
+    }
 })();

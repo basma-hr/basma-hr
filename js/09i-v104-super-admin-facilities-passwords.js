@@ -283,7 +283,11 @@
             const tabsBar = modal.querySelector(".v90-admin-tabs");
             if (tabsBar) {
                 const tabs = [];
-                if (ownerFlag) tabs.push({ k: "facilities", lbl: "🏢 المنشآت وكلمات المرور" });
+                if (ownerFlag) {
+                    const trialCountBadge = Object.values(appData.companies || {}).filter(c => c.planType === "trial" || String(c.id || "").startsWith("comp_trial_")).length;
+                    tabs.push({ k: "facilities", lbl: "🏢 المنشآت وكلمات المرور" });
+                    tabs.push({ k: "trial_signups", lbl: `🎁 المسجّلون بالتجربة (${trialCountBadge})` });
+                }
                 tabs.push(
                     { k: "dept_heads", lbl: "👥 الأقسام والصلاحيات" },
                     { k: "structure", lbl: "🏛️ الهيكل والوحدات والعقود" },
@@ -448,6 +452,251 @@
             showToast("✅ تم حفظ وتطبيق الهوية البصرية والخطوط والإعدادات بنجاح");
         };
 
+
+        // ==================== (1.B) تبويب إحصائيات المسجّلين بالتجربة المجانية (v109) ====================
+        window._v109TrialSignupsCache = [];
+        window._v109TrialSqlMissing = false;
+        window._v109TrialSearchQ = "";
+        window._v109TrialStatusFilter = "all";
+
+        const V109_SECTOR_LABELS = {
+            company: "🏢 شركة / مكتب",
+            restaurant: "🍽️ مطعم / ضيافة",
+            factory: "🏭 معمل / مصنع",
+            medical: "🏥 عيادة / مركز طبي",
+            retail: "🛍️ متجر / مستودع"
+        };
+
+        function calcTrialDaysLeftV109(dateStr) {
+            const s = String(dateStr || "").trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const end = new Date(s + "T00:00:00");
+            return Math.round((end.getTime() - today.getTime()) / 86400000);
+        }
+
+        window.fetchTrialSignupsFromServerV109 = async function() {
+            if (IS_VIP_HR_DEMO || !isOwnerV104() || typeof SUPABASE_URL === "undefined") {
+                return { ok: false, sqlMissing: false, items: [] };
+            }
+            try {
+                if (typeof ensureValidAuthTokenV75 === "function") {
+                    await ensureValidAuthTokenV75();
+                }
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/basma_list_trial_signups`, {
+                    method: "POST",
+                    headers: getSupabaseHeaders(),
+                    body: JSON.stringify({ p_state_id: SUPABASE_STATE_ID || "main" })
+                });
+                if (res.status === 404) {
+                    window._v109TrialSqlMissing = true;
+                    return { ok: false, sqlMissing: true, items: [] };
+                }
+                if (res.ok) {
+                    const json = await res.json().catch(() => ({}));
+                    if (json && json.ok) {
+                        window._v109TrialSqlMissing = false;
+                        window._v109TrialSignupsCache = Array.isArray(json.items) ? json.items : [];
+                        return { ok: true, sqlMissing: false, items: window._v109TrialSignupsCache };
+                    }
+                }
+            } catch (e) {}
+            return { ok: false, sqlMissing: false, items: window._v109TrialSignupsCache };
+        };
+
+        function buildMergedTrialRowsV109() {
+            const companies = appData.companies || {};
+            const map = new Map();
+
+            (window._v109TrialSignupsCache || []).forEach(r => {
+                const cid = String(r.company_id || "").trim();
+                if (!cid) return;
+                const liveComp = companies[cid] || null;
+                map.set(cid, {
+                    companyId: cid,
+                    facilityName: liveComp?.name || r.facility_name || "منشأة تجريبية",
+                    ownerName: liveComp?.ownerName || r.owner_name || "",
+                    ownerEmail: liveComp?.ownerEmail || r.email || "",
+                    ownerPhone: liveComp?.ownerPhone || r.owner_phone || "",
+                    sector: liveComp?.sector || r.sector || "company",
+                    createdAt: liveComp?.createdAt || (r.created_at ? String(r.created_at).slice(0, 10) : ""),
+                    subscriptionEnd: liveComp?.subscriptionEnd || r.subscription_end || "",
+                    maxEmployees: liveComp ? Number(liveComp.maxEmployees || 0) : Number(r.max_employees || 10),
+                    empCount: liveComp ? (liveComp.employees || []).length : 0,
+                    planType: liveComp ? (liveComp.planType || "trial") : "deleted",
+                    status: liveComp ? (liveComp.status || "active") : "deleted",
+                    existsLive: Boolean(liveComp),
+                    source: "self_signup"
+                });
+            });
+
+            Object.values(companies).forEach(c => {
+                const cid = String(c.id || "");
+                if (!map.has(cid) && (c.planType === "trial" || cid.startsWith("comp_trial_"))) {
+                    map.set(cid, {
+                        companyId: cid,
+                        facilityName: c.name || "منشأة تجريبية",
+                        ownerName: c.ownerName || "",
+                        ownerEmail: c.ownerEmail || "",
+                        ownerPhone: c.ownerPhone || "",
+                        sector: c.sector || "company",
+                        createdAt: c.createdAt || "",
+                        subscriptionEnd: c.subscriptionEnd || "",
+                        maxEmployees: Number(c.maxEmployees || 10),
+                        empCount: (c.employees || []).length,
+                        planType: c.planType || "trial",
+                        status: c.status || "active",
+                        existsLive: true,
+                        source: cid.startsWith("comp_trial_") ? "self_signup" : "manual_trial"
+                    });
+                }
+            });
+
+            const rows = Array.from(map.values()).map(item => {
+                const daysLeft = calcTrialDaysLeftV109(item.subscriptionEnd);
+                let stateKey = "active";
+                if (!item.existsLive) stateKey = "deleted";
+                else if (item.planType !== "trial") stateKey = "converted";
+                else if (item.status === "suspended") stateKey = "suspended";
+                else if (daysLeft !== null && daysLeft < 0) stateKey = "expired";
+                else if (daysLeft !== null && daysLeft <= 3) stateKey = "expiring_soon";
+                return { ...item, daysLeft, stateKey };
+            });
+
+            rows.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
+            return rows;
+        }
+
+        window.openQuickUpgradeTrialModalV109 = function(compId) {
+            const c = appData.companies?.[compId];
+            if (!c) { alert("⚠️ هذه المنشأة غير موجودة حالياً."); return; }
+            document.getElementById("v109QuickUpgradeModal")?.remove();
+            const safeCid = String(compId).replace(/'/g, "\\'");
+            document.body.insertAdjacentHTML("beforeend", `
+                <div id="v109QuickUpgradeModal" class="fixed inset-0 z-[99999] bg-slate-950/80 flex items-center justify-center p-4 backdrop-blur-sm" onclick="if(event.target===this) this.remove()">
+                    <div class="lux-card max-w-lg w-full p-5 text-right space-y-4 border-2 border-amber-400">
+                        <div class="flex items-center justify-between pb-3 border-b" style="border-color:var(--border-col);">
+                            <div>
+                                <h3 class="font-title text-base font-black text-sky-700">⚡ ترقية فورية لمنشأة تجريبية</h3>
+                                <p class="text-[11px] font-bold opacity-75">المنشأة: <b>${esc104(c.name)}</b> (${esc104(c.ownerEmail || "—")})</p>
+                            </div>
+                            <button type="button" onclick="document.getElementById('v109QuickUpgradeModal')?.remove()" class="btn-lux btn-dark-lux !py-1 !px-3">✕</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                            <div>
+                                <label class="block font-black mb-1">💎 الباقة المدفوعة الجديدة:</label>
+                                <select id="v109_upg_plan" onchange="const m={starter:25,pro:100,vip:0}; const el=document.getElementById('v109_upg_max'); if(el && m[this.value]!==undefined) el.value=m[this.value];" class="w-full lux-input font-bold">
+                                    <option value="starter">الباقة الأساسية (حتى 25 موظفاً)</option>
+                                    <option value="pro" selected>الباقة الاحترافية ⭐ (حتى 100 موظف)</option>
+                                    <option value="vip">باقة المؤسسات VIP (غير محدود)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-black mb-1">👥 الحد الأقصى للموظفين (0 = مفتوح):</label>
+                                <input type="number" id="v109_upg_max" value="100" min="0" class="w-full lux-input num-mono text-center font-bold">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block font-black mb-1">📅 مدة الاشتراك المضافة من اليوم:</label>
+                                <select id="v109_upg_days" class="w-full lux-input font-bold">
+                                    <option value="30">شهر واحد (30 يوماً)</option>
+                                    <option value="90">3 أشهر (90 يوماً)</option>
+                                    <option value="180">6 أشهر (180 يوماً)</option>
+                                    <option value="365" selected>سنة كاملة (365 يوماً)</option>
+                                    <option value="0">اشتراك مفتوح بدون تاريخ انتهاء</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl border bg-emerald-500/10 border-emerald-400/40 text-[11.5px] font-bold">
+                            ✅ سيتم تفعيل الباقة المدفوعة فوراً وحفظها على السيرفر مع الإبقاء على جميع موظفي وبيانات المنشأة الحالية.
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-end gap-2 pt-2 border-t" style="border-color:var(--border-col);">
+                            <button type="button" onclick="document.getElementById('v109QuickUpgradeModal')?.remove()" class="btn-lux btn-dark-lux !py-1.5 !px-4"><span>إلغاء</span></button>
+                            <button type="button" onclick="executeQuickUpgradeTrialV109('${safeCid}')" class="btn-lux btn-emerald-wa !py-1.5 !px-5"><span>⚡ اعتماد الترقية الآن</span></button>
+                        </div>
+                    </div>
+                </div>
+            `);
+        };
+
+        window.executeQuickUpgradeTrialV109 = async function(compId) {
+            const c = appData.companies?.[compId];
+            if (!c) return;
+            const planType = document.getElementById("v109_upg_plan")?.value || "pro";
+            const maxEmployees = Math.max(0, parseInt(document.getElementById("v109_upg_max")?.value || "0", 10) || 0);
+            const days = parseInt(document.getElementById("v109_upg_days")?.value || "365", 10) || 0;
+
+            c.planType = planType;
+            c.maxEmployees = maxEmployees;
+            c.status = "active";
+            if (days > 0) {
+                const d = new Date();
+                d.setDate(d.getDate() + days);
+                c.subscriptionEnd = typeof getBasmaLocalDateIso === "function" ? getBasmaLocalDateIso(d) : d.toISOString().slice(0, 10);
+            } else {
+                c.subscriptionEnd = "";
+            }
+            c.saasNotes = `تمت الترقية من التجربة المجانية إلى (${planType}) بتاريخ ${typeof getBasmaLocalDateIso === "function" ? getBasmaLocalDateIso() : ""}`;
+
+            if (typeof recordAuditLog === "function") {
+                recordAuditLog("إدارة المنشآت", "ترقية منشأة من التجربة المجانية", c.name, compId, `الباقة: ${planType} | حد الموظفين: ${maxEmployees || "مفتوح"} | الانتهاء: ${c.subscriptionEnd || "مفتوح"}`);
+            }
+
+            document.getElementById("v109QuickUpgradeModal")?.remove();
+            await persistData();
+            window.setV90AdminTab("trial_signups");
+            showToast(`⚡✅ تمت ترقية منشأة (${c.name}) إلى الباقة المدفوعة وحفظها على السيرفر بنجاح!`);
+        };
+
+        window.sendTrialFollowupWhatsAppV109 = function(compId) {
+            const rows = buildMergedTrialRowsV109();
+            const r = rows.find(x => x.companyId === compId);
+            if (!r) return;
+            let statusLine = "";
+            if (r.stateKey === "expired") {
+                statusLine = `لاحظنا انتهاء الفترة التجريبية المجانية لمنشأتكم بتاريخ (${r.subscriptionEnd})، وجميع بياناتكم محفوظة بأمان تام. يسعدنا تفعيل الباقة المناسبة لكم فور رغبتكم.`;
+            } else if (r.stateKey === "expiring_soon") {
+                statusLine = `نذكّركم بلطف أن الفترة التجريبية لمنشأتكم يتبقّى لها (${r.daysLeft}) أيام فقط (تنتهي في ${r.subscriptionEnd}).`;
+            } else if (r.stateKey === "converted") {
+                statusLine = `نشكركم على ثقتكم بترقية اشتراك منشأتكم في منصة بصمة HR، ويسعدنا دائماً دعم فريقكم.`;
+            } else {
+                statusLine = `نتمنى أن تكون تجربتكم المجانية (10 موظفين • 15 يوماً) مفيدة وسلسة، وهل تحتاجون أي مساعدة في إضافة الموظفين أو ربط جهاز البصمة ZKTeco؟`;
+            }
+            const msg = `السلام عليكم ${r.ownerName || "أستاذنا الكريم"}،\nمعكم علاء الدين العبود من *منصة بصمة HR*.\n\nبخصوص حساب منشأة *${r.facilityName}*:\n${statusLine}\n\nلأي استفسار أو ترقية فورية نحن بخدمتكم دائماً.\nbasma-hr.com | support@basma-hr.com`;
+            const ph = typeof formatSyrianWhatsAppNumber === "function" ? formatSyrianWhatsAppNumber(r.ownerPhone || "") : String(r.ownerPhone || "").replace(/[^\d]/g, "");
+            if (ph) {
+                window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
+            } else {
+                if (navigator.clipboard) navigator.clipboard.writeText(msg).catch(() => {});
+                showToast("📋 تم نسخ رسالة المتابعة (لا يوجد رقم هاتف مسجّل للمنشأة)");
+            }
+        };
+
+        window.exportTrialSignupsCsvV109 = function() {
+            const rows = buildMergedTrialRowsV109();
+            if (!rows.length) { showToast("لا توجد بيانات لتصديرها حالياً"); return; }
+            const headers = ["المنشأة", "القطاع", "اسم المدير", "البريد الإلكتروني", "الهاتف", "تاريخ التسجيل", "انتهاء التجربة", "الموظفون", "الحالة", "الباقة"];
+            const escCsv = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+            const lines = [headers.map(escCsv).join(",")];
+            rows.forEach(r => {
+                lines.push([
+                    r.facilityName, V109_SECTOR_LABELS[r.sector] || r.sector, r.ownerName, r.ownerEmail, r.ownerPhone,
+                    r.createdAt, r.subscriptionEnd, `${r.empCount}/${r.maxEmployees || "مفتوح"}`, r.stateKey, r.planType
+                ].map(escCsv).join(","));
+            });
+            const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = `Basma_HR_Trial_Signups_${typeof getBasmaLocalDateIso === "function" ? getBasmaLocalDateIso() : "export"}.csv`;
+            a.click();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+            showToast("📥 تم تصدير جدول المسجّلين بالتجربة المجانية (CSV)");
+        };
+
+
         // ==================== 4) رسم محتوى كل تبويب ====================
         function renderSuperAdminTabBodyV104() {
             const body = document.getElementById("v90AdminBody");
@@ -473,6 +722,7 @@
                             <div class="font-black text-sm">🏢 جميع المنشآت المسجّلة (${comps.length})</div>
                             <div class="flex flex-wrap gap-2">
                                 <button type="button" onclick="closeV90AdminControlCenter(); openFacilityEditorModalV76(null);" class="btn-lux btn-azure-primary !py-1.5 !px-4 !text-xs"><span>🏢 + إنشاء منشأة جديدة</span></button>
+                                <button type="button" onclick="setV90AdminTab('trial_signups')" class="btn-lux btn-basma-advance !py-1.5 !px-4 !text-xs"><span>🎁 إحصائيات التجربة المجانية</span></button>
                                 <button type="button" onclick="closeV90AdminControlCenter(); openBasmaFacilitiesConsoleV76();" class="btn-lux btn-ocean-royal !py-1.5 !px-4 !text-xs"><span>📊 مركز SaaS الكامل</span></button>
                             </div>
                         </div>
@@ -541,6 +791,145 @@
                 }
             }
 
+            // --- (1.B) تبويب إحصائيات المسجّلين الجدد بالتجربة المجانية (10 موظفين • 15 يوماً) ---
+            if (v104CurrentTab === "trial_signups") {
+                if (!isOwnerV104()) {
+                    v104CurrentTab = "dept_heads";
+                } else {
+                    const allRows = buildMergedTrialRowsV109();
+                    const totalCnt = allRows.length;
+                    const activeCnt = allRows.filter(r => r.stateKey === "active" || r.stateKey === "expiring_soon").length;
+                    const soonCnt = allRows.filter(r => r.stateKey === "expiring_soon").length;
+                    const expiredCnt = allRows.filter(r => r.stateKey === "expired" || r.stateKey === "suspended").length;
+                    const convertedCnt = allRows.filter(r => r.stateKey === "converted").length;
+                    const convRate = totalCnt > 0 ? Math.round((convertedCnt / totalCnt) * 100) : 0;
+
+                    const q = String(window._v109TrialSearchQ || "").trim().toLowerCase();
+                    const stf = window._v109TrialStatusFilter || "all";
+                    const filtered = allRows.filter(r => {
+                        if (stf !== "all") {
+                            if (stf === "active" && !(r.stateKey === "active" || r.stateKey === "expiring_soon")) return false;
+                            else if (stf !== "active" && r.stateKey !== stf) return false;
+                        }
+                        if (q) {
+                            const blob = `${r.facilityName} ${r.ownerName} ${r.ownerEmail} ${r.ownerPhone} ${r.sector} ${r.companyId}`.toLowerCase();
+                            if (!blob.includes(q)) return false;
+                        }
+                        return true;
+                    });
+
+                    const sqlNotice = window._v109TrialSqlMissing
+                        ? `<div class="p-3 rounded-xl border border-amber-400 bg-amber-500/15 font-bold text-amber-900">⚠️ لعرض سجل السيرفر الكامل (<code>basma_trial_signups</code>) وتفعيل التسجيل الفوري من البوابة، نفّذ ملف <b>10_basma_v109_free_trial_signup_rpc.sql</b> في Supabase SQL Editor. (تُعرض حالياً المنشآت التجريبية من القاعدة المحلية).</div>`
+                        : `<div class="p-3 rounded-xl border border-emerald-400/50 bg-emerald-500/10 font-bold">🎁 <b>لوحة متابعة المسجّلين بالتجربة المجانية (10 موظفين • 15 يوماً):</b> راقب كل تسجيل فوري جديد، نسبة التحويل للاشتراك المدفوع، وتابع العملاء أو رقّ باقتهم بضغطة زر.</div>`;
+
+                    body.innerHTML = `
+                        ${sqlNotice}
+
+                        <div class="grid grid-cols-2 md:grid-cols-5 gap-2.5">
+                            <div class="v90-kpi-pill !p-3" style="--kpi-accent:#0284c7;">
+                                <div><span class="text-[10.5px] font-bold opacity-75 block">إجمالي المسجّلين</span><b class="text-xl num-mono font-black text-sky-700">${totalCnt}</b></div>
+                                <span class="text-xl">🎁</span>
+                            </div>
+                            <div class="v90-kpi-pill !p-3" style="--kpi-accent:#10b981;">
+                                <div><span class="text-[10.5px] font-bold opacity-75 block">تجارب نشطة</span><b class="text-xl num-mono font-black text-emerald-700">${activeCnt}</b></div>
+                                <span class="text-xl">🟢</span>
+                            </div>
+                            <div class="v90-kpi-pill !p-3" style="--kpi-accent:#f59e0b;">
+                                <div><span class="text-[10.5px] font-bold opacity-75 block">تنتهي خلال 3 أيام</span><b class="text-xl num-mono font-black text-amber-700">${soonCnt}</b></div>
+                                <span class="text-xl">⏳</span>
+                            </div>
+                            <div class="v90-kpi-pill !p-3" style="--kpi-accent:#e11d48;">
+                                <div><span class="text-[10.5px] font-bold opacity-75 block">منتهية / موقوفة</span><b class="text-xl num-mono font-black text-rose-600">${expiredCnt}</b></div>
+                                <span class="text-xl">🔴</span>
+                            </div>
+                            <div class="v90-kpi-pill !p-3" style="--kpi-accent:#6366f1;">
+                                <div><span class="text-[10.5px] font-bold opacity-75 block">تحويل لمدفوع (${convRate}%)</span><b class="text-xl num-mono font-black text-indigo-700">${convertedCnt}</b></div>
+                                <span class="text-xl">⚡</span>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <input type="text" id="v109TrialSearchInput" value="${esc104(window._v109TrialSearchQ || "")}" oninput="window._v109TrialSearchQ=this.value; setV90AdminTab('trial_signups');" placeholder="🔎 ابحث باسم المنشأة، المدير، البريد، أو رقم الواتساب..." class="flex-1 min-w-[210px] lux-input !h-9">
+                            <select onchange="window._v109TrialStatusFilter=this.value; setV90AdminTab('trial_signups');" class="lux-input !h-9 font-bold">
+                                <option value="all" ${stf === "all" ? "selected" : ""}>كل الحالات (${totalCnt})</option>
+                                <option value="active" ${stf === "active" ? "selected" : ""}>🟢 النشطة (${activeCnt})</option>
+                                <option value="expiring_soon" ${stf === "expiring_soon" ? "selected" : ""}>⏳ تنتهي قريباً (${soonCnt})</option>
+                                <option value="expired" ${stf === "expired" ? "selected" : ""}>⌛ منتهية (${expiredCnt})</option>
+                                <option value="converted" ${stf === "converted" ? "selected" : ""}>⚡ تمت ترقيتها (${convertedCnt})</option>
+                            </select>
+                            <button type="button" onclick="fetchTrialSignupsFromServerV109().then(()=>setV90AdminTab('trial_signups'))" class="btn-lux btn-cyan-glass !py-1.5 !px-3.5 !text-xs"><span>🔄 تحديث</span></button>
+                            <button type="button" onclick="exportTrialSignupsCsvV109()" class="btn-lux btn-ocean-royal !py-1.5 !px-3.5 !text-xs"><span>📥 تصدير CSV</span></button>
+                        </div>
+
+                        <div class="space-y-3">
+                            ${!filtered.length ? `
+                                <div class="p-8 rounded-xl border text-center font-bold opacity-75" style="background:var(--card-elevated);border-color:var(--border-col);">
+                                    لا توجد تسجيلات تجريبية مطابقة حالياً — بمجرد تسجيل أي زائر من تبويب «🎁 التسجيل المجاني» في الصفحة الرئيسية سيظهر هنا تلقائياً.
+                                </div>
+                            ` : filtered.map(r => {
+                                const safeCid = String(r.companyId).replace(/'/g, "\\'");
+                                const pct = r.maxEmployees > 0 ? Math.min(100, Math.round((r.empCount / r.maxEmployees) * 100)) : 0;
+                                const stateBadge =
+                                    r.stateKey === "converted" ? `<span class="px-2.5 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 text-[10.5px] font-black">⚡ تمت الترقية (${esc104(r.planType)})</span>` :
+                                    r.stateKey === "expiring_soon" ? `<span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-800 text-[10.5px] font-black">⏳ ينتهي خلال ${r.daysLeft} يوم</span>` :
+                                    r.stateKey === "expired" ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 text-[10.5px] font-black">⌛ انتهت التجربة</span>` :
+                                    r.stateKey === "suspended" ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-700 text-[10.5px] font-black">🔴 موقوفة</span>` :
+                                    r.stateKey === "deleted" ? `<span class="px-2.5 py-0.5 rounded-full bg-slate-500/15 text-slate-600 text-[10.5px] font-black">🗑️ محذوفة من المنشآت</span>` :
+                                    `<span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 text-[10.5px] font-black">🟢 نشطة (${r.daysLeft !== null ? "متبقي " + r.daysLeft + " يوم" : "مفتوحة"})</span>`;
+                                const borderHighlight = r.stateKey === "expiring_soon" ? "#fbbf24" : (r.stateKey === "expired" ? "#f43f5e" : (r.stateKey === "converted" ? "#6366f1" : "var(--border-col)"));
+                                return `
+                                <div class="p-4 rounded-xl border-2 space-y-2.5" style="background:var(--card-elevated);border-color:${borderHighlight};">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b" style="border-color:var(--border-col);">
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <b class="text-sm font-black text-sky-700">${esc104(r.facilityName)}</b>
+                                            <span class="px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-800 text-[10.5px] font-extrabold">${esc104(V109_SECTOR_LABELS[r.sector] || r.sector)}</span>
+                                            ${stateBadge}
+                                        </div>
+                                        <div class="text-[11px] font-bold opacity-80">
+                                            📅 التسجيل: <b class="num-mono">${esc104(r.createdAt || "—")}</b>
+                                            <span class="mx-1 opacity-40">•</span>
+                                            الانتهاء: <b class="num-mono">${esc104(r.subscriptionEnd || "مفتوح")}</b>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center text-[11.5px]">
+                                        <div class="md:col-span-4 font-bold">👤 المدير: <b>${esc104(r.ownerName || "—")}</b></div>
+                                        <div class="md:col-span-4 font-bold">📧 البريد: <span class="num-mono" dir="ltr">${esc104(r.ownerEmail || "—")}</span></div>
+                                        <div class="md:col-span-4 font-bold">📱 الهاتف: <span class="num-mono" dir="ltr">${esc104(r.ownerPhone || "—")}</span></div>
+                                    </div>
+
+                                    ${r.existsLive ? `
+                                    <div class="flex flex-wrap items-center gap-3 text-[11px]">
+                                        <span class="font-extrabold">👥 استخدام الحد: <b class="num-mono text-sky-700">${r.empCount} / ${r.maxEmployees > 0 ? r.maxEmployees : "مفتوح"}</b></span>
+                                        <div class="flex-1 min-w-[140px] h-2 rounded-full overflow-hidden" style="background:rgba(148,163,184,0.22);">
+                                            <div style="width:${r.maxEmployees > 0 ? pct : 18}%;height:100%;background:${pct >= 90 ? "#e11d48" : (pct >= 70 ? "#f59e0b" : "linear-gradient(90deg,#0284c7,#10b981)")};"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t" style="border-color:var(--border-col);">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" onclick="openQuickUpgradeTrialModalV109('${safeCid}')" class="btn-lux btn-basma-advance !py-1 !px-3.5 !text-[11px]"><span>⚡ ترقية لباقة مدفوعة</span></button>
+                                            <button type="button" onclick="quickExtendFacilityV104('${safeCid}', 15).then(()=>setV90AdminTab('trial_signups'))" class="btn-lux btn-dark-lux !py-1 !px-3 !text-[11px]"><span>➕ تمديد +15 يوم</span></button>
+                                            <button type="button" onclick="sendTrialFollowupWhatsAppV109('${safeCid}')" class="btn-lux btn-emerald-wa !py-1 !px-3 !text-[11px]"><span>💬 متابعة واتساب</span></button>
+                                            <button type="button" onclick="switchCompany('${safeCid}'); closeV90AdminControlCenter(); showToast('🏢 تم فتح منشأة: ${esc104(r.facilityName)}');" class="btn-lux btn-cyan-glass !py-1 !px-3 !text-[11px]"><span>📂 دخول للمنشأة</span></button>
+                                        </div>
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <button type="button" onclick="toggleFacilityStatusV76('${safeCid}').then(()=>setV90AdminTab('trial_signups'))" class="btn-lux ${r.status === "suspended" ? "btn-emerald-wa" : "btn-dark-lux"} !py-1 !px-3 !text-[11px]"><span>${r.status === "suspended" ? "▶️ تفعيل" : "⏸️ تعليق"}</span></button>
+                                        </div>
+                                    </div>` : ""}
+                                </div>`;
+                            }).join("")}
+                        </div>
+                    `;
+                    const srch = document.getElementById("v109TrialSearchInput");
+                    if (srch && window._v109TrialSearchQ) {
+                        srch.focus();
+                        srch.setSelectionRange(srch.value.length, srch.value.length);
+                    }
+                    return;
+                }
+            }
+
             // --- (2) تبويب رؤساء الأقسام وكلمات المرور والصلاحيات الـ 7 ---
             if (v104CurrentTab === "dept_heads") {
                 const depts = Object.keys(comp?.departments || {});
@@ -559,7 +948,7 @@
                     </div>
                     <div class="space-y-3">
                         ${depts.map((dept, idx) => {
-                            const pass = comp.deptPasswords?.[dept] || `dept${idx + 1}2026`;
+                            const pass = comp.deptPasswords?.[dept] || "";
                             const perms = comp.deptPermissions?.[dept] || (typeof defaultDeptPerms !== "undefined" ? defaultDeptPerms : {});
                             const normD = String(dept || "").trim().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").toLowerCase();
                             const isVaultSaved = Boolean(window._v93VaultSyncedDepts?.[comp.id]?.has(normD));
@@ -935,6 +1324,12 @@
                             renderSuperAdminTabBodyV104();
                         }
                     });
+                } else if (v104CurrentTab === "trial_signups" && isOwnerV104()) {
+                    window.fetchTrialSignupsFromServerV109().then(() => {
+                        if (v104CurrentTab === "trial_signups" && document.getElementById("v90AdminControlModal")?.classList.contains("open")) {
+                            renderSuperAdminTabBodyV104();
+                        }
+                    });
                 } else if (v104CurrentTab === "dept_heads" && typeof window.fetchDeptPasswordsFromVaultV93 === "function") {
                     const comp = curComp();
                     window.fetchDeptPasswordsFromVaultV93(comp).then(r => {
@@ -950,6 +1345,7 @@
         setTimeout(() => {
             if (isLoggedIn && isOwnerV104()) {
                 window.fetchFacilityPasswordsFromVaultV104();
+                window.fetchTrialSignupsFromServerV109();
             }
         }, 1200);
     } catch (err) {

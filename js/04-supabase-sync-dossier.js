@@ -29,8 +29,7 @@
             updatedAt: Number(appData.updatedAt) || Date.now(),
             isDefaultSeed: false,
             theme: appData.theme,
-            adminPass: appData.adminPass,
-            fieldLabels: appData.fieldLabels,
+                        fieldLabels: appData.fieldLabels,
             platformConfig: appData.platformConfig,
             customEmployeeFieldDefs: appData.customEmployeeFieldDefs,
             companies: appData.companies,
@@ -134,8 +133,7 @@
         const empCnt = countAllEmployeesInObj(rec.data.companies);
         if (!confirm(`هل أنت متأكد من استعادة النسخة الاحتياطية #${rec.backup_id} (${empCnt} موظف) واعتمادها كبيانات حالية؟`)) return;
         appData.companies = rec.data.companies;
-        if (rec.data.adminPass) appData.adminPass = rec.data.adminPass;
-        if (rec.data.fieldLabels) appData.fieldLabels = rec.data.fieldLabels;
+                if (rec.data.fieldLabels) appData.fieldLabels = rec.data.fieldLabels;
         if (rec.data.platformConfig) appData.platformConfig = rec.data.platformConfig;
         if (rec.data.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = rec.data.customEmployeeFieldDefs;
         appData.isDefaultSeed = false;
@@ -166,8 +164,7 @@
                 return false;
             }
             appData.companies = json.companies;
-            if (json.adminPass) appData.adminPass = json.adminPass;
-            if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
+                        if (json.fieldLabels) appData.fieldLabels = json.fieldLabels;
             if (json.platformConfig) appData.platformConfig = json.platformConfig;
             if (json.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = json.customEmployeeFieldDefs;
             appData.isDefaultSeed = false;
@@ -232,8 +229,9 @@
         }
     };
 
-    // دالة السحب الرئيسية من Supabase PostgreSQL
+    // دالة السحب الرئيسية من Supabase PostgreSQL (مقيدة بالجلسة المصادق عليها فقط — تُستبدل بالـ RPC في js/06)
     window.pullFromCloud = async function(showFeedback = false, forceApply = false) {
+        if (typeof basmaAuthSessionV75 === "undefined" || !basmaAuthSessionV75?.access_token) return false;
         if (!forceApply && !showFeedback && document.getElementById("zkImportPreviewModal")) return false;
         if (basmaSbPushing && !forceApply) return false;
 
@@ -269,8 +267,7 @@
             if (!window.basmaCloudLoadedOnce || remoteTime > localTime || forceApply || showFeedback) {
                 const prevUnread = (curComp()?.hrAlerts || []).filter(a => !a.read).length;
                 appData.companies = remote.companies;
-                if (remote.adminPass) appData.adminPass = remote.adminPass;
-                if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
+                                if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
                 if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
                 if (remote.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = remote.customEmployeeFieldDefs;
                 if (remote.activeCompanyId && appData.companies[remote.activeCompanyId]) {
@@ -338,8 +335,7 @@
         };
     }
 
-    // سحب أولي فوري من Supabase عند فتح الصفحة
-    setTimeout(() => { window.pullFromCloud(false, true); }, 250);
+    // v111: تم إلغاء السحب غير المصادق قبل تسجيل الدخول — يتم السحب الآمن فقط من bootSupabaseAuthV75 في js/06
 
 
     // ==================== 51. حزمة الترقية v42: محرك الدمج التلقائي الذكي (Smart Merge) لمنع التضارب بين الأقسام ====================
@@ -564,8 +560,9 @@
         };
     }
 
-    // ترقية pushToCloud لتنفيذ الدمج التلقائي الذكي قبل الرفع إلى Supabase
+    // ترقية pushToCloud (مقيدة بالجلسة المصادق عليها فقط — تُستبدل بالـ RPC في js/06)
     window.pushToCloud = async function(silent = true, forceSave = false) {
+        if (typeof basmaAuthSessionV75 === "undefined" || !basmaAuthSessionV75?.access_token) return false;
         if (!isLoggedIn && !forceSave) return false;
         if (appData.isDefaultSeed && !forceSave) return false;
         if (basmaSbPushing) {
@@ -650,17 +647,7 @@
         return ok;
     };
 
-    // مزامنة خلفية خفيفة كل 20 ثانية لتحديث الشاشات تلقائياً بين الأقسام والإدارة
-    if (!window._basmaSmartSyncTimer) {
-        window._basmaSmartSyncTimer = setInterval(() => {
-            if (!isLoggedIn || basmaSbPushing) return;
-            const activeEl = document.activeElement;
-            const isTyping = activeEl && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA" || activeEl.tagName === "SELECT");
-            if (!isTyping) {
-                window.pullFromCloud(false, false);
-            }
-        }, 20000);
-    }
+    // v111: مؤقت المزامنة الموحّد مُدار حصراً داخل js/09d-v93-sync-security-vault.js بعد المصادقة
 
 
     // ==================== 52. حزمة الترقية v43: نقل صور الهويات وإخراج القيد والصور الشخصية إلى Supabase Storage ====================
@@ -692,7 +679,7 @@
             if (!info) return dataUrl;
 
             const safeSlug = sanitizeStorageSegment(SUPABASE_STATE_ID);
-            const safeComp = sanitizeStorageSegment(compId || curComp()?.id || "orontes");
+            const safeComp = sanitizeStorageSegment(compId || curComp()?.id || "default_facility");
             const safeEmp = sanitizeStorageSegment(empId || "emp");
             const safeType = sanitizeStorageSegment(type || "img");
             const objectPath = `${safeSlug}/${safeComp}/${safeEmp}/${safeType}.${info.ext}`;
@@ -734,7 +721,7 @@
     const _v42SaveNewEmployee = window.saveNewEmployee;
     window.saveNewEmployee = async function() {
         const empId = document.getElementById("f_id")?.value.trim();
-        const cid = curComp()?.id || "orontes";
+        const cid = curComp()?.id || "default_facility";
         if (empId) {
             let uploadingAny = false;
             if ((tempPersonalData && tempPersonalData.startsWith("data:image")) ||
@@ -868,7 +855,7 @@
             anchorCol.insertAdjacentHTML("afterend", `
                 <div class="md:col-span-4" data-field-key="khana">
                     <div class="field-label"><span><span class="kbd-badge">خ</span> <span id="lbl_khana">الخانة (للعقد والإضبارة)</span></span></div>
-                    <input type="text" id="f_khana" placeholder="مثال: شرقية 54 / الحاضر 12..." class="kbd-field w-full lux-input text-center font-bold">
+                    <input type="text" id="f_khana" placeholder="مثال: رقم الخانة..." class="kbd-field w-full lux-input text-center font-bold">
                 </div>
                 <div class="md:col-span-4" data-field-key="motherName">
                     <div class="field-label"><span><span class="kbd-badge">أ</span> <span id="lbl_motherName">اسم الأم (للعقد)</span></span></div>
@@ -1209,7 +1196,7 @@
 
     // الصفحة 1: غلاف إضبارة عمل رسمي (بدون شعار المنصة + بدون أي letter-spacing لمنع تقطع الحروف العربية)
     function buildDossierCoverHtml(emp, personalDataUrl, hasIdDoc, hasCivilDoc) {
-        const compName = (curComp()?.name || "مطعم أورانتس").split("(")[0].trim();
+        const compName = (curComp()?.name || "المنشأة").split("(")[0].trim();
         const todayStr = getBasmaLocalDateIso();
         const ageVal = calcAge(emp.dob);
         const jobTitle = emp.contractJob ? `${emp.contractWorkType || emp.mainDept || ''} — ${emp.contractJob}` : (emp.subDept ? `${emp.mainDept || ''} — ${emp.subDept}` : (emp.mainDept || '—'));
@@ -1221,7 +1208,7 @@
                         <div style="text-align:right;line-height:1.7;">
                             <div style="font-size:15px;font-weight:700;color:#1e3a5f;">الجمهورية العربية السورية</div>
                             <div style="font-size:20px;font-weight:700;color:#0f172a;margin-top:2px;">منشأة ${escDossierHtml(compName)}</div>
-                            <div style="font-size:13px;font-weight:700;color:#334155;">إدارة الموارد البشرية وشؤون العاملين — حماة – حي الطوافرة</div>
+                            <div style="font-size:13px;font-weight:700;color:#334155;">إدارة الموارد البشرية وشؤون العاملين</div>
                         </div>
                         <div style="text-align:left;font-size:12.5px;font-weight:700;border:1.5px solid #1e3a5f;border-radius:8px;padding:8px 14px;background:#f8fafc;line-height:1.8;">
                             <div>رقم الإضبارة: <span style="font-size:14px;">#${escDossierHtml(emp.id || '—')}</span></div>
@@ -1322,7 +1309,7 @@
                     </div>
                     <div style="text-align:center;width:42%;">
                         <div>اعتماد صاحب المنشأة</div>
-                        <div style="margin-top:6px;">السيد عزام طربين — منشأة أورانتس</div>
+                        <div style="margin-top:6px;">صاحب / مدير منشأة ${escDossierHtml(compName)}</div>
                         <div style="margin-top:26px;color:#64748b;">........................................</div>
                     </div>
                 </div>
@@ -1372,13 +1359,13 @@
                 <div style="text-align:center;font-size:15.33px;font-weight:700;line-height:1.15;margin:0 0 1px 0;">عقد عمل فردي</div>
                 <div style="text-align:center;font-size:14px;font-weight:700;line-height:1.15;margin:0 0 6px 0;">وفق أحكام قانون العمل رقم (١٧) لعام - ٢٠١٠ -</div>
 
-                <p style="${pParty}"><span style="text-decoration:underline;">الطرف الأول :</span> السيد/ة .عزام طربين &nbsp;&nbsp;&nbsp;&nbsp; صاحب منشأة &nbsp;اورانتس</p>
-                <p style="${pParty}">عنوان المنشأة : .حماة – حي الطوافرة</p>
+                <p style="${pParty}"><span style="text-decoration:underline;">الطرف الأول :</span> السيد/ة .......................................... &nbsp;&nbsp;&nbsp;&nbsp; صاحب منشأة &nbsp;${escDossierHtml((curComp()?.name || "................................").split("(")[0].trim())}</p>
+                <p style="${pParty}">عنوان المنشأة : ............................................................</p>
                 <p style="${pParty}">يمثله السيد/ة .......................................... بموجب سند التوكيل الخاص رقم عام /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ خاص /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ سجل /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</p>
-                <p style="${pParty}">جنسيته عربي سوري يحمل البطاقة الشخصية الصادرة عن أمين السجل المدني في &nbsp;حماة خــــ &nbsp;&nbsp;&nbsp;شرقية ٥٤ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; تاريخ المنح &nbsp;٢٥ &nbsp;&nbsp;/ ٩ &nbsp;/ &nbsp;٢٠٠٥</p>
-                <p style="${pParty}">الرقم الوطني /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;٠٥٠١٠٠٥٧٠١١&nbsp;&nbsp;&nbsp;&nbsp;/ مكان وتاريخ الولادة : حماة /١٠/٨/١٩٥٧</p>
+                <p style="${pParty}">جنسيته عربي سوري يحمل البطاقة الشخصية الصادرة عن أمين السجل المدني في .................... خــــ .................... تاريخ المنح &nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
+                <p style="${pParty}">الرقم الوطني /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ مكان وتاريخ الولادة : .................... /&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
                 <p style="${pParty}">أو يحمل جواز السفر رقم /&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/ صادر عن ..................................... بتاريخ &nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</p>
-                <p style="${pParty}margin-bottom:5.5px;">عنوانه في معرض تنفيذ هذا العقد : حماة – حي الطوافرة</p>
+                <p style="${pParty}margin-bottom:5.5px;">عنوانه في معرض تنفيذ هذا العقد : ............................................................</p>
 
                 <p style="${pParty}"><span style="text-decoration:underline;">الطرف الثاني :</span> السيد/ة .${nameTxt} &nbsp; والدته/ .${motherTxt} مكان وتاريخ الولادة ${birthPlaceTxt} ${dobFmt}</p>
                 <p style="${pParty}">جنسيته عربي سوري يحمل البطاقة الشخصية الصادرة عن أمين السجل المدني في ${idRegistryTxt} &nbsp;خــــــــ &nbsp;${khanaTxt}&nbsp;&nbsp;&nbsp;&nbsp; تاريخ المنح ${issueFmt}</p>
@@ -1421,7 +1408,7 @@
 
     // الصفحة 3: صورة الهوية الشخصية (HD) بدون شعار المنصة
     function buildDossierIdPageHtml(emp, hasFront, hasBack) {
-        const compName = (curComp()?.name || "مطعم أورانتس").split("(")[0].trim();
+        const compName = (curComp()?.name || "المنشأة").split("(")[0].trim();
         const issueDate = getBasmaLocalDateIso();
         return `
             <div dir="rtl" style="width:794px;height:1123px;padding:34px 42px;background:#ffffff;color:#0f172a;font-family:Arial,sans-serif;display:flex;flex-direction:column;justify-content:space-between;box-sizing:border-box;border:1px solid #cbd5e1;letter-spacing:0;">
@@ -2091,7 +2078,7 @@
         window.executeFactoryReset = async function() {
             if (sessionRole === "dept_head" || urlLockedDept) return;
             const enteredPass = document.getElementById("resetPassInput")?.value.trim() || "";
-            if (enteredPass !== appData.adminPass) {
+            if (typeof window.verifyCurrentAuthPasswordV75 !== "function" || !(await window.verifyCurrentAuthPasswordV75(enteredPass))) {
                 document.getElementById("resetErrorMsg")?.classList.remove("hidden");
                 return;
             }
@@ -2614,8 +2601,7 @@
             updatedAt: Date.now(),
             activeCompanyId: "demo_horizon",
             theme: "mist-sky",
-            adminPass: "demo",
-            cloudUrl: "",
+                        cloudUrl: "",
             autoSync: false,
             fieldLabels: { ...defaultFieldLabels },
             platformConfig: {
