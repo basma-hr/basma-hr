@@ -18,17 +18,17 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=1161">
 </head>
 <body data-page="pricing">
     <div id="portalHeaderHost"></div>
     <main>
         <section class="subpage-hero">
             <div class="container">
-                <span class="sec-kicker en-eyebrow">FLEXIBLE LICENSING  •  PLANS &amp; PRICING</span>
-                <h1>الأسعار والباقات</h1>
-                <span class="en-sub">Start free for 15 days with up to 10 employees — upgrade seamlessly anytime</span>
-                <p>باقات واضحة ومرنة تناسب جميع أحجام المنشآت مع حفظ كامل لبياناتك عند الترقية.</p>
+                <span id="pr_eyebrow" class="sec-kicker en-eyebrow">FLEXIBLE LICENSING  •  PLANS &amp; PRICING</span>
+                <h1 id="pr_title">الأسعار والباقات</h1>
+                <span id="pr_subEn" class="en-sub">Start free for 15 days with up to 10 employees — upgrade seamlessly anytime</span>
+                <p id="pr_subtitle">باقات واضحة ومرنة تناسب جميع أحجام المنشآت مع حفظ كامل لبياناتك عند الترقية.</p>
             </div>
         </section>
 
@@ -78,7 +78,7 @@
         </section>
     </main>
     <div id="portalFooterHost"></div>
-    <script src="js/portal-shared.js?v=115"></script>
+    <script src="js/portal-shared.js?v=1161"></script>
     <script>
         let curCycle = "monthly";
         let activeCpn = null;
@@ -101,24 +101,25 @@
             const sb = document.getElementById("savePctBadge");
             if (sb) sb.textContent = `وفّر ${Number(pr.yearlyDiscountPct) || 20}%`;
 
-            const freeHtml = `
+            const stPr = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+            stPr("pr_eyebrow", pr.eyebrow); stPr("pr_title", pr.title); stPr("pr_subEn", pr.subEn); stPr("pr_subtitle", pr.subtitle);
+            const ft = pr.freeTrial || {};
+            const ftFeats = Array.isArray(ft.features) && ft.features.length ? ft.features : [
+                "مساحة عمل حقيقية ومعزولة لمنشأتك", "مسيّر الرواتب (208 س) وبصمة QR وZKTeco",
+                "الإضبارة القانونية A4 وبوابات الأقسام", "تفعيل فوري خلال 30 ثانية", "حفظ كامل بياناتك عند الترقية لاحقاً"
+            ];
+            const freeHtml = ft.enabled === false ? "" : `
                 <div class="crystal-card is-interactive plan-card is-free">
-                    <div class="plan-ribbon free">🎁 تفعيل فوري تلقائي</div>
-                    <span class="plan-tier-en en-tag" style="color:#059669;">FREE TRIAL • 15 DAYS</span>
-                    <h3>التجربة المجانية</h3>
-                    <p class="plan-sub">ابدأ العمل الفعلي فوراً بدون بطاقة بنكية</p>
+                    <div class="plan-ribbon free">${BasmaPortal.esc(ft.ribbon || "🎁 تفعيل فوري تلقائي")}</div>
+                    <span class="plan-tier-en en-tag" style="color:#059669;">${BasmaPortal.esc(ft.tierEn || "FREE TRIAL • 15 DAYS")}</span>
+                    <h3>${BasmaPortal.esc(ft.name || "التجربة المجانية")}</h3>
+                    <p class="plan-sub">${BasmaPortal.esc(ft.sub || "ابدأ العمل الفعلي فوراً بدون بطاقة بنكية")}</p>
                     <div class="plan-price-row">
-                        <div><span class="plan-price num-mono" style="color:#059669;">$0</span> <span class="plan-per">/ 15 يوماً</span></div>
-                        <span class="plan-cap" style="background:rgba(16,185,129,0.12);border-color:#10b981;color:#047857;">👥 حتى 10 موظفين</span>
+                        <div><span class="plan-price num-mono" style="color:#059669;">${BasmaPortal.esc(ft.priceLabel || "$0")}</span> <span class="plan-per">${BasmaPortal.esc(ft.periodLabel || "/ 15 يوماً")}</span></div>
+                        <span class="plan-cap" style="background:rgba(16,185,129,0.12);border-color:#10b981;color:#047857;">👥 ${BasmaPortal.esc(ft.empLimit || "حتى 10 موظفين")}</span>
                     </div>
-                    <ul class="plan-list">
-                        <li>مساحة عمل حقيقية ومعزولة لمنشأتك</li>
-                        <li>مسيّر الرواتب (208 س) وبصمة QR وZKTeco</li>
-                        <li>الإضبارة القانونية A4 وبوابات الأقسام</li>
-                        <li>تفعيل فوري خلال 30 ثانية</li>
-                        <li>حفظ كامل بياناتك عند الترقية لاحقاً</li>
-                    </ul>
-                    <a href="./register.html" class="btn-crystal btn-emerald" style="width:100%;"><span>سجّل وفعّل مجاناً</span></a>
+                    <ul class="plan-list">${ftFeats.map(f => `<li>${BasmaPortal.esc(f)}</li>`).join("")}</ul>
+                    <a href="./register.html" class="btn-crystal btn-emerald" style="width:100%;"><span>${BasmaPortal.esc(ft.ctaText || "سجّل وفعّل مجاناً")}</span></a>
                 </div>
             `;
 

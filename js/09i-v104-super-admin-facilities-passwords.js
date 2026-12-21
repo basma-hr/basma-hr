@@ -294,9 +294,11 @@
                     { k: "payroll_ops", lbl: "💰 الرواتب والعملات والحضور" },
                     { k: "branding", lbl: "🎨 الهوية والخطوط والمظهر" },
                     { k: "security", lbl: "🔐 الأمان وحسابات السيرفر" },
-                    { k: "data", lbl: "☁️ السحابة والنسخ والبيانات" },
-                    { k: "promo_cms", lbl: "🌐 واجهة Promo" }
+                    { k: "data", lbl: "☁️ السحابة والنسخ والبيانات" }
                 );
+                if (ownerFlag && !IS_VIP_HR_DEMO) {
+                    tabs.push({ k: "promo_cms", lbl: "🌐 واجهة Promo" });
+                }
                 tabsBar.innerHTML = tabs.map(t => `
                     <button type="button" data-v90-atab="${t.k}" onclick="setV90AdminTab('${t.k}')" class="v90-admin-tab-btn ${v104CurrentTab === t.k ? "is-active" : ""}">${t.lbl}</button>
                 `).join("");

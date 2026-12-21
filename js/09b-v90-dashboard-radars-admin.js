@@ -466,7 +466,7 @@
                     { icon: "🛠️", title: "لوحة الإدارة والتحكم الشامل", desc: "إدارة كل شيء: كلمات سر الأقسام، الهيكل، الهوية، والأمان", badge: "تحكم كامل", accent: "linear-gradient(90deg,#f59e0b,#d97706)", action: "openV90AdminControlCenter('dept_heads')" },
                     { icon: "👥", title: "روابط وكلمات سر رؤساء الأقسام", desc: "تعديل كلمات المرور ونسخ روابط الأقسام المعزولة", badge: `${Object.keys(d.comp.departments || {}).length} أقسام`, accent: "linear-gradient(90deg,#0284c7,#2563eb)", action: "openDeptHeadsModal()" },
                     { icon: "🌟", title: "المواهب والخدمة الذاتية (ESS/ATS)", desc: "التوظيف، طلبات الموظفين، التدريب، وتقييم الأداء", badge: "مواهب", accent: "linear-gradient(90deg,#14b8a6,#0d9488)", action: "switchTab('talent')" },
-                    { icon: "🏢", title: "مركز إدارة المنشآت (SaaS)", desc: "التبديل بين المنشآت، الاشتراكات، والنسخ الاحتياطي", badge: `${Object.keys(appData.companies || {}).length} منشآت`, accent: "linear-gradient(90deg,#0f172a,#334155)", action: "if(typeof openBasmaFacilitiesConsoleV76==='function') openBasmaFacilitiesConsoleV76(); else openV90AdminControlCenter('structure');" }
+                    ...(typeof window.isPlatformOwnerV76 === "function" && window.isPlatformOwnerV76() && !IS_VIP_HR_DEMO ? [{ icon: "👑", title: "لوحة المالك الخارقة (التحكم الكامل)", desc: "إدارة جميع المنشآت، كلمات المرور، وتعديل كل تفاصيل الموقع العام", badge: `${Object.keys(appData.companies || {}).length} منشآت`, accent: "linear-gradient(90deg,#d97706,#0067c0)", action: "if(typeof openBasmaOwnerStudioV116==='function') openBasmaOwnerStudioV116('facilities'); else openV90AdminControlCenter('facilities');" }] : [])
                 ]
             }
         ];

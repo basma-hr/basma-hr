@@ -401,6 +401,196 @@
         }, { passive: true });
     }
 
+
+    // ==================== v116: محرك تطبيق جميع تعديلات لوحة المالك الشاملة لحظياً على صفحات الموقع ====================
+    function applyFullOwnerCmsV116() {
+        const root = document.documentElement;
+        // 1) الألوان والخط ومقياس الخط والتأثيرات
+        if (cfg.accentColor && /^#[0-9a-fA-F]{3,8}$/.test(cfg.accentColor)) {
+            root.style.setProperty("--win-accent", cfg.accentColor);
+            root.style.setProperty("--win-accent-light", cfg.accentColor);
+        }
+        if (cfg.goldColor && /^#[0-9a-fA-F]{3,8}$/.test(cfg.goldColor)) {
+            root.style.setProperty("--win-gold", cfg.goldColor);
+        }
+        if (cfg.fontFamily && cfg.fontFamily !== "Tajawal") {
+            const safeFam = String(cfg.fontFamily).replace(/[^a-zA-Z0-9\s-]/g, "");
+            if (safeFam) {
+                if (!document.getElementById("v116DynFont_" + safeFam.replace(/\s+/g, "_"))) {
+                    const lnk = document.createElement("link");
+                    lnk.id = "v116DynFont_" + safeFam.replace(/\s+/g, "_");
+                    lnk.rel = "stylesheet";
+                    lnk.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(safeFam)}:wght@400;500;700;800&display=swap`;
+                    document.head.appendChild(lnk);
+                }
+                root.style.setProperty("--font-ar", `'${safeFam}', 'Tajawal', sans-serif`);
+            }
+        }
+        if (cfg.fontScale && Number(cfg.fontScale) !== 100) {
+            const sc = Math.max(85, Math.min(120, Number(cfg.fontScale) || 100));
+            document.body.style.fontSize = (15 * (sc / 100)).toFixed(2) + "px";
+        }
+        const ef = cfg.effects || {};
+        const bloomEl = document.querySelector(".win11-bloom-stage");
+        if (bloomEl) bloomEl.style.display = ef.bloomBg === false ? "none" : "";
+        const glowEl = document.getElementById("crystalCursorGlow");
+        if (glowEl) glowEl.style.display = ef.revealGlow === false ? "none" : "";
+        if (ef.goldShimmer === false) {
+            document.querySelectorAll(".gold-shimmer-ink").forEach(el => el.style.animation = "none");
+        }
+        const mascotWrap = document.getElementById("basmaFpMascotBot");
+        if (mascotWrap) mascotWrap.style.display = ef.mascotEnabled === false ? "none" : "";
+
+        // 2) شريط الصيانة الطارئ + الشريط الإعلاني العلوي
+        document.getElementById("v116TopAnnBar")?.remove();
+        const mnt = cfg.maintenance || {};
+        const ann = cfg.announcement || {};
+        const hdrEl = document.querySelector(".portal-header");
+        if (hdrEl) {
+            if (mnt.enabled && mnt.text) {
+                hdrEl.insertAdjacentHTML("beforebegin", `<div id="v116TopAnnBar" style="background:linear-gradient(90deg,#9f1239,#be123c);color:#fff;text-align:center;padding:8px 16px;font-size:13px;font-weight:800;position:relative;z-index:60;">${esc(mnt.text)}</div>`);
+            } else if (ann.enabled && ann.text) {
+                const href = esc(ann.linkUrl || (ann.code ? `./pricing.html?code=${encodeURIComponent(ann.code)}` : "./pricing.html"));
+                hdrEl.insertAdjacentHTML("beforebegin", `<div id="v116TopAnnBar" style="background:linear-gradient(90deg,#061326,#0067c0,#061326);color:#fef08a;text-align:center;padding:8px 16px;font-size:13px;font-weight:800;border-bottom:1.5px solid #fbbf24;position:relative;z-index:60;"><a href="${href}" style="color:inherit;text-decoration:none;">${esc(ann.text)} ${ann.code ? `<span class="num-mono" style="background:#fbbf24;color:#061326;padding:2px 9px;border-radius:999px;margin-right:6px;">${esc(ann.code)}</span>` : ""}</a></div>`);
+            }
+        }
+
+        // 3) شريط التنقّل العلوي (مسميات وإظهار/إخفاء)
+        const nv = cfg.nav || {};
+        const setNav = (sel, txt, vis) => {
+            document.querySelectorAll(sel).forEach(el => {
+                if (txt) {
+                    const sp = el.querySelector("span");
+                    if (sp) sp.textContent = txt; else el.textContent = txt;
+                }
+                if (vis === false) el.style.display = "none";
+                else if (vis === true) el.style.display = "";
+            });
+        };
+        setNav('.main-nav a[href="./index.html"], .mob-drawer a[href="./index.html"]', nv.home, true);
+        setNav('.main-nav a[href="./services.html"], .mob-drawer a[href="./services.html"]', nv.services, nv.showServices);
+        setNav('.main-nav a[href="./pricing.html"], .mob-drawer a[href="./pricing.html"]', nv.pricing, nv.showPricing);
+        setNav('.main-nav a[href="./register.html"], .mob-drawer a[href="./register.html"]', nv.register, nv.showRegister);
+        setNav('.header-actions a[href="./login.html"], .mob-drawer a[href="./login.html"]', nv.login, nv.showLogin);
+
+        // 4) حقوق الفوتر المخصّصة
+        if (cfg.copyrightText) {
+            const cEl = document.getElementById("ftrCopy");
+            if (cEl) cEl.textContent = cfg.copyrightText;
+        }
+
+        // 5) المساعد الذكي «بصمة»
+        const ms = cfg.mascot || {};
+        if (ms.name) {
+            const hTit = document.querySelector("#basmaFpAssistantPanel .fp-chat-hdr div div:first-child");
+            if (hTit) hTit.textContent = ms.name;
+        }
+        if (ms.sub) {
+            const hSub = document.querySelector("#basmaFpAssistantPanel .fp-chat-hdr div div:last-child");
+            if (hSub) hSub.textContent = ms.sub;
+        }
+        if (Array.isArray(ms.bubbles) && ms.bubbles.length) {
+            BUBBLES.length = 0;
+            ms.bubbles.forEach(b => BUBBLES.push(b));
+            const sp = document.getElementById("fpMascotSpeech");
+            if (sp) sp.textContent = BUBBLES[0];
+        }
+
+        // 6) CSS مخصّص من لوحة المالك
+        let styleTag = document.getElementById("portalCustomCssTagV116");
+        if (cfg.customCss && String(cfg.customCss).trim()) {
+            if (!styleTag) {
+                styleTag = document.createElement("style");
+                styleTag.id = "portalCustomCssTagV116";
+                document.head.appendChild(styleTag);
+            }
+            styleTag.textContent = String(cfg.customCss);
+        } else if (styleTag) {
+            styleTag.remove();
+        }
+
+        // 7) تطبيق محتوى الصفحة الرئيسية (index.html)
+        const page = document.body.getAttribute("data-page");
+        if (page === "home" && cfg.home) {
+            const h = cfg.home;
+            const st = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+            st("home_pillAr", h.pillAr);
+            st("home_pillEn", h.pillEn);
+            st("home_kickerAr", h.kickerAr);
+            st("home_titleMain", h.titleMain);
+            st("home_subEn", h.subEn);
+            st("home_leadAr", h.leadAr);
+            const b1 = document.getElementById("home_btn1");
+            if (b1 && h.primaryBtnText) { b1.innerHTML = `<span>${esc(h.primaryBtnText)}</span>`; if (h.primaryBtnUrl) b1.href = h.primaryBtnUrl; }
+            const b2 = document.getElementById("home_btn2");
+            if (b2 && h.secondaryBtnText) { b2.innerHTML = `<span>${esc(h.secondaryBtnText)}</span>`; if (h.secondaryBtnUrl) b2.href = h.secondaryBtnUrl; }
+            const metaEl = document.getElementById("home_metaStrip");
+            if (metaEl && Array.isArray(h.metaBullets) && h.metaBullets.length) {
+                metaEl.innerHTML = h.metaBullets.map(b => `<span><i class="hero-meta-dot"></i> ${esc(b)}</span>`).join("");
+            }
+            st("home_fpSuiteEn", h.fpSuiteEn);
+            st("home_fpTitleAr", h.fpTitleAr);
+            st("home_fpPlatformsEn", h.fpPlatformsEn);
+            const fv = document.getElementById("home_fpVidBtn");
+            if (fv && h.fpVideoBtnText) fv.innerHTML = `<span>${esc(h.fpVideoBtnText)}</span>`;
+            st("home_destEyebrow", h.destEyebrow);
+            st("home_destTitle", h.destTitle);
+            st("home_destSubEn", h.destSubEn);
+            const gwGrid = document.getElementById("home_gatewaysGrid");
+            if (gwGrid && Array.isArray(h.gateways) && h.gateways.length) {
+                gwGrid.innerHTML = h.gateways.filter(g => g.enabled !== false).map(g => `
+                    <a href="${esc(g.url || "./services.html")}" class="crystal-card is-interactive gateway-card" style="--gw-accent:${esc(g.accent || "#0067c0")};">
+                        <div>
+                            <div class="gw-top">
+                                <div class="gw-icon">${esc(g.icon || "✨")}</div>
+                                <span class="gw-en-code en-tag">${esc(g.tagEn || "")}</span>
+                            </div>
+                            <h3>${esc(g.title || "")}</h3>
+                            <p>${esc(g.desc || "")}</p>
+                        </div>
+                        <div class="gw-arrow" style="color:${esc(g.accent || "var(--win-accent)")};"><span>${esc(g.linkText || "فتح")}</span><span>←</span></div>
+                    </a>
+                `).join("");
+            }
+        }
+
+        // 8) تطبيق محتوى صفحة التسجيل (register.html) والدخول (login.html)
+        if (page === "register" && cfg.registerPage) {
+            const rg = cfg.registerPage;
+            const st = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+            st("rg_eyebrow", rg.eyebrow);
+            st("rg_asideTitle", rg.asideTitle);
+            st("rg_asideDesc", rg.asideDesc);
+            st("rg_formSubEn", rg.formSubEn);
+            st("rg_formTitle", rg.formTitle);
+            st("rg_formSub", rg.formSub);
+            const sb = document.getElementById("su_btn");
+            if (sb && rg.submitText) sb.innerHTML = `<span>${esc(rg.submitText)}</span>`;
+            const pl = document.getElementById("rg_perksList");
+            if (pl && Array.isArray(rg.perks) && rg.perks.length) {
+                const icons = ["👥", "📅", "⚡", "🔒", "✨"];
+                pl.innerHTML = rg.perks.map((p, i) => `<li><span>${icons[i % icons.length]}</span><span>${esc(p)}</span></li>`).join("");
+            }
+        }
+        if (page === "login" && cfg.loginPage) {
+            const lg = cfg.loginPage;
+            const st = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+            st("lg_eyebrow", lg.eyebrow);
+            st("lg_asideTitle", lg.asideTitle);
+            st("lg_asideDesc", lg.asideDesc);
+            st("lg_formSubEn", lg.formSubEn);
+            st("lg_formTitle", lg.formTitle);
+            st("lg_formSub", lg.formSub);
+            const sb = document.getElementById("lg_btn");
+            if (sb && lg.submitText) sb.innerHTML = `<span>${esc(lg.submitText)}</span>`;
+            const pl = document.getElementById("lg_perksList");
+            if (pl && Array.isArray(lg.perks) && lg.perks.length) {
+                const icons = ["🛡️", "☁️", "👥", "✨"];
+                pl.innerHTML = lg.perks.map((p, i) => `<li><span>${icons[i % icons.length]}</span><span>${esc(p)}</span></li>`).join("");
+            }
+        }
+    }
+
     function applySharedConfig() {
         let userTh = null;
         try { userTh = localStorage.getItem(USER_THEME_KEY); } catch (e) {}
@@ -437,6 +627,7 @@
         bindSoc("ftrSocTg", cfg.telegramUrl, "تيليغرام");
         bindSoc("ftrSocLi", cfg.linkedinUrl, "لينكدإن");
 
+        applyFullOwnerCmsV116();
         listeners.forEach(fn => { try { fn(cfg); } catch (e) {} });
     }
 

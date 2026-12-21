@@ -831,18 +831,23 @@
             `;
         }
 
-        // حقن تبويب «🌐 واجهة Promo» داخل لوحة الإدارة v90 بأمان تام
+        // حقن تبويب «🌐 واجهة Promo» لمالك المنصة الرئيسي فقط
         function ensurePromoTabInAdminModalV98() {
+            const isOwn = (typeof window.isStrictPlatformOwnerV116 === "function") ? window.isStrictPlatformOwnerV116() : (typeof window.isPlatformOwnerV76 === "function" && window.isPlatformOwnerV76() && !IS_VIP_HR_DEMO);
             const tabsBar = document.querySelector("#v90AdminControlModal .v90-admin-tabs");
-            if (!tabsBar || tabsBar.querySelector('[data-v90-atab="promo_cms"]')) return;
+            if (!tabsBar) return;
+            if (!isOwn) { tabsBar.querySelector('[data-v90-atab="promo_cms"]')?.remove(); return; }
+            if (tabsBar.querySelector('[data-v90-atab="promo_cms"]')) return;
             tabsBar.insertAdjacentHTML("beforeend", `
                 <button type="button" data-v90-atab="promo_cms" onclick="setV90AdminTab('promo_cms')" class="v90-admin-tab-btn">🌐 واجهة Promo</button>
             `);
         }
 
-        // حقن زر سريع في هيرو لوحة القيادة وفي قائمة الهاتف السفلية
+        // إزالة أي أزرار Promo قديمة لغير المالك (أصبحت مدمجة حصراً في لوحة المالك الشاملة v116)
         function injectQuickPromoButtonsV98() {
-            if (typeof sessionRole !== "undefined" && sessionRole === "dept_head") return;
+            document.getElementById("v98QuickPromoAdminBtn")?.remove();
+            document.getElementById("v98MobPromoBtn")?.remove();
+            return;
 
             const heroBtnsWrap = document.querySelector(".v91-hero-actions-col > div:first-child");
             if (heroBtnsWrap && !document.getElementById("v98QuickPromoAdminBtn")) {

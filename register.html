@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=1161">
 </head>
 <body data-page="register">
     <div id="portalHeaderHost"></div>
@@ -28,10 +28,10 @@
                 <div class="crystal-card auth-split">
                     <aside class="auth-aside">
                         <div>
-                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span class="en-eyebrow">INSTANT PROVISIONING  •  15-DAY FREE TRIAL</span></div>
-                            <h2>ابدأ تجربتك المجانية <span class="gold-shimmer-ink">خلال 30 ثانية</span></h2>
-                            <p>تحصل فوراً على مساحة عمل خاصة ومعزولة 100% لمنشأتك بكامل الميزات التشغيلية بدون أي بطاقة بنكية.</p>
-                            <ul class="auth-perks">
+                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span id="rg_eyebrow" class="en-eyebrow">INSTANT PROVISIONING  •  15-DAY FREE TRIAL</span></div>
+                            <h2 id="rg_asideTitle">ابدأ تجربتك المجانية <span class="gold-shimmer-ink">خلال 30 ثانية</span></h2>
+                            <p id="rg_asideDesc">تحصل فوراً على مساحة عمل خاصة ومعزولة 100% لمنشأتك بكامل الميزات التشغيلية بدون أي بطاقة بنكية.</p>
+                            <ul id="rg_perksList" class="auth-perks">
                                 <li><span>👥</span><span>إدارة حتى <b>10 موظفين</b> حقيقيين ورواتبهم</span></li>
                                 <li><span>📅</span><span>صلاحية كاملة لمدة <b>15 يوماً</b> من لحظة التسجيل</span></li>
                                 <li><span>⚡</span><span>دخول تلقائي مباشر إلى لوحة التحكم فور الإنشاء</span></li>
@@ -45,9 +45,9 @@
                     </aside>
 
                     <div class="auth-form-pane">
-                        <div class="en-sub" style="color:var(--brand-azure);margin-bottom:6px;">Create Your Isolated Free Workspace</div>
-                        <h1>التسجيل بالنسخة المجانية</h1>
-                        <p class="sub">أدخل بيانات منشأتك لإنشاء مساحتك المعزولة وتفعيل الـ 15 يوماً فوراً:</p>
+                        <div id="rg_formSubEn" class="en-sub" style="color:var(--win-accent);margin-bottom:6px;">Create Your Isolated Free Workspace</div>
+                        <h1 id="rg_formTitle">التسجيل بالنسخة المجانية</h1>
+                        <p id="rg_formSub" class="sub">أدخل بيانات منشأتك لإنشاء مساحتك المعزولة وتفعيل الـ 15 يوماً فوراً:</p>
 
                         <form id="freeSignupForm" onsubmit="submitFreeTrialRegistration(event)">
                             <div class="form-grid-2">
@@ -101,7 +101,7 @@
         </section>
     </main>
     <div id="portalFooterHost"></div>
-    <script src="js/portal-shared.js?v=115"></script>
+    <script src="js/portal-shared.js?v=1161"></script>
     <script>
         function showSuMsg(type, html) {
             const box = document.getElementById("su_status");
@@ -131,49 +131,95 @@
             document.getElementById("su_status").className = "status-box";
 
             try {
-                const suRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/signup`, {
-                    method: "POST",
-                    headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
-                    body: JSON.stringify({ email, password, data: { display_name: ownerName, facility_name: facilityName, phone: ownerPhone } })
-                });
-                const suJson = await suRes.json().catch(() => ({}));
-                if (!suRes.ok) {
-                    const errTxt = String(suJson.msg || suJson.error_description || suJson.message || "").toLowerCase();
-                    if (errTxt.includes("already registered") || errTxt.includes("already exists")) {
-                        showSuMsg("err", `⚠️ هذا البريد مسجّل مسبقاً — <a href="./login.html" style="color:inherit;text-decoration:underline;">انتقل إلى صفحة دخول المشتركين</a>.`);
-                    } else {
-                        showSuMsg("err", "❌ تعذّر إنشاء الحساب: " + BasmaPortal.esc(suJson.msg || suJson.error_description || "تحقق من البيانات"));
-                    }
-                    return;
-                }
-
-                let activeAuth = suJson.access_token ? suJson : null;
+                let activeAuth = null;
                 let rpcJson = null;
 
-                if (activeAuth && activeAuth.access_token) {
-                    const r1 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_register_free_trial`, {
-                        method: "POST",
-                        headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Authorization": "Bearer " + activeAuth.access_token, "Content-Type": "application/json" },
-                        body: JSON.stringify({ p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
-                    });
-                    if (r1.status === 404) { showSuMsg("err", "⚠️ يلزم تفعيل ملف SQL (10_basma_v109_free_trial_signup_rpc.sql) في Supabase."); return; }
-                    rpcJson = await r1.json().catch(() => ({}));
-                } else {
-                    const r2 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_activate_unconfirmed_trial_signup`, {
-                        method: "POST",
-                        headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
-                        body: JSON.stringify({ p_email: email, p_password: password, p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
-                    });
-                    if (r2.status === 404) { showSuMsg("err", "⚠️ يلزم تفعيل ملف SQL (10_basma_v109_free_trial_signup_rpc.sql) في Supabase."); return; }
-                    rpcJson = await r2.json().catch(() => ({}));
-                    if (r2.ok && rpcJson?.ok) {
-                        const tRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                // المسار الأول (v116.1 المضمون): التفعيل المباشر عبر السيرفر بدون حدود إرسال الإيميلات (Zero Rate-Limit / Zero SMTP)
+                const directRes = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_direct_free_trial_signup`, {
+                    method: "POST",
+                    headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        p_email: email,
+                        p_password: password,
+                        p_facility_name: facilityName,
+                        p_owner_name: ownerName,
+                        p_owner_phone: ownerPhone,
+                        p_sector: sector,
+                        p_state_id: BasmaPortal.STATE_ID
+                    })
+                });
+
+                if (directRes.status !== 404) {
+                    const directJson = await directRes.json().catch(() => ({}));
+                    if (directRes.ok && directJson && directJson.ok) {
+                        rpcJson = directJson;
+                        const tokRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
                             method: "POST",
                             headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
                             body: JSON.stringify({ email, password })
                         });
-                        const tJson = await tRes.json().catch(() => ({}));
-                        if (tRes.ok && tJson.access_token) activeAuth = tJson;
+                        const tokJson = await tokRes.json().catch(() => ({}));
+                        if (tokRes.ok && tokJson.access_token) {
+                            activeAuth = tokJson;
+                        }
+                    } else if (directJson && directJson.code === "ALREADY_EXISTS") {
+                        showSuMsg("err", `⚠️ ${BasmaPortal.esc(directJson.error || "هذا البريد مسجّل مسبقاً")} — <a href="./login.html" style="color:inherit;text-decoration:underline;">انتقل إلى صفحة دخول المشتركين</a>.`);
+                        return;
+                    } else if (directJson && directJson.error) {
+                        showSuMsg("err", "❌ " + BasmaPortal.esc(directJson.error));
+                        return;
+                    }
+                }
+
+                // المسار البديل التلقائي (إذا لم يُشغّل ملف SQL v116.1 بعد في Supabase)
+                if (!rpcJson) {
+                    const suRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/signup`, {
+                        method: "POST",
+                        headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                        body: JSON.stringify({ email, password, data: { display_name: ownerName, facility_name: facilityName, phone: ownerPhone } })
+                    });
+                    const suJson = await suRes.json().catch(() => ({}));
+                    if (!suRes.ok) {
+                        const rawErr = String(suJson.msg || suJson.error_description || suJson.message || suJson.error || "").trim();
+                        const lowErr = rawErr.toLowerCase();
+                        if (lowErr.includes("already registered") || lowErr.includes("already exists")) {
+                            showSuMsg("err", `⚠️ هذا البريد مسجّل مسبقاً — <a href="./login.html" style="color:inherit;text-decoration:underline;">انتقل إلى صفحة دخول المشتركين</a>.`);
+                        } else if (lowErr.includes("rate limit") || suRes.status === 429) {
+                            showSuMsg("err", "⚠️ وصل خادم البريد للحد المؤقت (Rate Limit) — نفّذ ملف <b>13_basma_v116_free_trial_signup_fix.sql</b> في Supabase للتفعيل الفوري بلا حدود.");
+                        } else if (lowErr.includes("not allowed") || lowErr.includes("disabled")) {
+                            showSuMsg("err", "⚠️ التسجيل المباشر غير مفعّل بعد — نفّذ ملف <b>13_basma_v116_free_trial_signup_fix.sql</b> في Supabase SQL Editor لتفعيل التسجيل الفوري.");
+                        } else {
+                            showSuMsg("err", "❌ تعذّر إنشاء الحساب: " + BasmaPortal.esc(rawErr || "يرجى تشغيل ملف 13_basma_v116_free_trial_signup_fix.sql في Supabase"));
+                        }
+                        return;
+                    }
+
+                    activeAuth = suJson.access_token ? suJson : null;
+                    if (activeAuth && activeAuth.access_token) {
+                        const r1 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_register_free_trial`, {
+                            method: "POST",
+                            headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Authorization": "Bearer " + activeAuth.access_token, "Content-Type": "application/json" },
+                            body: JSON.stringify({ p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
+                        });
+                        if (r1.status === 404) { showSuMsg("err", "⚠️ يلزم تشغيل ملف <b>13_basma_v116_free_trial_signup_fix.sql</b> مرة واحدة في Supabase SQL Editor."); return; }
+                        rpcJson = await r1.json().catch(() => ({}));
+                    } else {
+                        const r2 = await fetch(`${BasmaPortal.SUPABASE_URL}/rest/v1/rpc/basma_activate_unconfirmed_trial_signup`, {
+                            method: "POST",
+                            headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                            body: JSON.stringify({ p_email: email, p_password: password, p_facility_name: facilityName, p_owner_name: ownerName, p_owner_phone: ownerPhone, p_sector: sector, p_state_id: BasmaPortal.STATE_ID })
+                        });
+                        if (r2.status === 404) { showSuMsg("err", "⚠️ يلزم تشغيل ملف <b>13_basma_v116_free_trial_signup_fix.sql</b> مرة واحدة في Supabase SQL Editor."); return; }
+                        rpcJson = await r2.json().catch(() => ({}));
+                        if (r2.ok && rpcJson?.ok) {
+                            const tRes = await fetch(`${BasmaPortal.SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+                                method: "POST",
+                                headers: { "apikey": BasmaPortal.SUPABASE_KEY, "Content-Type": "application/json" },
+                                body: JSON.stringify({ email, password })
+                            });
+                            const tJson = await tRes.json().catch(() => ({}));
+                            if (tRes.ok && tJson.access_token) activeAuth = tJson;
+                        }
                     }
                 }
 
@@ -184,8 +230,8 @@
 
                 if (activeAuth && activeAuth.access_token) BasmaPortal.persistAuthSessionForApp(activeAuth, true);
                 const expTxt = rpcJson.subscription_end ? `حتى <b dir="ltr">${BasmaPortal.esc(rpcJson.subscription_end)}</b>` : "لمدة 15 يوماً";
-                showSuMsg("ok", `🎉 تم تفعيل حساب منشأة «<b>${BasmaPortal.esc(facilityName)}</b>» بنجاح! (10 موظفين مجاناً ${expTxt}).<br>جاري نقلك تلقائياً إلى لوحة التحكم... <a href="./app.html" style="color:inherit;text-decoration:underline;">دخول الآن</a>`);
-                setTimeout(() => { window.location.href = "./app.html"; }, 1200);
+                showSuMsg("ok", `🎉 تم إنشاء وتفعيل حساب منشأة «<b>${BasmaPortal.esc(facilityName)}</b>» بنجاح! (10 موظفين مجاناً ${expTxt}).<br>جاري نقلك تلقائياً إلى لوحة التحكم... <a href="./app.html" style="color:inherit;text-decoration:underline;">دخول الآن</a>`);
+                setTimeout(() => { window.location.href = activeAuth ? "./app.html" : "./login.html"; }, 1100);
             } catch (e) {
                 showSuMsg("err", "⚠️ تعذّر الاتصال بالخادم — تأكد من الإنترنت ثم أعد المحاولة.");
             } finally {

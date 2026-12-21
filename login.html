@@ -18,7 +18,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=1161">
 </head>
 <body data-page="login">
     <div id="portalHeaderHost"></div>
@@ -28,10 +28,10 @@
                 <div class="crystal-card auth-split">
                     <aside class="auth-aside">
                         <div>
-                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span class="en-eyebrow">SECURE SUBSCRIBER PORTAL  •  RLS PROTECTED</span></div>
-                            <h2>أهلاً بعودتك إلى <span class="gold-shimmer-ink">منصة بصمة HR</span></h2>
-                            <p>سجّل الدخول ببريدك الإلكتروني وكلمة المرور للانتقال مباشرة إلى لوحة قيادة منشأتك وموظفيك ورواتبك.</p>
-                            <ul class="auth-perks">
+                            <div class="hero-en-pill" style="margin-bottom:16px;"><span class="dot"></span><span id="lg_eyebrow" class="en-eyebrow">SECURE SUBSCRIBER PORTAL  •  RLS PROTECTED</span></div>
+                            <h2 id="lg_asideTitle">أهلاً بعودتك إلى <span class="gold-shimmer-ink">منصة بصمة للموارد البشرية</span></h2>
+                            <p id="lg_asideDesc">سجّل الدخول ببريدك الإلكتروني وكلمة المرور للانتقال مباشرة إلى لوحة قيادة منشأتك وموظفيك ورواتبك.</p>
+                            <ul id="lg_perksList" class="auth-perks">
                                 <li><span>🛡️</span><span>مصادقة مشفّرة بالكامل عبر Supabase Auth</span></li>
                                 <li><span>☁️</span><span>مزامنة لحظية مع تطبيق الأندرويد وبرنامج Windows</span></li>
                                 <li><span>👥</span><span>لرؤساء الأقسام والموظفين: افتح الرابط المخصّص من مدير HR</span></li>
@@ -52,9 +52,9 @@
                             <a href="./app.html" class="btn-crystal btn-emerald sm"><span>⚡ الدخول فوراً</span></a>
                         </div>
 
-                        <div class="en-sub" style="color:var(--brand-azure);margin-bottom:6px;">Sign In to Basma HR Console</div>
-                        <h1>دخول المشتركين</h1>
-                        <p class="sub">مخصّص لمدراء الموارد البشرية وأصحاب المنشآت المفعّلة (الباقات المدفوعة والتجريبية):</p>
+                        <div id="lg_formSubEn" class="en-sub" style="color:var(--win-accent);margin-bottom:6px;">Sign In to Basma HR Console</div>
+                        <h1 id="lg_formTitle">دخول المشتركين</h1>
+                        <p id="lg_formSub" class="sub">مخصّص لمدراء الموارد البشرية وأصحاب المنشآت المفعّلة (الباقات المدفوعة والتجريبية):</p>
 
                         <form id="subLoginForm" onsubmit="submitSubscriberLogin(event)">
                             <div style="display:flex;flex-direction:column;gap:15px;">
@@ -92,7 +92,7 @@
         </section>
     </main>
     <div id="portalFooterHost"></div>
-    <script src="js/portal-shared.js?v=115"></script>
+    <script src="js/portal-shared.js?v=1161"></script>
     <script>
         (function initLoginView() {
             const sess = BasmaPortal.getActiveSession();

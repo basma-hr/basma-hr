@@ -18,23 +18,23 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/portal-crystal.css?v=115">
+    <link rel="stylesheet" href="css/portal-crystal.css?v=1161">
 </head>
 <body data-page="services">
     <div id="portalHeaderHost"></div>
     <main>
         <section class="subpage-hero">
             <div class="container">
-                <span class="sec-kicker en-eyebrow">ENTERPRISE CAPABILITIES  •  SERVICES &amp; APPS</span>
-                <h1>الخدمات والتطبيقات الرسمية</h1>
-                <span class="en-sub">Unified Biometric Attendance, Automated 208h Payroll, Legal Dossiers &amp; Native Apps</span>
-                <p>كل الأدوات التي تحتاجها لإدارة فريقك بدقة مؤسسية، مع نسخة سطح مكتب تعمل أوفلاين وتطبيق أندرويد متزامن.</p>
+                <span id="srv_eyebrow" class="sec-kicker en-eyebrow">ENTERPRISE CAPABILITIES  •  SERVICES &amp; APPS</span>
+                <h1 id="srv_title">الخدمات والتطبيقات الرسمية</h1>
+                <span id="srv_subEn" class="en-sub">Unified Biometric Attendance, Automated 208h Payroll, Legal Dossiers &amp; Native Apps</span>
+                <p id="srv_intro">كل الأدوات التي تحتاجها لإدارة فريقك بدقة مؤسسية، مع نسخة سطح مكتب تعمل أوفلاين وتطبيق أندرويد متزامن.</p>
             </div>
         </section>
 
         <section style="padding-bottom:60px;">
             <div class="container">
-                <div class="features-grid">
+                <div id="srvFeaturesGrid" class="features-grid">
                     <article class="crystal-card is-interactive feat-card" style="--ft-c:#0078d4;">
                         <div class="feat-top"><div class="feat-ic">🔌</div><span class="feat-tag en-tag">ZKTECO LAN &amp; QR</span></div>
                         <h3>الحضور والانصراف الذكي</h3>
@@ -72,7 +72,7 @@
                     <h2 class="sec-title">اعمل من الكمبيوتر أو الهاتف بتزامن لحظي</h2>
                 </div>
 
-                <div class="downloads-grid">
+                <div id="srvDownloadsGrid" class="downloads-grid">
                     <div class="crystal-card is-interactive dl-card" style="--dl-c:#0078d4;">
                         <div>
                             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
@@ -118,16 +118,73 @@
                     <p id="srvVidSub" class="sec-sub">شاهد تجربة الاستخدام الفعلية من الحضور وحساب الرواتب حتى العقود الرسمية.</p>
                 </div>
 
-                <div class="video-frame-crystal">
+                <div id="srvVideoWrap" class="video-frame-crystal">
                     <div id="srvVideoHost" class="video-stage-16x9"></div>
                 </div>
             </div>
         </section>
     </main>
     <div id="portalFooterHost"></div>
-    <script src="js/portal-shared.js?v=115"></script>
+    <script src="js/portal-shared.js?v=1161"></script>
     <script>
 BasmaPortal.onConfig(function(cfg) {
+            const sp = cfg.servicesPage;
+            if (sp) {
+                const st = (id, v) => { const el = document.getElementById(id); if (el && v) el.textContent = v; };
+                st("srv_eyebrow", sp.eyebrow); st("srv_title", sp.title); st("srv_subEn", sp.subEn); st("srv_intro", sp.intro);
+                const fg = document.getElementById("srvFeaturesGrid");
+                if (fg && Array.isArray(sp.features) && sp.features.length) {
+                    fg.innerHTML = sp.features.map(f => `
+                        <article class="crystal-card is-interactive feat-card" style="--ft-c:${BasmaPortal.esc(f.color || "#0078d4")};">
+                            <div class="feat-top"><div class="feat-ic">${BasmaPortal.esc(f.icon || "✨")}</div><span class="feat-tag en-tag">${BasmaPortal.esc(f.tagEn || "")}</span></div>
+                            <h3>${BasmaPortal.esc(f.title || "")}</h3>
+                            <p>${BasmaPortal.esc(f.desc || "")}</p>
+                        </article>
+                    `).join("");
+                }
+                const dg = document.getElementById("srvDownloadsGrid");
+                if (dg && sp.winCard && sp.apkCard) {
+                    const wc = sp.winCard, ac = sp.apkCard;
+                    const rawWin = String(cfg.winExeUrl || "").trim();
+                    const winHref = rawWin || BasmaPortal.buildWaLink("مرحباً، أود الحصول على رابط تحميل برنامج بصمة HR لنظام Windows (EXE).");
+                    const rawApk = String(cfg.apkUrl || "").trim();
+                    const apkHref = rawApk || BasmaPortal.buildWaLink("مرحباً، أود الحصول على رابط تحميل تطبيق بصمة HR للأندرويد (APK).");
+                    dg.innerHTML = `
+                        <div class="crystal-card is-interactive dl-card" style="--dl-c:#0078d4;">
+                            <div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                    <div><span class="en-tag" style="color:var(--win-accent);margin-bottom:3px;">${BasmaPortal.esc(wc.tagEn || "")}</span><h3>${BasmaPortal.esc(wc.title || "")}</h3></div>
+                                    <span class="feat-tag en-tag">${BasmaPortal.esc(wc.version || "")}</span>
+                                </div>
+                                <p style="margin-bottom:14px;">${BasmaPortal.esc(wc.desc || "")}</p>
+                                <ul class="dl-points">${(wc.bullets || []).map(b => `<li>✅ ${BasmaPortal.esc(b)}</li>`).join("")}</ul>
+                            </div>
+                            <a id="srvWinExeBtn" href="${BasmaPortal.esc(winHref)}" target="_blank" rel="noopener noreferrer" class="btn-crystal btn-navy" style="width:100%;"><span>${BasmaPortal.esc(wc.btnText || "⬇️ تحميل Windows")}</span></a>
+                        </div>
+                        <div class="crystal-card is-interactive dl-card" style="--dl-c:#10b981;">
+                            <div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                                    <div><span class="en-tag" style="color:var(--win-emerald);margin-bottom:3px;">${BasmaPortal.esc(ac.tagEn || "")}</span><h3>${BasmaPortal.esc(ac.title || "")}</h3></div>
+                                    <span class="feat-tag en-tag" style="background:rgba(16,185,129,0.12);color:#047857;border-color:#10b981;">${BasmaPortal.esc(ac.version || "")}</span>
+                                </div>
+                                <p style="margin-bottom:14px;">${BasmaPortal.esc(ac.desc || "")}</p>
+                                <ul class="dl-points">${(ac.bullets || []).map(b => `<li>✅ ${BasmaPortal.esc(b)}</li>`).join("")}</ul>
+                            </div>
+                            <a id="srvApkBtn" href="${BasmaPortal.esc(apkHref)}" target="_blank" rel="noopener noreferrer" class="btn-crystal btn-emerald" style="width:100%;"><span>${BasmaPortal.esc(ac.btnText || "⬇️ تحميل Android")}</span></a>
+                        </div>
+                    `;
+                }
+            }
+            const vw = document.getElementById("srvVideoWrap");
+            const vh = document.getElementById("video");
+            if (cfg.video && cfg.video.enabled === false) {
+                if (vw) vw.style.display = "none";
+                if (vh) vh.style.display = "none";
+            } else {
+                if (vw) vw.style.display = "";
+                if (vh) vh.style.display = "";
+            }
+
             const winBtn = document.getElementById("srvWinExeBtn");
             if (winBtn) {
                 const rawWin = String(cfg.winExeUrl || "").trim();

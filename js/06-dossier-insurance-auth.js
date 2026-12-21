@@ -2257,12 +2257,15 @@
         } else {
             sessionRole = "hr";
             sessionDept = null;
-            if (roleRow.company_id && appData.companies?.[roleRow.company_id]) {
-                appData.activeCompanyId = roleRow.company_id;
+            if (roleRow.company_id && String(roleRow.company_id).trim() !== "") {
+                if (appData.companies?.[roleRow.company_id]) {
+                    appData.activeCompanyId = roleRow.company_id;
+                }
                 isMasterOwnerSession = false;
                 document.body.classList.add("basma-isolated-facility");
             } else {
                 isMasterOwnerSession = true;
+                document.body.classList.remove("basma-isolated-facility");
             }
         }
     }
@@ -2314,7 +2317,9 @@
                             if (remote.fieldLabels) appData.fieldLabels = remote.fieldLabels;
                             if (remote.platformConfig) appData.platformConfig = remote.platformConfig;
                             if (remote.customEmployeeFieldDefs) appData.customEmployeeFieldDefs = remote.customEmployeeFieldDefs;
-                            if (remote.activeCompanyId && appData.companies[remote.activeCompanyId]) {
+                            if (basmaServerRoleV75?.company_id && appData.companies[basmaServerRoleV75.company_id]) {
+                                appData.activeCompanyId = basmaServerRoleV75.company_id;
+                            } else if (remote.activeCompanyId && appData.companies[remote.activeCompanyId]) {
                                 appData.activeCompanyId = remote.activeCompanyId;
                             } else if (!appData.companies[appData.activeCompanyId]) {
                                 appData.activeCompanyId = Object.keys(appData.companies)[0] || appData.activeCompanyId;
